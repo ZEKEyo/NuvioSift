@@ -1,0 +1,14 @@
+# AGENTS.md — NuvioTV-Sift
+
+Technical instructions for AI coding agents working on `ZEKEyo/NuvioTV-Sift` (branch `dev`).
+
+## Start Here
+1. **Read `HANDOFF.md` first** — it holds the current live release state, architecture map (`sift/`, `audiosync/`, `dubtitle/`, `sift-addon/`), CI details, and prioritized next steps.
+2. When making changes that also affect iOS/mobile parity, check `ZEKEyo/NuvioMobile-Sift` (branch `cmp-rewrite`) and its `HANDOFF.md`.
+
+## Core Working Rules
+- **Batch, then push:** Keep fixes batched locally; commit and push only when the owner asks to push.
+- **Keep `HANDOFF.md` updated** whenever release state, architecture, or priorities change.
+- **Docs need no build:** Always include `[skip ci]` in commit messages for docs-only commits (every push to `dev` without `[skip ci]` triggers `.github/workflows/sift-build.yml`).
+- **Naming rule:** Always call the project **Nuvio Sift** / **Sift** — never use the old legacy name in code, UI, or docs.
+- **Communication:** Plain English and concise summaries.

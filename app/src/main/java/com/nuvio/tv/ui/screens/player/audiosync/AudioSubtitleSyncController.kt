@@ -966,6 +966,9 @@ internal class AudioSubtitleSyncController(
                 ?: parsedReferences[candidate.url]
                 ?: continue
             if (dialogue.isEmpty()) continue
+            // Seed AutoDubtitle with English reference cues (picks richest track + merges signs/SFX)
+            // even when Profanity Filter is completely off.
+            com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.setReferenceDialogueMs(dialogue)
             val words = ArrayList<DubtitleScorer.Word>()
             dialogue.forEach { (start, end, text) -> DubtitleScorer.cueWords(start, end, text, words) }
             DubtitleScorer.score(heardWords, words, DubtitleStatus.FIRST_LOOK_WORDS)?.let { scores[candidate.url] = it }
@@ -973,6 +976,7 @@ internal class AudioSubtitleSyncController(
         // Subtitle tracks inside the video file: their text arrives as the player reads ahead, so
         // only the heard words within the stretch a track already covers are compared.
         for ((key, cues, label) in embeddedEnglishTracks()) {
+            com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.setReferenceDialogueMs(cues)
             val fromMs = cues.first().first - EMBEDDED_MARGIN_MS
             val toMs = cues.last().second + EMBEDDED_MARGIN_MS
             val words = ArrayList<DubtitleScorer.Word>()

@@ -74,6 +74,10 @@ internal class SiftListener(
 
     @Volatile var playheadUs: Long = 0L
 
+    /** Highest media timestamp (in µs) transcribed by this listener so far. */
+    @Volatile var coveredUntilUs: Long = -1L
+        private set
+
     /** The player is buffering or low on buffer: transcription waits so playback gets the CPU. */
     @Volatile var playerStarved: Boolean = false
 
@@ -100,8 +104,23 @@ internal class SiftListener(
             }
             val analyzer = SpeechAnalyzer(SileroVad(weights), SpeechTimeline())
             val liveAnalyzer = SpeechAnalyzer(SileroVad(weights), SpeechTimeline())
-            analyzer.chunkListener = SpeechSegmenter(::onSegment)
-            liveAnalyzer.chunkListener = SpeechSegmenter(::onSegment)
+            // Dialogue-friendly VAD thresholds so soft anime lines & short exclamations aren't clipped.
+            analyzer.chunkListener = SpeechSegmenter(
+                speechThreshold = 0.38f,
+                prerollFrames = 6,
+                tailFrames = 6,
+                hangoverFrames = 14,
+                minSpeechFrames = 4,
+                onSegment = ::onSegment,
+            )
+            liveAnalyzer.chunkListener = SpeechSegmenter(
+                speechThreshold = 0.38f,
+                prerollFrames = 6,
+                tailFrames = 6,
+                hangoverFrames = 14,
+                minSpeechFrames = 4,
+                onSegment = ::onSegment,
+            )
             // No vendor decoders: never compete with the player for its hardware decoder.
             return AudioSyncDecoder(analyzer, liveAnalyzer, allowVendorDecoders = false, dialogueOnly = true) { mime ->
                 Log.i(TAG, "look-ahead decode unavailable for $mime; listening to playback output")
@@ -249,11 +268,15 @@ internal class SiftListener(
                     emptyList()
                 }
                 segmentsHeard++
-                engine.onBursts(SpeechBursts.find(segment.samples, SileroVad.SAMPLE_RATE, segment.startUs))
-                val heardWords = toHeardWords(segment, words)
+                val profanityActive = SiftAudio.schedule != null
+                if (profanityActive) {
+                    engine.onBursts(SpeechBursts.find(segment.samples, SileroVad.SAMPLE_RATE, segment.startUs))
+                }
+                val heardWords = toHeardWords(segment, words, snapSwears = profanityActive)
                 engine.onHeard(heardWords)
+                if (segmentEndUs > coveredUntilUs) coveredUntilUs = segmentEndUs
                 // Paused while the dubtitle search needs the processor (see DubtitleStatus.hunting).
-                if (verifyMutes && !com.nuvio.tv.ui.screens.player.dubtitle.DubtitleStatus.hunting) {
+                if (profanityActive && verifyMutes && !com.nuvio.tv.ui.screens.player.dubtitle.DubtitleStatus.hunting) {
                     verify(rec, segment, segmentEndUs, expected, heardWords)
                 }
             }
@@ -294,7 +317,11 @@ internal class SiftListener(
         engine.onVerified(first, toHeardWords(Segment(segment.startUs, copy, segment.priority), words), mutes)
     }
 
-    private fun toHeardWords(segment: Segment, words: List<Pair<Double, String>>): List<HeardWord> {
+    private fun toHeardWords(
+        segment: Segment,
+        words: List<Pair<Double, String>>,
+        snapSwears: Boolean = true,
+    ): List<HeardWord> {
         val segEndUs = segment.startUs + segment.samples.size * 1_000_000L / SileroVad.SAMPLE_RATE
         return words.mapIndexed { index, (seconds, text) ->
             val start = segment.startUs + (seconds * 1_000_000.0).toLong()
@@ -305,7 +332,7 @@ internal class SiftListener(
             val beforeNext = nextStart?.let { it - NEXT_WORD_GUARD_US } ?: segEndUs
             val typical = start + TYPICAL_WORD_BASE_US + text.count(Char::isLetter) * TYPICAL_WORD_PER_LETTER_US
             val end = minOf(beforeNext, typical, start + MAX_WORD_US, segEndUs).coerceAtLeast(start + 80_000L)
-            if (engine.matcher().isSwearWord(text)) {
+            if (snapSwears && engine.matcher().isSwearWord(text)) {
                 // Swears only: move the edges onto the quiet gaps between words in the audio itself.
                 val prevEnd = words.getOrNull(index - 1)?.let { segment.startUs + (it.first * 1_000_000.0).toLong() + 80_000L }
                 // A swear lasts at least most of its typical length (or up to the next word).

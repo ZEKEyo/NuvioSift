@@ -76,7 +76,10 @@ public final class DubtitleScorer {
         for (Word w : heard) if (w.text.length() >= 2 && !STOP.contains(w.text)) useful.add(w);
         if (useful.size() < minUseful || subtitle.isEmpty()) return null;
         Map<String, List<Long>> byText = new HashMap<>();
-        for (Word w : subtitle) byText.computeIfAbsent(w.text, k -> new ArrayList<>()).add(w.ms);
+        for (Word w : subtitle) {
+            if (w.text.length() < 2 || STOP.contains(w.text)) continue;
+            byText.computeIfAbsent(w.text, k -> new ArrayList<>()).add(w.ms);
+        }
 
         // Vote for offsets.
         Map<Long, Integer> votes = new HashMap<>();

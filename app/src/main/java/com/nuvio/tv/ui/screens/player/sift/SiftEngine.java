@@ -203,10 +203,25 @@ public final class SiftEngine {
         long last = Long.MIN_VALUE;
         synchronized (lock) {
             for (HeardWord w : words) {
+                // Deduplicate identical words shifted by a few frames across overlapping windows.
+                Map.Entry<Long, HeardWord> prev = heard.floorEntry(w.startUs);
+                if (prev != null && Math.abs(w.startUs - prev.getKey()) <= 180_000L
+                    && prev.getValue().text.equalsIgnoreCase(w.text)) {
+                    last = Math.max(last, w.endUs);
+                    lastHeardEndUs = Math.max(lastHeardEndUs, w.endUs);
+                    continue;
+                }
+                Map.Entry<Long, HeardWord> next = heard.ceilingEntry(w.startUs);
+                if (next != null && Math.abs(next.getKey() - w.startUs) <= 180_000L
+                    && next.getValue().text.equalsIgnoreCase(w.text)) {
+                    last = Math.max(last, w.endUs);
+                    lastHeardEndUs = Math.max(lastHeardEndUs, w.endUs);
+                    continue;
+                }
                 heard.put(w.startUs, w);
                 last = Math.max(last, w.endUs);
                 lastHeardEndUs = Math.max(lastHeardEndUs, w.endUs);
-                if (matcher.isSwearWord(w.text)) {
+                if (listening && matcher.isSwearWord(w.text)) {
                     schedule.set("heard:" + w.startUs / 50_000L, Collections.singletonList(
                         new long[]{w.startUs - leadPad(w), w.endUs + tailPad(w)}));
                     heardSwears++;
@@ -291,6 +306,17 @@ public final class SiftEngine {
             Long cut = heard.lowerKey(playheadUs - KEEP_HEARD_US);
             if (cut != null) heard.headMap(cut, true).clear();
             Long bcut = bursts.lowerKey(playheadUs - KEEP_HEARD_US);
+            if (bcut != null) bursts.headMap(bcut, true).clear();
+        }
+    }
+
+    /** Drops heard words & bursts older than cutUs (safe to call when profanity muting is off). */
+    public void pruneHeardBefore(long cutUs) {
+        if (cutUs <= 0L) return;
+        synchronized (lock) {
+            Long cut = heard.lowerKey(cutUs);
+            if (cut != null) heard.headMap(cut, true).clear();
+            Long bcut = bursts.lowerKey(cutUs);
             if (bcut != null) bursts.headMap(bcut, true).clear();
         }
     }

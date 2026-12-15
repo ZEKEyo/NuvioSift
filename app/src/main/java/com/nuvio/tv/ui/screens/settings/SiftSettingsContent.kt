@@ -36,6 +36,8 @@ fun SiftSettingsContent(
     val enabled = playerSettings.playerPreference != PlayerPreference.EXTERNAL
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+    com.nuvio.tv.ui.screens.player.audiosync.AudioSyncFallback.initialize(context)
+    val speechModel by com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.speechModel.collectAsStateWithLifecycle()
     val onUpdate: PlaybackSettingsUpdate = remember(viewModel, coroutineScope) {
         { block -> coroutineScope.launch { viewModel.block() } }
     }
@@ -60,8 +62,7 @@ fun SiftSettingsContent(
                     SettingsActionRow(
                         title = "Use recommended settings",
                         subtitle = "Turns on Remove Profanity, Listen to everything, Head start, anime profanity off, " +
-                            "anime-only dubtitles (80%+ auto-switch), anime dub sources, last-used memory, and audio subtitle sync. " +
-                            "Download the English speech model under Playback → Subtitles → Audio sync too.",
+                            "anime-only dubtitles (80%+ auto-switch), anime dub sources, last-used memory, and audio subtitle sync.",
                         onClick = {
                             com.nuvio.tv.ui.screens.player.audiosync.AudioSyncSettings.setFallbackEnabled(true)
                             onUpdate {
@@ -89,6 +90,29 @@ fun SiftSettingsContent(
                             Modifier.focusRequester(initialFocusRequester)
                         } else {
                             Modifier
+                        }
+                    )
+                    SettingsActionRow(
+                        title = if (speechModel.sizeMb > 0) "English speech model (${speechModel.sizeMb} MB)" else "English speech model",
+                        subtitle = when {
+                            speechModel.downloading -> "Downloading speech model… ${(speechModel.progress * 100).toInt()}%"
+                            speechModel.downloaded -> "Downloaded and ready for Dubtitles, AI Auto-Dubtitle, and word-exact profanity muting."
+                            speechModel.error != null -> "Download failed (${speechModel.error}). Click to retry."
+                            !speechModel.supported -> "Speech model not available on this device."
+                            else -> "Required for Dubtitles, AI Auto-Dubtitle, and word-exact profanity muting."
+                        },
+                        value = when {
+                            speechModel.downloading -> "${(speechModel.progress * 100).toInt()}%"
+                            speechModel.downloaded -> "Delete"
+                            else -> "Download"
+                        },
+                        enabled = enabled && speechModel.supported && !speechModel.downloading,
+                        onClick = {
+                            if (speechModel.downloaded) {
+                                com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.delete()
+                            } else {
+                                com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.download()
+                            }
                         }
                     )
                 }
@@ -157,8 +181,7 @@ fun SiftSettingsContent(
                     )
                     SettingsToggleRow(
                         title = "Disable profanity filter for anime",
-                        subtitle = "Turns off profanity censoring and muting when watching anime, while keeping audio listening, " +
-                            "AudioSync, and Dubtitles active.",
+                        subtitle = "Turns off profanity censoring and muting on anime. Dubtitles and AI Auto-Dubtitle run independently and are never affected by profanity settings.",
                         checked = style.siftDisableProfanityForAnime,
                         onToggle = { onUpdate { setSiftDisableProfanityForAnime(!style.siftDisableProfanityForAnime) } },
                         enabled = enabled && style.cleanSwears
@@ -169,10 +192,29 @@ fun SiftSettingsContent(
             // 3. Dubtitles & Subtitles
             item(key = "sift_dubtitles") {
                 SettingsGroupCard(modifier = Modifier.fillMaxWidth(), title = "Dubtitles & Subtitles") {
+                    SettingsActionRow(
+                        title = "Dubtitle status & requirements",
+                        subtitle = when {
+                            speechModel.downloading -> "Downloading English speech model (${(speechModel.progress * 100).toInt()}%)… Profanity Filter is NOT required."
+                            speechModel.downloaded -> "Ready: English speech model is installed. Works completely on its own — Profanity Filter and Audio Sync can both be OFF."
+                            !speechModel.supported -> "Speech model not available on this device."
+                            else -> "Only needs the English speech model (Profanity Filter and Audio Sync are NOT required). Click to download it now."
+                        },
+                        value = when {
+                            speechModel.downloading -> "${(speechModel.progress * 100).toInt()}%"
+                            speechModel.downloaded -> "Ready"
+                            else -> "Download"
+                        },
+                        enabled = enabled && speechModel.supported && !speechModel.downloading && !speechModel.downloaded,
+                        onClick = {
+                            if (!speechModel.downloaded) {
+                                com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.download()
+                            }
+                        }
+                    )
                     SettingsToggleRow(
                         title = "Find dubtitles",
-                        subtitle = "With English audio (a dub), compares every English subtitle with what is said and labels " +
-                            "each one \"Dubtitle: X%\", best first. Needs Audio sync and its speech model. Recommended: on.",
+                        subtitle = "With English audio (a dub), compares built-in and addon English subtitles against spoken dialogue (plus enables AI Auto-generated dubtitle). Independent of Profanity Filter.",
                         checked = style.siftDubtitles,
                         onToggle = { onUpdate { setSiftDubtitles(!style.siftDubtitles) } },
                         enabled = enabled

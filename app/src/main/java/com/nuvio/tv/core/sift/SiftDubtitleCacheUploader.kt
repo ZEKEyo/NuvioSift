@@ -37,16 +37,24 @@ object SiftDubtitleCacheUploader {
         val currentCount = AutoDubtitle.recordedCueCount()
         if (currentCount < MIN_CUES_TO_UPLOAD) return
 
-        val shouldSend = synchronized(lock) {
+        val prevCount = synchronized(lock) {
+            if (lastUploadedCues.size > 64) lastUploadedCues.clear()
             val prev = lastUploadedCues[key] ?: 0
             val ok = if (forceFinal) currentCount > prev else currentCount >= prev + STEP_CUES_BETWEEN_UPLOADS || prev == 0
-            if (ok) lastUploadedCues[key] = currentCount
-            ok
+            if (ok) {
+                lastUploadedCues[key] = currentCount
+                prev
+            } else {
+                -1
+            }
         }
-        if (!shouldSend) return
+        if (prevCount < 0) return
 
         val (srt, count) = AutoDubtitle.exportSrt()
-        if (srt.isBlank() || count < MIN_CUES_TO_UPLOAD) return
+        if (srt.isBlank() || count < MIN_CUES_TO_UPLOAD) {
+            synchronized(lock) { lastUploadedCues[key] = prevCount }
+            return
+        }
 
         val body = JSONObject()
             .put("contentKey", key)
@@ -70,11 +78,19 @@ object SiftDubtitleCacheUploader {
                 try {
                     conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
                     val code = conn.responseCode
+                    if (code !in 200..299) {
+                        synchronized(lock) {
+                            if (lastUploadedCues[key] == currentCount) lastUploadedCues[key] = prevCount
+                        }
+                    }
                     SiftDiagnostics.record("DubtitleCache", "uploaded $count cues for $key (HTTP $code)")
                 } finally {
                     conn.disconnect()
                 }
             }.onFailure { err ->
+                synchronized(lock) {
+                    if (lastUploadedCues[key] == currentCount) lastUploadedCues[key] = prevCount
+                }
                 SiftDiagnostics.record("DubtitleCache", "upload skipped (${err.message ?: "network error"})")
             }
         }

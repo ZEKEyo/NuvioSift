@@ -50,7 +50,10 @@ object SiftDiagnostics {
             appendLine(
                 "session: isAnime=${DubtitleStatus.isAnimeContent}, title=${DubtitleStatus.showTitle ?: "-"}, " +
                     "S${DubtitleStatus.season ?: "-"}E${DubtitleStatus.episode ?: "-"}, " +
-                    "scores=${DubtitleStatus.scores.value.size}",
+                    "scores=${DubtitleStatus.scores.value.size}, " +
+                    "autoDubActive=${com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active}, " +
+                    "autoDubRef=${com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.hasReference()}, " +
+                    "autoDubCues=${com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.recordedCueCount()}",
             )
             appendLine("events (${lines.size}):")
             if (lines.isEmpty()) {

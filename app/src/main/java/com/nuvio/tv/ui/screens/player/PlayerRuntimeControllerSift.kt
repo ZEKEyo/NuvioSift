@@ -193,6 +193,9 @@ private fun PlayerRuntimeController.siftTick() {
         siftEngine.tick(posUs)
         applySiftMute(posUs)
     } else {
+        if (autoDubActive) {
+            siftEngine.pruneHeardBefore(posUs - 25_000_000L)
+        }
         if (siftExoMuted) {
             siftExoMuted = false
             runCatching { _exoPlayer?.volume = 1f }
@@ -204,10 +207,12 @@ private fun PlayerRuntimeController.siftTick() {
         siftLineMuted = false
     }
     if (com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active) {
-        val words = siftEngine.heardBetween(posUs - 8_000_000L, posUs + 3_000_000L)
+        // Pass full look-ahead heard words + listener coverage so lines render whole (never word-by-word).
+        val words = siftEngine.heardBetween((posUs - 20_000_000L).coerceAtLeast(0L), Long.MAX_VALUE)
             .map { Triple(it.startUs, it.endUs, it.text) }
         val censorFn: ((String) -> String)? = if (cleanProfanityActive) siftMatcher::censor else null
-        com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.update(words, posUs, censorFn)
+        val coveredUs = siftListener?.coveredUntilUs?.takeIf { it > 0L } ?: Long.MAX_VALUE
+        com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.update(words, posUs, censorFn, coveredUs)
         val episodeKey = videoId?.takeIf { it.isNotBlank() } ?: contentId
         val durMs = _exoPlayer?.duration?.takeIf { it > 0L } ?: 0L
         com.nuvio.tv.core.sift.SiftDubtitleCacheUploader.maybeUpload(
@@ -222,10 +227,17 @@ private fun PlayerRuntimeController.siftTick() {
 }
 
 /**
- * Nuvio Sift: shows subtitles written from the heard speech instead of a subtitle file. Needs
- * Sift listening (Remove Profanity and Listen to the audio), which then transcribes everything.
+ * Nuvio Sift: shows subtitles written from the heard speech instead of a subtitle file.
+ * Runs completely independently of Profanity Filter (only requires the English speech model).
  */
 internal fun PlayerRuntimeController.selectAutoDubtitle(subtitle: com.nuvio.tv.domain.model.Subtitle) {
+    // Capture currently loaded sidecar cues into AutoDubtitle BEFORE disabling subtitles
+    // so character names, punctuation, and signs/SFX are preserved even with Profanity Filter off.
+    if (sidecarTimedCues.isNotEmpty()) {
+        val offsetUs = subtitleDelayUs.get() - audioDelayUs.get()
+        val clean = sidecarTimedCues.toCleanCues().map { it.shifted(offsetUs) }
+        com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.setReferenceCues(clean)
+    }
     cancelAutomaticSubtitleSync()
     disableSubtitles()
     com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active = true
@@ -365,7 +377,7 @@ private fun PlayerRuntimeController.refreshSiftCues() {
     if (key == siftCueKey) return
     siftCueKey = key
     siftCueJob?.cancel()
-    if (subtitle == null) {
+    if (subtitle == null || subtitle.url == com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.URL) {
         siftEngine.setCues(null)
         return
     }
@@ -382,7 +394,11 @@ private fun PlayerRuntimeController.refreshSiftCues() {
                 .onFailure { Log.w(PlayerRuntimeController.TAG, "Sift: subtitle download failed: ${it.message}") }
                 .getOrNull()
         }
-        if (siftCueKey == key && !fetched.isNullOrEmpty()) siftEngine.setCues(fetched.map { it.shifted(offsetUs) })
+        if (siftCueKey == key && !fetched.isNullOrEmpty()) {
+            val shifted = fetched.map { it.shifted(offsetUs) }
+            com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.setReferenceCues(shifted)
+            siftEngine.setCues(shifted)
+        }
     }
 }
 

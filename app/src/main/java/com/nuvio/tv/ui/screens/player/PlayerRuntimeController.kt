@@ -678,6 +678,7 @@ class PlayerRuntimeController(
     internal var siftCueKey: String? = null
     internal var siftCueJob: Job? = null
     internal var siftStreamUrl: String? = null
+    internal var siftLastKnowledgeTag: String? = null
     internal var siftLastText: String? = null
     internal var siftLastPosUs: Long = 0L
     internal var siftHeadStartPending: Boolean = false

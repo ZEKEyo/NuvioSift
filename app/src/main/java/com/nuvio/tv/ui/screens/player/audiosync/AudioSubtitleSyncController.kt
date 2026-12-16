@@ -866,6 +866,7 @@ internal class AudioSubtitleSyncController(
     @Volatile private var lastDubtitleHeard = -1
     @Volatile private var dubtitleSwitchDone = false
     @Volatile private var dubtitleNotified: String? = null
+    @Volatile private var learnedKnowledgeForSource: String? = null
 
     /** Set by the fallback: listening only for dubtitles, not syncing. */
     @Volatile var dubtitleOnlyMode: Boolean = false
@@ -876,10 +877,12 @@ internal class AudioSubtitleSyncController(
         lastDubtitleHeard = -1
         dubtitleSwitchDone = false
         dubtitleNotified = null
+        learnedKnowledgeForSource = null
     }
 
     /** Still looking for the dubtitle: sampling across the episode carries on even once synced. */
     private fun dubtitleHunting(): Boolean {
+        if (com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active) return false
         if (!DubtitleStatus.enabled || audioIsForeign() || englishCandidates().size < 2) return false
         val best = DubtitleStatus.scores.value.values.maxByOrNull { it.percent } ?: return true
         return best.heardWords < DubtitleStatus.CONFIDENT_WORDS
@@ -887,6 +890,10 @@ internal class AudioSubtitleSyncController(
 
     private fun maybeScoreDubtitles() {
         if (!DubtitleStatus.enabled || released || !enabled) return
+        if (com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active) {
+            DubtitleStatus.hunting = false
+            return
+        }
         if (audioIsForeign()) {
             DubtitleStatus.hunting = false
             DubtitleStatus.publishProgress("Dubtitles (Nuvio Sift): only for English audio")
@@ -961,17 +968,37 @@ internal class AudioSubtitleSyncController(
         val heardWords = fromSync + fromSift
         val current = session
         val scores = LinkedHashMap<String, DubtitleScorer.Score>()
+        val bodyHashToScore = HashMap<Int, DubtitleScorer.Score>()
+        val parsedWordCache = HashMap<String, List<DubtitleScorer.Word>>()
+        var duplicates = 0
+        var failed = 0
+        var checked = 0
         for (candidate in english) {
             val dialogue = current?.takeIf { it.key == candidate.url }?.dialogue
                 ?: parsedReferences[candidate.url]
                 ?: continue
-            if (dialogue.isEmpty()) continue
+            if (dialogue.isEmpty()) {
+                failed++
+                continue
+            }
             // Seed AutoDubtitle with English reference cues (picks richest track + merges signs/SFX)
             // even when Profanity Filter is completely off.
             com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.setReferenceDialogueMs(dialogue)
+            val bodyHash = dialogue.take(25).fold(dialogue.size) { acc, c -> 31 * acc + c.third.hashCode() }
+            val existingDupScore = bodyHashToScore[bodyHash]
+            if (existingDupScore != null) {
+                duplicates++
+                scores[candidate.url] = existingDupScore
+                continue
+            }
+            checked++
             val words = ArrayList<DubtitleScorer.Word>()
             dialogue.forEach { (start, end, text) -> DubtitleScorer.cueWords(start, end, text, words) }
-            DubtitleScorer.score(heardWords, words, DubtitleStatus.FIRST_LOOK_WORDS)?.let { scores[candidate.url] = it }
+            DubtitleScorer.score(heardWords, words, DubtitleStatus.FIRST_LOOK_WORDS)?.let { sc ->
+                scores[candidate.url] = sc
+                bodyHashToScore[bodyHash] = sc
+                if (sc.percent >= 90) parsedWordCache[candidate.url] = words
+            }
         }
         // Subtitle tracks inside the video file: their text arrives as the player reads ahead, so
         // only the heard words within the stretch a track already covers are compared.
@@ -983,32 +1010,69 @@ internal class AudioSubtitleSyncController(
             cues.forEach { (start, end, text) -> DubtitleScorer.cueWords(start, end, text, words) }
             val covered = heardWords.filter { it.ms in fromMs..toMs }
             DubtitleScorer.score(covered, words, DubtitleStatus.FIRST_LOOK_WORDS)?.let {
-                scores[DubtitleStatus.EMBEDDED_PREFIX + key] = it
-                embeddedLabels[DubtitleStatus.EMBEDDED_PREFIX + key] = label
+                val fullKey = DubtitleStatus.EMBEDDED_PREFIX + key
+                scores[fullKey] = it
+                embeddedLabels[fullKey] = label
+                if (it.percent >= 90) parsedWordCache[fullKey] = words
             }
         }
         if (sourceKey != source || released) return
-        val downloadedShare = english.count { parsedReferences.containsKey(it.url) }.toFloat() / english.size.coerceAtLeast(1)
+        val downloadedCount = english.count { parsedReferences.containsKey(it.url) || it.url == current?.key }
+        val allDownloaded = downloadedCount >= english.size
+        val downloadedShare = downloadedCount.toFloat() / english.size.coerceAtLeast(1)
+        val nonEnglishCount = (candidates.size - english.size).coerceAtLeast(0)
+        DubtitleStatus.publishCoverage(
+            DubtitleStatus.Coverage(
+                checked = checked + duplicates,
+                totalEnglish = english.size,
+                duplicates = duplicates,
+                failed = failed,
+                totalAll = candidates.size,
+                done = allDownloaded,
+            ),
+        )
         if (scores.isEmpty()) {
             val wordsShare = (heardWords.size / 2f / DubtitleStatus.CONFIDENT_WORDS).coerceAtMost(0.4f)
             val share = 0.05f + 0.2f * downloadedShare + 0.75f * wordsShare
             DubtitleStatus.publishMeter(DubtitleStatus.Meter(share, "Finding dubtitle… ${(share * 100).toInt()}%", false))
-            val pending = english.size - english.count { parsedReferences.containsKey(it.url) }
+            val pending = (english.size - downloadedCount).coerceAtLeast(0)
             DubtitleStatus.publishProgress(
                 "Dubtitles (Nuvio Sift): listening… ${heardWords.size} words heard" +
-                    if (pending > 0) ", $pending subtitles still downloading" else ""
+                    if (pending > 0) ", $pending/${english.size} English subtitles downloading" else ""
             )
             return
         }
         DubtitleStatus.publish(scores)
         val top = scores.entries.maxByOrNull { it.value.percent }!!
+        if (top.value.percent >= 90 && top.value.heardWords >= DubtitleStatus.INSTANT_LOCK_WORDS && learnedKnowledgeForSource != source) {
+            val truthWords = parsedWordCache[top.key]
+            val showKey = com.nuvio.tv.core.sift.SiftLastUsed.currentShowKey ?: contentKey
+            if (!truthWords.isNullOrEmpty() && !showKey.isNullOrBlank()) {
+                learnedKnowledgeForSource = source
+                com.nuvio.tv.core.sift.SiftShowKnowledge.learnFromHighMatch(
+                    context = appContext,
+                    showKey = showKey,
+                    heardWords = heardWords,
+                    dubWords = truthWords,
+                    offsetMs = top.value.offsetMs,
+                    matchPercent = top.value.percent,
+                )
+            }
+        }
+        val skippedExtras = nonEnglishCount + duplicates
+        val coverageNote = if (allDownloaded) {
+            "Checked all ${checked + duplicates}/${english.size} English subs" +
+                if (skippedExtras > 0) " ($skippedExtras non-English/dups)" else ""
+        } else {
+            "Checked ${checked + duplicates}/${english.size} English subs"
+        }
         DubtitleStatus.publishProgress(
             when {
                 top.value.percent >= DubtitleStatus.DUBTITLE_PERCENT ->
-                    "Dubtitles (Nuvio Sift): best match ${top.value.percent}% (${labelOf(top.key)})"
-                top.value.heardWords >= DubtitleStatus.CONFIDENT_WORDS ->
-                    "Dubtitles (Nuvio Sift): no dubtitle among these (best ${top.value.percent}%)"
-                else -> "Dubtitles (Nuvio Sift): checking… best ${top.value.percent}% so far"
+                    "$coverageNote · Best ${top.value.percent}% (${labelOf(top.key)})"
+                top.value.heardWords >= DubtitleStatus.CONFIDENT_WORDS && allDownloaded ->
+                    "$coverageNote · No dubtitle (best ${top.value.percent}%)"
+                else -> "$coverageNote · Best ${top.value.percent}% so far"
             }
         )
         val runnerUpPercent = scores.filterKeys { it != top.key }.values.maxOfOrNull { it.percent } ?: 0

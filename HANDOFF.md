@@ -1,6 +1,6 @@
 # Sift handoff (read this first)
 
-Context for any developer or AI agent picking up Sift. Last updated 2026-12-15.
+Context for any developer or AI agent picking up Sift. Last updated 2026-12-16.
 
 Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
 - **This repo (`ZEKEyo/NuvioTV-Sift`, branch `dev`)** is the Android TV app and the hub for every platform.
@@ -70,8 +70,17 @@ Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
   - GitHub REST works. GraphQL (`gh release list` and similar) is blocked, so use `gh api repos/...`.
   - Repo settings writes and release edits were refused.
 
-## Current state (2026-12-15)
-- **Shipped in `sift-22` (100% parity with `ios-sift-16`):**
+## Current state (2026-12-16)
+- **Shipped in `sift-23` (100% parity with iPhone `ios-sift-19`):**
+  - **Parakeet TDT 0.6B v2 INT8 Pro speech model (631 MB, single unified model):** pinned commit `84b478d541cdbf0c296a7ab5f1e20a6f8f998114` (`nemo_transducer`), native punctuation & capitalization, 4-thread inference (auto-picks Compact 74 MB on 2 GB low-memory TVs), quiet-speech gain normalization (`k2-fsa/sherpa-onnx#4024`). Completely replaces Compact when installed.
+  - **Fixed `.srt` left-edge shrinking-cue bug (`AutoDubtitle.kt`):** append-only `committedCues` / `committedUntilUs` prevents sliding-window duplicate shrinking cues.
+  - **Acoustic speaker-change splitting + hysteresis VAD + "listen-back" anti-hallucination filter (`SiftVoiceProfile.kt`, `SpeechSegmenter.kt`, `SiftListener.kt`):** splits Person A vs Person B cleanly and catches short fight-grunt hallucinations.
+  - **Explicit English subtitle coverage confirmation + CPU focus mode (`AudioSubtitleSyncController.kt`, `DubtitleStatus.kt`):** deduplicates identical downloaded subtitle bodies, shows `"Checked all X/Y English subs (Z non-English/dups)"`, and pauses external dubtitle scoring when AI Auto-Dubtitle is selected.
+  - **100% free AniList cast glossary + 90–100% dubtitle self-learner (`SiftShowKnowledge.kt`):** caches character names per anime show and learns `(misheard -> trueWord)` ASR corrections whenever a 90–100% dubtitle match is found.
+  - **Organized Sift Storage & Cache manager (`SiftStorage.kt`, `SiftSettingsContent.kt`, `SiftDiagnostics.kt`):** shows exact disk usage for Parakeet Pro, Zipformer Compact, temp subtitles, anime cast/learned glossaries, and dubtitle/last-used history with granular Delete/Clear buttons + **"Clear all Sift cache (keeps speech model)"**.
+- **Android TV: `sift-22` is the latest live release** on `dev` (commit `fa116c48b`, run `49555113119`, `/releases/latest` for Obtainium).
+- **iPhone: `ios-sift-18` is the latest live release** on `cmp-rewrite` (commit `dabe4978`, run `49565520744`), automatically mirrored onto `ZEKEyo/NuvioTV-Sift` Releases (`ios-sift-18` + rolling `ios-latest` SideStore tag).
+- **Shipped in `sift-22` (100% parity with `ios-sift-18`):**
   - **Whole-line AI Auto-Dubtitle look-ahead (zero word-by-word pop-in):** deep 50 s look-ahead (`SiftAudioListener`), full heard-timeline pass (`posUs - 20 s .. MAX` instead of `+3 s`), cached cue building, completeness gate waiting for `coveredUntilUs`, and anti-mutation display lock (`AutoDubtitle.kt`).
   - **DubTitlerr-inspired AI Dubtitle accuracy & formatting:** richer dialogue-tuned VAD (`SpeechSegmenter` 0.38 threshold, 192 ms pre-roll/tail, 448 ms hangover, 128 ms min speech), automatic reference-to-dub offset estimation, 1-word & 2-word phonetic glossary matching (`"he soca"` → `"Hisoka"`, `"leaf village"` → `"Leaf Village"`), high-overlap reference snapping, internal clause commas, multi-speaker `- ` dashes, sound-effect (`[sighs]`, `♪`) & ASS on-screen sign preservation, and hallucination/overlap-word filtering.
   - **100% decoupled Dubtitles from Profanity Filter + clear Settings UI:** reference subtitle loading now runs even with Profanity Filter OFF (and Audio Sync OFF), with an explicit **Dubtitle status & requirements** row and direct **English speech model** row right in **Settings → Nuvio Sift** on both TV and iPhone.

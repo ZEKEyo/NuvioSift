@@ -109,6 +109,23 @@ internal object DubtitleStatus {
         progressState.value = text
     }
 
+    /** Explicit coverage confirmation across all subtitles in the list. */
+    data class Coverage(
+        val checked: Int,
+        val totalEnglish: Int,
+        val duplicates: Int,
+        val failed: Int,
+        val totalAll: Int,
+        val done: Boolean,
+    )
+
+    private val coverageState = MutableStateFlow<Coverage?>(null)
+    val coverage: StateFlow<Coverage?> = coverageState.asStateFlow()
+
+    fun publishCoverage(next: Coverage?) {
+        coverageState.value = next
+    }
+
     private val state = MutableStateFlow<Map<String, DubtitleScorer.Score>>(emptyMap())
     val scores: StateFlow<Map<String, DubtitleScorer.Score>> = state.asStateFlow()
 
@@ -135,6 +152,7 @@ internal object DubtitleStatus {
         huntingFlag = false
         state.value = emptyMap()
         progressState.value = null
+        coverageState.value = null
     }
 
     /** The url of the best-matching subtitle, if it counts as a dubtitle. */

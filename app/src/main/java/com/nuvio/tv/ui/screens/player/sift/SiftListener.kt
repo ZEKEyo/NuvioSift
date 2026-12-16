@@ -87,6 +87,11 @@ internal class SiftListener(
     @Volatile var segmentsHeard = 0
         private set
 
+    private var lastVoiceProfile: SiftVoiceProfile.Fingerprint? = null
+    private var lastVoiceEndUs: Long = Long.MIN_VALUE
+    private var droppedHallucinations = 0
+    private var speakerBreaksDetected = 0
+
     val pendingSegments: Int get() = synchronized(pending) { pending.size }
 
     private fun ensureDecoder(): AudioSyncDecoder? {
@@ -104,9 +109,10 @@ internal class SiftListener(
             }
             val analyzer = SpeechAnalyzer(SileroVad(weights), SpeechTimeline())
             val liveAnalyzer = SpeechAnalyzer(SileroVad(weights), SpeechTimeline())
-            // Dialogue-friendly VAD thresholds so soft anime lines & short exclamations aren't clipped.
+            // Hysteresis VAD: higher onset (0.55) rejects brief grunts while lower keep-alive (0.36) keeps quiet endings.
             analyzer.chunkListener = SpeechSegmenter(
-                speechThreshold = 0.38f,
+                speechThreshold = 0.36f,
+                onsetThreshold = 0.55f,
                 prerollFrames = 6,
                 tailFrames = 6,
                 hangoverFrames = 14,
@@ -114,7 +120,8 @@ internal class SiftListener(
                 onSegment = ::onSegment,
             )
             liveAnalyzer.chunkListener = SpeechSegmenter(
-                speechThreshold = 0.38f,
+                speechThreshold = 0.36f,
+                onsetThreshold = 0.55f,
                 prerollFrames = 6,
                 tailFrames = 6,
                 hangoverFrames = 14,
@@ -260,6 +267,8 @@ internal class SiftListener(
                     break
                 }
                 val segmentEndUs = segment.startUs + segment.samples.size * 1_000_000L / SileroVad.SAMPLE_RATE
+                val segDurationMs = segment.samples.size.toLong() * 1_000L / SileroVad.SAMPLE_RATE
+                val voice = SiftVoiceProfile.analyze(segment.samples, SileroVad.SAMPLE_RATE)
                 val expected = if (expectSwears) engine.expectedSwears(segment.startUs, segmentEndUs) else emptyList()
                 val words = runCatching {
                     if (expected.isEmpty()) rec.transcribe(segment.samples) else rec.transcribe(segment.samples, expected)
@@ -269,6 +278,36 @@ internal class SiftListener(
                 }
                 segmentsHeard++
                 val profanityActive = SiftAudio.schedule != null
+                val suspiciousShort = words.isNotEmpty() && words.size <= 2 &&
+                    (segDurationMs < 650L || voice.voicedRatio < 0.22f)
+                if (suspiciousShort && !profanityActive) {
+                    val slice = SiftVoiceProfile.shiftedSliceForReCheck(segment.samples, SileroVad.SAMPLE_RATE)
+                    if (slice != null) {
+                        val recheck = runCatching { rec.transcribe(slice) }.getOrDefault(emptyList())
+                        if (!SiftVoiceProfile.reCheckConfirms(words.map { it.second }, recheck.map { it.second })) {
+                            droppedHallucinations++
+                            if (droppedHallucinations <= 12 || droppedHallucinations % 10 == 0) {
+                                com.nuvio.tv.core.sift.SiftDiagnostics.record(
+                                    "Hallucination",
+                                    "dropped \"${words.joinToString(" ") { it.second }}\" (${segDurationMs}ms, recheck=\"${recheck.joinToString(" ") { it.second }}\")",
+                                )
+                            }
+                            if (segmentEndUs > coveredUntilUs) coveredUntilUs = segmentEndUs
+                            continue
+                        }
+                    }
+                }
+                if (words.isNotEmpty()) {
+                    val gapSincePrevUs = if (lastVoiceEndUs != Long.MIN_VALUE) segment.startUs - lastVoiceEndUs else Long.MAX_VALUE
+                    if (gapSincePrevUs in 0L..4_000_000L && SiftVoiceProfile.isDifferentSpeaker(lastVoiceProfile, voice)) {
+                        speakerBreaksDetected++
+                        com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.recordSpeakerBreak(segment.startUs)
+                    }
+                    if (voice.voicedRatio >= 0.18f || voice.pitchHz > 60f) {
+                        lastVoiceProfile = voice
+                        lastVoiceEndUs = segmentEndUs
+                    }
+                }
                 if (profanityActive) {
                     engine.onBursts(SpeechBursts.find(segment.samples, SileroVad.SAMPLE_RATE, segment.startUs))
                 }

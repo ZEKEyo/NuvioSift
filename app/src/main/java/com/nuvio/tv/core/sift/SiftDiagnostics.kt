@@ -29,7 +29,13 @@ object SiftDiagnostics {
         }
     }
 
-    fun dump(style: SubtitleStyleSettings? = null): String = synchronized(lock) {
+    fun dump(style: SubtitleStyleSettings? = null, context: android.content.Context? = null): String = synchronized(lock) {
+        val model = com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.speechModel.value
+        val cov = DubtitleStatus.coverage.value
+        val covText = cov?.let {
+            "${it.checked}/${it.totalEnglish} (all=${it.totalAll}, dups=${it.duplicates}, fail=${it.failed}, done=${it.done})"
+        } ?: "-"
+        val storage = context?.let { runCatching { SiftStorage.snapshot(it) }.getOrNull() }
         buildString {
             appendLine("=== Nuvio Sift Diagnostics (TV) ===")
             appendLine(
@@ -50,11 +56,21 @@ object SiftDiagnostics {
             appendLine(
                 "session: isAnime=${DubtitleStatus.isAnimeContent}, title=${DubtitleStatus.showTitle ?: "-"}, " +
                     "S${DubtitleStatus.season ?: "-"}E${DubtitleStatus.episode ?: "-"}, " +
-                    "scores=${DubtitleStatus.scores.value.size}, " +
+                    "scores=${DubtitleStatus.scores.value.size}, coverage=$covText, " +
+                    "activeModel=${model.activeModelName}, " +
                     "autoDubActive=${com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active}, " +
                     "autoDubRef=${com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.hasReference()}, " +
                     "autoDubCues=${com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.recordedCueCount()}",
             )
+            if (storage != null) {
+                appendLine(
+                    "storage: total=${SiftStorage.formatBytes(storage.totalBytes)}, " +
+                        "pro=${SiftStorage.formatBytes(storage.parakeetBytes)}, compact=${SiftStorage.formatBytes(storage.compactBytes)}, " +
+                        "tempSubs=${storage.tempSubtitleFiles}(${SiftStorage.formatBytes(storage.tempSubtitleBytes)}), " +
+                        "knowledge=${storage.knowledgeShows}shows/${storage.knowledgeTerms}terms, " +
+                        "memory=${storage.memoryEpisodes}eps, lastUsed=${storage.lastUsedEntries}",
+                )
+            }
             appendLine("events (${lines.size}):")
             if (lines.isEmpty()) {
                 appendLine("  (no playback events recorded yet)")

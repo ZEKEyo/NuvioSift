@@ -43,4 +43,16 @@ internal object DubtitleMemory {
             }
         }.getOrNull()
     }
+
+    fun storageStats(context: Context): Pair<Int, Long> = runCatching {
+        val all = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).all
+        val bytes = all.entries.sumOf { (k, v) -> k.length.toLong() + (v?.toString()?.length?.toLong() ?: 0L) }
+        all.size to bytes
+    }.getOrDefault(0 to 0L)
+
+    fun clearAll(context: Context) {
+        runCatching {
+            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        }
+    }
 }

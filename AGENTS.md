@@ -8,7 +8,7 @@ Technical instructions for AI coding agents working on `ZEKEyo/NuvioTV-Sift` (br
 
 ## Core Working Rules
 - **Batch, then push:** Keep fixes batched locally; commit and push only when the owner asks to push.
-- **Keep `HANDOFF.md` updated** whenever release state, architecture, or priorities change.
+- **Keep `HANDOFF.md` & `AGENTS.md` updated:** Update `HANDOFF.md` whenever release state, architecture, or priorities change, and update `AGENTS.md` whenever a major new feature, folder, or build/release rule is added (skip for small bugfixes or routine version bumps).
 - **Docs need no build:** Always include `[skip ci]` in commit messages for docs-only commits (every push to `dev` without `[skip ci]` triggers `.github/workflows/sift-build.yml`).
 - **Naming rule:** Always call the project **Nuvio Sift** / **Sift** — never use the old legacy name in code, UI, or docs.
 - **Communication:** Plain English and concise summaries.

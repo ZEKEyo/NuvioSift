@@ -93,9 +93,15 @@ internal object AutoDubtitle {
     private var globalProperNouns: Map<String, String> = emptyMap()
     private var globalProperList: List<String> = emptyList()
     private var globalMultiWordNames: List<Pair<List<String>, String>> = emptyList()
+    private var showGlossaryNouns: Map<String, String> = emptyMap()
+    private var showGlossaryList: List<String> = emptyList()
+    private var learnedCorrections: Map<String, String> = emptyMap()
     private var referenceVersion: Int = 0
     private var estimatedRefOffsetUs: Long = 0L
     private var lastOffsetSampleWords: Int = 0
+
+    private val speakerLock = Any()
+    private val speakerBreakUs = ArrayList<Long>()
 
     private val buildLock = Any()
     private var cachedWordCount: Int = -1
@@ -104,6 +110,8 @@ internal object AutoDubtitle {
     private var cachedCoveredBucket: Long = Long.MIN_VALUE
     private var cachedRefVersion: Int = -1
     private var cachedCues: List<BuiltCue> = emptyList()
+    private val committedCues = ArrayList<BuiltCue>()
+    private var committedUntilUs: Long = Long.MIN_VALUE
     private var lockedCueStartUs: Long = Long.MIN_VALUE
     private var lockedCueEndUs: Long = Long.MIN_VALUE
     private var lockedDisplayText: String? = null
@@ -119,6 +127,50 @@ internal object AutoDubtitle {
     fun clearTranscript() {
         synchronized(transcriptLock) {
             recordedCues.clear()
+        }
+        synchronized(buildLock) {
+            committedCues.clear()
+            committedUntilUs = Long.MIN_VALUE
+            cachedWordCount = -1
+            cachedCues = emptyList()
+        }
+        synchronized(speakerLock) {
+            speakerBreakUs.clear()
+        }
+    }
+
+    fun recordSpeakerBreak(startUs: Long) {
+        if (startUs < 0L) return
+        synchronized(speakerLock) {
+            if (speakerBreakUs.size >= 400) speakerBreakUs.removeAt(0)
+            speakerBreakUs.add(startUs)
+        }
+        synchronized(refLock) { referenceVersion++ }
+    }
+
+    fun setShowGlossary(names: Collection<String>) {
+        if (names.isEmpty()) return
+        val map = HashMap<String, String>()
+        for (raw in names) {
+            val cleaned = raw.trim()
+            if (cleaned.length < 3) continue
+            val lower = cleaned.lowercase()
+            if (lower !in COMMON_TITLE_WORDS && lower !in COMMON_STOP_AND_SHORT) {
+                map[lower] = cleaned
+            }
+        }
+        if (map.isEmpty()) return
+        synchronized(refLock) {
+            showGlossaryNouns = map
+            showGlossaryList = map.values.toList()
+            referenceVersion++
+        }
+    }
+
+    fun setLearnedCorrections(corrections: Map<String, String>) {
+        synchronized(refLock) {
+            learnedCorrections = HashMap(corrections)
+            referenceVersion++
         }
     }
 
@@ -199,6 +251,8 @@ internal object AutoDubtitle {
             globalProperNouns = emptyMap()
             globalProperList = emptyList()
             globalMultiWordNames = emptyList()
+            showGlossaryNouns = emptyMap()
+            showGlossaryList = emptyList()
             estimatedRefOffsetUs = 0L
             lastOffsetSampleWords = 0
             referenceVersion++
@@ -206,9 +260,14 @@ internal object AutoDubtitle {
         synchronized(buildLock) {
             cachedWordCount = -1
             cachedCues = emptyList()
+            committedCues.clear()
+            committedUntilUs = Long.MIN_VALUE
             lockedCueStartUs = Long.MIN_VALUE
             lockedCueEndUs = Long.MIN_VALUE
             lockedDisplayText = null
+        }
+        synchronized(speakerLock) {
+            speakerBreakUs.clear()
         }
     }
 
@@ -424,6 +483,10 @@ internal object AutoDubtitle {
                 lockedCueStartUs = Long.MIN_VALUE
                 lockedCueEndUs = Long.MIN_VALUE
                 lockedDisplayText = null
+                if (playheadUs < committedUntilUs - 30_000_000L) {
+                    committedCues.clear()
+                    committedUntilUs = Long.MIN_VALUE
+                }
             }
         }
 
@@ -544,13 +607,35 @@ internal object AutoDubtitle {
             }
         }
 
-        val cleaned = sanitizeHeardWords(words)
-        if (cleaned.isEmpty()) return emptyList()
+        val cleanedAll = sanitizeHeardWords(words)
+        if (cleanedAll.isEmpty()) {
+            return synchronized(buildLock) { committedCues.toList() }
+        }
+
+        val tailStartUs = synchronized(buildLock) { committedUntilUs }
+        val cleaned = if (tailStartUs != Long.MIN_VALUE) {
+            cleanedAll.filter { it.first > tailStartUs + 60_000L }
+        } else {
+            cleanedAll
+        }
+        if (cleaned.isEmpty()) {
+            val snap = synchronized(buildLock) {
+                cachedWordCount = words.size
+                cachedFirstUs = firstUs
+                cachedLastUs = lastUs
+                cachedCoveredBucket = coveredBucket
+                cachedRefVersion = refVer
+                cachedCues = committedCues.toList()
+                cachedCues
+            }
+            return snap
+        }
 
         val refEndTimesUs = synchronized(refLock) {
             val offset = estimatedRefOffsetUs
             referenceCues.map { it.endUs + offset }
         }
+        val breaksSnapshot = synchronized(speakerLock) { speakerBreakUs.sorted() }
 
         val rawBuckets = ArrayList<List<Triple<Long, Long, String>>>()
         var cueStart = 0L
@@ -568,11 +653,17 @@ internal object AutoDubtitle {
 
         for (w in cleaned) {
             val len = w.third.length
-            val gap = if (bucket.isEmpty()) 0L else w.first - cueEnd
+            val prevWord = bucket.lastOrNull()
+            val gap = if (prevWord == null) 0L else w.first - cueEnd
+            val prevEndedSentence = prevWord != null && prevWord.third.trimEnd().lastOrNull()?.let { it in ".?!…" } == true
+            val speakerChanged = prevWord != null &&
+                hasNearbyTimestamp(breaksSnapshot, w.first, 220_000L)
             val nearRefBoundary = gap >= REF_SPLIT_GAP_US &&
                 bucket.size >= 4 &&
                 hasNearbyTimestamp(refEndTimesUs, cueEnd, 450_000L)
             val breaks = bucket.isEmpty() ||
+                prevEndedSentence ||
+                speakerChanged ||
                 gap > GAP_US ||
                 (gap > SOFT_GAP_US && (currentChars >= 38 || cueEnd - cueStart >= 2_600_000L)) ||
                 nearRefBoundary ||
@@ -590,7 +681,7 @@ internal object AutoDubtitle {
         }
         flushBucket()
 
-        val built = ArrayList<BuiltCue>(rawBuckets.size)
+        val newlyBuilt = ArrayList<BuiltCue>(rawBuckets.size)
         for (i in rawBuckets.indices) {
             val cueWords = rawBuckets[i]
             val startUs = cueWords.first().first
@@ -611,7 +702,7 @@ internal object AutoDubtitle {
             )
             if (formatted.isEmpty()) continue
             val builtCue = BuiltCue(startUs, endUs, cueWords, formatted, isComplete)
-            built.add(builtCue)
+            newlyBuilt.add(builtCue)
             if (isComplete) {
                 synchronized(transcriptLock) {
                     if (recordedCues.size < MAX_RECORDED_CUES) {
@@ -621,15 +712,30 @@ internal object AutoDubtitle {
             }
         }
 
-        synchronized(buildLock) {
+        val combined = synchronized(buildLock) {
+            for (c in newlyBuilt) {
+                if (c.isComplete) {
+                    if (committedCues.none { abs(it.startUs - c.startUs) <= 250_000L }) {
+                        committedCues.add(c)
+                        if (committedCues.size > MAX_COMMITTED_WINDOW) committedCues.removeAt(0)
+                    }
+                    if (c.endUs > committedUntilUs) committedUntilUs = c.endUs
+                }
+            }
+            val result = ArrayList<BuiltCue>(committedCues.size + 2)
+            result.addAll(committedCues)
+            for (c in newlyBuilt) {
+                if (!c.isComplete) result.add(c)
+            }
             cachedWordCount = words.size
             cachedFirstUs = firstUs
             cachedLastUs = lastUs
             cachedCoveredBucket = coveredBucket
             cachedRefVersion = refVer
-            cachedCues = built
+            cachedCues = result
+            result
         }
-        return built
+        return combined
     }
 
     private fun sanitizeHeardWords(words: List<Triple<Long, Long, String>>): List<Triple<Long, Long, String>> {
@@ -728,11 +834,24 @@ internal object AutoDubtitle {
         censor: ((String) -> String)? = null,
     ): String {
         if (words.isEmpty()) return ""
-        if (words.size == 1 && words[0].third.lowercase() in NOISE_FILLER_WORDS) return ""
+        if (words.size == 1) {
+            val w0 = normalizeWord(words[0].third)
+            val durUs = endUs - startUs
+            if (w0 in NOISE_FILLER_WORDS) return ""
+            if (durUs < 420_000L && w0 in SHORT_GRUNT_HALLUCINATIONS) return ""
+        }
 
-        val spokenLower = words.map { it.third.trim().lowercase() }.filter { it.isNotEmpty() }
+        val hasNativePunctuation = words.any { w ->
+            val t = w.third.trimEnd()
+            t.isNotEmpty() && t.last() in ",.?!…"
+        }
+        val hasNativeTruecase = words.any { w ->
+            w.third.any { it.isLowerCase() } && w.third.any { it.isUpperCase() }
+        }
+
+        val spokenLower = words.map { normalizeWord(it.third) }.filter { it.isNotEmpty() }
         if (spokenLower.isEmpty()) return ""
-        val spokenContent = spokenLower.map(::normalizeWord).filter { it.length >= 3 && it !in COMMON_STOP_AND_SHORT }
+        val spokenContent = spokenLower.filter { it.length >= 3 && it !in COMMON_STOP_AND_SHORT }
         val spokenContentSet = spokenContent.toSet()
 
         val refCtx = synchronized(refLock) {
@@ -792,12 +911,15 @@ internal object AutoDubtitle {
                     }
                 }
             }
+            val combinedGlobalMap = if (showGlossaryNouns.isEmpty()) globalProperNouns else globalProperNouns + showGlossaryNouns
+            val combinedGlobalList = if (showGlossaryList.isEmpty()) globalProperList else (globalProperList + showGlossaryList).distinct()
             RefContext(
-                localProper = localNames.toList(),
+                localProper = (localNames + showGlossaryList).distinct(),
                 localMultiWord = localMulti,
-                globalMap = globalProperNouns,
-                globalList = globalProperList,
+                globalMap = combinedGlobalMap,
+                globalList = combinedGlobalList,
                 globalMultiWord = globalMultiWordNames,
+                learnedMap = learnedCorrections,
                 matchedPunct = bestPunct,
                 snapRef = bestSnapRef,
                 twoSpeaker = bestTwoSpeaker,
@@ -830,17 +952,44 @@ internal object AutoDubtitle {
                 continue
             }
             val gapBefore = if (i > 0) words[i].first - words[i - 1].second else 0L
-            val lower = raw.lowercase()
+            val trailingPunct = raw.takeLastWhile { it in ",.?!…;:" }
+            val coreRaw = if (trailingPunct.isNotEmpty()) raw.dropLast(trailingPunct.length) else raw
+            val lower = coreRaw.lowercase()
+            if (lower.isEmpty()) {
+                i++
+                continue
+            }
 
-            if (i + 1 < words.size) {
+            if (i + 1 < words.size && refCtx.learnedMap.isNotEmpty()) {
+                val nextCore = words[i + 1].third.trim().trimEnd { it in ",.?!…;:" }
+                val nextPunct = words[i + 1].third.trim().takeLastWhile { it in ",.?!…;:" }
+                val twoKey = "$lower ${nextCore.lowercase()}"
+                val learnedTwo = refCtx.learnedMap[twoKey]
+                if (learnedTwo != null) {
+                    tokens.add(learnedTwo + nextPunct)
+                    pauseBeforeToken.add(gapBefore)
+                    i += 2
+                    continue
+                }
+            }
+            val learnedOne = refCtx.learnedMap[lower]
+            if (learnedOne != null) {
+                tokens.add(learnedOne + trailingPunct)
+                pauseBeforeToken.add(gapBefore)
+                i++
+                continue
+            }
+
+            if (i + 1 < words.size && trailingPunct.isEmpty()) {
                 val nextRaw = words[i + 1].third.trim()
-                val nextLower = nextRaw.lowercase()
+                val nextPunct = nextRaw.takeLastWhile { it in ",.?!…;:" }
+                val nextLower = nextRaw.dropLast(nextPunct.length).lowercase()
                 if (nextLower.isNotEmpty()) {
                     val multiMatch = allMultiWord.firstOrNull { (parts, _) ->
                         parts.size == 2 && parts[0] == lower && parts[1] == nextLower
                     }?.second
                     if (multiMatch != null) {
-                        tokens.add(multiMatch)
+                        tokens.add(multiMatch + nextPunct)
                         pauseBeforeToken.add(gapBefore)
                         i += 2
                         continue
@@ -858,7 +1007,7 @@ internal object AutoDubtitle {
                             allowPhonetic = true,
                         )
                         if (mergedProper != null) {
-                            tokens.add(mergedProper)
+                            tokens.add(mergedProper + nextPunct)
                             pauseBeforeToken.add(gapBefore)
                             i += 2
                             continue
@@ -869,6 +1018,8 @@ internal object AutoDubtitle {
 
             var token = CONTRACTIONS[lower] ?: if (lower == "i" || lower.startsWith("i'")) {
                 "I" + lower.drop(1)
+            } else if (hasNativeTruecase) {
+                coreRaw
             } else {
                 lower
             }
@@ -888,7 +1039,7 @@ internal object AutoDubtitle {
                 if (fuzzyLocal != null) token = fuzzyLocal
                 else if (fuzzyGlobal != null) token = fuzzyGlobal
             }
-            tokens.add(token)
+            tokens.add(token + trailingPunct)
             pauseBeforeToken.add(gapBefore)
             i++
         }
@@ -919,10 +1070,10 @@ internal object AutoDubtitle {
             var t = tokens[idx]
             if (idx == 0) {
                 t = t.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
-                if (tokens.size >= 3 && t.lowercase() in COMMA_STARTERS && !t.endsWith(',')) {
+                if (!hasNativePunctuation && tokens.size >= 3 && t.lowercase() in COMMA_STARTERS && t.lastOrNull()?.let { it !in ",.?!…" } == true) {
                     t += ","
                 }
-            } else {
+            } else if (!hasNativePunctuation) {
                 val pause = pauseBeforeToken[idx]
                 if (pause >= COMMA_PAUSE_US && punctuated.isNotEmpty()) {
                     val prev = punctuated.last()
@@ -1154,15 +1305,23 @@ internal object AutoDubtitle {
         val globalMap: Map<String, String>,
         val globalList: List<String>,
         val globalMultiWord: List<Pair<List<String>, String>>,
+        val learnedMap: Map<String, String>,
         val matchedPunct: String?,
         val snapRef: RefCue?,
         val twoSpeaker: Boolean,
         val inlineSfx: String?,
     )
 
+    private const val MAX_COMMITTED_WINDOW = 200
+
     private val WHITESPACE_REGEX = Regex("\\s+")
 
     private val NOISE_FILLER_WORDS = setOf("uh", "um", "hm", "hmm", "mm", "er")
+
+    private val SHORT_GRUNT_HALLUCINATIONS = setOf(
+        "a", "the", "an", "of", "to", "in", "at", "on", "us", "me", "i", "it",
+        "have", "out", "oop", "up", "is", "be", "or", "by", "as",
+    )
 
     private val ALLOWED_EMPHASIS_REPEATS = setOf("no", "wait", "stop", "hey", "go", "run", "yes", "yeah", "ha", "oh")
 

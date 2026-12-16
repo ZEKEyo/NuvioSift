@@ -20,13 +20,13 @@ internal class SherpaSpeechToText(
     hotwords: Boolean = false,
 ) : SpeechToText, AutoCloseable {
     val modelFormat = AsrModelFiles.format(modelDir)
+    val isParakeetModel = AsrModelFiles.isParakeet(modelDir)
 
     /**
-     * Sift: the BPE vocabulary that lets the recogniser be told which words to listen for
-     * (hotwords). It is written next to tokens.txt the first time; without it, hotwords are off and
-     * decoding stays the original greedy search.
+     * Sift: the BPE vocabulary that lets Zipformer be told which words to listen for (hotwords).
+     * Parakeet TDT uses greedy_search with native punctuation & truecasing (nemo_transducer).
      */
-    private val bpeVocab: File? = if (hotwords) runCatching { ensureBpeVocab(modelDir) }.getOrNull() else null
+    private val bpeVocab: File? = if (hotwords && !isParakeetModel) runCatching { ensureBpeVocab(modelDir) }.getOrNull() else null
     val supportsHotwords: Boolean get() = bpeVocab != null
 
     private val recognizer = OfflineRecognizer(
@@ -39,8 +39,8 @@ internal class SherpaSpeechToText(
                     joiner = File(modelDir, "joiner.int8.${modelFormat.extension}").absolutePath,
                 ),
                 tokens = File(modelDir, AsrModel.TOKENS).absolutePath,
-                numThreads = threads,
-                modelType = "transducer",
+                numThreads = if (isParakeetModel && !lowMemory) maxOf(threads, 4) else threads,
+                modelType = if (isParakeetModel) AsrModelFiles.PARAKEET_MODEL_TYPE else AsrModelFiles.ZIPFORMER_MODEL_TYPE,
                 provider = AsrModelFiles.provider(modelDir, modelFormat, lowMemory),
             ).also { model ->
                 if (bpeVocab != null) {
@@ -57,13 +57,24 @@ internal class SherpaSpeechToText(
     override fun transcribe(samples: FloatArray): List<Pair<Double, String>> {
         val stream = recognizer.createStream()
         try {
-            stream.acceptWaveform(samples, SAMPLE_RATE)
+            stream.acceptWaveform(normalizeGain(samples), SAMPLE_RATE)
             recognizer.decode(stream)
             val result = recognizer.getResult(stream)
             return mergeTokens(result.tokens, result.timestamps)
         } finally {
             stream.release()
         }
+    }
+
+    private fun normalizeGain(samples: FloatArray): FloatArray {
+        var peak = 0f
+        for (s in samples) {
+            val a = if (s < 0f) -s else s
+            if (a > peak) peak = a
+        }
+        if (peak < 0.012f || peak >= 0.60f) return samples
+        val gain = (0.78f / peak).coerceAtMost(12f)
+        return FloatArray(samples.size) { i -> (samples[i] * gain).coerceIn(-0.98f, 0.98f) }
     }
 
     /**

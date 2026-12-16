@@ -12,8 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -21,6 +23,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.core.sift.SiftDiagnostics
+import com.nuvio.tv.core.sift.SiftShowKnowledge
+import com.nuvio.tv.core.sift.SiftStorage
 import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -38,6 +42,10 @@ fun SiftSettingsContent(
     val context = LocalContext.current
     com.nuvio.tv.ui.screens.player.audiosync.AudioSyncFallback.initialize(context)
     val speechModel by com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.speechModel.collectAsStateWithLifecycle()
+    var storageRefresh by remember { mutableIntStateOf(0) }
+    val storage = remember(storageRefresh, speechModel.proDownloaded, speechModel.compactDownloaded, speechModel.downloading) {
+        SiftStorage.snapshot(context)
+    }
     val onUpdate: PlaybackSettingsUpdate = remember(viewModel, coroutineScope) {
         { block -> coroutineScope.launch { viewModel.block() } }
     }
@@ -92,26 +100,54 @@ fun SiftSettingsContent(
                             Modifier
                         }
                     )
+                    val proDownloading = speechModel.downloading && speechModel.downloadingTier == "pro"
                     SettingsActionRow(
-                        title = if (speechModel.sizeMb > 0) "English speech model (${speechModel.sizeMb} MB)" else "English speech model",
+                        title = "Parakeet Pro speech model (${speechModel.proSizeMb} MB · Recommended)",
                         subtitle = when {
-                            speechModel.downloading -> "Downloading speech model… ${(speechModel.progress * 100).toInt()}%"
-                            speechModel.downloaded -> "Downloaded and ready for Dubtitles, AI Auto-Dubtitle, and word-exact profanity muting."
-                            speechModel.error != null -> "Download failed (${speechModel.error}). Click to retry."
+                            proDownloading -> "Downloading Parakeet Pro… ${(speechModel.progress * 100).toInt()}%"
+                            speechModel.proDownloaded -> "Active unified model with native punctuation & high accuracy. Replaces the 74 MB Compact model completely."
+                            speechModel.error != null && speechModel.downloadingTier == null -> "Last download failed (${speechModel.error}). Click to retry."
                             !speechModel.supported -> "Speech model not available on this device."
-                            else -> "Required for Dubtitles, AI Auto-Dubtitle, and word-exact profanity muting."
+                            else -> "Single unified model for AI dubtitles, dubtitle matching, and profanity muting. Native punctuation & capitalization."
                         },
                         value = when {
-                            speechModel.downloading -> "${(speechModel.progress * 100).toInt()}%"
-                            speechModel.downloaded -> "Delete"
+                            proDownloading -> "${(speechModel.progress * 100).toInt()}%"
+                            speechModel.proDownloaded -> "Active · Delete"
                             else -> "Download"
                         },
                         enabled = enabled && speechModel.supported && !speechModel.downloading,
                         onClick = {
-                            if (speechModel.downloaded) {
-                                com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.delete()
+                            if (speechModel.proDownloaded) {
+                                com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.deletePro()
+                                storageRefresh++
                             } else {
-                                com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.download()
+                                com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.downloadPro()
+                            }
+                        }
+                    )
+                    val compactDownloading = speechModel.downloading && speechModel.downloadingTier == "compact"
+                    SettingsActionRow(
+                        title = "Zipformer Compact speech model (${speechModel.compactSizeMb} MB · Lightweight)",
+                        subtitle = when {
+                            compactDownloading -> "Downloading Compact model… ${(speechModel.progress * 100).toInt()}%"
+                            speechModel.compactDownloaded && speechModel.proDownloaded -> "Installed, but unused while Parakeet Pro is active. Safe to delete to free 74 MB."
+                            speechModel.compactDownloaded -> "Active lightweight fallback model (best for 2 GB TV boxes). Upgrade to Parakeet Pro above for much better AI dubtitles."
+                            !speechModel.supported -> "Speech model not available on this device."
+                            else -> "Smaller fallback model for 2 GB TV boxes. Not needed if Parakeet Pro is installed."
+                        },
+                        value = when {
+                            compactDownloading -> "${(speechModel.progress * 100).toInt()}%"
+                            speechModel.compactDownloaded && !speechModel.proDownloaded -> "Active · Delete"
+                            speechModel.compactDownloaded -> "Delete"
+                            else -> "Download"
+                        },
+                        enabled = enabled && speechModel.supported && !speechModel.downloading,
+                        onClick = {
+                            if (speechModel.compactDownloaded) {
+                                com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.deleteCompact()
+                                storageRefresh++
+                            } else {
+                                com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.downloadCompact()
                             }
                         }
                     )
@@ -195,10 +231,10 @@ fun SiftSettingsContent(
                     SettingsActionRow(
                         title = "Dubtitle status & requirements",
                         subtitle = when {
-                            speechModel.downloading -> "Downloading English speech model (${(speechModel.progress * 100).toInt()}%)… Profanity Filter is NOT required."
-                            speechModel.downloaded -> "Ready: English speech model is installed. Works completely on its own — Profanity Filter and Audio Sync can both be OFF."
+                            speechModel.downloading -> "Downloading speech model (${(speechModel.progress * 100).toInt()}%)… Profanity Filter is NOT required."
+                            speechModel.downloaded -> "Ready (${speechModel.activeModelName}). Works completely on its own — Profanity Filter and Audio Sync can both be OFF."
                             !speechModel.supported -> "Speech model not available on this device."
-                            else -> "Only needs the English speech model (Profanity Filter and Audio Sync are NOT required). Click to download it now."
+                            else -> "Only needs a speech model (Profanity Filter and Audio Sync are NOT required). Click to download now."
                         },
                         value = when {
                             speechModel.downloading -> "${(speechModel.progress * 100).toInt()}%"
@@ -283,7 +319,93 @@ fun SiftSettingsContent(
                 }
             }
 
-            // 5. Diagnostics
+            // 5. Storage & Cache
+            item(key = "sift_storage") {
+                val historyItems = storage.memoryEpisodes + storage.lastUsedEntries
+                val historyBytes = storage.memoryBytes + storage.lastUsedBytes
+                SettingsGroupCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = "Storage & Cache (${SiftStorage.formatBytes(storage.totalBytes)})"
+                ) {
+                    SettingsActionRow(
+                        title = "Parakeet Pro speech model",
+                        subtitle = if (storage.parakeetBytes > 0L) {
+                            "Using ${SiftStorage.formatBytes(storage.parakeetBytes)} · Active high-accuracy model."
+                        } else {
+                            "Not downloaded (${speechModel.proSizeMb} MB when installed)."
+                        },
+                        value = if (storage.parakeetBytes > 0L) "Delete" else "0 B",
+                        enabled = !speechModel.downloading && storage.parakeetBytes > 0L,
+                        onClick = {
+                            com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.deletePro()
+                            storageRefresh++
+                            Toast.makeText(context, "Parakeet Pro model deleted", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    SettingsActionRow(
+                        title = "Zipformer Compact speech model",
+                        subtitle = if (storage.compactBytes > 0L) {
+                            val extra = if (speechModel.proDownloaded) " Unused while Parakeet Pro is installed." else ""
+                            "Using ${SiftStorage.formatBytes(storage.compactBytes)}.$extra"
+                        } else {
+                            "Not downloaded (${speechModel.compactSizeMb} MB lightweight fallback)."
+                        },
+                        value = if (storage.compactBytes > 0L) "Delete" else "0 B",
+                        enabled = !speechModel.downloading && storage.compactBytes > 0L,
+                        onClick = {
+                            com.nuvio.tv.ui.screens.player.audiosync.SubtitleSyncStatus.modelActions?.deleteCompact()
+                            storageRefresh++
+                            Toast.makeText(context, "Zipformer Compact model deleted", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    SettingsActionRow(
+                        title = "Temp subtitle files",
+                        subtitle = "${storage.tempSubtitleFiles} cached files (${SiftStorage.formatBytes(storage.tempSubtitleBytes)}). Censored & retimed temp files.",
+                        value = if (storage.tempSubtitleFiles > 0) "Clear" else "Empty",
+                        enabled = storage.tempSubtitleFiles > 0,
+                        onClick = {
+                            val removed = SiftStorage.clearTempSubtitles(context)
+                            storageRefresh++
+                            Toast.makeText(context, "Cleared $removed temp subtitle files", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    SettingsActionRow(
+                        title = "Anime cast & learned glossaries",
+                        subtitle = "${storage.knowledgeShows} shows · ${storage.knowledgeTerms} character names & learned dubtitle corrections (${SiftStorage.formatBytes(storage.knowledgeBytes)}).",
+                        value = if (storage.knowledgeShows > 0) "Clear" else "Empty",
+                        enabled = storage.knowledgeShows > 0 || storage.knowledgeBytes > 0L,
+                        onClick = {
+                            SiftShowKnowledge.clearAll(context)
+                            storageRefresh++
+                            Toast.makeText(context, "Cleared anime cast & learned glossaries", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    SettingsActionRow(
+                        title = "Dubtitle scores & last-used history",
+                        subtitle = "${storage.memoryEpisodes} episode scores · ${storage.lastUsedEntries} last-used picks (${SiftStorage.formatBytes(historyBytes)}).",
+                        value = if (historyItems > 0) "Clear" else "Empty",
+                        enabled = historyItems > 0 || historyBytes > 0L,
+                        onClick = {
+                            SiftStorage.clearHistory(context)
+                            storageRefresh++
+                            Toast.makeText(context, "Cleared dubtitle scores & last-used history", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    SettingsActionRow(
+                        title = "Clear all Sift cache (keeps speech model)",
+                        subtitle = "Clears temp subtitles, cast glossaries, dubtitle scores, and last-used history (${SiftStorage.formatBytes(storage.totalCacheBytes)}). Keeps your downloaded speech model.",
+                        value = "Clear all",
+                        enabled = storage.totalCacheBytes > 0L || storage.tempSubtitleFiles > 0 || historyItems > 0 || storage.knowledgeShows > 0,
+                        onClick = {
+                            SiftStorage.clearAllCacheKeepingModels(context)
+                            storageRefresh++
+                            Toast.makeText(context, "Cleared all Sift cache (kept speech model)", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
+            }
+
+            // 6. Diagnostics
             item(key = "sift_diagnostics") {
                 SettingsGroupCard(modifier = Modifier.fillMaxWidth(), title = "Diagnostics") {
                     SettingsActionRow(
@@ -292,7 +414,7 @@ fun SiftSettingsContent(
                         value = "Copy",
                         onClick = {
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            clipboard?.setPrimaryClip(ClipData.newPlainText("Nuvio Sift Diagnostics", SiftDiagnostics.dump(style)))
+                            clipboard?.setPrimaryClip(ClipData.newPlainText("Nuvio Sift Diagnostics", SiftDiagnostics.dump(style, context)))
                             Toast.makeText(context, "Sift diagnostics copied to clipboard", Toast.LENGTH_SHORT).show()
                         },
                         enabled = true

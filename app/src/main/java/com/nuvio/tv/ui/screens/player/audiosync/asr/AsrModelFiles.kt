@@ -23,12 +23,30 @@ internal object AsrModelFiles {
         optimized.last(),
     )
 
+    /** NVIDIA Parakeet TDT 0.6B v2 (INT8) — unified Pro model with native punctuation & truecasing. */
+    val parakeet = listOf(
+        Asset("encoder.int8.onnx", 652_282_309L, "92a10bd9c23936ea0566c29f963bc57c2a5df4261b6a8921c39abea66557ca8b"),
+        Asset("decoder.int8.onnx", 7_257_753L, "4d097bae3bac5c96018d5293ba39f1b657296102b142affda40378f38b020f41"),
+        Asset("joiner.int8.onnx", 1_739_080L, "77a29f3e5ac7d37074e0af465391b80f314015d5b97f0f90c6c7767f1d56f428"),
+        Asset("tokens.txt", 9_384L, "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"),
+    )
+
+    const val PARAKEET_VERSION = "parakeet-tdt-0.6b-v2-int8"
+    const val PARAKEET_DOWNLOAD_MB = 631
+    const val ZIPFORMER_MODEL_TYPE = "transducer"
+    const val PARAKEET_MODEL_TYPE = "nemo_transducer"
+    const val PARAKEET_DOWNLOAD =
+        "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/resolve/84b478d541cdbf0c296a7ab5f1e20a6f8f998114/"
+
     // Downloads are hashed before publication. Readiness only stats the files, avoiding a
     // second 74 MB read on every cold start; partial files never have these final names.
     fun isComplete(directory: File, assets: List<Asset>): Boolean =
         assets.all { asset -> File(directory, asset.name).let { it.isFile && it.length() == asset.size } }
 
+    fun isParakeet(directory: File): Boolean = isComplete(directory, parakeet)
+
     fun format(directory: File): Format = when {
+        isComplete(directory, parakeet) -> Format.ONNX
         isComplete(directory, optimized) -> Format.ORT
         isComplete(directory, legacy) -> Format.ONNX
         else -> throw IOException("Speech model files are incomplete")

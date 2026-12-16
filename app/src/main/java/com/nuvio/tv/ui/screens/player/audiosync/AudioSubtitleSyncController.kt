@@ -238,7 +238,7 @@ internal class AudioSubtitleSyncController(
 
     /** How much of the film may be read ahead of playback; the user's setting. */
     @Volatile
-    var samplingMode: AudioSamplingMode = AudioSamplingMode.LOW
+    var samplingMode: AudioSamplingMode = AudioSamplingMode.HIGH
         set(value) {
             field = value
             // Declined while sampling was off earlier in this stream: try again now that it is allowed.
@@ -892,6 +892,7 @@ internal class AudioSubtitleSyncController(
         if (!DubtitleStatus.enabled || released || !enabled) return
         if (com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active) {
             DubtitleStatus.hunting = false
+            DubtitleStatus.publishMeter(null)
             return
         }
         if (audioIsForeign()) {
@@ -981,9 +982,6 @@ internal class AudioSubtitleSyncController(
                 failed++
                 continue
             }
-            // Seed AutoDubtitle with English reference cues (picks richest track + merges signs/SFX)
-            // even when Profanity Filter is completely off.
-            com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.setReferenceDialogueMs(dialogue)
             val bodyHash = dialogue.take(25).fold(dialogue.size) { acc, c -> 31 * acc + c.third.hashCode() }
             val existingDupScore = bodyHashToScore[bodyHash]
             if (existingDupScore != null) {
@@ -1003,7 +1001,6 @@ internal class AudioSubtitleSyncController(
         // Subtitle tracks inside the video file: their text arrives as the player reads ahead, so
         // only the heard words within the stretch a track already covers are compared.
         for ((key, cues, label) in embeddedEnglishTracks()) {
-            com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.setReferenceDialogueMs(cues)
             val fromMs = cues.first().first - EMBEDDED_MARGIN_MS
             val toMs = cues.last().second + EMBEDDED_MARGIN_MS
             val words = ArrayList<DubtitleScorer.Word>()
@@ -1044,6 +1041,19 @@ internal class AudioSubtitleSyncController(
         }
         DubtitleStatus.publish(scores)
         val top = scores.entries.maxByOrNull { it.value.percent }!!
+        // Seed AutoDubtitle reference ONLY from a verified matching subtitle for this episode (>= 45%),
+        // never from unscored or wrong-episode addon subtitles.
+        if (top.value.percent >= 45) {
+            val topDialogue = if (top.key.startsWith(DubtitleStatus.EMBEDDED_PREFIX)) {
+                val trackId = top.key.removePrefix(DubtitleStatus.EMBEDDED_PREFIX)
+                embeddedEnglishTracks().firstOrNull { it.first == trackId }?.second
+            } else {
+                current?.takeIf { it.key == top.key }?.dialogue ?: parsedReferences[top.key]
+            }
+            if (!topDialogue.isNullOrEmpty()) {
+                com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.setReferenceDialogueMs(topDialogue, replaceExisting = true)
+            }
+        }
         if (top.value.percent >= 90 && top.value.heardWords >= DubtitleStatus.INSTANT_LOCK_WORDS && learnedKnowledgeForSource != source) {
             val truthWords = parsedWordCache[top.key]
             val showKey = com.nuvio.tv.core.sift.SiftLastUsed.currentShowKey ?: contentKey

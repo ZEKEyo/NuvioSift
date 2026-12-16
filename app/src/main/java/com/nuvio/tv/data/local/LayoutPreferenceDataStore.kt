@@ -260,7 +260,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     }
 
     val heroSectionEnabled: Flow<Boolean> = profileFlow { prefs ->
-        prefs[heroSectionEnabledKey] ?: true
+        prefs[heroSectionEnabledKey] ?: false
     }
 
     val discoverLocation: Flow<DiscoverLocation> = profileFlow { prefs ->

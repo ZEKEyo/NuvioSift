@@ -37,18 +37,24 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun DubtitleMeter(hidden: Boolean, modifier: Modifier = Modifier) {
     val meter by DubtitleStatus.meter.collectAsState()
+    val autoDubActive by AutoDubtitle.isActiveFlow.collectAsState()
     var expired by remember { mutableStateOf(false) }
-    LaunchedEffect(meter?.done, meter?.text) {
+    LaunchedEffect(meter?.done, meter?.text, autoDubActive) {
         expired = false
-        if (meter?.done == true) {
+        if (autoDubActive) {
+            expired = true
+        } else if (meter?.done == true) {
             delay(RESULT_SHOWN_MS)
+            expired = true
+        } else if (meter != null) {
+            delay(25_000L)
             expired = true
         }
     }
     val current = meter
     val fraction by animateFloatAsState(current?.fraction ?: 0f, tween(600), label = "dubtitleMeter")
     AnimatedVisibility(
-        visible = current != null && !expired && !hidden,
+        visible = current != null && !expired && !hidden && !autoDubActive,
         enter = fadeIn(tween(300)),
         exit = fadeOut(tween(600)),
         modifier = modifier

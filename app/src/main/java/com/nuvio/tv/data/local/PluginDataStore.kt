@@ -189,7 +189,7 @@ class PluginDataStore @Inject constructor(
     // Plugins enabled global toggle
     val pluginsEnabled: Flow<Boolean> = profileState { pid ->
         factory.get(pid, FEATURE).data.map { prefs ->
-            prefs[pluginsEnabledKey] ?: true
+            prefs[pluginsEnabledKey] ?: false
         }
     }
 

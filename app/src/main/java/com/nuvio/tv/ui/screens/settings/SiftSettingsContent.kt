@@ -73,6 +73,9 @@ fun SiftSettingsContent(
                             "anime-only dubtitles (80%+ auto-switch), anime dub sources, last-used memory, and audio subtitle sync.",
                         onClick = {
                             com.nuvio.tv.ui.screens.player.audiosync.AudioSyncSettings.setFallbackEnabled(true)
+                            com.nuvio.tv.ui.screens.player.audiosync.AudioSyncSettings.setSamplingMode(
+                                com.nuvio.tv.ui.screens.player.audiosync.AudioSamplingMode.HIGH,
+                            )
                             onUpdate {
                                 setCleanSwears(true)
                                 setCleanSwearsListen(true)

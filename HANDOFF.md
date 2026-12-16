@@ -71,7 +71,13 @@ Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
   - Repo settings writes and release edits were refused.
 
 ## Current state (2026-12-16)
-- **Shipped in `sift-23` (100% parity with iPhone `ios-sift-19`):**
+- **Shipped in `sift-24` (100% parity with iPhone `ios-sift-21`):**
+  - **Common-word shield + Contextual "read-back" refiner (`SiftSentenceRefiner.kt`, `AutoDubtitle.kt`):** stops anime cast glossaries from overwriting ordinary English words (`got`≠`Gon`, `going`≠`Ging`, `amount`≠`Aunt`, `slowly`≠`Silva`, `matter`≠`Master`), fixes genuine misheard anime names (`kilo`→`Killua`, `netaro`→`Netero`), repairs clear grammar/homophone slips, and strips stray mid-sentence caps.
+  - **Verified-only reference SFX seeding & meter auto-hide (`AudioSubtitleSyncController.kt`, `DubtitleMeter.kt`):** only seeds `AutoDubtitle` SFX/signs from verified `>= 45%` matching subtitles for the playing episode, and hides `DubtitleMeter` immediately when AI Auto-Dubtitle activates (plus 25 s UI safety fade).
+  - **Updated default settings:** Audio Sampling = High, Show hero section OFF, Plugins disabled by default.
+- **Android TV: `sift-23` is the latest live release** on `dev` (commit `976d089fa`, run `49756892137`, `/releases/latest` for Obtainium).
+- **iPhone: `ios-sift-20` is the latest live release** on `cmp-rewrite` (commit `59877801`, run `49760794795`), mirrored onto `ZEKEyo/NuvioTV-Sift` Releases (`ios-sift-20` + `ios-latest`).
+- **Shipped in `sift-23` (100% parity with iPhone `ios-sift-20`):**
   - **Parakeet TDT 0.6B v2 INT8 Pro speech model (631 MB, single unified model):** pinned commit `84b478d541cdbf0c296a7ab5f1e20a6f8f998114` (`nemo_transducer`), native punctuation & capitalization, 4-thread inference (auto-picks Compact 74 MB on 2 GB low-memory TVs), quiet-speech gain normalization (`k2-fsa/sherpa-onnx#4024`). Completely replaces Compact when installed.
   - **Fixed `.srt` left-edge shrinking-cue bug (`AutoDubtitle.kt`):** append-only `committedCues` / `committedUntilUs` prevents sliding-window duplicate shrinking cues.
   - **Acoustic speaker-change splitting + hysteresis VAD + "listen-back" anti-hallucination filter (`SiftVoiceProfile.kt`, `SpeechSegmenter.kt`, `SiftListener.kt`):** splits Person A vs Person B cleanly and catches short fight-grunt hallucinations.

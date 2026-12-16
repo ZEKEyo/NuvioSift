@@ -199,4 +199,63 @@ class AutoDubtitleTest {
         assertTrue(!com.nuvio.tv.ui.screens.player.sift.SiftVoiceProfile.reCheckConfirms(listOf("fish"), listOf("uh")))
         assertTrue(com.nuvio.tv.ui.screens.player.sift.SiftVoiceProfile.reCheckConfirms(listOf("okay"), listOf("okay")))
     }
+
+    @Test
+    fun commonEnglishWordsAreNeverReplacedByAnimeCharacterNames() {
+        AutoDubtitle.setShowGlossary(listOf("Gon", "Ging", "Killua", "Netero", "Silva", "Aunt", "Kite", "Palm"))
+        val cue1 = AutoDubtitle.formatCue(
+            words = listOf(
+                Triple(1_000_000L, 1_200_000L, "We"),
+                Triple(1_250_000L, 1_450_000L, "still"),
+                Triple(1_500_000L, 1_750_000L, "got"),
+                Triple(1_800_000L, 2_000_000L, "lots"),
+                Triple(2_050_000L, 2_200_000L, "of"),
+                Triple(2_250_000L, 2_500_000L, "time."),
+            ),
+            startUs = 1_000_000L,
+            endUs = 2_500_000L,
+        )
+        assertEquals("We still got lots of time.", cue1)
+
+        val cue2 = AutoDubtitle.formatCue(
+            words = listOf(
+                Triple(3_000_000L, 3_200_000L, "I'm"),
+                Triple(3_250_000L, 3_550_000L, "going"),
+                Triple(3_600_000L, 3_750_000L, "to"),
+                Triple(3_800_000L, 4_100_000L, "bed."),
+            ),
+            startUs = 3_000_000L,
+            endUs = 4_100_000L,
+        )
+        assertEquals("I'm going to bed.", cue2)
+
+        val cue3 = AutoDubtitle.formatCue(
+            words = listOf(
+                Triple(5_000_000L, 5_300_000L, "Oh"),
+                Triple(5_350_000L, 5_600_000L, "Man,"),
+                Triple(5_650_000L, 5_950_000L, "kilo"),
+                Triple(6_000_000L, 6_300_000L, "and"),
+                Triple(6_350_000L, 6_700_000L, "netaro"),
+                Triple(6_750_000L, 7_000_000L, "helped"),
+                Triple(7_050_000L, 7_300_000L, "gon."),
+            ),
+            startUs = 5_000_000L,
+            endUs = 7_300_000L,
+        )
+        assertEquals("Oh man, Killua and Netero helped Gon.", cue3)
+    }
+
+    @Test
+    fun sentenceRefinerRepairsGrammarHomophonesAndStrayCaps() {
+        assertEquals("You'll never get the ball from him.", SiftSentenceRefiner.refine("You're never get the ball from him."))
+        assertEquals("We've only used half of the time limit.", SiftSentenceRefiner.refine("We're only used half of the time limit."))
+        assertEquals(
+            "He's feinting for the ball, but he's really going for my stomach!",
+            SiftSentenceRefiner.refine("He's fainting for the ball, but he's really going for my stomach!"),
+        )
+        assertEquals(
+            "As a matter of fact, where are your manners, old man?",
+            SiftSentenceRefiner.refine("As a Master of fact, where Are your manners, old Man?"),
+        )
+    }
 }

@@ -77,6 +77,7 @@ class SearchViewModel @Inject constructor(
 
     private val catalogsMap = linkedMapOf<String, CatalogRow>()
     private val catalogOrder = mutableListOf<String>()
+    private var smartSearchRows: List<CatalogRow> = emptyList()
 
     private var activeSearchJobs: List<Job> = emptyList()
 
@@ -507,6 +508,7 @@ class SearchViewModel @Inject constructor(
     private fun resetCatalogAccumulator() {
         catalogsMap.clear()
         catalogOrder.clear()
+        smartSearchRows = emptyList()
         hasRenderedFirstCatalog = false
         pendingCatalogResponses = 0
     }
@@ -712,13 +714,20 @@ class SearchViewModel @Inject constructor(
                 if (showingRealRows) state else state.copy(catalogRows = placeholderRows)
             }
 
+            val smartJob = launch {
+                val fetched = runCatching { SiftTvSmartSearch.fetchSmartRows(query) }.getOrDefault(emptyList())
+                if (isCurrentSearch(generation, query) && fetched.isNotEmpty()) {
+                    smartSearchRows = fetched
+                    scheduleCatalogRowsUpdate()
+                }
+            }
             val jobs = searchTargets.map { (addon, catalog) ->
                 launch {
                     loadCatalog(addon, catalog, query, generation)
                 }
             }
             pendingCatalogResponses = jobs.size
-            activeSearchJobs = jobs
+            activeSearchJobs = jobs + smartJob
 
             // Wait for all jobs to complete so we can stop showing the global loading state.
             try {
@@ -915,8 +924,26 @@ class SearchViewModel @Inject constructor(
             } else {
                 orderedRows
             }
+            val currentQuery = state.submittedQuery.trim().ifBlank { state.query.trim() }
+            val hasRealItems = filteredRows.any { row ->
+                row.items.any { item -> !item.id.startsWith("__placeholder_") }
+            } || smartSearchRows.any { it.items.isNotEmpty() }
+            val finalRows = if (hasRealItems && currentQuery.length >= MIN_SEARCH_QUERY_LENGTH) {
+                val bestMatch = SiftTvSmartSearch.buildUnifiedBestMatchRow(
+                    query = currentQuery,
+                    addonRows = filteredRows,
+                    extraSmartRows = smartSearchRows,
+                )
+                buildList {
+                    if (bestMatch != null) add(bestMatch)
+                    addAll(smartSearchRows)
+                    addAll(filteredRows)
+                }
+            } else {
+                filteredRows
+            }
             state.copy(
-                catalogRows = filteredRows
+                catalogRows = finalRows
             )
         }
     }

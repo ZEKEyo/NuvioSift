@@ -300,6 +300,47 @@ fun SiftSettingsContent(
                 }
             }
 
+            // 3b. Scene Skipping (Adult Content — Flagship #3)
+            item(key = "sift_scene_skip") {
+                SettingsGroupCard(modifier = Modifier.fillMaxWidth(), title = "Scene Skipping (Adult Content)") {
+                    SettingsToggleRow(
+                        title = "Filter adult & nudity scenes",
+                        subtitle = "Skips or hides nudity and sex scenes using community timestamps, subtitle SDH clues, and your own in-player scene flags.",
+                        checked = style.siftSceneSkipEnabled,
+                        onToggle = { onUpdate { setSiftSceneSkipEnabled(!style.siftSceneSkipEnabled) } },
+                        enabled = enabled
+                    )
+                    val actionOptions = com.nuvio.tv.core.sift.SceneSkipAction.entries
+                    val currentAction = com.nuvio.tv.core.sift.SceneSkipAction.fromId(style.siftSceneSkipAction)
+                    SliderSettingsItem(
+                        title = "When an adult scene starts",
+                        subtitle = "Choose between an on-screen Skip/Hide/Show prompt, auto-skip with missed dialogue, or a dark muted shield.",
+                        values = actionOptions.indices.toList(),
+                        selected = actionOptions.indexOf(currentAction).coerceAtLeast(0),
+                        valueText = currentAction.label,
+                        onValueChange = { idx ->
+                            val next = actionOptions.getOrNull(idx) ?: com.nuvio.tv.core.sift.SceneSkipAction.PROMPT
+                            onUpdate { setSiftSceneSkipAction(next.id) }
+                        },
+                        enabled = enabled && style.siftSceneSkipEnabled
+                    )
+                    SettingsToggleRow(
+                        title = "Detect from subtitle clues (SDH)",
+                        subtitle = "Scans loaded subtitles for adult audio cues ([moaning], etc.) while ignoring combat or injury scenes.",
+                        checked = style.siftSceneSkipSubtitleClues,
+                        onToggle = { onUpdate { setSiftSceneSkipSubtitleClues(!style.siftSceneSkipSubtitleClues) } },
+                        enabled = enabled && style.siftSceneSkipEnabled
+                    )
+                    SettingsToggleRow(
+                        title = "Community scene timestamps",
+                        subtitle = "Fetches and shares scene timestamps via the free Sift community hub so flagged scenes sync across your devices.",
+                        checked = style.siftSceneSkipCommunity,
+                        onToggle = { onUpdate { setSiftSceneSkipCommunity(!style.siftSceneSkipCommunity) } },
+                        enabled = enabled && style.siftSceneSkipEnabled
+                    )
+                }
+            }
+
             // 4. Sources & Memory
             item(key = "sift_sources") {
                 SettingsGroupCard(modifier = Modifier.fillMaxWidth(), title = "Sources & Memory") {
@@ -408,7 +449,27 @@ fun SiftSettingsContent(
                 }
             }
 
-            // 6. Diagnostics
+            // 6. Diagnostics & Companion Remote
+            item(key = "sift_companion") {
+                val address = remember { com.nuvio.tv.core.sift.SiftCompanionServer.currentAddressLabel() }
+                val running = com.nuvio.tv.core.sift.SiftCompanionServer.isRunning()
+                SettingsGroupCard(modifier = Modifier.fillMaxWidth(), title = "Phone Companion & TV Remote") {
+                    SettingsActionRow(
+                        title = "Local LAN Remote Server",
+                        subtitle = "Connect from Nuvio Mobile Sift on the same Wi-Fi using this address to view Now Playing and use the D-pad remote.",
+                        value = if (running) address else "Starting…",
+                        onClick = {
+                            if (!com.nuvio.tv.core.sift.SiftCompanionServer.isRunning()) {
+                                com.nuvio.tv.core.sift.SiftCompanionServer.start()
+                            }
+                            Toast.makeText(context, "TV address: $address", Toast.LENGTH_LONG).show()
+                        },
+                        enabled = true
+                    )
+                }
+            }
+
+            // 7. Diagnostics
             item(key = "sift_diagnostics") {
                 SettingsGroupCard(modifier = Modifier.fillMaxWidth(), title = "Diagnostics") {
                     SettingsActionRow(

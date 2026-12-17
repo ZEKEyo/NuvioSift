@@ -77,11 +77,14 @@ internal fun PlayerRuntimeController.showErrorUnlessSourceFallback(errorMessage:
  */
 internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMessage: String): Boolean {
     if (sourceFallbackJob?.isActive == true) return true
-    if (!streamAutoPlayFallbackActive || autoSwitchInternalPlayerOnErrorEnabled) return false
+    if (autoSwitchInternalPlayerOnErrorEnabled) return false
     if (hasRenderedFirstFrame && !tunneledFirstFrameAssumed) return false
     val failedUrl = currentStreamUrl
-    if (failedUrl.isBlank() || failedUrl != autoSelectedSourceUrl) return false
-    if (sourceFallbackAttempts >= streamAutoPlayFallbackMaxSources) {
+    if (failedUrl.isBlank()) return false
+    // Nuvio Sift / Arc Dead Link Skip: allow automatic fallback on manually picked dead links too
+    // (capped cleanly to avoid infinite loops).
+    val maxAttempts = streamAutoPlayFallbackMaxSources.coerceAtLeast(3)
+    if (sourceFallbackAttempts >= maxAttempts) {
         // The last source tried was saved for reuse when it started playing, but it failed.
         streamCacheKey?.let { key -> scope.launch { streamLinkCacheDataStore.remove(key) } }
         return false

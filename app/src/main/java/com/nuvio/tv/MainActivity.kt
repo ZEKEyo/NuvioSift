@@ -1465,6 +1465,32 @@ open class MainActivity : ComponentActivity() {
         externalPlaybackTracker.raiseAutoNextOverlayOnReturn()
         super.onStart()
         startupSyncService.startPeriodicSurfacePulls()
+        com.nuvio.tv.core.sift.SiftCompanionServer.start()
+        com.nuvio.tv.core.sift.SiftCompanionServer.setNavigationControlHandler { cmd ->
+            val keyCode = when (cmd.action) {
+                "dpad_up" -> KeyEvent.KEYCODE_DPAD_UP
+                "dpad_down" -> KeyEvent.KEYCODE_DPAD_DOWN
+                "dpad_left" -> KeyEvent.KEYCODE_DPAD_LEFT
+                "dpad_right" -> KeyEvent.KEYCODE_DPAD_RIGHT
+                "dpad_ok" -> KeyEvent.KEYCODE_DPAD_CENTER
+                "back" -> KeyEvent.KEYCODE_BACK
+                "home" -> KeyEvent.KEYCODE_HOME
+                "toggle" -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                "play" -> KeyEvent.KEYCODE_MEDIA_PLAY
+                "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE
+                else -> null
+            }
+            if (keyCode == KeyEvent.KEYCODE_HOME) {
+                onBackPressedDispatcher.onBackPressed()
+                true
+            } else if (keyCode != null) {
+                dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+                dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+                true
+            } else {
+                false
+            }
+        }
     }
 
     override fun onStop() {
@@ -1475,6 +1501,8 @@ open class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        com.nuvio.tv.core.sift.SiftCompanionServer.setNavigationControlHandler(null)
+        com.nuvio.tv.core.sift.SiftCompanionServer.stop()
         PluginRuntimeHooks.onActivityDestroy()
     }
 }

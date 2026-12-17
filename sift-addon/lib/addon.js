@@ -2,7 +2,7 @@
 const { cleanSubtitles } = require('./clean.js');
 const { configurePage } = require('./configure.js');
 const { homePage } = require('./home.js');
-const { getCachedDubtitle, saveCachedDubtitle } = require('./cache.js');
+const { getCachedDubtitle, saveCachedDubtitle, getCommunityScenes, addCommunityScene } = require('./cache.js');
 const {
   ALLOWED_SUB_HOSTS,
   resolveMediaIds,
@@ -193,9 +193,23 @@ async function handler(req, res) {
       return send(res, saved.status || 200, saved, 'application/json; charset=utf-8', 'no-cache');
     }
 
+    // GET /scenes?id=... & POST /scenes -> Sift Flagship #3 Community Adult Scene Timestamps Hub.
+    if (parts.length === 1 && parts[0] === 'scenes') {
+      if (req.method === 'GET') {
+        const idParam = new URL(req.url, origin).searchParams.get('id') || '';
+        const data = await getCommunityScenes(idParam);
+        return send(res, 200, data, 'application/json; charset=utf-8', 'public, max-age=300');
+      }
+      if (req.method === 'POST') {
+        const body = await readJsonBody(req, 16_000);
+        const saved = await addCommunityScene(body || {});
+        return send(res, saved.status || 200, saved, 'application/json; charset=utf-8', 'no-cache');
+      }
+    }
+
     // optional leading config segment
     let cfgSeg = '';
-    const known = ['manifest.json', 'configure', 'subtitles', 'file', 'dubtitle'];
+    const known = ['manifest.json', 'configure', 'subtitles', 'file', 'dubtitle', 'scenes'];
     if (parts.length && !known.includes(parts[0])) { cfgSeg = parts.shift(); }
     const cfg = readCfg(cfgSeg);
     if (!cfg) return send(res, 400, { error: 'bad config' });

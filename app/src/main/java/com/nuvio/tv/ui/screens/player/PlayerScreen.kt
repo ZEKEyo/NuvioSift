@@ -219,6 +219,56 @@ fun PlayerScreen(
     onOpenPartyMedia: (PartyMedia) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val companionTimeline by viewModel.playbackTimeline.collectAsState()
+    LaunchedEffect(
+        uiState.contentName,
+        uiState.title,
+        uiState.currentSeason,
+        uiState.currentEpisode,
+        uiState.currentEpisodeTitle,
+        uiState.isPlaying,
+        uiState.playbackSpeed,
+        uiState.nextEpisode,
+        companionTimeline.currentPosition,
+        companionTimeline.duration,
+    ) {
+        val displayTitle = uiState.contentName?.takeIf { it.isNotBlank() } ?: uiState.title
+        val episodeSubtitle = buildList {
+            if (uiState.currentSeason != null && uiState.currentEpisode != null) {
+                add("S${uiState.currentSeason} · E${uiState.currentEpisode}")
+            }
+            uiState.currentEpisodeTitle?.takeIf { it.isNotBlank() }?.let(::add)
+        }.joinToString(" · ")
+        com.nuvio.tv.core.sift.SiftCompanionServer.updatePlayback(
+            com.nuvio.tv.core.sift.SiftCompanionServer.PlaybackSnapshot(
+                active = true,
+                title = displayTitle,
+                subtitle = episodeSubtitle,
+                isPlaying = uiState.isPlaying,
+                positionMs = companionTimeline.currentPosition,
+                durationMs = companionTimeline.duration,
+                playbackSpeed = uiState.playbackSpeed,
+                hasNextEpisode = uiState.nextEpisode != null,
+            )
+        )
+    }
+    DisposableEffect(viewModel) {
+        com.nuvio.tv.core.sift.SiftCompanionServer.setPlayerControlHandler { cmd ->
+            when (cmd.action) {
+                "toggle" -> { viewModel.onEvent(PlayerEvent.OnPlayPause); true }
+                "play" -> { viewModel.onEvent(PlayerEvent.OnSetPlaybackPaused(false)); true }
+                "pause" -> { viewModel.onEvent(PlayerEvent.OnSetPlaybackPaused(true)); true }
+                "seek" -> { viewModel.onEvent(PlayerEvent.OnSeekTo(cmd.value.coerceAtLeast(0L))); true }
+                "seekby" -> { viewModel.onEvent(PlayerEvent.OnSeekBy(cmd.value)); true }
+                "next" -> { viewModel.onEvent(PlayerEvent.OnPlayNextEpisode); true }
+                "stop" -> { onBackPress(null, null, null, false, false); true }
+                else -> false
+            }
+        }
+        onDispose {
+            com.nuvio.tv.core.sift.SiftCompanionServer.clearPlayback()
+        }
+    }
     val playerBadges = rememberPlayerBadges(viewModel, uiState)
     val partyState by viewModel.party.state.collectAsState()
     val partyPlayback by viewModel.party.playback.collectAsState()
@@ -1649,6 +1699,37 @@ fun PlayerScreen(
                 .zIndex(2.7f)
         )
 
+        // Nuvio Sift Flagship #3: Adult content scene skip prompt, dark shield, missed dialogue & flagging.
+        com.nuvio.tv.ui.screens.player.sift.SiftSceneSkipOverlay(
+            controlsVisible = playerControlsVisible,
+            shareCommunity = uiState.editableSubtitleStyle.siftSceneSkipCommunity,
+            onSeekTo = { targetMs -> viewModel.onEvent(PlayerEvent.OnSeekTo(targetMs)) },
+            censorFn = if (uiState.editableSubtitleStyle.effectiveCleanProfanity(com.nuvio.tv.ui.screens.player.dubtitle.DubtitleStatus.isAnimeContent)) {
+                com.nuvio.tv.ui.screens.player.sift.ProfanityMatcher.standard()::censor
+            } else {
+                null
+            },
+            modifier = Modifier
+                .fillMaxSize()
+                .zIndex(2.4f)
+        )
+
+        // Nuvio Sift Phase 3: Floating seek preview thumbnail + target time while D-pad scrubbing.
+        if (uiState.pendingPreviewSeekPosition != null && !uiState.isLive && uiState.error == null) {
+            val previewTimeline by viewModel.playbackTimeline.collectAsState()
+            com.nuvio.tv.ui.screens.player.sift.SiftTvSeekPreview(
+                visible = true,
+                streamUrl = uiState.currentStreamUrl,
+                previewPositionMs = uiState.pendingPreviewSeekPosition,
+                currentPositionMs = previewTimeline.currentPosition,
+                durationMs = previewTimeline.duration,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = if (playerControlsVisible) 136.dp else 96.dp)
+                    .zIndex(2.55f)
+            )
+        }
+
         // Controls overlay
         AnimatedVisibility(
             visible = playerControlsVisible,
@@ -2159,12 +2240,16 @@ fun PlayerScreen(
             } else {
                 uiState.serverSubtitleTracks.firstOrNull { it.isSelected }?.index ?: -1
             },
-            // Nuvio Sift: the auto-generated dubtitle is offered with the English subtitles.
+            // Nuvio Sift: AI transcription option — "Auto-generated dubtitle (AI)" for anime,
+            // "AI Live Captions" for regular movies & TV shows (whenever dubtitles or speech model is ready).
             addonSubtitles = if (
                 uiState.editableSubtitleStyle.siftDubtitles ||
-                com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active
+                com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active ||
+                com.nuvio.tv.ui.screens.player.audiosync.asr.AsrModel.isReady(context)
             ) {
-                uiState.addonSubtitles + com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.SUBTITLE
+                uiState.addonSubtitles + com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.subtitleFor(
+                    com.nuvio.tv.ui.screens.player.dubtitle.DubtitleStatus.isAnimeContent
+                )
             } else {
                 uiState.addonSubtitles
             },

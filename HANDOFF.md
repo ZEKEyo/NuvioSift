@@ -9,7 +9,7 @@ Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
 ## Flagship features
 1. **Profanity filter.** Censors subtitle text and mutes profanity in the audio, with word-exact muting from on-device speech recognition. Shipped on Android TV & iPhone.
 2. **Dubtitles.** Finds the English subtitle file that matches the English *dub* audio, plus AI Auto-Dubtitle & shared Vercel cache. Shipped on Android TV & iPhone.
-3. **Nudity and sex scene skipping.** Planned, not started.
+3. **Nudity and sex scene skipping.** Built and batched for `sift-27` / `ios-sift-27` (community hub, SDH clue clustering, in-player flagging, Ask/Auto-skip/Hide+Mute).
 
 ## Working rules (from the owner)
 - **Batch, then push.** Keep fixes batched into one build locally. Commit and push only when the owner says "push".
@@ -71,13 +71,31 @@ Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
   - Repo settings writes and release edits were refused.
 
 ## Current state (2026-12-17)
-- **Shipped in `sift-26` (100% parity with iPhone `ios-sift-26`):**
+- **Batched locally for `sift-27` (Phases 1–4 + Continue Watching + ReSeq Companion Server — 100% parity with iPhone `ios-sift-27`, ready when owner says "push"):**
+  - **Phase 1 — AI Live Captions for regular Movies & TV + Source Selector Sort & Multi-Badge AND Filter (`AutoDubtitle.kt`, `PlayerScreen.kt`, `PlayerRuntimeControllerSift.kt`, `SiftShowKnowledge.kt`, `SiftTvStreamSortFilter.kt`, `StreamScreen.kt`, `StreamSourcesSidePanel.kt`):**
+    - Offers on-device AI transcription as **"AI Live Captions"** (never "dubtitle") on non-anime Movies & TV while anime keeps **"Auto-generated dubtitle (AI)"**, and seeds title proper nouns into Parakeet Pro hotwords.
+    - D-pad focusable Sort chips (**Smart**, **Dual Audio**, **Quality**, **Size ↓**, **Size ↑**, **Most Badges**) + multi-select Badge chips (strict **AND** logic) on both the main Stream screen and in-player Sources side panel.
+  - **Phase 2 (Flagship #3) — Adult Content Filter / Scene Skipping (`SiftSceneSkip.kt`, `SiftSceneSkipOverlay.kt`, `SiftSettingsContent.kt`, `PlayerRuntimeControllerSift.kt`, `PlayerScreen.kt`, `sift-addon/lib/cache.js`, `sift-addon/lib/addon.js`):**
+    - 3-layer TV detection: (1) Community skip hub (`sift-nuvio.vercel.app/scenes` — zero-cost Vercel Blob with vote-averaged deduplication) + MovieContentFilter/VideoSkip skip-file parser; (2) SDH subtitle clue clustering with combat/injury guard; (3) Live in-player D-pad **Flag Scene** / **Flag Last 30s** saved locally & shared to hub.
+    - 3 actions: **Ask to skip** (`Skip / Hide / Show` D-pad prompt 5 s ahead), **Auto-skip** (jumps past scene + post-skip missed-dialogue card + `Rewind & Show`), and **Hide screen & mute** (dark cinema shield + ExoPlayer/mpv mute + live censored dialogue).
+  - **Phase 3 — Player Upgrades + Continue Watching Open-Details-First (`LayoutPreferenceDataStore.kt`, `HomeUiState.kt`, `AudioPassthroughPolicy.kt`, `PlaybackSpeedAwareAudioSink.kt`, `PlayerRuntimeControllerSourceFallback.kt`, `SiftTvSeekPreview.kt`, `PlayerScreen.kt`):**
+    - **Continue Watching** opens Movie/Series Details on first click by default (`ContinueWatchingClickAction.DETAILS`), toggleable in settings.
+    - **Lossless Surround Passthrough Stability** (`AudioPassthroughPolicy`, adapted from Nuvio Arc GPL-3.0): catches HDMI/ARC `AudioTrack` `InitializationException`/`WriteException` and automatically falls back to in-app FFmpeg 5.1 PCM decoding (100% compatible with Sift PCM profanity muter).
+    - **Dead Link Skip** enabled for both manually picked and auto-selected dead links.
+    - **TV Seek Preview Card (`SiftTvSeekPreview.kt`):** floating sync keyframe thumbnail + target timestamp + signed seek delta while D-pad scrubbing.
+  - **Phase 4 — Unified Smart Search + Advanced Discover (`SiftTvSmartSearch.kt`, `SearchViewModel.kt`, `SearchDiscoverSection.kt`):**
+    - Unified **"Best Match"** top row combining Movies + Series ranked by exact/prefix/fuzzy relevance + IMDb rating/votes across all addons.
+    - Natural-language & actor/director smart search (TMDB filmography credits + `/discover` for `"anime"`, `"foreign"`, `"90s sci-fi"`, `"korean thriller"`, `"top rated"`, etc.).
+    - D-pad **Advanced Discover** quick chips (`Shorter`, `Newer`, `Top rated`, `Anime`, `Foreign`, `90s`, `Hide watched`, `Save discovery`, `Reset`) + local **Saved Discoveries** presets.
+  - **ReSeq 2.0 Local LAN Companion Server (`SiftCompanionServer.kt`, `MainActivity.kt`, `PlayerScreen.kt`, `SiftSettingsContent.kt`):**
+    - Lightweight local HTTP JSON server on port `8787` (zero cloud servers, zero extra deps) exposing live Now Playing `/status` and `/control` (playback `play/pause/toggle/seek/seekBy/next/stop` + full D-pad `Up/Down/Left/Right/OK/Back/Home` key injection). TV's Wi-Fi IP (`192.168.x.x:8787`) is displayed under **Settings → Nuvio Sift → Phone Companion & TV Remote**.
+- **Shipped in `sift-26` (100% parity with iPhone `ios-sift-26`, commit `e141f27c5`, run `50011936334`):**
   - **Per-stream neural hotword biasing in Parakeet Pro 0.6B v2 (`AsrHotwordEncoder.kt`, `SherpaSpeechToText.kt`, `SiftListener.kt`, `SpeechSegmenter.kt`):** encodes each show's AniList character cast, episode proper nouns, and anime jargon into Parakeet SentencePiece BPE pieces and biases `modified_beam_search` (`hotwords_score = 1.25`, `max_active_paths = 4`, zero model reload) via `createStream(hotwords)` (also applying `normalizeGain` on hotword streams). Raised `SpeechSegmenter` max segment to 14 s with a 10.5 s soft micro-pause cut.
   - **Coarse phonetic cast matching, echo repair, & clean clause splitting (`AutoDubtitle.kt`, `SiftSentenceRefiner.kt`):** coarse phonetic skeleton (`"Shamiti!"` → `"Shinichi!"`), recent-cue bigram echo repair (`"Lap rats."` → `"Lab rats."`), English derivational suffix shield (`-ness`/`-ment`/`-ful`/`-less`/`-able`/`-est`, fixing `"Sadness"` → `"sadness"`), case-insensitive `"super bowl haircut"`, `"Guys sense!"` → `"Guy Sensei!"`, `"Highly!"` → `"Hi, Lee!"`, `"That that's"` → `"That's"`, `"What you're doing"` → `"What are you doing"`, 2-word stutter collapse, dangling connector pull (`", or a"` moved to next cue), non-overlapping `exportSrt()`, and stricter `?!` reference punctuation gating.
   - **Upgraded Dubtitle `%` scoring accuracy (`DubtitleScorer.java`):** symmetrically normalizes contractions (`"don't"` ↔ `"do not"`), possessives (`"Alicia's"` ↔ `"Alicia"`), spoken numbers (`"520"` ↔ `"five hundred twenty"`), 1-char long-word ASR slips (`"Yuske"` ↔ `"Yusuke"`), and per-spot commercial-break timing shifts (`±2.5 s`) so genuine dubtitles score 94–100% instead of ~83%.
 - **Shipped in `sift-25` (100% parity with iPhone `ios-sift-25`, commit `53cc96bff`, run `49984589439`):**
   - **Anime `"Sensei"` & frequency-ranked episode jargon engine + SRT polish (`SiftSentenceRefiner.kt`, `AutoDubtitle.kt`):** extracts frequency-ranked lowercase non-common episode jargon (`sensei`, `chunin`, `genin`, `jutsu`, `chakra`, etc.) from verified reference subtitles (including secondary tracks), repairs `"Sensei"` / `"Guy Sensei"` / `"Chunin exams"` / `"Genin"` / `"bushier eyebrows"` / `"good eye"` / `"super bowl haircut"`, fixes double trailing punctuation (`drops,.`, `Wait,.`, `turtle,…`), and collapses unpunctuated/clipped stutters (`rule rule`, `Kakai Kakashi`) while preserving natural repeats (`Now, now`, `There, there`, `Sasuke, Sasuke`) and plurals/possessives (`Hokage Hokages`, `Naruto Naruto's`).
-- **Android TV: `sift-26` is being built on `dev`** (previous live release: `sift-25`, commit `53cc96bff`, run `49984589439`, `/releases/latest` for Obtainium).
+- **Android TV: `sift-26` is the latest live release** on `dev` (commit `e141f27c5`, run `50011936334`, `/releases/latest` for Obtainium).
 - **iPhone: `ios-sift-21` is the latest live release** on `cmp-rewrite` (commit `b4d028ba`, run #21 attempt #11 `49785049721`), mirrored onto `ZEKEyo/NuvioTV-Sift` Releases (`ios-sift-21` + `ios-latest`).
 - **Shipped in `sift-24` (100% parity with iPhone `ios-sift-21`):**
   - **Common-word shield + Contextual "read-back" refiner (`SiftSentenceRefiner.kt`, `AutoDubtitle.kt`):** stops anime cast glossaries from overwriting ordinary English words (`got`≠`Gon`, `going`≠`Ging`, `amount`≠`Aunt`, `slowly`≠`Silva`, `matter`≠`Master`), fixes genuine misheard anime names (`kilo`→`Killua`, `netaro`→`Netero`), repairs clear grammar/homophone slips, and strips stray mid-sentence caps.

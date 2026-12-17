@@ -124,6 +124,45 @@ internal fun DiscoverSection(
     val localContext = LocalContext.current
     fun localizedTypeLabel(type: String): String = localizedContentType(localContext, type)
 
+    var advancedFilter by remember { mutableStateOf(SiftTvSmartSearch.AdvancedDiscoverFilter()) }
+    var savedDiscoveries by remember(localContext) { mutableStateOf(SiftTvSmartSearch.loadSavedDiscoveries(localContext)) }
+    var smartItems by remember { mutableStateOf<List<MetaPreview>>(emptyList()) }
+    var smartLoading by remember { mutableStateOf(false) }
+
+    LaunchedEffect(advancedFilter, uiState.selectedDiscoverType, uiState.selectedDiscoverGenre, watchedMovieIds, watchedSeriesIds) {
+        if (!advancedFilter.isActive()) {
+            smartItems = emptyList()
+            smartLoading = false
+            return@LaunchedEffect
+        }
+        smartLoading = true
+        delay(220L)
+        val mergedFilter = advancedFilter.copy(
+            mediaType = if (advancedFilter.mediaType != "all") advancedFilter.mediaType
+            else if (uiState.selectedDiscoverType.equals("series", true) || uiState.selectedDiscoverType.equals("tv", true)) "series"
+            else "movie",
+            genreKey = advancedFilter.genreKey ?: uiState.selectedDiscoverGenre?.lowercase(),
+        )
+        val fetched = runCatching {
+            SiftTvSmartSearch.discoverWithFilter(
+                rawFilter = mergedFilter,
+                watchedMovieIds = watchedMovieIds,
+                watchedSeriesIds = watchedSeriesIds,
+            )
+        }.getOrDefault(emptyList())
+        smartItems = if (fetched.isNotEmpty()) {
+            fetched
+        } else {
+            SiftTvSmartSearch.filterItemsLocally(
+                items = uiState.discoverResults,
+                rawFilter = mergedFilter,
+                watchedMovieIds = watchedMovieIds,
+                watchedSeriesIds = watchedSeriesIds,
+            )
+        }
+        smartLoading = false
+    }
+
     val availableTypes = remember(uiState.discoverCatalogs) {
         uiState.discoverCatalogs.map { it.type }.distinct()
     }
@@ -206,6 +245,123 @@ internal fun DiscoverSection(
             )
         }
 
+        // Nuvio Sift Phase 4: D-pad Advanced Discover quick filters & Saved Discoveries
+        androidx.compose.foundation.lazy.LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            item(key = "sift_adv_shorter") {
+                SiftTvDiscoverChip(
+                    label = "Shorter",
+                    selected = advancedFilter.maxRuntimeMin == 100,
+                    onClick = {
+                        advancedFilter = advancedFilter.copy(
+                            maxRuntimeMin = if (advancedFilter.maxRuntimeMin == 100) null else 100,
+                        )
+                    },
+                )
+            }
+            item(key = "sift_adv_newer") {
+                SiftTvDiscoverChip(
+                    label = "Newer",
+                    selected = advancedFilter.decade == "2020s",
+                    onClick = {
+                        advancedFilter = advancedFilter.copy(
+                            decade = if (advancedFilter.decade == "2020s") null else "2020s",
+                        )
+                    },
+                )
+            }
+            item(key = "sift_adv_top") {
+                SiftTvDiscoverChip(
+                    label = "Top rated",
+                    selected = advancedFilter.minRating == 7.5,
+                    onClick = {
+                        val next = advancedFilter.minRating != 7.5
+                        advancedFilter = advancedFilter.copy(
+                            minRating = if (next) 7.5 else null,
+                            sortBy = if (next) "vote_average.desc" else "popularity.desc",
+                        )
+                    },
+                )
+            }
+            item(key = "sift_adv_anime") {
+                SiftTvDiscoverChip(
+                    label = "Anime",
+                    selected = advancedFilter.animeOnly,
+                    onClick = {
+                        val next = !advancedFilter.animeOnly
+                        advancedFilter = advancedFilter.copy(
+                            animeOnly = next,
+                            language = if (next) "ja" else if (advancedFilter.language == "ja") null else advancedFilter.language,
+                            genreKey = if (next) "animation" else if (advancedFilter.genreKey == "animation") null else advancedFilter.genreKey,
+                        )
+                    },
+                )
+            }
+            item(key = "sift_adv_foreign") {
+                SiftTvDiscoverChip(
+                    label = "Foreign",
+                    selected = advancedFilter.language == "foreign",
+                    onClick = {
+                        advancedFilter = advancedFilter.copy(
+                            language = if (advancedFilter.language == "foreign") null else "foreign",
+                        )
+                    },
+                )
+            }
+            item(key = "sift_adv_90s") {
+                SiftTvDiscoverChip(
+                    label = "90s",
+                    selected = advancedFilter.decade == "1990s",
+                    onClick = {
+                        advancedFilter = advancedFilter.copy(
+                            decade = if (advancedFilter.decade == "1990s") null else "1990s",
+                        )
+                    },
+                )
+            }
+            item(key = "sift_adv_unwatched") {
+                SiftTvDiscoverChip(
+                    label = "Hide watched",
+                    selected = advancedFilter.hideWatched,
+                    onClick = {
+                        advancedFilter = advancedFilter.copy(hideWatched = !advancedFilter.hideWatched)
+                    },
+                )
+            }
+            if (advancedFilter.isActive()) {
+                item(key = "sift_adv_save") {
+                    SiftTvDiscoverChip(
+                        label = "Save discovery",
+                        selected = false,
+                        onClick = {
+                            savedDiscoveries = SiftTvSmartSearch.saveDiscovery(localContext, advancedFilter)
+                        },
+                    )
+                }
+                item(key = "sift_adv_reset") {
+                    SiftTvDiscoverChip(
+                        label = "Reset",
+                        selected = false,
+                        onClick = {
+                            advancedFilter = SiftTvSmartSearch.AdvancedDiscoverFilter()
+                        },
+                    )
+                }
+            }
+            savedDiscoveries.forEach { saved ->
+                item(key = "sift_saved_${saved.label}") {
+                    SiftTvDiscoverChip(
+                        label = "★ ${saved.label.ifBlank { saved.defaultDisplayLabel() }}",
+                        selected = advancedFilter.label == saved.label && advancedFilter.isActive(),
+                        onClick = { advancedFilter = saved },
+                    )
+                }
+            }
+        }
+
         selectedCatalog?.let { catalog ->
             val metadataSegments = buildList {
                 add(catalog.addonName)
@@ -215,6 +371,7 @@ internal fun DiscoverSection(
                         ?.let(::add)
                 }
                 uiState.selectedDiscoverGenre?.let { add(localizedGenreLabel(it)) }
+                if (advancedFilter.isActive()) add(advancedFilter.defaultDisplayLabel())
             }
             Text(
                 text = metadataSegments.joinToString(" • "),
@@ -223,8 +380,11 @@ internal fun DiscoverSection(
             )
         }
 
+        val effectiveDiscoverItems = if (advancedFilter.isActive()) smartItems else uiState.discoverResults
+        val effectiveDiscoverLoading = if (advancedFilter.isActive()) smartLoading else uiState.discoverLoading
+
         when {
-            uiState.discoverLoading && uiState.discoverResults.isEmpty() -> {
+            effectiveDiscoverLoading && effectiveDiscoverItems.isEmpty() -> {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -235,10 +395,10 @@ internal fun DiscoverSection(
                 }
             }
 
-            uiState.discoverResults.isNotEmpty() -> {
+            effectiveDiscoverItems.isNotEmpty() -> {
                 Box(modifier = Modifier.onFocusChanged { gridHasFocus = it.hasFocus }) {
                 DiscoverGrid(
-                    items = uiState.discoverResults,
+                    items = effectiveDiscoverItems,
                     posterCardStyle = posterCardStyle,
                     watchedMovieIds = watchedMovieIds,
                     watchedSeriesIds = watchedSeriesIds,
@@ -248,9 +408,9 @@ internal fun DiscoverSection(
                     shouldRestoreFocusedItem = shouldRestoreFocusedItem,
                     onRestoreFocusedItemHandled = onRestoreFocusedItemHandled,
                     onItemFocused = onDiscoverItemFocused,
-                    pendingCount = uiState.pendingDiscoverResults.size,
-                    canLoadMore = uiState.discoverHasMore,
-                    isLoadingMore = uiState.discoverLoadingMore,
+                    pendingCount = if (advancedFilter.isActive()) 0 else uiState.pendingDiscoverResults.size,
+                    canLoadMore = if (advancedFilter.isActive()) false else uiState.discoverHasMore,
+                    isLoadingMore = if (advancedFilter.isActive()) false else uiState.discoverLoadingMore,
                     onLoadMore = onLoadMore,
                     onItemClick = { _, item ->
                         HeroBackdropState.update(item.backdropUrl)
@@ -263,7 +423,7 @@ internal fun DiscoverSection(
                     onItemLongPress = { item ->
                         onItemLongPress(item, selectedCatalog?.addonBaseUrl ?: "")
                     },
-                    filterKey = "${uiState.selectedDiscoverType}|${uiState.selectedDiscoverCatalogKey}|${uiState.selectedDiscoverGenre}"
+                    filterKey = "${uiState.selectedDiscoverType}|${uiState.selectedDiscoverCatalogKey}|${uiState.selectedDiscoverGenre}|${advancedFilter.defaultDisplayLabel()}"
                 )
                 }
             }
@@ -818,6 +978,40 @@ private fun DiscoverActionCard(
                 .then(if (globalLandscape) Modifier.fillMaxWidth() else Modifier.width(posterCardStyle.width))
                 .padding(top = NuvioTheme.spacing.sm)
                 .height(MaterialTheme.typography.titleMedium.lineHeight.value.dp)
+        )
+    }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun SiftTvDiscoverChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(999.dp)
+    Card(
+        onClick = onClick,
+        shape = CardDefaults.shape(shape = shape),
+        colors = CardDefaults.colors(
+            containerColor = if (selected) Color.White else NuvioTheme.colors.BackgroundElevated,
+            focusedContainerColor = if (selected) Color.White else NuvioTheme.colors.FocusBackground,
+        ),
+        border = CardDefaults.border(
+            focusedBorder = Border(
+                border = NuvioTheme.focusRing.border(2.dp),
+                shape = shape,
+            )
+        ),
+        scale = CardDefaults.scale(focusedScale = 1.04f),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) Color.Black else NuvioTheme.colors.TextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
         )
     }
 }

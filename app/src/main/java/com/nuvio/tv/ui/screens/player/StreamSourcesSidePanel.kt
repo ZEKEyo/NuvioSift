@@ -54,6 +54,9 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import com.nuvio.tv.domain.model.Stream
+import com.nuvio.tv.ui.screens.stream.SiftStreamSort
+import com.nuvio.tv.ui.screens.stream.SiftTvStreamSortFilter
+import com.nuvio.tv.ui.screens.stream.SiftTvStreamSortFilterBar
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.components.SourceChipStatus
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -105,9 +108,18 @@ internal fun StreamSourcesSidePanel(
         }
     }
 
-    val streamKeys = remember(uiState.sourceFilteredStreams) {
+    var siftSortMode by remember { mutableStateOf(SiftStreamSort.DEFAULT) }
+    var siftSelectedBadges by remember { mutableStateOf(emptySet<String>()) }
+    val siftBadgeOptions = remember(uiState.sourceFilteredStreams, siftSelectedBadges) {
+        SiftTvStreamSortFilter.availableBadgeOptions(uiState.sourceFilteredStreams, siftSelectedBadges)
+    }
+    val displayedStreams = remember(uiState.sourceFilteredStreams, siftSortMode, siftSelectedBadges) {
+        SiftTvStreamSortFilter.apply(uiState.sourceFilteredStreams, siftSortMode, siftSelectedBadges)
+    }
+
+    val streamKeys = remember(displayedStreams) {
         val seen = mutableMapOf<String, Int>()
-        uiState.sourceFilteredStreams.map { stream ->
+        displayedStreams.map { stream ->
             val base = stream.stableKey(0)
             val count = seen.getOrDefault(base, 0)
             seen[base] = count + 1
@@ -116,7 +128,7 @@ internal fun StreamSourcesSidePanel(
     }
     val firstStreamKey = streamKeys.firstOrNull()
     val currentStreamIndex = remember(
-        uiState.sourceFilteredStreams,
+        displayedStreams,
         uiState.currentStreamInfoHash,
         uiState.currentStreamFileIdx,
         uiState.currentStreamAddonName,
@@ -126,7 +138,7 @@ internal fun StreamSourcesSidePanel(
         currentFilename
     ) {
         findCurrentStreamIndex(
-            streams = uiState.sourceFilteredStreams,
+            streams = displayedStreams,
             currentStreamInfoHash = uiState.currentStreamInfoHash,
             currentStreamFileIdx = uiState.currentStreamFileIdx,
             currentStreamAddonName = uiState.currentStreamAddonName,
@@ -375,7 +387,29 @@ internal fun StreamSourcesSidePanel(
                 }
             }
 
-            Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
+            Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
+
+            SiftTvStreamSortFilterBar(
+                sortMode = siftSortMode,
+                onSortModeSelected = { siftSortMode = it },
+                badgeOptions = siftBadgeOptions,
+                selectedBadges = siftSelectedBadges,
+                onToggleBadge = { key ->
+                    siftSelectedBadges = if (key in siftSelectedBadges) {
+                        siftSelectedBadges - key
+                    } else {
+                        siftSelectedBadges + key
+                    }
+                },
+                onClearAll = {
+                    siftSortMode = SiftStreamSort.DEFAULT
+                    siftSelectedBadges = emptySet()
+                },
+                matchedStreamCount = displayedStreams.size,
+                totalStreamCount = uiState.sourceFilteredStreams.size,
+            )
+
+            Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
 
             when {
                 uiState.sourceStreamsError != null -> {
@@ -397,12 +431,14 @@ internal fun StreamSourcesSidePanel(
                     }
                 }
 
-                uiState.sourceFilteredStreams.isEmpty() -> {
-                    Text(
-                        text = stringResource(R.string.sources_no_streams),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
+                displayedStreams.isEmpty() -> {
+                    if (uiState.sourceFilteredStreams.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.sources_no_streams),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
+                    }
                 }
 
                 else -> {
@@ -413,8 +449,8 @@ internal fun StreamSourcesSidePanel(
                             streamListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
                         }
                     }
-                    LaunchedEffect(lastVisibleIndex.value, uiState.sourceFilteredStreams.size) {
-                        if (lastVisibleIndex.value >= uiState.sourceFilteredStreams.size - 20) {
+                    LaunchedEffect(lastVisibleIndex.value, displayedStreams.size) {
+                        if (lastVisibleIndex.value >= displayedStreams.size - 20) {
                             onExpandStreams()
                         }
                     }
@@ -490,7 +526,7 @@ internal fun StreamSourcesSidePanel(
                                 }
                             }
                     ) {
-                        itemsIndexed(uiState.sourceFilteredStreams, key = { index, _ ->
+                        itemsIndexed(displayedStreams, key = { index, _ ->
                             streamKeys[index]
                         }) { index, stream ->
                             StreamItem(

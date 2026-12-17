@@ -51,6 +51,21 @@ internal object AutoDubtitle {
         label = "Auto-generated dubtitle (AI)",
     )
 
+    val AI_CAPTIONS_SUBTITLE = Subtitle(
+        id = "sift-autodub",
+        url = URL,
+        lang = "eng",
+        addonName = "Nuvio Sift",
+        addonLogo = null,
+        label = "AI Live Captions",
+    )
+
+    fun subtitleFor(isAnime: Boolean): Subtitle =
+        if (isAnime) SUBTITLE else AI_CAPTIONS_SUBTITLE
+
+    fun displayName(isAnime: Boolean): String =
+        if (isAnime) "Auto-generated dubtitle (AI)" else "AI Live Captions"
+
     private data class RefCue(
         val startUs: Long,
         val endUs: Long,

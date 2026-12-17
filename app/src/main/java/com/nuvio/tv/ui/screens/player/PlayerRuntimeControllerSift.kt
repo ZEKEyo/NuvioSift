@@ -136,7 +136,16 @@ private fun PlayerRuntimeController.siftTick() {
     }
     val cleanProfanityActive = style.effectiveCleanProfanity(isAnime)
     val autoDubActive = com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active
-    if (!cleanProfanityActive && !autoDubActive) {
+    val sceneSkipActive = style.siftSceneSkipEnabled
+    val episodeKeyForScene = videoId?.takeIf { it.isNotBlank() } ?: contentId
+    if (sceneSkipActive) {
+        com.nuvio.tv.core.sift.SiftSceneSkip.prepareForContent(
+            context = context,
+            contentKey = episodeKeyForScene,
+            fetchCommunity = style.siftSceneSkipCommunity,
+        )
+    }
+    if (!cleanProfanityActive && !autoDubActive && !sceneSkipActive) {
         com.nuvio.tv.ui.screens.player.dubtitle.DubtitleStatus.siftListening = false
         if (SiftDisplay.censor || siftListener != null || siftCueKey != null) stopSift()
         return
@@ -146,8 +155,8 @@ private fun PlayerRuntimeController.siftTick() {
     // While the dubtitle search runs, "Listen to everything" waits; profanity lines are still heard.
     // The auto-generated dubtitle needs everything transcribed, search or not.
     val listenAll = autoDubActive ||
-        (style.cleanSwearsListenAll && !com.nuvio.tv.ui.screens.player.dubtitle.DubtitleStatus.hunting)
-    val shouldListen = autoDubActive || style.cleanSwearsListen
+        (cleanProfanityActive && style.cleanSwearsListenAll && !com.nuvio.tv.ui.screens.player.dubtitle.DubtitleStatus.hunting)
+    val shouldListen = autoDubActive || (cleanProfanityActive && style.cleanSwearsListen)
     siftEngine.setOptions(siftMatcher, shouldListen, listenAll, SIFT_PAD_MS)
     siftEngine.setNoisySafe(style.siftNoisyWholeLine)
     SiftAudio.schedule = if (cleanProfanityActive) siftEngine.schedule else null
@@ -200,6 +209,18 @@ private fun PlayerRuntimeController.siftTick() {
     siftHeadStart(posUs, cleanProfanityActive && style.siftHeadStart && style.cleanSwearsListen)
     if (siftHolding) siftListener?.playerStarved = false
     refreshSiftCues()
+    val sceneSkipState = com.nuvio.tv.core.sift.SiftSceneSkip.tick(
+        posMs = posMs,
+        enabled = sceneSkipActive,
+        actionId = style.siftSceneSkipAction,
+        censorFn = if (cleanProfanityActive) siftMatcher::censor else null,
+    )
+    if (sceneSkipState.pendingAutoSeekMs != null) {
+        val targetMs = com.nuvio.tv.core.sift.SiftSceneSkip.consumePendingAutoSeek()
+        if (targetMs != null) {
+            onEvent(PlayerEvent.OnSeekTo(targetMs))
+        }
+    }
     if (cleanProfanityActive) {
         siftEngine.tick(posUs)
         applySiftMute(posUs)
@@ -207,13 +228,17 @@ private fun PlayerRuntimeController.siftTick() {
         if (autoDubActive) {
             siftEngine.pruneHeardBefore(posUs - 25_000_000L)
         }
-        if (siftExoMuted) {
-            siftExoMuted = false
-            runCatching { _exoPlayer?.volume = 1f }
-        }
-        if (siftMpvMuted) {
-            siftMpvMuted = false
-            runCatching { mpvView?.setProfanityMute(false) }
+        val sceneMute = sceneSkipState.muteAudio
+        if (isUsingMpvEngine()) {
+            if (sceneMute != siftMpvMuted) {
+                siftMpvMuted = sceneMute
+                runCatching { mpvView?.setProfanityMute(sceneMute) }
+            }
+        } else {
+            if (sceneMute != siftExoMuted) {
+                siftExoMuted = sceneMute
+                runCatching { _exoPlayer?.volume = if (sceneMute) 0f else 1f }
+            }
         }
         siftLineMuted = false
     }
@@ -252,7 +277,14 @@ internal fun PlayerRuntimeController.selectAutoDubtitle(subtitle: com.nuvio.tv.d
     cancelAutomaticSubtitleSync()
     disableSubtitles()
     com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active = true
-    Log.i(SIFT_LOG_TAG, "auto-generated dubtitle on")
+    Log.i(
+        SIFT_LOG_TAG,
+        if (com.nuvio.tv.ui.screens.player.dubtitle.DubtitleStatus.isAnimeContent) {
+            "auto-generated dubtitle on"
+        } else {
+            "AI live captions on"
+        },
+    )
     _uiState.update {
         it.copy(
             selectedAddonSubtitle = subtitle,
@@ -395,6 +427,10 @@ private fun PlayerRuntimeController.refreshSiftCues() {
     if (sidecar != null) {
         val clean = sidecar.toCleanCues().map { it.shifted(offsetUs) }
         com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.setReferenceCues(clean)
+        com.nuvio.tv.core.sift.SiftSceneSkip.setSubtitleCues(
+            cues = clean,
+            detectClues = currentPlayerSettingsForReport.subtitleStyle.siftSceneSkipSubtitleClues,
+        )
         siftEngine.setCues(clean)
         return
     }
@@ -408,6 +444,10 @@ private fun PlayerRuntimeController.refreshSiftCues() {
         if (siftCueKey == key && !fetched.isNullOrEmpty()) {
             val shifted = fetched.map { it.shifted(offsetUs) }
             com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.setReferenceCues(shifted)
+            com.nuvio.tv.core.sift.SiftSceneSkip.setSubtitleCues(
+                cues = shifted,
+                detectClues = currentPlayerSettingsForReport.subtitleStyle.siftSceneSkipSubtitleClues,
+            )
             siftEngine.setCues(shifted)
         }
     }
@@ -462,9 +502,10 @@ private fun PlayerRuntimeController.applySiftMute(posUs: Long) {
     // The mute schedule is in the film's audio time. With an audio delay, the audio heard at the
     // current position is delay away from it (both players play audio later for a positive delay).
     val delayUs = audioDelayUs.get()
+    val sceneMute = com.nuvio.tv.core.sift.SiftSceneSkip.state.value.muteAudio
     if (isUsingMpvEngine()) {
         val scheduled = siftEngine.schedule.isMuted(posUs - delayUs)
-        val want = scheduled || siftLineMuted
+        val want = scheduled || siftLineMuted || sceneMute
         if (want != siftMpvMuted) {
             siftMpvMuted = want
             mpvView?.setProfanityMute(want)
@@ -472,9 +513,9 @@ private fun PlayerRuntimeController.applySiftMute(posUs: Long) {
         return
     }
     // ExoPlayer: scheduled words are silenced in the audio output itself; the volume is only used
-    // for whole-line fallbacks, and for passthrough audio, which can't be edited.
+    // for whole-line fallbacks, passthrough audio, and Scene Skip Hide+Mute mode.
     val scheduled = siftEngine.schedule.isMuted(posUs + delayUs)
-    val want = siftLineMuted || (scheduled && !SiftAudio.outputIsPcm)
+    val want = siftLineMuted || sceneMute || (scheduled && !SiftAudio.outputIsPcm)
     if (want != siftExoMuted) {
         siftExoMuted = want
         _exoPlayer?.volume = if (want) 0f else 1f

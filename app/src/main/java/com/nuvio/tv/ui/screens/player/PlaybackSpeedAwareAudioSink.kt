@@ -6,6 +6,8 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.exoplayer.audio.AudioOffloadSupport
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
+import com.nuvio.tv.core.player.AudioPassthroughPolicy
+import java.nio.ByteBuffer
 
 /**
  * Audio sink wrapper that forces a decode-to-PCM path when:
@@ -114,9 +116,36 @@ internal class PlaybackSpeedAwareAudioSink(
         return shouldRejectDirectPlayback(format)
     }
 
+    override fun handleBuffer(
+        buffer: ByteBuffer,
+        presentationTimeUs: Long,
+        encodedAccessUnitCount: Int
+    ): Boolean {
+        return try {
+            super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+        } catch (e: AudioSink.InitializationException) {
+            val mime = currentInputFormat?.sampleMimeType
+            if (AudioPassthroughPolicy.recordPassthroughFailure(mime)) {
+                listener?.onAudioCapabilitiesChanged()
+            }
+            throw e
+        } catch (e: AudioSink.WriteException) {
+            val mime = currentInputFormat?.sampleMimeType
+            if (AudioPassthroughPolicy.recordPassthroughFailure(mime)) {
+                listener?.onAudioCapabilitiesChanged()
+            }
+            throw e
+        }
+    }
+
     private fun shouldRejectDirectPlayback(format: Format): Boolean {
         if (!isEncodedPassthroughCandidate(format)) {
             return false
+        }
+        // Nuvio Arc stability: if the HDMI/ARC sink previously refused this lossless/bitstream group,
+        // force in-app FFmpeg 5.1 PCM decoding instead of staying silent.
+        if (AudioPassthroughPolicy.isDenied(format.sampleMimeType)) {
+            return true
         }
         // Bluetooth: always decode to PCM (Media3 DEFAULT_AUDIO_CAPABILITIES policy).
         if (bluetoothForcePcm || forcePcmForCurrentSession) {

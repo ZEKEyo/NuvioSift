@@ -184,6 +184,14 @@ data class SubtitleStyleSettings(
     val siftShareAiDubtitles: Boolean = true,
     /** Sift: show addon subtitles whose episode/season doesn't appear to match the playing episode. */
     val siftShowPresumedIncorrectSubtitles: Boolean = false,
+    /** Sift Flagship #3: adult & nudity scene skipping master switch. */
+    val siftSceneSkipEnabled: Boolean = false,
+    /** Sift Flagship #3: action on adult scenes ("prompt", "auto_skip", "hide_mute"). */
+    val siftSceneSkipAction: String = "prompt",
+    /** Sift Flagship #3: scan loaded subtitles for adult SDH cues. */
+    val siftSceneSkipSubtitleClues: Boolean = true,
+    /** Sift Flagship #3: fetch & share community scene timestamps via sift-nuvio hub. */
+    val siftSceneSkipCommunity: Boolean = true,
     val size: Int = 120, // Percentage (50-200)
     val verticalOffset: Int = 5, // Percentage from bottom (-20 to 50)
     val bold: Boolean = false,
@@ -839,6 +847,10 @@ class PlayerSettingsDataStore @Inject constructor(
     private val siftDubtitleAutoSwitchKey = booleanPreferencesKey("sift_dubtitle_auto_switch")
     private val siftShareAiDubtitlesKey = booleanPreferencesKey("sift_share_ai_dubtitles")
     private val siftShowPresumedIncorrectSubtitlesKey = booleanPreferencesKey("sift_show_presumed_incorrect_subs")
+    private val siftSceneSkipEnabledKey = booleanPreferencesKey("sift_scene_skip_enabled")
+    private val siftSceneSkipActionKey = stringPreferencesKey("sift_scene_skip_action")
+    private val siftSceneSkipSubtitleCluesKey = booleanPreferencesKey("sift_scene_skip_subtitle_clues")
+    private val siftSceneSkipCommunityKey = booleanPreferencesKey("sift_scene_skip_community")
     private val subtitleSizeKey = intPreferencesKey("subtitle_size")
     private val subtitleVerticalOffsetKey = intPreferencesKey("subtitle_vertical_offset")
     private val subtitleBoldKey = booleanPreferencesKey("subtitle_bold")
@@ -1335,6 +1347,11 @@ class PlayerSettingsDataStore @Inject constructor(
                         siftDubtitleAutoSwitch = prefs[siftDubtitleAutoSwitchKey] ?: true,
                         siftShareAiDubtitles = prefs[siftShareAiDubtitlesKey] ?: true,
                         siftShowPresumedIncorrectSubtitles = prefs[siftShowPresumedIncorrectSubtitlesKey] ?: false,
+                        siftSceneSkipEnabled = prefs[siftSceneSkipEnabledKey] ?: false,
+                        siftSceneSkipAction = prefs[siftSceneSkipActionKey]
+                            ?.takeIf { it in setOf("prompt", "auto_skip", "hide_mute") } ?: "prompt",
+                        siftSceneSkipSubtitleClues = prefs[siftSceneSkipSubtitleCluesKey] ?: true,
+                        siftSceneSkipCommunity = prefs[siftSceneSkipCommunityKey] ?: true,
                         size = prefs[subtitleSizeKey] ?: 100,
                         verticalOffset = prefs[subtitleVerticalOffsetKey] ?: 5,
                         bold = prefs[subtitleBoldKey] ?: false,
@@ -2143,6 +2160,23 @@ class PlayerSettingsDataStore @Inject constructor(
 
     suspend fun setSiftShareAiDubtitles(enabled: Boolean) {
         store().edit { prefs -> prefs[siftShareAiDubtitlesKey] = enabled }
+    }
+
+    suspend fun setSiftSceneSkipEnabled(enabled: Boolean) {
+        store().edit { prefs -> prefs[siftSceneSkipEnabledKey] = enabled }
+    }
+
+    suspend fun setSiftSceneSkipAction(action: String) {
+        val valid = action.takeIf { it in setOf("prompt", "auto_skip", "hide_mute") } ?: "prompt"
+        store().edit { prefs -> prefs[siftSceneSkipActionKey] = valid }
+    }
+
+    suspend fun setSiftSceneSkipSubtitleClues(enabled: Boolean) {
+        store().edit { prefs -> prefs[siftSceneSkipSubtitleCluesKey] = enabled }
+    }
+
+    suspend fun setSiftSceneSkipCommunity(enabled: Boolean) {
+        store().edit { prefs -> prefs[siftSceneSkipCommunityKey] = enabled }
     }
 
     suspend fun setSiftDisableProfanityForAnime(enabled: Boolean) {

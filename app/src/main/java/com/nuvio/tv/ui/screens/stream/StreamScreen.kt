@@ -1000,6 +1000,35 @@ private fun RightStreamSection(
                     }
                 }
 
+                // Nuvio Sift: Sort + multi-badge AND filter bar
+                var siftSortMode by remember { mutableStateOf(SiftStreamSort.DEFAULT) }
+                var siftSelectedBadges by remember { mutableStateOf(emptySet<String>()) }
+                val siftBadgeOptions = remember(streams, siftSelectedBadges) {
+                    SiftTvStreamSortFilter.availableBadgeOptions(streams, siftSelectedBadges)
+                }
+                val displayedStreams = remember(streams, siftSortMode, siftSelectedBadges) {
+                    SiftTvStreamSortFilter.apply(streams, siftSortMode, siftSelectedBadges)
+                }
+                SiftTvStreamSortFilterBar(
+                    sortMode = siftSortMode,
+                    onSortModeSelected = { siftSortMode = it },
+                    badgeOptions = siftBadgeOptions,
+                    selectedBadges = siftSelectedBadges,
+                    onToggleBadge = { key ->
+                        siftSelectedBadges = if (key in siftSelectedBadges) {
+                            siftSelectedBadges - key
+                        } else {
+                            siftSelectedBadges + key
+                        }
+                    },
+                    onClearAll = {
+                        siftSortMode = SiftStreamSort.DEFAULT
+                        siftSelectedBadges = emptySet()
+                    },
+                    matchedStreamCount = displayedStreams.size,
+                    totalStreamCount = streams.size,
+                )
+
                 // Streams / loading / error / empty
                 Box(
                     modifier = Modifier
@@ -1017,12 +1046,12 @@ private fun RightStreamSection(
                                 onRetry = onRetry
                             )
                         }
-                        sharedStream == null && streams.isEmpty() -> {
-                            EmptyState()
+                        sharedStream == null && displayedStreams.isEmpty() -> {
+                            if (streams.isEmpty()) EmptyState()
                         }
                         else -> {
                             StreamsList(
-                                streams = streams,
+                                streams = displayedStreams,
                                 sharedStream = sharedStream,
                                 partySource = partySource,
                                 onSharedStreamSelected = onSharedStreamSelected,

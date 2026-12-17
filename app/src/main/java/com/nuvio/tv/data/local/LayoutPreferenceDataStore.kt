@@ -427,9 +427,9 @@ class LayoutPreferenceDataStore @Inject constructor(
     }
 
     val continueWatchingClickAction: Flow<ContinueWatchingClickAction> = profileFlow { prefs ->
-        val stored = prefs[continueWatchingClickActionKey] ?: ContinueWatchingClickAction.STREAM.name
+        val stored = prefs[continueWatchingClickActionKey] ?: ContinueWatchingClickAction.DETAILS.name
         runCatching { ContinueWatchingClickAction.valueOf(stored) }
-            .getOrDefault(ContinueWatchingClickAction.STREAM)
+            .getOrDefault(ContinueWatchingClickAction.DETAILS)
     }
 
     val detailPageTrailerButtonEnabled: Flow<Boolean> = profileFlow { prefs ->

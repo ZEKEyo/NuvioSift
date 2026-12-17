@@ -270,8 +270,18 @@ internal class SiftListener(
                 val segDurationMs = segment.samples.size.toLong() * 1_000L / SileroVad.SAMPLE_RATE
                 val voice = SiftVoiceProfile.analyze(segment.samples, SileroVad.SAMPLE_RATE)
                 val expected = if (expectSwears) engine.expectedSwears(segment.startUs, segmentEndUs) else emptyList()
+                val animeHotwords = if (com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active) {
+                    com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.currentAsrHotwords()
+                } else {
+                    emptyList()
+                }
+                val combinedHotwords = when {
+                    expected.isEmpty() -> animeHotwords
+                    animeHotwords.isEmpty() -> expected
+                    else -> expected + animeHotwords
+                }
                 val words = runCatching {
-                    if (expected.isEmpty()) rec.transcribe(segment.samples) else rec.transcribe(segment.samples, expected)
+                    if (combinedHotwords.isEmpty()) rec.transcribe(segment.samples) else rec.transcribe(segment.samples, combinedHotwords)
                 }.getOrElse {
                     Log.w(TAG, "transcribe failed: ${it.message}")
                     emptyList()

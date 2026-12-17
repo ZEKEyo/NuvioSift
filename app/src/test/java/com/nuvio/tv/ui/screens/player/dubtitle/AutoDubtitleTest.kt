@@ -369,4 +369,61 @@ class AutoDubtitleTest {
         )
         assertEquals("About the Chunin exams?", mergedJargonCue)
     }
+
+    @Test
+    fun realNarutoAndParasyteTranscriptEdgeCasesAreFixedDeterministically() {
+        AutoDubtitle.clearTranscript()
+        AutoDubtitle.clearReference()
+        AutoDubtitle.active = true
+        AutoDubtitle.setShowGlossary(listOf("Shinichi", "Izumi", "Migi", "Kana", "Lee", "Kakashi"))
+
+        val shamiti = AutoDubtitle.formatCue(
+            words = listOf(Triple(10_000_000L, 10_600_000L, "Shamiti!")),
+            startUs = 10_000_000L,
+            endUs = 10_600_000L,
+        )
+        assertEquals("Shinichi!", shamiti)
+
+        assertEquals("Don't want to forget what sadness feels like.", SiftSentenceRefiner.refine("Don't want to forget what Sadness feels like."))
+        assertEquals(
+            "Same super bowl haircut and even bushier eyebrows.",
+            SiftSentenceRefiner.refine("Same Super Bowl haircut and even pushier eyebrows."),
+        )
+        assertEquals("Guy Sensei!", SiftSentenceRefiner.refine("Guys sense!", episodeJargon = setOf("sensei")))
+        assertEquals("Hi, Lee!", SiftSentenceRefiner.refine("Highly!", allowedProperNounsLower = setOf("lee")))
+        assertEquals("That's where Lee gets it from.", SiftSentenceRefiner.refine("That that's where Lee gets it from."))
+        assertEquals("If that man turns out to be a police officer or someone", SiftSentenceRefiner.refine("If that man turns out to be a police officer, officer or someone"))
+        assertEquals("What are you doing, brat!", SiftSentenceRefiner.refine("What you're doing, brat!"))
+
+        val echoWords = listOf(
+            Triple(20_000_000L, 20_300_000L, "We'll"),
+            Triple(20_350_000L, 20_550_000L, "be"),
+            Triple(20_600_000L, 20_850_000L, "made"),
+            Triple(20_900_000L, 21_100_000L, "into"),
+            Triple(21_150_000L, 21_400_000L, "lab"),
+            Triple(21_450_000L, 21_800_000L, "rats."),
+            Triple(22_600_000L, 22_900_000L, "Lap"),
+            Triple(22_950_000L, 23_350_000L, "rats."),
+        )
+        AutoDubtitle.update(echoWords, playheadUs = 22_700_000L, coveredUntilUs = 30_000_000L)
+        assertEquals("Lab rats.", AutoDubtitle.line.value)
+
+        val stutterWords = listOf(
+            Triple(30_000_000L, 30_200_000L, "I"),
+            Triple(30_250_000L, 30_450_000L, "need"),
+            Triple(30_500_000L, 30_700_000L, "the"),
+            Triple(30_750_000L, 31_000_000L, "body"),
+            Triple(31_050_000L, 31_250_000L, "the"),
+            Triple(31_300_000L, 31_550_000L, "body"),
+            Triple(31_600_000L, 31_950_000L, "mass."),
+        )
+        AutoDubtitle.update(stutterWords, playheadUs = 30_300_000L, coveredUntilUs = 40_000_000L)
+        assertEquals("I need the body mass.", AutoDubtitle.line.value)
+
+        val sampleVocab = setOf("\u2581J", "ir", "a", "i", "y", "\u2581T", "s", "un", "ade", "\u2581R", "in", "ne", "gan")
+        val encoder = com.nuvio.tv.ui.screens.player.audiosync.asr.AsrHotwordEncoder(sampleVocab)
+        assertEquals("\u2581J ir a i y a", encoder.encodePhrase("Jiraiya"))
+        assertEquals("\u2581T s un ade/\u2581R in ne gan", encoder.encode(listOf("Tsunade", "Rinnegan")))
+        assertTrue("Shinichi" in AutoDubtitle.currentAsrHotwords())
+    }
 }

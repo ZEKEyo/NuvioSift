@@ -60,7 +60,8 @@ internal class SpeechSegmenter(
         }
         append(chunk)
         if (probability >= speechThreshold) lastSpeechFrame = frame
-        if (frame - lastSpeechFrame > hangoverFrames || bufferFrames >= maxSegmentFrames) finish()
+        val softPauseCut = bufferFrames >= (maxSegmentFrames * 3 / 4) && (frame - lastSpeechFrame >= 3)
+        if (frame - lastSpeechFrame > hangoverFrames || softPauseCut || bufferFrames >= maxSegmentFrames) finish()
     }
 
     @Synchronized
@@ -106,7 +107,7 @@ internal class SpeechSegmenter(
         private const val TAIL_FRAMES = 4
         private const val HANGOVER_FRAMES = 8
         private const val MIN_SPEECH_FRAMES = 6
-        /** 12 s. */
-        private const val MAX_SEGMENT_FRAMES = 375
+        /** 14 s hard cap (soft-cuts on the first >=96 ms micro-pause after 10.5 s). */
+        private const val MAX_SEGMENT_FRAMES = 438
     }
 }

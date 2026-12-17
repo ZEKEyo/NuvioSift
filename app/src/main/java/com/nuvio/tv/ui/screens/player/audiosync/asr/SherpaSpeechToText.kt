@@ -23,11 +23,16 @@ internal class SherpaSpeechToText(
     val isParakeetModel = AsrModelFiles.isParakeet(modelDir)
 
     /**
-     * Sift: the BPE vocabulary that lets Zipformer be told which words to listen for (hotwords).
-     * Parakeet TDT uses greedy_search with native punctuation & truecasing (nemo_transducer).
+     * Sift: the BPE vocabulary for Zipformer hotwords, OR the pure-Kotlin BPE encoder for
+     * Parakeet TDT `modified_beam_search` per-stream anime cast & jargon hotwords.
      */
     private val bpeVocab: File? = if (hotwords && !isParakeetModel) runCatching { ensureBpeVocab(modelDir) }.getOrNull() else null
-    val supportsHotwords: Boolean get() = bpeVocab != null
+    private val parakeetHotwordEncoder: AsrHotwordEncoder? = if (isParakeetModel) {
+        runCatching { AsrHotwordEncoder.fromTokensText(File(modelDir, AsrModel.TOKENS).readText()) }.getOrNull()
+    } else {
+        null
+    }
+    val supportsHotwords: Boolean get() = bpeVocab != null || parakeetHotwordEncoder != null
 
     private val recognizer = OfflineRecognizer(
         config = OfflineRecognizerConfig(
@@ -48,9 +53,9 @@ internal class SherpaSpeechToText(
                     model.bpeVocab = bpeVocab.absolutePath
                 }
             },
-            decodingMethod = if (bpeVocab != null) "modified_beam_search" else "greedy_search",
+            decodingMethod = if (bpeVocab != null || isParakeetModel) "modified_beam_search" else "greedy_search",
             maxActivePaths = 4,
-            hotwordsScore = HOTWORD_SCORE,
+            hotwordsScore = if (isParakeetModel) AsrHotwordEncoder.PARAKEET_HOTWORDS_SCORE else HOTWORD_SCORE,
         ),
     )
 
@@ -78,22 +83,28 @@ internal class SherpaSpeechToText(
     }
 
     /**
-     * Like [transcribe], but listens harder for [hotwords] (words the subtitles say are coming, such
-     * as a swear). Words are upper case letters and apostrophes; anything else is left out.
+     * Like [transcribe], but listens harder for [hotwords] (either anime cast/jargon terms for
+     * Parakeet Pro via BPE encoding, or expected swear words for Zipformer).
      */
-    fun transcribe(samples: FloatArray, hotwords: Collection<String>): List<Pair<Double, String>> {
-        val cleaned = hotwords
-            .map { word ->
-                word.uppercase().filter { c -> c in 'A'..'Z' || c == '\'' || c == ' ' }
-                    .split(' ').filter { it.isNotEmpty() }.joinToString(" ")
-            }
-            .filter { it.length >= 2 }
-            .distinct()
-        if (!supportsHotwords || cleaned.isEmpty()) return transcribe(samples)
-        val stream = runCatching { recognizer.createStream(cleaned.joinToString("/")) }
+    override fun transcribe(samples: FloatArray, hotwords: Collection<String>): List<Pair<Double, String>> {
+        if (!supportsHotwords || hotwords.isEmpty()) return transcribe(samples)
+        val streamArg = if (isParakeetModel && parakeetHotwordEncoder != null) {
+            parakeetHotwordEncoder.encode(hotwords)
+        } else {
+            hotwords
+                .map { word ->
+                    word.uppercase().filter { c -> c in 'A'..'Z' || c == '\'' || c == ' ' }
+                        .split(' ').filter { it.isNotEmpty() }.joinToString(" ")
+                }
+                .filter { it.length >= 2 }
+                .distinct()
+                .joinToString("/")
+        }
+        if (streamArg.isEmpty()) return transcribe(samples)
+        val stream = runCatching { recognizer.createStream(streamArg) }
             .getOrElse { return transcribe(samples) }
         try {
-            stream.acceptWaveform(samples, SAMPLE_RATE)
+            stream.acceptWaveform(normalizeGain(samples), SAMPLE_RATE)
             recognizer.decode(stream)
             val result = recognizer.getResult(stream)
             return mergeTokens(result.tokens, result.timestamps)

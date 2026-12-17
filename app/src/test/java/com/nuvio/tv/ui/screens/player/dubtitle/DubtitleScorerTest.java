@@ -43,4 +43,22 @@ public class DubtitleScorerTest {
         assertEquals(2_000L, dub.offsetMs, 300L);
         assertTrue("translated " + tr, tr.percent <= 35);
     }
+
+    @Test
+    public void contractionsPossessivesNumbersAndSpotDriftScoreHigh() {
+        List<DubtitleScorer.Word> sub = new ArrayList<>();
+        DubtitleScorer.cueWords(100_000L, 104_000L, "Do not worry, Alicia has five hundred twenty cents already.", sub);
+        DubtitleScorer.cueWords(104_500L, 108_000L, "Everyone knows Yusuke cannot back down from training.", sub);
+        DubtitleScorer.cueWords(300_000L, 304_000L, "It is already too late to stop Ichigo from fighting.", sub);
+        DubtitleScorer.cueWords(304_500L, 308_000L, "We are going to protect the entire Soul Society tonight.", sub);
+
+        List<DubtitleScorer.Word> heard = new ArrayList<>();
+        DubtitleScorer.cueWords(102_000L, 106_000L, "Don't worry, Alicia's 520 cents already.", heard);
+        DubtitleScorer.cueWords(106_500L, 110_000L, "Everybody knows Yuske can't back down from training.", heard);
+        DubtitleScorer.cueWords(303_500L, 307_500L, "It's already too late to stop Ichigo's fighting.", heard);
+        DubtitleScorer.cueWords(308_000L, 311_500L, "We're gonna protect the entire Soul Society tonight.", heard);
+
+        DubtitleScorer.Score sc = DubtitleScorer.score(heard, sub, 12);
+        assertTrue("Expected >=92%, got " + sc, sc != null && sc.percent >= 92);
+    }
 }

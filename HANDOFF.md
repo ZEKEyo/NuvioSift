@@ -1,6 +1,6 @@
 # Sift handoff (read this first)
 
-Context for any developer or AI agent picking up Sift. Last updated 2026-12-16.
+Context for any developer or AI agent picking up Sift. Last updated 2026-12-17.
 
 Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
 - **This repo (`ZEKEyo/NuvioTV-Sift`, branch `dev`)** is the Android TV app and the hub for every platform.
@@ -70,7 +70,11 @@ Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
   - GitHub REST works. GraphQL (`gh release list` and similar) is blocked, so use `gh api repos/...`.
   - Repo settings writes and release edits were refused.
 
-## Current state (2026-12-16)
+## Current state (2026-12-17)
+- **Shipped in `sift-25` (100% parity with iPhone `ios-sift-22`):**
+  - **Anime `"Sensei"` & frequency-ranked episode jargon engine + SRT polish (`SiftSentenceRefiner.kt`, `AutoDubtitle.kt`):** extracts frequency-ranked lowercase non-common episode jargon (`sensei`, `chunin`, `genin`, `jutsu`, `chakra`, etc.) from verified reference subtitles (including secondary tracks), repairs `"Sensei"` / `"Guy Sensei"` / `"Chunin exams"` / `"Genin"` / `"bushier eyebrows"` / `"good eye"` / `"super bowl haircut"`, fixes double trailing punctuation (`drops,.`, `Wait,.`, `turtle,…`), and collapses unpunctuated/clipped stutters (`rule rule`, `Kakai Kakashi`) while preserving natural repeats (`Now, now`, `There, there`, `Sasuke, Sasuke`) and plurals/possessives (`Hokage Hokages`, `Naruto Naruto's`).
+- **Android TV: `sift-24` is the latest live release** on `dev` (commit `5d1b173a1`, run `49785061823`, `/releases/latest` for Obtainium).
+- **iPhone: `ios-sift-21` is the latest live release** on `cmp-rewrite` (commit `b4d028ba`, run #21 attempt #11 `49785049721`), mirrored onto `ZEKEyo/NuvioTV-Sift` Releases (`ios-sift-21` + `ios-latest`).
 - **Shipped in `sift-24` (100% parity with iPhone `ios-sift-21`):**
   - **Common-word shield + Contextual "read-back" refiner (`SiftSentenceRefiner.kt`, `AutoDubtitle.kt`):** stops anime cast glossaries from overwriting ordinary English words (`got`≠`Gon`, `going`≠`Ging`, `amount`≠`Aunt`, `slowly`≠`Silva`, `matter`≠`Master`), fixes genuine misheard anime names (`kilo`→`Killua`, `netaro`→`Netero`), repairs clear grammar/homophone slips, and strips stray mid-sentence caps.
   - **Verified-only reference SFX seeding & meter auto-hide (`AudioSubtitleSyncController.kt`, `DubtitleMeter.kt`):** only seeds `AutoDubtitle` SFX/signs from verified `>= 45%` matching subtitles for the playing episode, and hides `DubtitleMeter` immediately when AI Auto-Dubtitle activates (plus 25 s UI safety fade).

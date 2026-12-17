@@ -95,6 +95,7 @@ internal object AutoDubtitle {
     private var globalMultiWordNames: List<Pair<List<String>, String>> = emptyList()
     private var showGlossaryNouns: Map<String, String> = emptyMap()
     private var showGlossaryList: List<String> = emptyList()
+    private var episodeJargon: Set<String> = emptySet()
     private var learnedCorrections: Map<String, String> = emptyMap()
     private var referenceVersion: Int = 0
     private var estimatedRefOffsetUs: Long = 0L
@@ -257,6 +258,7 @@ internal object AutoDubtitle {
             globalMultiWordNames = emptyList()
             showGlossaryNouns = emptyMap()
             showGlossaryList = emptyList()
+            episodeJargon = emptySet()
             estimatedRefOffsetUs = 0L
             lastOffsetSampleWords = 0
             referenceVersion++
@@ -291,6 +293,7 @@ internal object AutoDubtitle {
         val midSentenceCounts = HashMap<String, Int>()
         val capitalizedForm = HashMap<String, String>()
         val lowercaseSeen = HashSet<String>()
+        val jargonCounts = HashMap<String, Int>()
         val multiWordMap = LinkedHashMap<String, Pair<List<String>, String>>()
         val parsedRefs = ArrayList<RefCue>(cues.size)
         val parsedOverlays = ArrayList<OverlayCue>()
@@ -371,6 +374,9 @@ internal object AutoDubtitle {
                     if (normContent.length >= 3 && normContent !in COMMON_STOP_AND_SHORT) {
                         cueContentWords.add(normContent)
                     }
+                    if (normContent.length >= 4 && !SiftSentenceRefiner.isCommonEnglishWord(normContent)) {
+                        jargonCounts[normContent] = (jargonCounts[normContent] ?: 0) + 1
+                    }
                     val firstIsUpper = cleaned[0].isUpperCase()
                     val isAllCaps = cleaned.length > 2 && cleaned.all { !it.isLetter() || it.isUpperCase() }
                     if (firstIsUpper && !isAllCaps && lower !in COMMON_TITLE_WORDS) {
@@ -425,6 +431,10 @@ internal object AutoDubtitle {
                 if (form.length >= 3) globals[lower] = form
             }
         }
+        val rankedJargon = jargonCounts.entries
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            .take(250)
+            .mapTo(LinkedHashSet()) { it.key }
 
         synchronized(refLock) {
             var changed = false
@@ -448,22 +458,37 @@ internal object AutoDubtitle {
                 globalProperNouns = globals
                 globalProperList = globals.values.toList()
                 globalMultiWordNames = multiWordMap.values.toList()
+                episodeJargon = rankedJargon
                 estimatedRefOffsetUs = 0L
                 lastOffsetSampleWords = 0
                 changed = true
-            } else if (globals.isNotEmpty()) {
-                val mergedGlobals = HashMap(globalProperNouns)
-                var glossaryGrew = false
-                for ((k, v) in globals) {
-                    if (k !in mergedGlobals) {
-                        mergedGlobals[k] = v
-                        glossaryGrew = true
+            } else {
+                if (rankedJargon.isNotEmpty()) {
+                    val mergedJargon = LinkedHashSet(episodeJargon)
+                    val beforeSize = mergedJargon.size
+                    for (j in rankedJargon) {
+                        if (mergedJargon.size >= 250) break
+                        mergedJargon.add(j)
+                    }
+                    if (mergedJargon.size > beforeSize) {
+                        episodeJargon = mergedJargon
+                        changed = true
                     }
                 }
-                if (glossaryGrew) {
-                    globalProperNouns = mergedGlobals
-                    globalProperList = mergedGlobals.values.toList()
-                    changed = true
+                if (globals.isNotEmpty()) {
+                    val mergedGlobals = HashMap(globalProperNouns)
+                    var glossaryGrew = false
+                    for ((k, v) in globals) {
+                        if (k !in mergedGlobals) {
+                            mergedGlobals[k] = v
+                            glossaryGrew = true
+                        }
+                    }
+                    if (glossaryGrew) {
+                        globalProperNouns = mergedGlobals
+                        globalProperList = mergedGlobals.values.toList()
+                        changed = true
+                    }
                 }
             }
             if (changed) referenceVersion++
@@ -751,19 +776,40 @@ internal object AutoDubtitle {
         val sorted = if (isSortedByStart(words)) words else words.sortedBy { it.first }
         val out = ArrayList<Triple<Long, Long, String>>(sorted.size)
         var repeatCount = 0
-        var lastLower = ""
+        var lastNorm = ""
         for (w in sorted) {
             val trimmed = w.third.trim()
             if (trimmed.isEmpty()) continue
-            val lower = trimmed.lowercase()
+            val norm = normalizeWord(trimmed)
             val prev = out.lastOrNull()
-            if (prev != null) {
-                if (abs(w.first - prev.first) <= DEDUP_WORD_US && lower == lastLower) {
+            if (prev != null && norm.isNotEmpty()) {
+                if (abs(w.first - prev.first) <= DEDUP_WORD_US && norm == lastNorm) {
                     continue
                 }
-                if (lower == lastLower && w.first - prev.second <= 500_000L) {
+                val isInflectedNext = norm == "${lastNorm}s" ||
+                    norm == "${lastNorm}es" ||
+                    norm == "${lastNorm}'s" ||
+                    norm == "${lastNorm}ed" ||
+                    norm == "${lastNorm}ing"
+                val isClippedPrefix = !norm.startsWith(lastNorm) || lastNorm.length * 10 <= norm.length * 7
+                if (
+                    lastNorm.length >= 4 &&
+                    norm.length > lastNorm.length &&
+                    !isInflectedNext &&
+                    isClippedPrefix &&
+                    w.first - prev.second <= 350_000L &&
+                    norm.startsWith(lastNorm.take(4)) &&
+                    !SiftSentenceRefiner.isCommonEnglishWord(lastNorm)
+                ) {
+                    out[out.lastIndex] = if (trimmed === w.third) w else Triple(w.first, w.second, trimmed)
+                    lastNorm = norm
+                    repeatCount = 0
+                    continue
+                }
+                val prevEndedWithPunct = prev.third.lastOrNull()?.let { it in ",.?!…;:" } == true
+                if (!prevEndedWithPunct && norm == lastNorm && w.first - prev.second <= 550_000L) {
                     repeatCount++
-                    val maxAllowed = if (lower in ALLOWED_EMPHASIS_REPEATS) 3 else 1
+                    val maxAllowed = if (norm in ALLOWED_EMPHASIS_REPEATS) 3 else 1
                     if (repeatCount >= maxAllowed) continue
                 } else {
                     repeatCount = 0
@@ -772,7 +818,7 @@ internal object AutoDubtitle {
                 repeatCount = 0
             }
             out.add(if (trimmed === w.third) w else Triple(w.first, w.second, trimmed))
-            lastLower = lower
+            lastNorm = norm
         }
         return out
     }
@@ -933,6 +979,7 @@ internal object AutoDubtitle {
                 globalMultiWord = globalMultiWordNames,
                 learnedMap = learnedCorrections,
                 nearbyRefWords = nearbyRefWords,
+                jargon = episodeJargon,
                 matchedPunct = bestPunct,
                 snapRef = bestSnapRef,
                 twoSpeaker = bestTwoSpeaker,
@@ -1140,20 +1187,26 @@ internal object AutoDubtitle {
             sentence = joined,
             allowedProperNounsLower = allowedProperLower,
             nearbyRefWords = refCtx.nearbyRefWords,
+            episodeJargon = refCtx.jargon,
         )
         if (censor != null) joined = censor(joined)
 
         val lastChar = joined.lastOrNull()
         if (lastChar != null && lastChar !in ".?!…") {
-            val firstLower = tokens.first().lowercase()
-            val lastLower = tokens.last().lowercase()
+            if (lastChar in ",;:") {
+                joined = joined.dropLast(1).trimEnd()
+            }
+            val cleanFirstLower = tokens.first().trimEnd(',', '.', '?', '!', '…').lowercase()
+            val cleanLastLower = tokens.last().trimEnd(',', '.', '?', '!', '…').lowercase()
             val punct = when {
                 refCtx.matchedPunct != null -> refCtx.matchedPunct
-                lastLower in TAG_QUESTIONS && tokens.size >= 2 -> "?"
-                firstLower in QUESTION_STARTERS && tokens.size >= 2 -> "?"
+                cleanLastLower in TAG_QUESTIONS && tokens.size >= 2 -> "?"
+                cleanFirstLower in QUESTION_STARTERS && tokens.size >= 2 -> "?"
                 else -> "."
             }
-            joined += punct
+            if (joined.isNotEmpty() && joined.last() !in ".?!…") {
+                joined += punct
+            }
         }
 
         val sfx = refCtx.inlineSfx
@@ -1177,12 +1230,18 @@ internal object AutoDubtitle {
         if (censor != null) text = censor(text)
         val last = text.lastOrNull()
         if (last != null && last !in ".?!…") {
+            if (last in ",;:") {
+                text = text.dropLast(1).trimEnd()
+            }
+            val cleanFirst = copy.first().trimEnd(',', '.', '?', '!', '…', ';', ':').lowercase()
             val punct = when {
                 punctHint != null -> punctHint
-                copy.first().lowercase() in QUESTION_STARTERS && copy.size >= 2 -> "?"
+                cleanFirst in QUESTION_STARTERS && copy.size >= 2 -> "?"
                 else -> "."
             }
-            text += punct
+            if (text.isNotEmpty() && text.last() !in ".?!…") {
+                text += punct
+            }
         }
         return text
     }
@@ -1360,6 +1419,7 @@ internal object AutoDubtitle {
         val globalMultiWord: List<Pair<List<String>, String>>,
         val learnedMap: Map<String, String>,
         val nearbyRefWords: Set<String>,
+        val jargon: Set<String>,
         val matchedPunct: String?,
         val snapRef: RefCue?,
         val twoSpeaker: Boolean,
@@ -1377,7 +1437,10 @@ internal object AutoDubtitle {
         "have", "out", "oop", "up", "is", "be", "or", "by", "as",
     )
 
-    private val ALLOWED_EMPHASIS_REPEATS = setOf("no", "wait", "stop", "hey", "go", "run", "yes", "yeah", "ha", "oh")
+    private val ALLOWED_EMPHASIS_REPEATS = setOf(
+        "no", "wait", "stop", "hey", "go", "run", "yes", "yeah", "ha", "oh",
+        "now", "there", "well", "bye", "okay", "sorry", "please", "come", "hurry",
+    )
 
     private val COMMA_STARTERS = setOf(
         "hey", "wait", "well", "look", "listen", "actually", "oh", "no", "yes", "yeah",

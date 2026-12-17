@@ -258,4 +258,115 @@ class AutoDubtitleTest {
             SiftSentenceRefiner.refine("As a Master of fact, where Are your manners, old Man?"),
         )
     }
+
+    @Test
+    fun repairsAnimeSenseiJargonDoublePunctuationAndPrefixStutters() {
+        AutoDubtitle.active = true
+        val jargon = setOf("sensei", "chunin", "genin")
+        assertEquals(
+            "And what about the Chunin exams?",
+            SiftSentenceRefiner.refine("And what about the tuning exams?", episodeJargon = jargon),
+        )
+        assertEquals(
+            "I am the best Genin here.",
+            SiftSentenceRefiner.refine("I am the best guinea in here.", episodeJargon = jargon),
+        )
+        assertEquals(
+            "Guy Sensei!",
+            SiftSentenceRefiner.refine("Guys and safe!", episodeJargon = jargon),
+        )
+        assertEquals(
+            "I am sorry, Sensei.",
+            SiftSentenceRefiner.refine("I am sorry, since it's.", episodeJargon = jargon),
+        )
+        assertEquals(
+            "Could that be his sensei?",
+            SiftSentenceRefiner.refine("Could that be isense?", episodeJargon = jargon),
+        )
+        assertEquals(
+            "Same super bowl haircut and even bushier eyebrows.",
+            SiftSentenceRefiner.refine("Same super Bowl haircut and even pushier eyebrows."),
+        )
+        assertEquals(
+            "Good eye.",
+            SiftSentenceRefiner.refine("Good aye."),
+        )
+        assertEquals(
+            "Next time I'll drive him to his knees.",
+            SiftSentenceRefiner.refine("Next time time I'll drive him to his knees."),
+        )
+        assertEquals("Now, now, calm down.", SiftSentenceRefiner.refine("Now, now, calm down."))
+        assertEquals("There, there.", SiftSentenceRefiner.refine("There, there."))
+        assertEquals("Well, well, well.", SiftSentenceRefiner.refine("Well, well, well."))
+        assertEquals("Bye bye!", SiftSentenceRefiner.refine("Bye bye!"))
+        assertEquals(
+            "Sasuke, Sasuke, wake up!",
+            SiftSentenceRefiner.refine("Sasuke, Sasuke, wake up!", allowedProperNounsLower = setOf("sasuke")),
+        )
+
+        val words = listOf(
+            Triple(20_000_000L, 20_200_000L, "This"),
+            Triple(20_250_000L, 20_450_000L, "is"),
+            Triple(20_500_000L, 20_750_000L, "Kakai"),
+            Triple(20_800_000L, 21_200_000L, "Kakashi"),
+            Triple(21_250_000L, 21_600_000L, "drops,"),
+        )
+        AutoDubtitle.update(words, playheadUs = 20_400_000L, coveredUntilUs = 30_000_000L)
+        assertEquals("This is Kakashi drops.", AutoDubtitle.line.value)
+
+        val preservedWords = listOf(
+            Triple(30_000_000L, 30_200_000L, "Now,"),
+            Triple(30_250_000L, 30_450_000L, "now,"),
+            Triple(30_500_000L, 30_750_000L, "Hokage"),
+            Triple(30_800_000L, 31_100_000L, "Hokages"),
+            Triple(31_150_000L, 31_400_000L, "and"),
+            Triple(31_450_000L, 31_700_000L, "Naruto"),
+            Triple(31_750_000L, 32_100_000L, "Naruto's."),
+        )
+        AutoDubtitle.update(preservedWords, playheadUs = 30_300_000L, coveredUntilUs = 40_000_000L)
+        assertEquals("Now, now, Hokage Hokages and Naruto Naruto's.", AutoDubtitle.line.value?.replace('\n', ' '))
+
+        AutoDubtitle.setReferenceCues(
+            listOf(
+                CleanCue(40_000_000L, 43_000_000L, "- Wait.\n- What?"),
+            ),
+            replaceExisting = true,
+        )
+        val twoSpeakerCue = AutoDubtitle.formatCue(
+            words = listOf(
+                Triple(40_000_000L, 40_300_000L, "wait,"),
+                Triple(40_350_000L, 40_600_000L, "hold"),
+                Triple(41_000_000L, 41_300_000L, "what"),
+                Triple(41_350_000L, 41_700_000L, "now"),
+            ),
+            startUs = 40_000_000L,
+            endUs = 41_700_000L,
+        )
+        assertTrue(!twoSpeakerCue.contains(",."))
+
+        AutoDubtitle.setReferenceCues(
+            listOf(
+                CleanCue(1_000_000L, 2_000_000L, "Hello there."),
+                CleanCue(3_000_000L, 4_000_000L, "How are you?"),
+            ),
+            replaceExisting = true,
+        )
+        AutoDubtitle.setReferenceCues(
+            listOf(
+                CleanCue(1_000_000L, 2_000_000L, "the chunin exam begins soon"),
+            ),
+            replaceExisting = false,
+        )
+        val mergedJargonCue = AutoDubtitle.formatCue(
+            words = listOf(
+                Triple(50_000_000L, 50_300_000L, "about"),
+                Triple(50_350_000L, 50_600_000L, "the"),
+                Triple(50_650_000L, 50_950_000L, "tuning"),
+                Triple(51_000_000L, 51_400_000L, "exams?"),
+            ),
+            startUs = 50_000_000L,
+            endUs = 51_400_000L,
+        )
+        assertEquals("About the Chunin exams?", mergedJargonCue)
+    }
 }

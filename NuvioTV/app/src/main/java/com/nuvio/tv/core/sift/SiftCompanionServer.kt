@@ -223,7 +223,7 @@ object SiftCompanionServer {
         val snap = snapshot
         return JSONObject().apply {
             put("ok", extraOk)
-            put("app", "NuvioTV-Sift")
+            put("app", "Nuvio Sift (Android TV)")
             put("deviceName", deviceDisplayName())
             put("ip", detectLocalIpv4().orEmpty())
             put("port", boundPort)

@@ -1,14 +1,37 @@
-# AGENTS.md — NuvioTV-Sift
+# AGENTS.md: Nuvio Sift monorepo
 
-Technical instructions for AI coding agents working on `ZEKEyo/NuvioTV-Sift` (branch `dev`).
+Technical instructions for AI coding agents working on `ZEKEyo/NuvioSift` (branch `dev`).
 
-## Start Here
-1. **Read `HANDOFF.md` first** — it holds the current live release state, architecture map (`sift/`, `audiosync/`, `dubtitle/`, `sift-addon/`), CI details, and prioritized next steps.
-2. When making changes that also affect iOS/mobile parity, check `ZEKEyo/NuvioMobile-Sift` (branch `cmp-rewrite`) and its `HANDOFF.md`.
+## Start here
+1. **Read `HANDOFF.md` first.** It holds the live release state, rules, open issues and priorities.
+2. For deeper per-app history, read `NuvioTV/HANDOFF.md`, `NuvioMobile/HANDOFF.md` or `NuvioDesktop/HANDOFF.md`.
+3. Older chat history lives outside the repo in the owner's chats folder (`C:\Users\zeket\Projects\Chats\projects\nuvio\`).
 
-## Core Working Rules
-- **Batch, then push:** Keep fixes batched locally; commit and push only when the owner asks to push.
-- **Keep `HANDOFF.md` & `AGENTS.md` updated:** Update `HANDOFF.md` whenever release state, architecture, or priorities change, and update `AGENTS.md` whenever a major new feature, folder, or build/release rule is added (skip for small bugfixes or routine version bumps).
-- **Docs need no build:** Always include `[skip ci]` in commit messages for docs-only commits (every push to `dev` without `[skip ci]` triggers `.github/workflows/sift-build.yml`).
-- **Naming rule:** Always call the project **Nuvio Sift** / **Sift** — never use the old legacy name in code, UI, or docs.
-- **Communication:** Plain English and concise summaries.
+## Layout
+- `NuvioTV/`: Android TV app. Gradle root is `NuvioTV/`. Sift code: `app/src/main/java/com/nuvio/tv/core/sift/` and `ui/screens/player/{sift,dubtitle,audiosync}/`.
+- `NuvioMobile/`: iPhone app (Kotlin Multiplatform). Gradle root is `NuvioMobile/`. Sift code: `composeApp/src/commonMain/kotlin/com/nuvio/app/features/sift/`; iOS bridges in `iosApp/` and `composeApp/src/iosMain/`.
+- `NuvioDesktop/`: Windows app (same KMP codebase as mobile, newer upstream). Gradle root is `NuvioDesktop/`. Desktop-only Sift code: `composeApp/src/desktopMain/kotlin/com/nuvio/app/features/sift/`.
+- `sift-addon/`: Node addon and website on Vercel (project `sift-nuvio`, deployed by hand, not from git).
+- `.github/workflows/`: the only active CI (`sift-build.yml` TV, `sift-ios-build.yml` iPhone, `sift-desktop-build.yml` Windows). The `.github/` folders inside each app are upstream leftovers and do nothing.
+
+## Rules
+- **Batch, then push.** Commit and push only when the owner asks.
+- **Parity:** a Sift feature or fix goes into all three apps. Mobile and desktop are separate copies of the same KMP code, so change both.
+- **Docs-only commits** use `[skip ci]`.
+- **Naming:** always **Nuvio Sift** / **Sift**. Never the old name.
+- **Bundle and package ids:** keep Sift installable next to regular Nuvio (`com.nuvio.app.sift` on iOS, `.sift` suffix on Android TV, "Nuvio Sift" MSI with its own upgrade id on Windows).
+- **Releases:** only TV releases may be marked latest. iPhone and desktop releases use `--latest=false`.
+- **No Git LFS.** Large binaries go on a release (see `scripts/fetch-desktop-runtime.ps1`).
+- **Upstream merges:** `git merge -X subtree=<Folder> <upstream>/<branch>`; see `HANDOFF.md`.
+- Keep `HANDOFF.md` updated when state, rules or priorities change, and this file when the layout or build rules change.
+
+## Building and testing locally (Windows)
+- **TV:** needs `NuvioTV/local.properties` with `sdk.dir=...`. Run Gradle with `--no-daemon` (the daemon fails with "Permission denied: getsockopt" on the owner's PC):
+  `cd NuvioTV && ./gradlew :app:compileFullReleaseKotlin :app:testFullReleaseUnitTest --tests "com.nuvio.tv.core.sift.*" --no-daemon`
+- **Mobile:** `cd NuvioMobile && ./gradlew :composeApp:testAndroidHostTest --no-daemon`. iOS compiles only on the `xcode-27` CI runner.
+- **Desktop:** `scripts/fetch-desktop-runtime.ps1 -LocalDev` once, then with `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true`:
+  `cd NuvioDesktop && ./gradlew :composeApp:desktopTest --no-daemon --no-configuration-cache`. Run the app with `scripts/run-desktop.ps1`.
+- Known Windows-only test failures are listed in `HANDOFF.md`; anything else failing is new.
+
+## Communication
+Plain English, short answers, answer first.

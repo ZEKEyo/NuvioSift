@@ -1,14 +1,15 @@
-name: Build Sift APK
+name: Android TV build
 
-# Runs by itself on every push to dev (and from the Actions tab: Run workflow).
-# The APK is published as a GitHub release, so the TV can update itself with Obtainium.
+# Builds the Android TV APK when a push to dev changes NuvioTV/ (or from the Actions tab: Run workflow).
+# The APK is published as release sift-N, so the TV can update itself (Obtainium or the in-app updater).
+# This file keeps its old name so build numbers carry on from the NuvioTV-Sift repo (sift-27 and earlier).
 on:
   push:
     branches: [dev]
-    # Docs and the addon don't change the app: no build for them.
-    paths-ignore:
-      - "README.md"
-      - "sift-addon/**"
+    paths:
+      - "NuvioTV/**"
+      - ".github/workflows/sift-build.yml"
+      - ".github/sift-signing.jks"
   workflow_dispatch:
 
 permissions:
@@ -18,9 +19,15 @@ concurrency:
   group: sift-build
   cancel-in-progress: true
 
+defaults:
+  run:
+    working-directory: NuvioTV
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,8 +44,10 @@ jobs:
       - name: Local properties
         env:
           LOCAL_PROPERTIES_BASE64: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         # Sign-in uses Nuvio's official server (api.nuvio.tv) with its publishable client key, the
         # public key meant to ship inside apps (the same values the Nuvio Enhanced fork builds with).
+        # TMDB_API_KEY (optional repo secret) turns on smart search, discover and actor credits.
         run: |
           if [ -n "$LOCAL_PROPERTIES_BASE64" ]; then
             printf '%s' "$LOCAL_PROPERTIES_BASE64" | base64 --decode > local.properties
@@ -50,11 +59,16 @@ jobs:
               echo "NUVIO_SUPABASE_ANON_KEY=sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN"
             } >> local.properties
           fi
+          if [ -n "$TMDB_API_KEY" ] && ! grep -Eq '^TMDB_API_KEY=.+' local.properties; then
+            sed -i '/^TMDB_API_KEY=/d' local.properties
+            printf '\nTMDB_API_KEY=%s\n' "$TMDB_API_KEY" >> local.properties
+          fi
+          if grep -Eq '^TMDB_API_KEY=.+' local.properties; then echo "TMDB key: set"; else echo "TMDB key: missing (smart search and discover stay off)"; fi
           touch local.dev.properties
 
       - name: Signing key
         # The same key every build, so a new APK installs as an update over the previous one.
-        # It is a personal sideload key kept in this fork, not a secret release key.
+        # It is a personal sideload key kept in this repo, not a secret release key.
         run: |
           {
             echo "NUVIO_RELEASE_STORE_FILE=$GITHUB_WORKSPACE/.github/sift-signing.jks"
@@ -73,10 +87,11 @@ jobs:
           # in place (settings kept) and the two editions replace each other
           sed -i '/create("full") {/a\            applicationId = "com.nuvio.app"' app/build.gradle.kts
           grep -rl '<string name="app_name">' app/src/main/res | xargs sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">Nuvio Sift</string>#'
-          # in-app updater looks at this fork (updates come through Obtainium)
+          # in-app updater looks at this repo (updates also come through Obtainium)
           sed -i 's/"GITHUB_OWNER", "\\"NuvioMedia\\""/"GITHUB_OWNER", "\\"ZEKEyo\\""/' app/build.gradle.kts
-          sed -i 's/"GITHUB_REPO", "\\"NuvioTV\\""/"GITHUB_REPO", "\\"NuvioTV-Sift\\""/' app/build.gradle.kts
-          grep -n 'applicationIdSuffix = ".sift"\|GITHUB_OWNER' app/build.gradle.kts
+          sed -i 's/"GITHUB_REPO", "\\"NuvioTV\\""/"GITHUB_REPO", "\\"NuvioSift\\""/' app/build.gradle.kts
+          grep -n 'applicationIdSuffix = ".sift"\|GITHUB_OWNER\|GITHUB_REPO' app/build.gradle.kts
+          grep -q '"GITHUB_REPO", "\\"NuvioSift\\""' app/build.gradle.kts
 
       - name: Native sidecars
         run: python3 native/usenet/scripts/fetch_prebuilts.py
@@ -102,11 +117,13 @@ jobs:
           # the full edition (plugins, in-app trailers and updates) is the main download
           cp "$(ls app/build/outputs/apk/full/release/*universal*.apk | head -1)" nuvio-sift.apk
           tag="sift-${{ github.run_number }}"
+          # --latest: /releases/latest always points at the newest TV build (Obtainium and the
+          # in-app updater read it). iPhone and desktop releases are never marked latest.
           gh release create "$tag" nuvio-sift.apk \
             --target "$GITHUB_SHA" --latest \
-            --title "Nuvio Sift build ${{ github.run_number }}" \
+            --title "Nuvio Sift for Android TV, build ${{ github.run_number }}" \
             --notes "$(git log -1 --pretty=%B)"
-          # keep only the 5 newest builds
+          # keep only the 5 newest TV builds
           gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^sift-' | tail -n +6 | \
             xargs -r -I{} gh release delete {} --cleanup-tag -y
 
@@ -128,5 +145,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nuvio-sift-apk
-          path: nuvio-sift.apk
+          path: NuvioTV/nuvio-sift.apk
           if-no-files-found: error

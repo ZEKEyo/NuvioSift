@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement or new feature.
+description: Suggest an improvement or new feature for Nuvio Sift.
 title: "[Feature]: "
 labels:
   - enhancement
@@ -7,30 +7,23 @@ body:
   - type: markdown
     attributes:
       value: |
-        One feature request per issue, please. The more real-world your use case is, the easier it is to evaluate.
-
-        Feature requests are reviewed as product proposals first.
-        Please do not open a pull request for a new feature, major UX change, or broad cosmetic update unless a maintainer has explicitly approved it first.
-        Unapproved feature PRs will usually be closed.
-
-        **Any large PR or change that is not a simple bug fix MUST be discussed and approved via a feature request issue first.**
-        PRs that introduce large changes without a linked, approved feature request **will not be reviewed at all** and will be closed immediately. No exceptions.
+        Suggest a feature or improvement for **Nuvio Sift** (Android TV, iPhone / iPad, or Windows).
+        Sift aims for the same features on every platform.
 
   - type: dropdown
     id: area
     attributes:
-      label: Area (tag)
+      label: Area
       options:
-        - Playback
-        - Streams / Sources
-        - Next Episode / Auto-play
-        - Watch Progress
-        - Subtitles
-        - Audio
-        - Focus / Remote navigation
-        - UI / Layout
-        - Settings
-        - Sync (Trakt / remote)
+        - Nuvio Sift — Profanity filter & muting
+        - Nuvio Sift — Dubtitles & subtitles
+        - Nuvio Sift — Buffer & parallel downloads
+        - Nuvio Sift — Scene skipping
+        - Nuvio Sift — Sources & memory
+        - Nuvio Sift — Search & discover
+        - Playback / Player
+        - UI / Settings
+        - Platform parity (TV / iPhone / Windows)
         - Other
     validations:
       required: true
@@ -38,37 +31,16 @@ body:
   - type: textarea
     id: problem
     attributes:
-      label: Problem statement
-      description: What problem are you trying to solve?
-      placeholder: "I want to be able to..."
+      label: What would you like to improve or add?
+      placeholder: "Describe the problem or idea..."
     validations:
       required: true
 
   - type: textarea
     id: proposed
     attributes:
-      label: Proposed solution
-      description: What would you like the app to do?
-    validations:
-      required: true
-
-  - type: dropdown
-    id: contribution_plan
-    attributes:
-      label: Are you planning to implement this yourself?
-      description: Major features are usually implemented in-house unless approved first.
-      options:
-        - No, this is only a proposal
-        - Maybe, but only if approved first
-        - Yes, but I understand implementation still needs maintainer approval
-    validations:
-      required: true
-
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered (optional)
-      description: Any workarounds or other approaches you considered.
+      label: Proposed behavior
+      description: How should it work in the app?
     validations:
       required: false
 
@@ -76,6 +48,6 @@ body:
     id: extra
     attributes:
       label: Additional context (optional)
-      description: Mockups, examples from other apps, etc.
+      description: Screenshots, examples, or links.
     validations:
       required: false

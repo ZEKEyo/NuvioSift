@@ -1,0 +1,123 @@
+name: Windows desktop build
+
+# Builds the Nuvio Sift Windows installer (.msi) when a push to dev changes NuvioDesktop/ (or from the
+# Actions tab), and publishes it as pre-release desktop-sift-N. The desktop app's updater reads only
+# desktop-sift-* releases from this repo.
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "NuvioDesktop/**"
+      - "!NuvioDesktop/**.md"
+      - ".github/workflows/sift-desktop-build.yml"
+      - "scripts/fetch-desktop-runtime.ps1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sift-desktop-build
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: NuvioDesktop
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      GH_REPO: ${{ github.repository }}
+      SIFT_BUILD: ${{ github.run_number }}
+      SIFT_COMMIT: ${{ github.sha }}
+      # Windows Installer only upgrades to a higher version, so the package version rises every build.
+      NUVIO_DESKTOP_PACKAGE_VERSION: 1.0.${{ github.run_number }}
+      WEBVIEW2_VERSION: 1.0.4078.44
+    steps:
+      - uses: actions/checkout@v6
+
+      # libmpv-2.dll is 115 MB (too big for plain git), so it lives on the desktop-runtime release.
+      - name: Fetch Windows libmpv runtime
+        shell: pwsh
+        run: ../scripts/fetch-desktop-runtime.ps1
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Runtime config
+        shell: bash
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        # Sign-in uses Nuvio's official server with its public ("publishable") app key, like the TV app.
+        run: |
+          {
+            echo "NUVIO_SUPABASE_URL=https://api.nuvio.tv"
+            echo "NUVIO_SUPABASE_ANON_KEY=sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN"
+            echo "SIFT_BUILD=${SIFT_BUILD}"
+            echo "SIFT_COMMIT=${SIFT_COMMIT}"
+          } > local.properties
+          if [ -n "$TMDB_API_KEY" ]; then
+            printf 'TMDB_API_KEY=%s\n' "$TMDB_API_KEY" >> local.properties
+            echo "TMDB key: set"
+          else
+            echo "TMDB key: missing (search falls back to the free key-less sources)"
+          fi
+
+      - name: Install WebView2 SDK
+        shell: pwsh
+        run: |
+          nuget install Microsoft.Web.WebView2 `
+            -Version $env:WEBVIEW2_VERSION `
+            -OutputDirectory "$env:RUNNER_TEMP\nuget" `
+            -DirectDownload `
+            -NonInteractive `
+            -NoCache
+          $webView2Root = Join-Path $env:RUNNER_TEMP "nuget\Microsoft.Web.WebView2.$env:WEBVIEW2_VERSION"
+          $loaderLibrary = Join-Path $webView2Root "build\native\x64\WebView2Loader.dll.lib"
+          if (-not (Test-Path $loaderLibrary)) {
+            throw "WebView2Loader.dll.lib was not found at $loaderLibrary"
+          }
+          "WEBVIEW2_ROOT=$webView2Root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Build MSI
+        shell: pwsh
+        run: |
+          & .\gradlew.bat `
+            :composeApp:packageReleaseMsi `
+            "-Pnuvio.webview2.dir=$env:WEBVIEW2_ROOT" `
+            "-Pcompose.desktop.packaging.checkJdkVendor=false" `
+            --no-configuration-cache `
+            --no-daemon `
+            --stacktrace
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          msi="$(ls composeApp/build/compose/release-msis/*.msi | head -1)"
+          if [ -z "$msi" ]; then echo "No MSI was produced." >&2; exit 1; fi
+          cp "$msi" NuvioSift-Windows-x64.msi
+          ls -l NuvioSift-Windows-x64.msi
+          tag="desktop-sift-${SIFT_BUILD}"
+          # --latest=false: /releases/latest stays on the newest Android TV build (Obtainium).
+          gh release create "$tag" NuvioSift-Windows-x64.msi \
+            --target "$GITHUB_SHA" --latest=false --prerelease \
+            --title "Nuvio Sift for Windows, build ${SIFT_BUILD}" \
+            --notes "$(git log -1 --pretty=%B)"
+          # keep only the 5 newest desktop builds (never touches desktop-runtime)
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^desktop-sift-' | tail -n +6 | \
+            xargs -r -I{} gh release delete {} --cleanup-tag -y
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuvio-sift-windows-msi
+          path: NuvioDesktop/NuvioSift-Windows-x64.msi
+          if-no-files-found: error

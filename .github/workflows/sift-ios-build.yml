@@ -1,0 +1,184 @@
+name: iPhone build
+
+# Builds an unsigned Nuvio Sift .ipa when a push to dev changes NuvioMobile/ (or from the Actions tab),
+# publishes it as release ios-sift-N, and keeps the rolling ios-latest release with a SideStore / AltStore
+# source that always points at the newest build.
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "NuvioMobile/**"
+      - "!NuvioMobile/**.md"
+      - ".github/workflows/sift-ios-build.yml"
+      - ".gitmodules"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sift-ios-build
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: NuvioMobile
+
+jobs:
+  build:
+    # GitHub's Xcode 27 image: the app uses iOS 27 APIs that Xcode 26 doesn't have.
+    # If it sits in "queued" for a long time, re-run this same run instead of starting a new one,
+    # so the build numbers don't skip ahead.
+    runs-on: xcode-27
+    timeout-minutes: 120
+    env:
+      GH_REPO: ${{ github.repository }}
+      GRADLE_OPTS: -Dfile.encoding=UTF-8
+      # Debug: the release build's optimizer took about 2 hours on GitHub's free Macs.
+      IOS_CONFIGURATION: ${{ vars.SIFT_IOS_CONFIGURATION || 'Debug' }}
+      KOTLIN_DAEMON_JVMARGS: -Xmx2048M
+      NUVIO_GRADLE_JVMARGS: -Xmx4608M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M
+      NUVIO_KOTLIN_NATIVE_JVMARGS: -Xmx4608M
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build number
+        # iPhone builds carry on from the old NuvioMobile-Sift repo, whose last build was ios-sift-28.
+        run: echo "SIFT_BUILD=$(( ${{ github.run_number }} + 28 ))" >> "$GITHUB_ENV"
+
+      - name: Pick the newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          echo "Using ${xcode}"
+          echo "DEVELOPER_DIR=${xcode}/Contents/Developer" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Cache Kotlin Native
+        uses: actions/cache@v5
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('NuvioMobile/gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-${{ runner.arch }}-
+
+      # The prepare script downloads these next to the NuvioMobile folder (the repo root here).
+      - name: Cache iOS native dependencies
+        uses: actions/cache@v5
+        with:
+          path: |
+            nuvio-engine
+            nuvio-usenet-engine
+          key: ios-native-deps-${{ hashFiles('NuvioMobile/scripts/prepare-ios-dependencies.sh') }}
+
+      - name: Cache SwiftPM packages
+        uses: actions/cache@v5
+        with:
+          path: |
+            NuvioMobile/build/ios-derived-full-debug/SourcePackages
+            NuvioMobile/build/ios-derived-full-debug/SwiftPMModuleCache.noindex
+            NuvioMobile/build/ios-derived-full-release/SourcePackages
+            NuvioMobile/build/ios-derived-full-release/SwiftPMModuleCache.noindex
+          key: swiftpm-${{ env.IOS_CONFIGURATION }}-${{ hashFiles('NuvioMobile/iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', '.gitmodules') }}
+          restore-keys: |
+            swiftpm-${{ env.IOS_CONFIGURATION }}-
+            swiftpm-
+
+      - name: Verify Apple toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Runtime config
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        # Sign-in uses Nuvio's official server with its public ("publishable") app key, like the TV app.
+        # TMDB_API_KEY (optional repo secret) turns on smart search, discover and actor credits.
+        run: |
+          if [ -f local.example.properties ]; then cp local.example.properties local.properties; else touch local.properties; fi
+          sed -i '' -E '/^[[:space:]]*(NUVIO_SUPABASE_URL|NUVIO_SUPABASE_ANON_KEY|SIFT_BUILD|SIFT_COMMIT|TMDB_API_KEY)[[:space:]]*=/d' local.properties
+          {
+            echo ""
+            echo "NUVIO_SUPABASE_URL=https://api.nuvio.tv"
+            echo "NUVIO_SUPABASE_ANON_KEY=sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN"
+            echo "SIFT_BUILD=${SIFT_BUILD}"
+            echo "SIFT_COMMIT=${{ github.sha }}"
+          } >> local.properties
+          if [ -n "$TMDB_API_KEY" ]; then
+            printf 'TMDB_API_KEY=%s\n' "$TMDB_API_KEY" >> local.properties
+            echo "TMDB key: set"
+          else
+            echo "TMDB key: missing (smart search and discover stay off unless a key is entered in the app)"
+          fi
+
+      - name: Prepare iOS dependencies
+        run: ./scripts/prepare-ios-dependencies.sh
+
+      - name: Build unsigned IPA
+        env:
+          SIFT_COMMIT: ${{ github.sha }}
+        run: ./scripts/build-ios-ipa.sh
+
+      - name: Publish release and SideStore source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ipa="$(find build/ios-ipa -maxdepth 1 -name '*.ipa' -print -quit)"
+          cp "$ipa" nuvio-sift.ipa
+          size=$(stat -f%z nuvio-sift.ipa)
+          tag="ios-sift-${SIFT_BUILD}"
+          version="$(sed -n 's/^MARKETING_VERSION=//p' iosApp/Configuration/Version.xcconfig)"
+          bundle="$(sed -n 's/^PRODUCT_BUNDLE_IDENTIFIER=//p' iosApp/Configuration/Config.xcconfig | sed 's/$(TEAM_ID)//')"
+          date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          ipa_url="https://github.com/${GH_REPO}/releases/download/${tag}/nuvio-sift.ipa"
+          # One permanent SideStore / AltStore source URL: the rolling ios-latest release.
+          source_url="https://github.com/${GH_REPO}/releases/download/ios-latest/sidestore.json"
+          icon_url="https://raw.githubusercontent.com/${GH_REPO}/dev/assets/brand/nuvio-sift.png"
+          cat > sidestore.json <<JSON
+          {
+            "name": "Nuvio Sift",
+            "identifier": "community.sift.nuvio.source",
+            "sourceURL": "${source_url}",
+            "iconURL": "${icon_url}",
+            "website": "https://sift-nuvio.vercel.app",
+            "apps": [{
+              "name": "Nuvio Sift",
+              "bundleIdentifier": "${bundle}",
+              "developerName": "Sift (unofficial Nuvio fork)",
+              "subtitle": "Nuvio with a family filter and dubtitles",
+              "localizedDescription": "Unofficial fork of Nuvio for iPhone and iPad with Sift's family filter and dubtitles. Not made or supported by the Nuvio team.",
+              "iconURL": "${icon_url}",
+              "versions": [{
+                "version": "${version}",
+                "buildVersion": "${SIFT_BUILD}",
+                "date": "${date}",
+                "downloadURL": "${ipa_url}",
+                "size": ${size},
+                "minOSVersion": "16.1"
+              }]
+            }]
+          }
+          JSON
+          python3 -m json.tool sidestore.json > /dev/null
+          # --latest=false: /releases/latest stays on the newest Android TV build (Obtainium).
+          gh release create "$tag" nuvio-sift.ipa sidestore.json \
+            --target "$GITHUB_SHA" --latest=false \
+            --title "Nuvio Sift for iPhone, build ${SIFT_BUILD}" \
+            --notes "$(git log -1 --pretty=%B)"
+          notes="Newest iPhone build (${tag}). SideStore / AltStore source: ${source_url}"
+          if gh release view ios-latest > /dev/null 2>&1; then
+            gh release upload ios-latest nuvio-sift.ipa sidestore.json --clobber
+            gh release edit ios-latest --latest=false \
+              --title "Nuvio Sift for iPhone (latest: build ${SIFT_BUILD})" --notes "$notes"
+          else
+            gh release create ios-latest nuvio-sift.ipa sidestore.json \
+              --target "$GITHUB_SHA" --latest=false \
+              --title "Nuvio Sift for iPhone (latest: build ${SIFT_BUILD})" --notes "$notes"
+          fi
+          # keep only the 5 newest iPhone builds (never touches sift-*, desktop-* or ios-latest)
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^ios-sift-' | tail -n +6 | \
+            xargs -r -I{} gh release delete {} --cleanup-tag -y

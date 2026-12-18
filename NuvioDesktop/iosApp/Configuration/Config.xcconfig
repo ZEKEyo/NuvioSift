@@ -1,0 +1,8 @@
+#include? "Version.xcconfig"
+
+TEAM_ID=
+
+PRODUCT_NAME=Nuvio
+PRODUCT_BUNDLE_IDENTIFIER=com.nuvio.app.sift$(TEAM_ID)
+// Nuvio Sift: shown under the icon; its own app id so it sits next to official Nuvio
+INFOPLIST_KEY_CFBundleDisplayName=Nuvio Sift

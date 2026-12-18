@@ -1,0 +1,116 @@
+name: Bug report
+description: Report a bug in Nuvio Mobile Sift (iPhone, iPad, or Android).
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug in **Nuvio Mobile Sift**.
+        For profanity filter, dubtitle, or playback issues, pasting the output of **Settings → Nuvio Sift → Copy Sift diagnostics** helps us diagnose and fix it much faster.
+
+  - type: input
+    id: app_version
+    attributes:
+      label: Sift build / version
+      description: Check **Settings → About** (for example `Sift build 11` or the release tag `ios-sift-11`).
+      placeholder: "e.g. Sift build 11 (ios-sift-11)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Install method
+      options:
+        - SideStore / AltStore (sidestore.json)
+        - LiveContainer
+        - GitHub Release (.ipa)
+        - Built from source (iOS / Android)
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iOS (iPhone)
+        - iOS (iPad)
+        - Android (phone/tablet)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: device_model
+    attributes:
+      label: Device & OS version
+      placeholder: "e.g. iPhone 17 Pro, iOS 26.x"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Nuvio Sift — Profanity filter & word-exact muting
+        - Nuvio Sift — Dubtitles & subtitle matching
+        - Nuvio Sift — Buffer & parallel downloads
+        - Nuvio Sift — Sources, badges & last-used memory
+        - Playback / Player (libmpv / ExoPlayer)
+        - Subtitles / Audio tracks
+        - UI / Settings / Sync
+        - Crash / Force close
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe what you were watching, what you expected, and what actually happened (include timestamps if it's a profanity muting or sync issue).
+      placeholder: |
+        - Content: (movie/show, episode, timestamp)
+        - What happened:
+        - What I expected:
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: sift_diagnostics
+    attributes:
+      label: Sift Diagnostics (highly recommended)
+      description: Open **Settings → Nuvio Sift → Copy Sift diagnostics** right after reproducing the issue and paste it here.
+      render: text
+      placeholder: |
+        === Nuvio Sift Diagnostics ===
+        ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Crash log (if the app crashed)
+      description: |
+        - **iOS:** Settings → Privacy & Security → Analytics & Improvements → Analytics Data → find the latest `Nuvio-...ips` or `LiveContainer-...ips` file and attach or paste the crash header/stack trace.
+        - **Android:** `adb logcat -d | tail -n 300`
+      render: text
+    validations:
+      required: false

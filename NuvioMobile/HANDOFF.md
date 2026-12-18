@@ -2,7 +2,7 @@
 
 Context for any developer or AI agent picking up the iPhone side of Sift. Last updated 2026-12-18.
 
-> **Monorepo note (2026-12-18):** this file now lives at `NuvioMobile/HANDOFF.md` inside **`ZEKEyo/NuvioSift`** (branch `dev`). `ZEKEyo/NuvioMobile-Sift` is archived. **Read the root `HANDOFF.md` first**: it has the current state, rules, CI and priorities. This file keeps the iPhone feature history and file map. Paths below are relative to `NuvioMobile/` (except `.github/`, which is at the repo root). Upstream is NuvioMedia/NuvioMobile, branch `cmp-rewrite`.
+> **Monorepo note (2026-12-18):** this file now lives at `NuvioMobile/HANDOFF.md` inside **`ZEKEyo/NuvioSift`** (branch `dev`). `ZEKEyo/NuvioMobile-Sift` is retired (moved notice; to be archived). **Read the root `HANDOFF.md` first**: it has the current state, rules, CI and priorities. This file keeps the iPhone feature history and file map. Paths below are relative to `NuvioMobile/` (except `.github/`, which is at the repo root). Upstream is NuvioMedia/NuvioMobile, branch `cmp-rewrite`.
 
 The Android TV app is in `../NuvioTV/` and the Windows app in `../NuvioDesktop/` (same Kotlin Multiplatform code as this folder).
 
@@ -18,7 +18,7 @@ All three are on Android TV (with Scene skipping planned). **The iPhone app has 
 - **Batch, then push.** Keep fixes batched and push only when the owner says "push".
 - **Always keep `HANDOFF.md` updated in GitHub** whenever state, rules, or priorities change.
 - **Docs need no build.** Docs-only commits use `[skip ci]`.
-- **Every push to `dev` that changes `NuvioMobile/` without `[skip ci]` builds a new IPA** (root `.github/workflows/sift-ios-build.yml`; build number = run number + 28). First cold build took ~27 min; warm-cache builds take ~15 min (and SwiftPM + native dep caching is batched to cut that further).
+- **Every push to `dev` that changes `NuvioMobile/` without `[skip ci]` builds a new IPA** (root `.github/workflows/sift-ios-build.yml`; build number = run number + 27). First cold build took ~27 min; warm-cache builds take ~15 min (and SwiftPM + native dep caching is batched to cut that further).
 - **The owner sideloads** with LiveContainer and SideStore on a free Apple ID, on an iPhone 17 Pro. Regular Nuvio and Nuvio Enhanced are also installed, so Sift must keep its own app id.
 - **Never mention "CleanStream" or "Clean Stream".**
 

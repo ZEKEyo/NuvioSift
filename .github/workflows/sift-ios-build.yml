@@ -44,11 +44,18 @@ jobs:
 
       - name: Build number
         # iPhone builds carry on from the old NuvioMobile-Sift repo, whose last build was ios-sift-28.
-        run: echo "SIFT_BUILD=$(( ${{ github.run_number }} + 28 ))" >> "$GITHUB_ENV"
+        # Run #1 here never produced a build (no runner, then an Xcode problem), so run #2 is ios-sift-29.
+        # Never re-run run #1: it would also call itself ios-sift-29.
+        run: echo "SIFT_BUILD=$(( ${{ github.run_number }} + 27 ))" >> "$GITHUB_ENV"
 
-      - name: Pick the newest Xcode
+      - name: Pick Xcode
+        # The newest stable Xcode. Release candidates and betas are used only if nothing else is installed:
+        # Xcode 27.3 RC fails to unpack the onnxruntime-libs xcframework zips when the SwiftPM cache is empty
+        # ("symlink 'Resources' points to a nonexistent target"), while 27.2.0 works.
         run: |
-          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          ls -d /Applications/Xcode_*.app
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -viE 'release_candidate|beta' | sort -V | tail -1)"
+          [ -n "$xcode" ] || xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           echo "Using ${xcode}"
           echo "DEVELOPER_DIR=${xcode}/Contents/Developer" >> "$GITHUB_ENV"
 

@@ -36,7 +36,7 @@ Each app folder keeps its upstream's own files (including inert upstream `.githu
 
 ## CI and releases
 - `sift-build.yml` (TV): ubuntu, Java 17, `:app:assembleFullRelease`, then the Play Store backup APK. Release `sift-N`, `--latest`, keeps 5. The file name is unchanged so numbering carries on from `sift-27`.
-- `sift-ios-build.yml` (iPhone): `xcode-27` runner, Debug configuration, build number = run number + 28 (carries on from `ios-sift-28`). Releases `ios-sift-N` (not latest, keeps 5) and updates `ios-latest` with `nuvio-sift.ipa` + `sidestore.json`.
+- `sift-ios-build.yml` (iPhone): `xcode-27` runner, Debug configuration, build number = run number + 27 (run #2 was `ios-sift-29`; never re-run run #1). Uses the newest stable Xcode, not RCs (Xcode 27.3 RC breaks a cold SwiftPM cache). Releases `ios-sift-N` (not latest, keeps 5) and updates `ios-latest` with `nuvio-sift.ipa` + `sidestore.json`.
 - `sift-desktop-build.yml` (Windows): `windows-2022`, Java 25, WebView2 SDK from NuGet, `:composeApp:packageReleaseMsi`. Package version `1.0.N` so Windows Installer upgrades. Pre-release `desktop-sift-N` with `NuvioSift-Windows-x64.msi`, keeps 5.
 - **`/releases/latest` must always be a TV release** (Obtainium and the TV updater read it). Every iPhone and desktop release uses `--latest=false`.
 - Optional repo secret **`TMDB_API_KEY`** feeds all three builds (smart search, discover, actor credits). **Not set yet**: the owner needs to add one (free key from themoviedb.org) with `gh secret set TMDB_API_KEY -R ZEKEyo/NuvioSift`.
@@ -55,11 +55,11 @@ git merge -X subtree=NuvioTV upstream-tv/dev
 Same for `NuvioMobile` (`NuvioMedia/NuvioMobile`, `cmp-rewrite`) and `NuvioDesktop` (`NuvioMedia/NuvioDesktop`, `Dev`). Use `GIT_LFS_SKIP_SMUDGE=1` for desktop merges.
 
 ## Current state (2026-12-18)
-- **Monorepo created 2026-12-18:** `ZEKEyo/NuvioTV-Sift` renamed to `ZEKEyo/NuvioSift`; the iPhone and Windows apps were merged in with their full history (commit `3cce37855`). `ZEKEyo/NuvioMobile-Sift` is archived.
+- **Monorepo created 2026-12-18:** `ZEKEyo/NuvioTV-Sift` renamed to `ZEKEyo/NuvioSift`; the iPhone and Windows apps were merged in with their full history (commit `3cce37855`). `ZEKEyo/NuvioMobile-Sift` shows a "moved" notice; archive it once `ios-sift-29` exists (first upload that build's `sidestore.json` to its latest release, so the old SideStore source reaches the new build).
 - **Live:**
   - Android TV **`sift-28`** (run `50333235712`, `/releases/latest`).
   - Windows **`desktop-sift-1`** (run `50333235722`, pre-release, `NuvioSift-Windows-x64.msi`, 356 MB). First Sift Windows build.
-  - iPhone: still **`ios-sift-28`** (old repo build). The first monorepo build, `ios-sift-29`, is run `50333235487`; its first attempts never got an `xcode-27` runner. Re-run that same run until it builds.
+  - iPhone: still **`ios-sift-28`** (old repo build). Run `50333235487` (run #1) never built: 16 attempts got no `xcode-27` runner, and attempt 17 failed because Xcode 27.3 RC can't unpack onnxruntime-libs on an empty SwiftPM cache. The workflow now picks the newest stable Xcode and uses run number + 27, so **run #2 is `ios-sift-29`**. Never re-run run #1.
 - **In the first monorepo push (all three apps):**
   - Scene skip timing: Ask prompt 12 s ahead; Auto-skip starts 2.5 s early and hides the screen while the seek lands; Hide & mute starts 2 s early and holds 1.5 s after; scenes less than 90 s apart merge into one; Scene skipping is on by default.
   - Fixed: a rewound or replayed scene that was already auto-skipped is skipped again (it used to stay blacked out for its whole length).

@@ -97,6 +97,25 @@ jobs:
             --stacktrace
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # The player DLLs ship inside the app JAR. Fail here rather than publish an installer that can't play.
+      - name: Verify bundled player runtime
+        shell: pwsh
+        run: |
+          $appJar = Get-ChildItem "composeApp\build\compose\binaries\main-release\app" -Recurse -Filter "composeApp-desktop-*.jar" | Select-Object -First 1
+          if ($null -eq $appJar) { throw "The packaged app JAR was not found." }
+          $entries = & jar tf $appJar.FullName
+          if ($LASTEXITCODE -ne 0) { throw "Could not read $($appJar.FullName)" }
+          foreach ($entry in @(
+            "native/windows/player_bridge.dll",
+            "native/windows/libmpv-2.dll",
+            "native/windows/WebView2Loader.dll",
+            "native/windows/nuvio_engine.dll",
+            "native/windows/vcruntime140.dll"
+          )) {
+            if ($entries -notcontains $entry) { throw "The app is missing $entry" }
+            Write-Host "OK: $entry"
+          }
+
       - name: Publish release
         shell: bash
         env:

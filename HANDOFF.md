@@ -42,6 +42,7 @@ Each app folder keeps its upstream's own files (including inert upstream `.githu
 - Optional repo secret **`TMDB_API_KEY`** feeds all three builds (smart search, discover, actor credits). **Not set yet**: the owner needs to add one (free key from themoviedb.org) with `gh secret set TMDB_API_KEY -R ZEKEyo/NuvioSift`.
 - Desktop runtime: `libmpv-2.dll` (115 MB) is not in git. CI downloads it from the `desktop-runtime` release (`scripts/fetch-desktop-runtime.ps1`, SHA-256 checked). For local runs, `scripts/fetch-desktop-runtime.ps1 -LocalDev` also gets a prebuilt `player_bridge.dll` and `WebView2Loader.dll`.
 - No Git LFS in this repo. Old upstream desktop commits contain LFS pointer files; check them out with `GIT_LFS_SKIP_SMUDGE=1`.
+- **If a push fails with "can not upload new objects to public fork"**, git-lfs hooks are installed in your clone (`git lfs install` puts them in `.git/hooks`). Delete `.git/hooks/pre-push`, `post-checkout`, `post-commit` and `post-merge` (they only run git-lfs), then push again. Expect this after merging upstream NuvioDesktop commits.
 - Session limits seen from Claude cloud sessions: GitHub REST works, GraphQL (`gh release list`) is blocked, so use `gh api repos/...`.
 
 ## Taking upstream updates
@@ -54,7 +55,11 @@ git merge -X subtree=NuvioTV upstream-tv/dev
 Same for `NuvioMobile` (`NuvioMedia/NuvioMobile`, `cmp-rewrite`) and `NuvioDesktop` (`NuvioMedia/NuvioDesktop`, `Dev`). Use `GIT_LFS_SKIP_SMUDGE=1` for desktop merges.
 
 ## Current state (2026-12-18)
-- **Live:** Android TV `sift-27`, iPhone `ios-sift-28` (both from before the monorepo). The first monorepo builds are `sift-28`, `ios-sift-29` and `desktop-sift-1`.
+- **Monorepo created 2026-12-18:** `ZEKEyo/NuvioTV-Sift` renamed to `ZEKEyo/NuvioSift`; the iPhone and Windows apps were merged in with their full history (commit `3cce37855`). `ZEKEyo/NuvioMobile-Sift` is archived.
+- **Live:**
+  - Android TV **`sift-28`** (run `50333235712`, `/releases/latest`).
+  - Windows **`desktop-sift-1`** (run `50333235722`, pre-release, `NuvioSift-Windows-x64.msi`, 356 MB). First Sift Windows build.
+  - iPhone: still **`ios-sift-28`** (old repo build). The first monorepo build, `ios-sift-29`, is run `50333235487`; its first attempts never got an `xcode-27` runner. Re-run that same run until it builds.
 - **In the first monorepo push (all three apps):**
   - Scene skip timing: Ask prompt 12 s ahead; Auto-skip starts 2.5 s early and hides the screen while the seek lands; Hide & mute starts 2 s early and holds 1.5 s after; scenes less than 90 s apart merge into one; Scene skipping is on by default.
   - Fixed: a rewound or replayed scene that was already auto-skipped is skipped again (it used to stay blacked out for its whole length).
@@ -67,6 +72,7 @@ Same for `NuvioMobile` (`NuvioMedia/NuvioMobile`, `cmp-rewrite`) and `NuvioDeskt
 - **Known test failures that are not Sift bugs** (Windows dev machine): desktop `DesktopCacheTest` ×2, `HomePrefetchTest` ×1, `LinuxUpdateInstallTest` ×3 (fail on clean upstream too). Mobile: Robolectric needs Java 21 for one test, `DownloadSubtitlesTest` ×2 and `SubtitleFontImportTest` fail on Windows, and `SettingsNavigationTest` / `SettingsPagesTest` / `PlaybackAvailabilityTest` still describe upstream defaults that Sift changed on purpose (Buffer settings shown on iOS, plugins off by default).
 
 ## Open issues
+- **The live website (`sift-nuvio.vercel.app`) does not match `sift-addon/` in git.** On 2026-12-18 the live `lib/addon.js`, `dubtitles.js`, `profanity.js`, `subs.js` and `home.js` matched no committed version (deployed from outside git), and `clean.js` was one commit older than git. Its home page still links the archived `NuvioMobile-Sift` (old SideStore source) and `NuvioTV-Sift` (redirects). The fixed links are in git (`sift-addon/lib/home.js`). Before the next deploy, find which code is right, commit it, then deploy all of `sift-addon/` from git.
 - **TMDB key** missing from CI builds (see above).
 - The hub (`POST /scenes`) counts a repeated PC sync of the same scene as extra votes.
 - The 90 s scene-merge gap can join two separate short scenes into one long skip; tune it if owners report over-skipping.

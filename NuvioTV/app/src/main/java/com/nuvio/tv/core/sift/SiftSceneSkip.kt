@@ -107,7 +107,9 @@ object SiftSceneSkip {
     private const val PRE_TRIGGER_HIDE_MS = 2_000L
     private const val POST_HIDE_PAD_MS = 1_500L
     private const val AUTO_SKIP_PAD_MS = 500L
-    private const val SCENE_COALESCE_GAP_MS = 90_000L
+    // Scenes closer than this are joined into one skip. Kept short so two separate scenes never
+    // become one long skip (it used to be 90 s, which hid whole stretches of story).
+    private const val SCENE_COALESCE_GAP_MS = 20_000L
     private const val REARM_MARGIN_MS = 1_000L
     private const val SUMMARY_SHOW_WINDOW_MS = 12_000L
 

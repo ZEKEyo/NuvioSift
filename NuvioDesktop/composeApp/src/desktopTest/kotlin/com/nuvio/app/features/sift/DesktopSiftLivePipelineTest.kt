@@ -49,10 +49,12 @@ class DesktopSiftLivePipelineTest {
         "C:\\Users\\zeket\\.t3\\userdata\\providers\\antigravity\\ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32\\antigravity-acp\\brain\\fcfaa4aa-be42-43a3-bfe4-6281900807f8\\scratch\\sift-test-dual-audio.mkv",
     )
 
-    private val parakeetDir = File(
-        System.getenv("USERPROFILE") ?: System.getProperty("user.home"),
-        "AppData\\Roaming\\Nuvio\\audiosync\\asr\\${AsrModelFiles.PARAKEET_VERSION}",
-    )
+    private val parakeetDir = listOf("Nuvio Sift", "Nuvio").map {
+        File(
+            System.getenv("USERPROFILE") ?: System.getProperty("user.home"),
+            "AppData\\Roaming\\$it\\audiosync\\asr\\${AsrModelFiles.PARAKEET_VERSION}",
+        )
+    }.let { dirs -> dirs.firstOrNull { it.isDirectory } ?: dirs.first() }
 
     private fun startRangeServer(file: File, extraRoutes: Map<String, String> = emptyMap()): Pair<HttpServer, Int> {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
@@ -751,7 +753,7 @@ class DesktopSiftLivePipelineTest {
         SiftSceneSkip.addVisualDetection(startMs = 660_000L, endMs = 685_000L, confidence = 0.81f, note = "Hit 2")
         val merged = SiftSceneSkip.activeSegmentsSnapshot()
         println("[LIVE-COALESCE] 2 hits 45s apart -> ${merged.size} segment(s): $merged")
-        assertEquals(1, merged.size, "Expected 2 hits 45s apart to coalesce into ONE continuous skip")
+        assertEquals(1, merged.size, "Expected 2 visual hits 45s apart (one scene) to coalesce into ONE continuous skip")
         assertEquals(594_000L, merged.first().startMs, "Expected 6s early start pad (600s -> 594s)")
         assertEquals(690_000L, merged.first().endMs, "Expected 5s tail pad (685s -> 690s)")
     }
@@ -784,7 +786,9 @@ class DesktopSiftLivePipelineTest {
     fun liveRealWolfOfWallStreetMargotRobbieNudeNetAndThumbnails() = runBlocking {
         // Locally inspect Profile Spin's configured AIOStreams addon (never prints URLs/tokens!)
         // to test REAL Wolf of Wall Street (tt0993846) Margot Robbie scene 57:30..58:45!
-        val appData = File(System.getenv("USERPROFILE") ?: return@runBlocking, "AppData\\Roaming\\Nuvio\\nuvio_addons.properties")
+        val roaming = File(System.getenv("USERPROFILE") ?: return@runBlocking, "AppData\\Roaming")
+        val appData = listOf("Nuvio Sift", "Nuvio").map { File(roaming, "$it\\nuvio_addons.properties") }
+            .firstOrNull { it.isFile } ?: File(roaming, "Nuvio Sift\\nuvio_addons.properties")
         if (!appData.isFile) return@runBlocking
         val line = appData.readLines().firstOrNull { it.startsWith("installed_addon_urls_1=") } ?: return@runBlocking
         val rawJson = line.substringAfter('=').replace("\\:", ":").replace("\\=", "=").replace("\\\"", "\"")

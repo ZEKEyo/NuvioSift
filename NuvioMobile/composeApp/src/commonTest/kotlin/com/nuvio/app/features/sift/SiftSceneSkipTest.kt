@@ -111,14 +111,15 @@ class SiftSceneSkipTest {
     }
 
     @Test
-    fun scenesUnder90SecondsApartMergeIntoOne() {
+    fun scenesUnder20SecondsApartMergeButSeparateScenesStaySeparate() {
         val a = SceneSkipSegment(id = "a", startMs = 600_000L, endMs = 630_000L, source = SceneSkipSource.COMMUNITY.id)
-        val b = a.copy(id = "b", startMs = 700_000L, endMs = 720_000L)
-        val c = a.copy(id = "c", startMs = 900_000L, endMs = 920_000L)
+        val b = a.copy(id = "b", startMs = 640_000L, endMs = 660_000L) // 10 s after a: same scene
+        val c = a.copy(id = "c", startMs = 700_000L, endMs = 720_000L) // 40 s after b: its own scene
         val merged = SiftSceneSkip.mergeSegments(listOf(c, a, b))
         assertEquals(2, merged.size)
         assertEquals(600_000L, merged[0].startMs)
-        assertEquals(720_000L, merged[0].endMs)
-        assertEquals(900_000L, merged[1].startMs)
+        assertEquals(660_000L, merged[0].endMs)
+        assertEquals(700_000L, merged[1].startMs)
+        assertEquals(720_000L, merged[1].endMs)
     }
 }

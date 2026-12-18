@@ -1,6 +1,8 @@
 // Shared Sift AI Dubtitle Cache backed by Vercel Blob REST API (zero npm dependencies).
 // Falls back to an in-memory map during local tests when BLOB_READ_WRITE_TOKEN is unset.
 
+const crypto = require('crypto');
+
 const BLOB_API = 'https://blob.vercel-storage.com';
 const BLOB_API_VERSION = '7';
 const MAX_SRT_BYTES = 600_000;
@@ -129,10 +131,27 @@ async function getCommunityScenes(contentKey) {
   if (!entry || !Array.isArray(entry.segments)) {
     return { contentKey, segments: [] };
   }
-  return { contentKey, segments: entry.segments };
+  // Voter hashes stay on the server.
+  return { contentKey, segments: entry.segments.map(({ voters, ...seg }) => seg) };
 }
 
-async function addCommunityScene({ contentKey, startMs, endMs, category = 'sex', note = null }) {
+const MAX_VOTERS_PER_SCENE = 200;
+
+// One vote per device: a hash of the app's voter id, or of the sender's IP when the app sends none.
+// The raw id or IP is never stored.
+function voterHash(voter) {
+  const raw = typeof voter === 'string' ? voter.trim().slice(0, 200) : '';
+  if (!raw) return null;
+  const salt = process.env.SCENE_VOTER_SALT || 'nuvio-sift-scene-hub';
+  return crypto.createHash('sha256').update(`${salt}:${raw}`).digest('hex').slice(0, 16);
+}
+
+async function readSceneEntry(safe) {
+  const entry = await blobGet(`scenes/${safe}.json`);
+  return entry && Array.isArray(entry.segments) ? entry.segments : [];
+}
+
+async function addCommunityScene({ contentKey, startMs, endMs, category = 'sex', note = null, voterId = null }, senderIp = null) {
   const safe = sanitizeKey(contentKey);
   if (!safe) return { ok: false, status: 400, error: 'invalid contentKey' };
   const s = Math.round(Number(startMs));
@@ -145,14 +164,19 @@ async function addCommunityScene({ contentKey, startMs, endMs, category = 'sex',
     : 'sex';
   const cleanNote = typeof note === 'string' ? note.trim().slice(0, 120) : null;
 
-  const existing = await getCommunityScenes(contentKey);
-  const list = Array.isArray(existing.segments) ? existing.segments.slice() : [];
+  const voter = voterHash(voterId) || voterHash(senderIp);
+  const list = (await readSceneEntry(safe)).slice();
 
-  // Deduplicate overlapping community submissions within ±8s by incrementing votes & averaging bounds.
+  // A submission within ±8 s of a known scene is a vote for it. Each device votes once per scene,
+  // so a PC that syncs the same scenes again doesn't add votes.
   let merged = false;
   for (let i = 0; i < list.length; i++) {
     const cur = list[i];
     if (Math.abs(cur.startMs - s) <= 8000 && Math.abs(cur.endMs - e) <= 8000) {
+      const voters = Array.isArray(cur.voters) ? cur.voters : [];
+      if (voter && voters.includes(voter)) {
+        return { ok: true, status: 200, saved: false, alreadyVoted: true, count: list.length };
+      }
       const votes = (Number(cur.votes) || 1) + 1;
       list[i] = {
         ...cur,
@@ -160,6 +184,7 @@ async function addCommunityScene({ contentKey, startMs, endMs, category = 'sex',
         endMs: Math.round((cur.endMs * (votes - 1) + e) / votes),
         votes,
         confidence: Math.min(0.99, 0.85 + votes * 0.03),
+        voters: voter ? [...voters, voter].slice(-MAX_VOTERS_PER_SCENE) : voters,
       };
       merged = true;
       break;
@@ -178,13 +203,14 @@ async function addCommunityScene({ contentKey, startMs, endMs, category = 'sex',
       confidence: 0.88,
       note: cleanNote || undefined,
       votes: 1,
+      voters: voter ? [voter] : [],
     });
   }
   list.sort((a, b) => a.startMs - b.startMs);
   const payload = { contentKey, updatedAt: new Date().toISOString(), segments: list };
   const ok = await blobPut(`scenes/${safe}.json`, payload);
   return ok
-    ? { ok: true, status: 200, saved: true, count: list.length, segments: list }
+    ? { ok: true, status: 200, saved: true, count: list.length, segments: list.map(({ voters, ...seg }) => seg) }
     : { ok: false, status: 502, error: 'storage write failed' };
 }
 

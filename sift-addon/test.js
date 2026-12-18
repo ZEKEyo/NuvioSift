@@ -1,5 +1,6 @@
 // Offline end-to-end test: stubs upstream addons, starts the server, verifies profanity cleaning,
-// CC/Dubtitle ranking, raw dubtitle route, and shared AI Dubtitle Cache (POST + GET /dubtitle).
+// CC/Dubtitle ranking, raw dubtitle route, shared AI Dubtitle Cache (POST + GET /dubtitle),
+// scene hub voting and the home page.
 const assert = require('assert');
 const http = require('http');
 
@@ -81,6 +82,28 @@ const srv = http.createServer(handler).listen(0, async () => {
     assert(sAfter.subtitles[0].label.includes('Cached Dubtitle (AI'), 'Expected cached AI dubtitle pinned #1');
     const cachedRaw = await req('GET', new URL(sAfter.subtitles[1].url).pathname);
     assert(cachedRaw.body.includes('Hey Gon, watch out for Killua'), 'Expected cached AI dubtitle content');
+
+    // 4) Scene hub: one vote per device. A repeat sync from the same device adds no vote;
+    //    another device's matching flag does. Voter hashes are never sent back.
+    const scene = { contentKey: 'tt0111161', startMs: 600_000, endMs: 630_000, category: 'sex' };
+    assert.strictEqual((await req('POST', '/scenes', { ...scene, voterId: 'pc-1' })).status, 200);
+    const again = JSON.parse((await req('POST', '/scenes', { ...scene, startMs: 601_000, voterId: 'pc-1' })).body);
+    assert.strictEqual(again.alreadyVoted, true, 'Expected repeat sync from the same device to be ignored');
+    await req('POST', '/scenes', { ...scene, startMs: 602_000, voterId: 'phone-2' });
+    const hub = JSON.parse((await req('GET', '/scenes?id=tt0111161')).body);
+    assert.strictEqual(hub.segments.length, 1);
+    assert.strictEqual(hub.segments[0].votes, 2, 'Expected exactly two votes from two devices');
+    assert(!('voters' in hub.segments[0]), 'Expected voter hashes hidden');
+    // Without a voter id, the sender's IP is the voter (both requests here come from localhost).
+    const other = { contentKey: 'tt0111161', startMs: 900_000, endMs: 930_000 };
+    await req('POST', '/scenes', other);
+    const ipAgain = JSON.parse((await req('POST', '/scenes', other)).body);
+    assert.strictEqual(ipAgain.alreadyVoted, true, 'Expected same IP to vote once');
+
+    // 5) Home page names scene skipping and links this repo.
+    const home = (await req('GET', '/')).body;
+    assert(home.includes('Scene Skipping') && !/Parallel Streaming/i.test(home), 'Expected the real feature names');
+    assert(!home.includes('NuvioMobile-Sift') && !home.includes('NuvioTV-Sift'), 'Expected no links to old repos');
 
     assert((await req('GET', '/configure')).body.includes('SubDL'));
     console.log('ALL SIFT-ADDON TESTS OK');

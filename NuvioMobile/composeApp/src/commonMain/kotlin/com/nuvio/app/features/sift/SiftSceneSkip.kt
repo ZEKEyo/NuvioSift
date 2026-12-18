@@ -122,7 +122,12 @@ object SiftSceneSkip {
     private const val POST_HIDE_PAD_MS = 1_500L
     private const val AUTO_SKIP_PAD_MS = 500L
     // Scenes this close together are treated as one (matches Android TV and the PC app).
-    internal const val SCENE_COALESCE_GAP_MS = 90_000L
+    // Scenes closer than this are joined into one skip. Kept short so two separate scenes never
+    // become one long skip (it used to be 90 s, which hid whole stretches of story).
+    internal const val SCENE_COALESCE_GAP_MS = 20_000L
+    // The visual detector checks sampled frames, so one scene shows up as separate hits with gaps.
+    // Its own hits join across a wider gap (two Wolf of Wall Street hits of one scene sit 22 s apart).
+    private const val VISUAL_HIT_GAP_MS = 60_000L
     private const val REARM_MARGIN_MS = 1_000L
     private const val SUMMARY_SHOW_WINDOW_MS = 12_000L
 
@@ -250,7 +255,7 @@ object SiftSceneSkip {
             note = "Visual look-ahead",
         )
         synchronized(lock) {
-            visualSegments = mergeSegments(visualSegments + seg)
+            visualSegments = mergeSegments(visualSegments + seg, VISUAL_HIT_GAP_MS)
             rebuildMergedLocked()
         }
         SiftDiagnostics.record("SceneSkip", "visual look-ahead flagged ${formatClock(seg.startMs)}–${formatClock(seg.endMs)} (conf=${(confidence * 100).toInt()}%)")
@@ -789,7 +794,10 @@ object SiftSceneSkip {
         return mergeSegments(out)
     }
 
-    internal fun mergeSegments(input: List<SceneSkipSegment>): List<SceneSkipSegment> {
+    internal fun mergeSegments(
+        input: List<SceneSkipSegment>,
+        gapMs: Long = SCENE_COALESCE_GAP_MS,
+    ): List<SceneSkipSegment> {
         if (input.size <= 1) return input.sortedBy { it.startMs }
         val sorted = input
             .filter { it.endMs > it.startMs + 1_000L }
@@ -799,7 +807,7 @@ object SiftSceneSkip {
         var cur = sorted[0]
         for (i in 1 until sorted.size) {
             val nxt = sorted[i]
-            if (nxt.startMs <= cur.endMs + SCENE_COALESCE_GAP_MS) {
+            if (nxt.startMs <= cur.endMs + gapMs) {
                 val winner = if (nxt.sourceEnum.priority > cur.sourceEnum.priority) nxt else cur
                 cur = winner.copy(
                     startMs = min(cur.startMs, nxt.startMs),

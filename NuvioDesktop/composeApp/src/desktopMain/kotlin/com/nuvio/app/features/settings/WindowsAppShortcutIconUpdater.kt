@@ -1,5 +1,6 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.core.storage.DesktopStorage
 import com.nuvio.app.features.player.desktop.DesktopHostOs
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -10,11 +11,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal object WindowsAppShortcutIconUpdater {
+    private const val APP = DesktopStorage.APP_FOLDER_NAME
+
     suspend fun refreshCachedIcon(icon: AppIconOption) {
         if (DesktopHostOs.current != DesktopHostOs.WINDOWS) return
         val local = System.getenv("LOCALAPPDATA")?.takeIf { it.isNotBlank() } ?: return
         withContext(Dispatchers.IO) {
-            runCatching { replaceLegacyIcon(icon, Path.of(local, "Nuvio")) }
+            runCatching { replaceLegacyIcon(icon, Path.of(local, APP)) }
         }
     }
 
@@ -48,7 +51,7 @@ internal object WindowsAppShortcutIconUpdater {
         runCatching {
             val resource = "${icon.desktopIconPath}.ico"
             val localAppData = knownFolder("LocalApplicationData") ?: return@runCatching
-            val iconFile = localAppData.resolve("Nuvio").resolve(resource)
+            val iconFile = localAppData.resolve(APP).resolve(resource)
             Files.createDirectories(iconFile.parent)
             Thread.currentThread().contextClassLoader.getResourceAsStream(resource)?.use { input ->
                 Files.copy(input, iconFile, StandardCopyOption.REPLACE_EXISTING)
@@ -67,25 +70,28 @@ internal object WindowsAppShortcutIconUpdater {
         }
     }
 
+    // Only Nuvio Sift's own shortcuts ("Nuvio Sift.lnk", start menu group "Nuvio Sift"), never
+    // regular Nuvio Desktop's "Nuvio.lnk".
     private fun shortcutPaths(): Sequence<Path> = sequence {
         val desktop = knownFolder("Desktop")
         val programs = knownFolder("Programs")
         val applicationData = knownFolder("ApplicationData")
         val commonDesktop = knownFolder("CommonDesktopDirectory")
         val commonPrograms = knownFolder("CommonPrograms")
+        val link = "$APP.lnk"
 
-        desktop?.let { yield(it.resolve("Nuvio.lnk")) }
+        desktop?.let { yield(it.resolve(link)) }
         programs?.let {
-            yield(it.resolve("Nuvio.lnk"))
-            yield(it.resolve("Nuvio/Nuvio.lnk"))
+            yield(it.resolve(link))
+            yield(it.resolve("$APP/$link"))
         }
         applicationData?.let {
-            yield(it.resolve("Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar/Nuvio.lnk"))
+            yield(it.resolve("Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar/$link"))
         }
-        commonDesktop?.let { yield(it.resolve("Nuvio.lnk")) }
+        commonDesktop?.let { yield(it.resolve(link)) }
         commonPrograms?.let {
-            yield(it.resolve("Nuvio/Nuvio.lnk"))
-            yield(it.resolve("Nuvio.lnk"))
+            yield(it.resolve("$APP/$link"))
+            yield(it.resolve(link))
         }
     }
 

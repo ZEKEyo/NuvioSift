@@ -26,20 +26,21 @@ Each app folder keeps its upstream's own files (including inert upstream `.githu
 ## Working rules (from the owner)
 - **Batch, then push.** Commit and push only when the owner says "push".
 - **Keep this `HANDOFF.md` updated** whenever state, rules, or priorities change. Docs-only commits use `[skip ci]`.
-- **Builds run per folder:** a push to `dev` builds only the apps whose folder changed. `[skip ci]` skips all of them.
+- **One build number for every app (owner's rule, 2026-12-18).** No app is ever ahead of or behind the others. A push to `dev` that changes any app folder builds all three apps with the same number N (`sift-release.yml`). `[skip ci]` skips all of them.
 - **Never say "CleanStream" or "Clean Stream".** The name is **Nuvio Sift** / **Sift**.
 - **AI transcription on non-anime titles is called "AI Live Captions"**, never "dubtitle".
 - **Testing is done by the owner** on an Android TV box, an iPhone 17 Pro and a Windows PC. Read the player logs and Sift diagnostics they share.
 - **Ask before using ADB** on the owner's TV.
-- **iPhone build rule:** after pushing a change to `NuvioMobile/`, check the `xcode-27` run about 15 minutes later. If it is still queued or never got a runner, cancel it if needed and **re-run that same run** (`POST /actions/runs/{id}/rerun`) instead of starting a new one, so build numbers don't skip.
+- **iPhone build rule:** after any push that builds the apps, check the `Sift release` run's iPhone job about 15 minutes later. If it is still queued or never got a runner, cancel the run if needed and **re-run its failed jobs** (`POST /actions/runs/{id}/rerun-failed-jobs`) instead of starting a new run. The number is tied to the commit, so the iPhone build keeps the same N as TV and Windows.
 - The owner prefers plain language and short answers.
 
 ## CI and releases
-- `sift-build.yml` (TV): ubuntu, Java 17, `:app:assembleFullRelease`, then the Play Store backup APK. Release `sift-N`, `--latest`, keeps 5. The file name is unchanged so numbering carries on from `sift-27`.
-- `sift-ios-build.yml` (iPhone): `xcode-27` runner, Debug configuration, build number = newest `ios-sift-N` release + 1 (failed runs never use up a number; any run can be re-run). Builds with the newest stable Xcode, but resolves Swift packages with Xcode 27.2.0 first, because Xcode 27.3's SwiftPM can't unpack the onnxruntime-libs zips on an empty cache. Releases `ios-sift-N` (not latest, keeps 5) and updates `ios-latest` with `nuvio-sift.ipa` + `sidestore.json`.
+- `sift-release.yml` is the only workflow a push starts. It picks N = the highest `sift-N` / `ios-sift-N` / `desktop-sift-N` number + 1 (a commit that already has a Sift release reuses its number, so re-runs keep N), then calls the three app workflows below with that N. The first shared number is **30** (the last per-app numbers were `sift-28`, `ios-sift-29`, `desktop-sift-1`). Publishing is safe to repeat: an existing release gets its files replaced.
+- `sift-build.yml` (TV): ubuntu, Java 17, `:app:assembleFullRelease`, then the Play Store backup APK. Release `sift-N`, `--latest`, keeps 5.
+- `sift-ios-build.yml` (iPhone): `xcode-27` runner, Debug configuration, Builds with the newest stable Xcode, but resolves Swift packages with Xcode 27.2.0 first, because Xcode 27.3's SwiftPM can't unpack the onnxruntime-libs zips on an empty cache. Releases `ios-sift-N` (not latest, keeps 5) and updates `ios-latest` with `nuvio-sift.ipa` + `sidestore.json`.
 - `sift-desktop-build.yml` (Windows): `windows-2022`, Java 25, WebView2 SDK from NuGet, `:composeApp:packageReleaseMsi`. Package version `1.0.N` so Windows Installer upgrades. Pre-release `desktop-sift-N` with `NuvioSift-Windows-x64.msi`, keeps 5.
 - **`/releases/latest` must always be a TV release** (Obtainium and the TV updater read it). Every iPhone and desktop release uses `--latest=false`.
-- Optional repo secret **`TMDB_API_KEY`** feeds all three builds (smart search, discover, actor credits). **Not set yet**: the owner needs to add one (free key from themoviedb.org) with `gh secret set TMDB_API_KEY -R ZEKEyo/NuvioSift`.
+- Optional repo secret **`TMDB_API_KEY`** feeds all three builds (smart search, discover, actor credits). **Set 2026-12-18**; builds from then on have it. To replace it: `gh secret set TMDB_API_KEY -R ZEKEyo/NuvioSift`.
 - Desktop runtime: `libmpv-2.dll` (115 MB) is not in git. CI downloads it from the `desktop-runtime` release (`scripts/fetch-desktop-runtime.ps1`, SHA-256 checked). For local runs, `scripts/fetch-desktop-runtime.ps1 -LocalDev` also gets a prebuilt `player_bridge.dll` and `WebView2Loader.dll`.
 - No Git LFS in this repo. Old upstream desktop commits contain LFS pointer files; check them out with `GIT_LFS_SKIP_SMUDGE=1`.
 - **If a push fails with "can not upload new objects to public fork"**, git-lfs hooks are installed in your clone (`git lfs install` puts them in `.git/hooks`). Delete `.git/hooks/pre-push`, `post-checkout`, `post-commit` and `post-merge` (they only run git-lfs), then push again. Expect this after merging upstream NuvioDesktop commits.
@@ -69,23 +70,25 @@ Same for `NuvioMobile` (`NuvioMedia/NuvioMobile`, `cmp-rewrite`) and `NuvioDeskt
   - Fixed **Dead Link Skip** on all three apps: with the default Manual source selection it never found a next source (it showed "trying next link" and then the error), and on TV a source the user picked that took more than 15 s to start was cut off with an error. Now a failed source moves on to the next source in list order (at least 3 tries), and a slow start is never cut off unless the upstream auto-play fallback is on.
   - Windows: the in-app updater now reads only `desktop-sift-*` releases from this repo (it used to read upstream Nuvio Desktop, which would have replaced Sift). The installer is named **Nuvio Sift** with its own upgrade id, so it installs next to regular Nuvio Desktop.
   - Windows: NudeNet model downloads are checked against pinned SHA-256 hashes.
-- **Known test failures that are not Sift bugs** (Windows dev machine): desktop `DesktopCacheTest` ×2, `HomePrefetchTest` ×1, `LinuxUpdateInstallTest` ×3 (fail on clean upstream too). Mobile: Robolectric needs Java 21 for one test, `DownloadSubtitlesTest` ×2 and `SubtitleFontImportTest` fail on Windows, and `SettingsNavigationTest` / `SettingsPagesTest` / `PlaybackAvailabilityTest` still describe upstream defaults that Sift changed on purpose (Buffer settings shown on iOS, plugins off by default).
+- **Known test failures that are not Sift bugs** (Windows dev machine): desktop `DesktopCacheTest` ×2, `HomePrefetchTest` ×1, `LinuxUpdateInstallTest` ×3 (fail on clean upstream too). Mobile: Robolectric needs Java 21 for one test, `AndroidDownloadLifecycleTest`, `DownloadSubtitlesTest` ×2 and `SubtitleFontImportTest` fail on Windows. (`SettingsNavigationTest`, `SettingsPagesTest` and `PlaybackAvailabilityTest` were updated for Sift's defaults and pass.) Desktop `compileAndroidMain` fails on clean upstream too (`PointerButton` in commonMain), so `NuvioDesktop` Android host tests can't run.
+
+## Waiting to push (2026-12-18, batch 2)
+- **Scene hub votes:** one vote per device per scene. The hub keys a vote on the app's `voterId` if sent, else a hash of the sender's IP; a repeat PC sync adds nothing (`alreadyVoted`). Hashes are never returned by `GET /scenes`. Works with every app already installed. Optional env `SCENE_VOTER_SALT` on Vercel.
+- **Scene merge gap 90 s → 20 s** in all three apps (`SCENE_COALESCE_GAP_MS`). The merge also runs when saving your own flags, so 90 s used to glue separate scenes together for good. Exception: the Windows/iPhone visual detector's own frame hits join across 60 s (`VISUAL_HIT_GAP_MS`), because sampled frames of one scene leave gaps (Wolf of Wall Street: 22 s).
+- **Windows Sift has its own folders:** `%APPDATA%\Nuvio Sift` and `%LOCALAPPDATA%\Nuvio Sift\Cache` (was `Nuvio`, shared with regular Nuvio Desktop). On first start it copies the top-level settings files from `%APPDATA%\Nuvio` once and hard-links the `audiosync`, `sift` and `subtitle-fonts` model folders (no re-download, no extra disk space). Downloads and caches stay put; the old folder is never changed. The app-icon setting now changes only `Nuvio Sift.lnk` shortcuts (it used to re-icon regular Nuvio's `Nuvio.lnk`).
+- **One build number for all apps** (`sift-release.yml`, see CI).
+- **Website** (`sift-addon/`): version 1.3.1, the vote fix, and the home page says "Scene Skipping" (git had wrongly said "Parallel Streaming").
 
 ## Open issues
-- **The live website (`sift-nuvio.vercel.app`) does not match `sift-addon/` in git.** On 2026-12-18 the live `lib/addon.js`, `dubtitles.js`, `profanity.js`, `subs.js` and `home.js` matched no committed version (deployed from outside git), and `clean.js` was one commit older than git. Its home page still links the archived `NuvioMobile-Sift` (old SideStore source) and `NuvioTV-Sift` (redirects). The fixed links are in git (`sift-addon/lib/home.js`). Before the next deploy, find which code is right, commit it, then deploy all of `sift-addon/` from git.
-- **TMDB key** missing from CI builds (see above).
-- The hub (`POST /scenes`) counts a repeated PC sync of the same scene as extra votes.
-- The 90 s scene-merge gap can join two separate short scenes into one long skip; tune it if owners report over-skipping.
+- **The live website (`sift-nuvio.vercel.app`) is not deployed from git yet.** Checked 2026-12-18 (deployment `dpl_GTcfnnGcnsBbvWpfxbMfRUejsPWC`, Dec 17): 6 of 12 files match git exactly, and the rest have no extra features. `addon.js` is git's file labelled `1.3.0`; `profanity.js` lacks one comment; `clean.js` is the older but identical-in-behavior copy; subtitles, cleaned files, scenes and configure all give the same answers as git. Only the home page differs: live links the archived `NuvioMobile-Sift` and old `NuvioTV-Sift` and has no Windows row. **Git is the right code**: deploy all of `sift-addon/` from git (Vercel project `prj_79NtGcLfYl8eMSK20Cy54PAYNLfD`, team `team_ijrbXgPSfvetaQ376nRD7fJ8`). The Vercel connectors return only the first ~3 KB of a deployed file, so full live copies can't be downloaded that way.
 - iPhone users who added the old `NuvioMobile-Sift` SideStore source must re-add the new one (`.../NuvioSift/releases/download/ios-latest/sidestore.json`). The old `NuvioTV-Sift/.../ios-latest/sidestore.json` URL keeps working through GitHub's redirect.
 - The repo still shows "forked from NuvioMedia/NuvioTV"; only GitHub Support can detach it.
-- Desktop shares `%APPDATA%\Nuvio` with regular Nuvio Desktop (settings are shared if both are installed).
 
 ## Next priorities, in order
 1. **Test the first monorepo builds** (`sift-28`, `ios-sift-29`, `desktop-sift-1`): scene-skip timing, Dead Link Skip, PC → TV scene sync, smart search.
-2. **Add the `TMDB_API_KEY` secret.**
-3. **Merge `NuvioMobile/` and `NuvioDesktop/` into one Kotlin Multiplatform folder**, so Sift code exists once.
-4. **Phase 5:** Enhanced Account Sync.
-5. **Phase 6:** Full Nuvio + IPTV merge (`NuvioPlusIPTV` / `NuvioPlusIPTV-IOS` reference forks).
+2. **Merge `NuvioMobile/` and `NuvioDesktop/` into one Kotlin Multiplatform folder**, so Sift code exists once. `NuvioTV/` stays separate (different upstream app and UI); share its Sift logic later through a small common Kotlin module if wanted.
+3. **Phase 5:** Enhanced Account Sync.
+4. **Phase 6:** Full Nuvio + IPTV merge (`NuvioPlusIPTV` / `NuvioPlusIPTV-IOS` reference forks).
 
 ## Paused (don't start unless the owner asks)
 - **Apple TV.** The owner has no Apple TV to test on.

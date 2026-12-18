@@ -16,8 +16,20 @@ internal object DesktopStorage {
     private val log = Logger.withTag("DesktopStorage")
     private val stores = mutableMapOf<String, Store>()
 
+    /**
+     * Folder and shortcut name for Nuvio Sift. Its own name, so Sift's settings, cache and
+     * shortcuts never mix with a regular Nuvio Desktop install on the same PC.
+     */
+    const val APP_FOLDER_NAME = "Nuvio Sift"
+
+    /** Folder regular Nuvio Desktop uses (and Sift used up to desktop-sift-1). */
+    private const val LEGACY_FOLDER_NAME = "Nuvio"
+
     val rootDir: Path by lazy {
-        resolveAppDataDir().also { Files.createDirectories(it) }
+        resolveAppDataDir().also { dir ->
+            copyLegacySettingsOnce(dir)
+            Files.createDirectories(dir)
+        }
     }
 
     val cacheDir: Path by lazy {
@@ -46,18 +58,18 @@ internal object DesktopStorage {
         }
     }
 
-    private fun resolveAppDataDir(): Path {
+    private fun resolveAppDataDir(folder: String = APP_FOLDER_NAME): Path {
         val osName = System.getProperty("os.name").orEmpty().lowercase(Locale.ROOT)
         val userHome = Paths.get(System.getProperty("user.home").orEmpty())
         return when {
-            osName.contains("mac") -> userHome.resolve("Library/Application Support/Nuvio")
+            osName.contains("mac") -> userHome.resolve("Library/Application Support/$folder")
             osName.contains("win") -> {
                 val appData = System.getenv("APPDATA")?.takeIf { it.isNotBlank() }
-                (appData?.let(Paths::get) ?: userHome.resolve("AppData/Roaming")).resolve("Nuvio")
+                (appData?.let(Paths::get) ?: userHome.resolve("AppData/Roaming")).resolve(folder)
             }
             else -> {
                 val xdgConfig = System.getenv("XDG_CONFIG_HOME")?.takeIf { it.isNotBlank() }
-                (xdgConfig?.let(Paths::get) ?: userHome.resolve(".config")).resolve("nuvio")
+                (xdgConfig?.let(Paths::get) ?: userHome.resolve(".config")).resolve(unixFolderName(folder))
             }
         }
     }
@@ -66,16 +78,57 @@ internal object DesktopStorage {
         val osName = System.getProperty("os.name").orEmpty().lowercase(Locale.ROOT)
         val userHome = Paths.get(System.getProperty("user.home").orEmpty())
         return when {
-            osName.contains("mac") -> userHome.resolve("Library/Caches/Nuvio")
+            osName.contains("mac") -> userHome.resolve("Library/Caches/$APP_FOLDER_NAME")
             osName.contains("win") -> {
                 val localAppData = System.getenv("LOCALAPPDATA")?.takeIf { it.isNotBlank() }
-                (localAppData?.let(Paths::get) ?: userHome.resolve("AppData/Local")).resolve("Nuvio/Cache")
+                (localAppData?.let(Paths::get) ?: userHome.resolve("AppData/Local")).resolve("$APP_FOLDER_NAME/Cache")
             }
             else -> {
                 val xdgCache = System.getenv("XDG_CACHE_HOME")?.takeIf { it.isNotBlank() }
-                (xdgCache?.let(Paths::get) ?: userHome.resolve(".cache")).resolve("nuvio")
+                (xdgCache?.let(Paths::get) ?: userHome.resolve(".cache")).resolve(unixFolderName(APP_FOLDER_NAME))
             }
         }
+    }
+
+    private fun unixFolderName(folder: String): String = folder.lowercase(Locale.ROOT).replace(' ', '-')
+
+    /** Model folders worth keeping: the speech model and the nudity models are hundreds of MB. */
+    private val LEGACY_MODEL_FOLDERS = listOf("audiosync", "sift", "subtitle-fonts")
+
+    /**
+     * First start after the move to [APP_FOLDER_NAME]: brings over the settings files (accounts, addons,
+     * preferences) from the shared legacy folder so nobody has to set Sift up again, and the downloaded
+     * models as hard links (instant, no extra disk space; a plain copy if linking fails). Downloads and
+     * caches stay where they are. The legacy folder is left untouched because regular Nuvio Desktop
+     * may still use it.
+     */
+    internal fun copyLegacySettingsOnce(
+        target: Path,
+        legacy: Path = resolveAppDataDir(LEGACY_FOLDER_NAME),
+    ) {
+        runCatching {
+            if (target.exists() || !legacy.exists() || target == legacy) return
+            Files.createDirectories(target)
+            Files.list(legacy).use { files ->
+                files.filter { Files.isRegularFile(it) }.forEach { file ->
+                    runCatching { Files.copy(file, target.resolve(file.fileName)) }
+                }
+            }
+            for (folder in LEGACY_MODEL_FOLDERS) {
+                val from = legacy.resolve(folder)
+                if (!Files.isDirectory(from)) continue
+                Files.walk(from).use { paths ->
+                    paths.filter { Files.isRegularFile(it) }.forEach { file ->
+                        val to = target.resolve(legacy.relativize(file).toString())
+                        runCatching {
+                            Files.createDirectories(to.parent)
+                            runCatching { Files.createLink(to, file) }.getOrElse { Files.copy(file, to) }
+                        }
+                    }
+                }
+            }
+            log.i { "Copied settings and models from $legacy to $target" }
+        }.onFailure { log.w(it) { "Could not copy settings from $legacy" } }
     }
 
     internal class Store(

@@ -1,24 +1,15 @@
 name: Windows desktop build
 
-# Builds the Nuvio Sift Windows installer (.msi) when a push to dev changes NuvioDesktop/ (or from the
-# Actions tab), and publishes it as pre-release desktop-sift-N. The desktop app's updater reads only
-# desktop-sift-* releases from this repo.
+# Called by sift-release.yml, which gives every app the same build number N.
+# Builds the Nuvio Sift Windows installer (.msi) and publishes it as pre-release desktop-sift-N.
+# The desktop app's updater reads only desktop-sift-* releases from this repo.
 on:
-  push:
-    branches: [dev]
-    paths:
-      - "NuvioDesktop/**"
-      - "!NuvioDesktop/**.md"
-      - ".github/workflows/sift-desktop-build.yml"
-      - "scripts/fetch-desktop-runtime.ps1"
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-concurrency:
-  group: sift-desktop-build
-  cancel-in-progress: true
+  workflow_call:
+    inputs:
+      build:
+        description: Build number shared by all Sift apps (from sift-release.yml)
+        required: true
+        type: string
 
 defaults:
   run:
@@ -30,10 +21,10 @@ jobs:
     timeout-minutes: 120
     env:
       GH_REPO: ${{ github.repository }}
-      SIFT_BUILD: ${{ github.run_number }}
+      SIFT_BUILD: ${{ inputs.build }}
       SIFT_COMMIT: ${{ github.sha }}
       # Windows Installer only upgrades to a higher version, so the package version rises every build.
-      NUVIO_DESKTOP_PACKAGE_VERSION: 1.0.${{ github.run_number }}
+      NUVIO_DESKTOP_PACKAGE_VERSION: 1.0.${{ inputs.build }}
       WEBVIEW2_VERSION: 1.0.4078.44
     steps:
       - uses: actions/checkout@v6
@@ -127,10 +118,14 @@ jobs:
           ls -l NuvioSift-Windows-x64.msi
           tag="desktop-sift-${SIFT_BUILD}"
           # --latest=false: /releases/latest stays on the newest Android TV build (Obtainium).
-          gh release create "$tag" NuvioSift-Windows-x64.msi \
-            --target "$GITHUB_SHA" --latest=false --prerelease \
-            --title "Nuvio Sift for Windows, build ${SIFT_BUILD}" \
-            --notes "$(git log -1 --pretty=%B)"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" NuvioSift-Windows-x64.msi --clobber
+          else
+            gh release create "$tag" NuvioSift-Windows-x64.msi \
+              --target "$GITHUB_SHA" --latest=false --prerelease \
+              --title "Nuvio Sift for Windows, build ${SIFT_BUILD}" \
+              --notes "$(git log -1 --pretty=%B)"
+          fi
           # keep only the 5 newest desktop builds (never touches desktop-runtime)
           gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^desktop-sift-' | tail -n +6 | \
             xargs -r -I{} gh release delete {} --cleanup-tag -y

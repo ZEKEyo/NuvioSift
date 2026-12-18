@@ -1,23 +1,15 @@
 name: Android TV build
 
-# Builds the Android TV APK when a push to dev changes NuvioTV/ (or from the Actions tab: Run workflow).
-# The APK is published as release sift-N, so the TV can update itself (Obtainium or the in-app updater).
-# This file keeps its old name so build numbers carry on from the NuvioTV-Sift repo (sift-27 and earlier).
+# Called by sift-release.yml, which gives every app the same build number N.
+# Builds the Android TV APK and publishes it as release sift-N, so the TV can update itself
+# (Obtainium or the in-app updater).
 on:
-  push:
-    branches: [dev]
-    paths:
-      - "NuvioTV/**"
-      - ".github/workflows/sift-build.yml"
-      - ".github/sift-signing.jks"
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-concurrency:
-  group: sift-build
-  cancel-in-progress: true
+  workflow_call:
+    inputs:
+      build:
+        description: Build number shared by all Sift apps (from sift-release.yml)
+        required: true
+        type: string
 
 defaults:
   run:
@@ -98,7 +90,7 @@ jobs:
 
       - name: Build
         env:
-          SIFT_BUILD: ${{ github.run_number }}
+          SIFT_BUILD: ${{ inputs.build }}
           SIFT_COMMIT: ${{ github.sha }}
         # Sift's unit tests are plain Java and run before each push, so CI only builds the APK.
         # Lint and the Sentry mapping upload are skipped: they add minutes and nothing for a sideload.
@@ -113,16 +105,21 @@ jobs:
       - name: Publish release for Obtainium
         env:
           GH_TOKEN: ${{ github.token }}
+          SIFT_BUILD: ${{ inputs.build }}
         run: |
           # the full edition (plugins, in-app trailers and updates) is the main download
           cp "$(ls app/build/outputs/apk/full/release/*universal*.apk | head -1)" nuvio-sift.apk
-          tag="sift-${{ github.run_number }}"
+          tag="sift-${SIFT_BUILD}"
           # --latest: /releases/latest always points at the newest TV build (Obtainium and the
           # in-app updater read it). iPhone and desktop releases are never marked latest.
-          gh release create "$tag" nuvio-sift.apk \
-            --target "$GITHUB_SHA" --latest \
-            --title "Nuvio Sift for Android TV, build ${{ github.run_number }}" \
-            --notes "$(git log -1 --pretty=%B)"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" nuvio-sift.apk --clobber
+          else
+            gh release create "$tag" nuvio-sift.apk \
+              --target "$GITHUB_SHA" --latest \
+              --title "Nuvio Sift for Android TV, build ${SIFT_BUILD}" \
+              --notes "$(git log -1 --pretty=%B)"
+          fi
           # keep only the 5 newest TV builds
           gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^sift-' | tail -n +6 | \
             xargs -r -I{} gh release delete {} --cleanup-tag -y
@@ -131,7 +128,7 @@ jobs:
         # Added to the release afterwards; a failure here never holds up the main download.
         continue-on-error: true
         env:
-          SIFT_BUILD: ${{ github.run_number }}
+          SIFT_BUILD: ${{ inputs.build }}
           SIFT_COMMIT: ${{ github.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -140,7 +137,7 @@ jobs:
             -x lintVitalPlaystoreRelease -x lintVitalAnalyzePlaystoreRelease \
             -x uploadSentryProguardMappingsPlaystoreRelease --stacktrace
           cp "$(ls app/build/outputs/apk/playstore/release/*universal*.apk | head -1)" playstore-backup-nuvio-sift.apk
-          gh release upload "sift-${{ github.run_number }}" playstore-backup-nuvio-sift.apk
+          gh release upload "sift-${SIFT_BUILD}" playstore-backup-nuvio-sift.apk --clobber
 
       - uses: actions/upload-artifact@v4
         with:

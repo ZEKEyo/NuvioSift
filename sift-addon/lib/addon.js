@@ -10,7 +10,7 @@ const {
   extractSubtitleFromZip,
 } = require('./dubtitles.js');
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.1';
 
 const DEFAULT_CFG = {
   langs: ['eng'],
@@ -202,7 +202,9 @@ async function handler(req, res) {
       }
       if (req.method === 'POST') {
         const body = await readJsonBody(req, 16_000);
-        const saved = await addCommunityScene(body || {});
+        const senderIp = String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.socket?.remoteAddress || '')
+          .split(',')[0].trim();
+        const saved = await addCommunityScene(body || {}, senderIp);
         return send(res, saved.status || 200, saved, 'application/json; charset=utf-8', 'no-cache');
       }
     }

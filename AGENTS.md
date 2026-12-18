@@ -12,7 +12,7 @@ Technical instructions for AI coding agents working on `ZEKEyo/NuvioSift` (branc
 - `NuvioMobile/`: iPhone app (Kotlin Multiplatform). Gradle root is `NuvioMobile/`. Sift code: `composeApp/src/commonMain/kotlin/com/nuvio/app/features/sift/`; iOS bridges in `iosApp/` and `composeApp/src/iosMain/`.
 - `NuvioDesktop/`: Windows app (same KMP codebase as mobile, newer upstream). Gradle root is `NuvioDesktop/`. Desktop-only Sift code: `composeApp/src/desktopMain/kotlin/com/nuvio/app/features/sift/`.
 - `sift-addon/`: Node addon and website on Vercel (project `sift-nuvio`, deployed by hand, not from git).
-- `.github/workflows/`: the only active CI (`sift-build.yml` TV, `sift-ios-build.yml` iPhone, `sift-desktop-build.yml` Windows). The `.github/` folders inside each app are upstream leftovers and do nothing.
+- `.github/workflows/`: the only active CI. `sift-release.yml` runs on every push that changes an app and builds all three with one shared build number by calling `sift-build.yml` (TV), `sift-ios-build.yml` (iPhone) and `sift-desktop-build.yml` (Windows). The `.github/` folders inside each app are upstream leftovers and do nothing.
 
 ## Rules
 - **Batch, then push.** Commit and push only when the owner asks.
@@ -21,6 +21,7 @@ Technical instructions for AI coding agents working on `ZEKEyo/NuvioSift` (branc
 - **Naming:** always **Nuvio Sift** / **Sift**. Never the old name.
 - **Bundle and package ids:** keep Sift installable next to regular Nuvio (`com.nuvio.app.sift` on iOS, `.sift` suffix on Android TV, "Nuvio Sift" MSI with its own upgrade id on Windows).
 - **Releases:** only TV releases may be marked latest. iPhone and desktop releases use `--latest=false`.
+- **One build number:** TV, iPhone and Windows always ship the same N. Never start a single app's workflow on its own; re-run failed jobs of the `Sift release` run instead.
 - **No Git LFS.** Large binaries go on a release (see `scripts/fetch-desktop-runtime.ps1`).
 - **Upstream merges:** `git merge -X subtree=<Folder> <upstream>/<branch>`; see `HANDOFF.md`.
 - Keep `HANDOFF.md` updated when state, rules or priorities change, and this file when the layout or build rules change.

@@ -4,7 +4,7 @@ function homePage(origin) {
     `<tr><td><b>${name}</b></td><td>${status}</td><td>${action}</td></tr>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nuvio Sift: Profanity Filter, Dubtitles &amp; Parallel Streaming</title>
+<title>Nuvio Sift: Profanity Filter, Dubtitles &amp; Scene Skipping</title>
 <style>
   body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0d0f14;color:#e8eaf0}
   main{max-width:760px;margin:0 auto;padding:40px 20px}
@@ -19,7 +19,7 @@ function homePage(origin) {
   footer{margin-top:40px;color:#6f7588;font-size:13px}
 </style></head><body><main>
 <h1>Nuvio Sift</h1>
-<p class="lead">Nuvio with a built-in family profanity filter, Dubtitles, and parallel streaming — by <strong>ZEKEyo</strong>. Unofficial; not made by the Nuvio team.</p>
+<p class="lead">Nuvio with a built-in family profanity filter, Dubtitles, and adult scene skipping — by <strong>ZEKEyo</strong>. Unofficial; not made by the Nuvio team.</p>
 
 <h2>Get Nuvio Sift</h2>
 <table>

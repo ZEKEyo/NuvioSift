@@ -3,6 +3,7 @@ package com.nuvio.app.features.player
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.nuvio.app.features.streams.StreamBadge
+import kotlinx.serialization.Serializable
 
 interface PlayerEngineController {
     val playbackEngine: AndroidPlaybackEngine? get() = null
@@ -344,6 +345,99 @@ data class PlayerControlsState(
     val subtitleSyncStatusTitle: String = "Auto sync status",
     val streamInfoLabel: String = "Stream info",
     val streamInfoSections: List<PlayerControlInfoSection> = emptyList(),
+    val sift: PlayerControlSiftState = PlayerControlSiftState(),
+)
+
+@Serializable
+data class PlayerControlSiftScenePrompt(
+    val id: String = "",
+    val categoryLabel: String = "",
+    val sourceLabel: String = "",
+    val durationSec: Int = 0,
+    val startMs: Long = 0L,
+    val endMs: Long = 0L,
+    val startClock: String = "",
+    val endClock: String = "",
+)
+
+@Serializable
+data class PlayerControlSiftHiddenScene(
+    val id: String = "",
+    val categoryLabel: String = "",
+    val sourceLabel: String = "",
+    val remainingSec: Int = 0,
+    val endMs: Long = 0L,
+    val missedDialogue: List<String> = emptyList(),
+    val aiSummary: String = "",
+    val aiSummaryPending: Boolean = false,
+)
+
+@Serializable
+data class PlayerControlSiftSkippedSummary(
+    val id: String = "",
+    val categoryLabel: String = "",
+    val startMs: Long = 0L,
+    val missedDialogue: List<String> = emptyList(),
+    val aiSummary: String = "",
+)
+
+@Serializable
+data class PlayerControlSiftSegmentItem(
+    val id: String = "",
+    val startMs: Long = 0L,
+    val endMs: Long = 0L,
+    val startClock: String = "",
+    val endClock: String = "",
+    val category: String = "nudity",
+    val categoryLabel: String = "Nudity",
+    val sourceLabel: String = "",
+    val note: String = "",
+    val isUser: Boolean = false,
+)
+
+@Serializable
+data class PlayerControlSiftState(
+    val aiCaption: String = "",
+    val aiCaptionActive: Boolean = false,
+    val dubtitleMeterLabel: String = "",
+    val dubtitleMeterActive: Boolean = false,
+    val finishTimeLabel: String = "",
+    val sceneSkipEnabled: Boolean = false,
+    val sceneSkipCommunityShare: Boolean = true,
+    val upcomingPrompt: PlayerControlSiftScenePrompt? = null,
+    val hiddenScene: PlayerControlSiftHiddenScene? = null,
+    val skippedSummary: PlayerControlSiftSkippedSummary? = null,
+    val flaggingStartMs: Long = -1L,
+    val flaggingStartClock: String = "",
+    val segmentCount: Int = 0,
+    val userCount: Int = 0,
+    val communityCount: Int = 0,
+    val onlineDbCount: Int = 0,
+    val subtitleCount: Int = 0,
+    val visualCount: Int = 0,
+    val sourceSummary: String = "",
+    val pcAiScanStatus: String = "",
+    val pcAiScanActive: Boolean = false,
+    val lanTvIp: String = "",
+    val segments: List<PlayerControlSiftSegmentItem> = emptyList(),
+    val seekPreviewEnabled: Boolean = false,
+    val seekPreviewTimeMs: Long = -1L,
+    val seekPreviewClock: String = "",
+    val seekPreviewDelta: String = "",
+    val seekPreviewDataUrl: String = "",
+    val dubtitleCheckSummary: String = "",
+    val sourceSortMode: String = "DEFAULT",
+    val sourceSelectedBadges: List<String> = emptyList(),
+    val sourceBadgeOptions: List<PlayerControlSiftSourceBadgeOption> = emptyList(),
+    val sourceMatchedCount: Int = 0,
+    val sourceTotalCount: Int = 0,
+)
+
+@Serializable
+data class PlayerControlSiftSourceBadgeOption(
+    val key: String = "",
+    val label: String = "",
+    val count: Int = 0,
 )
 
 data class PlayerControlFilterItem(
@@ -423,6 +517,7 @@ data class PlayerControlSubtitleOptionItem(
     val title: String = "",
     val metadata: String = "",
     val formatBadge: String = "",
+    val siftBadge: String = "",
     val isSelected: Boolean = false,
     val isAutoSynced: Boolean = false,
 )

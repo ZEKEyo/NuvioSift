@@ -41,6 +41,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,6 +87,7 @@ import com.nuvio.app.features.details.SeasonViewMode
 import com.nuvio.app.features.details.SeasonViewModeStorage
 import com.nuvio.app.features.details.formatRuntimeFromMinutes
 import com.nuvio.app.features.details.groupedEpisodesForDisplay
+import com.nuvio.app.features.details.groupedEpisodesWithLabelsForDisplay
 import com.nuvio.app.features.details.normalizeSeasonNumber
 import com.nuvio.app.features.details.preferredEpisodeNumberForSeason
 import com.nuvio.app.features.details.seasonSortKey
@@ -145,14 +147,15 @@ fun DetailSeriesContent(
         return
     }
 
-    val groupedEpisodes = remember(meta.videos) {
+    val siftSettings by com.nuvio.app.features.sift.SiftPreferencesRepository.settings.collectAsState()
+    val (groupedEpisodes, customSeasonLabels) = remember(meta.videos, meta.id, meta.name, siftSettings.animeArcSeasons) {
         log.d { "videos count=${meta.videos.size}, type=${meta.type}" }
         val withSeasonOrEp = meta.videos.filter { it.season != null || it.episode != null }
         log.d { "videos with season/episode=${withSeasonOrEp.size}" }
         if (meta.videos.isNotEmpty() && withSeasonOrEp.isEmpty()) {
             log.w { "All videos lack season/episode fields! First: ${meta.videos.first()}" }
         }
-        meta.groupedEpisodesForDisplay()
+        meta.groupedEpisodesWithLabelsForDisplay()
     }
 
     if (groupedEpisodes.isEmpty()) {
@@ -173,8 +176,16 @@ fun DetailSeriesContent(
     }
 
     val seasons = groupedEpisodes.keys.sortedBy(::seasonSortKey)
-    val focusedSeason = focusedEpisode?.let { normalizeSeasonNumber(it.season) }
-    val defaultSeason = (focusedSeason ?: preferredSeasonNumber)
+    val focusedSeason = focusedEpisode?.let { ep ->
+        com.nuvio.app.features.sift.SiftAnimeArcs.findArcKeyForEpisode(groupedEpisodes, ep.season, ep.episode)
+            ?: normalizeSeasonNumber(ep.season)
+    }
+    val preferredArcOrSeason = com.nuvio.app.features.sift.SiftAnimeArcs.findArcKeyForEpisode(
+        groupedEpisodes,
+        preferredSeasonNumber,
+        preferredEpisodeNumber,
+    ) ?: preferredSeasonNumber
+    val defaultSeason = (focusedSeason ?: preferredArcOrSeason)
         ?.takeIf { it in groupedEpisodes }
         ?: seasons.first()
     var selectedSeasonOverride by rememberSaveable(meta.id) { mutableStateOf<Int?>(null) }
@@ -193,6 +204,7 @@ fun DetailSeriesContent(
                 meta = meta,
                 seasons = seasons,
                 groupedEpisodes = groupedEpisodes,
+                customSeasonLabels = customSeasonLabels,
                 currentSeason = currentSeason,
                 sizing = sizing,
                 horizontalScrollPadding = horizontalScrollPadding,
@@ -221,7 +233,7 @@ fun DetailSeriesContent(
                             title = if (meta.type != "series" && seasonForContent <= 0) {
                                 stringResource(Res.string.details_videos)
                             } else {
-                                seasonForContent.label()
+                                seasonForContent.label(customSeasonLabels)
                             },
                         )
                     }
@@ -297,7 +309,11 @@ internal fun DetailSeriesListHeader(
     onSeasonSelect: (Int) -> Unit,
     onSeasonLongPress: ((Int) -> Unit)?,
     modifier: Modifier = Modifier,
+    customSeasonLabels: Map<Int, String> = emptyMap(),
 ) {
+    val resolvedLabels = remember(meta.id, meta.name, meta.videos, customSeasonLabels) {
+        if (customSeasonLabels.isNotEmpty()) customSeasonLabels else meta.groupedEpisodesWithLabelsForDisplay().second
+    }
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val sizing = seriesContentSizing(maxWidth.value)
         Column(verticalArrangement = Arrangement.spacedBy(if (isDesktop) 12.dp else 16.dp)) {
@@ -305,6 +321,7 @@ internal fun DetailSeriesListHeader(
                 meta = meta,
                 seasons = seasons,
                 groupedEpisodes = groupedEpisodes,
+                customSeasonLabels = resolvedLabels,
                 currentSeason = currentSeason,
                 sizing = sizing,
                 horizontalScrollPadding = horizontalScrollPadding,
@@ -316,7 +333,7 @@ internal fun DetailSeriesListHeader(
                     title = if (meta.type != "series" && currentSeason <= 0) {
                         stringResource(Res.string.details_videos)
                     } else {
-                        currentSeason.label()
+                        currentSeason.label(resolvedLabels)
                     },
                 )
             }
@@ -372,6 +389,7 @@ private fun SeriesSeasonSelector(
     meta: MetaDetails,
     seasons: List<Int>,
     groupedEpisodes: Map<Int, List<MetaVideo>>,
+    customSeasonLabels: Map<Int, String> = emptyMap(),
     currentSeason: Int,
     sizing: SeriesContentSizing,
     horizontalScrollPadding: Dp,
@@ -380,10 +398,13 @@ private fun SeriesSeasonSelector(
 ) {
     if (seasons.size <= 1) return
 
-    var seasonViewMode by remember {
-        mutableStateOf(SeasonViewModeStorage.load() ?: SeasonViewMode.Posters)
+    val isArcMode = seasons.any { com.nuvio.app.features.sift.SiftAnimeArcs.isArcKey(it) }
+    var seasonViewMode by remember(isArcMode) {
+        mutableStateOf(
+            if (isArcMode) SeasonViewMode.Text else (SeasonViewModeStorage.load() ?: SeasonViewMode.Posters),
+        )
     }
-    val hasSeasonPosters = seasons.any { season ->
+    val hasSeasonPosters = !isArcMode && seasons.any { season ->
         resolveSeasonPoster(
             season = season,
             groupedEpisodes = groupedEpisodes,
@@ -404,7 +425,7 @@ private fun SeriesSeasonSelector(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(Res.string.details_seasons),
+                text = if (isArcMode) "Arcs" else stringResource(Res.string.details_seasons),
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontSize = sizing.seasonHeaderSize,
                     fontWeight = FontWeight.SemiBold,
@@ -435,6 +456,7 @@ private fun SeriesSeasonSelector(
                         seasons = seasons,
                         groupedEpisodes = groupedEpisodes,
                         meta = meta,
+                        customSeasonLabels = customSeasonLabels,
                         currentSeason = currentSeason,
                         sizing = sizing,
                         horizontalScrollPadding = horizontalScrollPadding,
@@ -443,6 +465,7 @@ private fun SeriesSeasonSelector(
                     )
                     SeasonViewMode.Text -> SeasonTextChipScrollRow(
                         seasons = seasons,
+                        customSeasonLabels = customSeasonLabels,
                         currentSeason = currentSeason,
                         sizing = sizing,
                         horizontalScrollPadding = horizontalScrollPadding,
@@ -454,6 +477,7 @@ private fun SeriesSeasonSelector(
         } else {
             SeasonTextChipScrollRow(
                 seasons = seasons,
+                customSeasonLabels = customSeasonLabels,
                 currentSeason = currentSeason,
                 sizing = sizing,
                 horizontalScrollPadding = horizontalScrollPadding,
@@ -503,6 +527,7 @@ private fun SeasonViewModeToggle(
 @Composable
 private fun SeasonTextChipScrollRow(
     seasons: List<Int>,
+    customSeasonLabels: Map<Int, String> = emptyMap(),
     currentSeason: Int,
     sizing: SeriesContentSizing,
     horizontalScrollPadding: Dp,
@@ -535,16 +560,17 @@ private fun SeasonTextChipScrollRow(
     ) {
         items(seasons, key = { season -> season }) { season ->
             val isSelected = season == currentSeason
+            val isArcChip = com.nuvio.app.features.sift.SiftAnimeArcs.isArcKey(season)
             val onSecondaryClick = onLongPress?.let { handler -> { handler(season) } }
             val chipShape = RoundedCornerShape(sizing.seasonChipRadius)
             Box(
                 modifier = Modifier
                     .clip(chipShape)
                     .background(
-                        if (isSelected) {
-                            backdropControlColor(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                        } else {
-                            Color.Transparent
+                        when {
+                            isSelected -> backdropControlColor(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
+                            isArcChip -> Color.Black.copy(alpha = 0.52f)
+                            else -> Color.Transparent
                         },
                     )
                     .nuvioFocusBorder(chipShape)
@@ -560,15 +586,15 @@ private fun SeasonTextChipScrollRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = season.label(),
+                    text = season.label(customSeasonLabels),
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = sizing.seasonChipTextSize,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                     ),
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.onBackground
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    color = when {
+                        isSelected -> MaterialTheme.colorScheme.onBackground
+                        isArcChip -> Color.White.copy(alpha = 0.90f)
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
                 )
             }
@@ -581,6 +607,7 @@ private fun SeasonPosterScrollRow(
     seasons: List<Int>,
     groupedEpisodes: Map<Int, List<MetaVideo>>,
     meta: MetaDetails,
+    customSeasonLabels: Map<Int, String> = emptyMap(),
     currentSeason: Int,
     sizing: SeriesContentSizing,
     horizontalScrollPadding: Dp,
@@ -613,7 +640,7 @@ private fun SeasonPosterScrollRow(
     ) {
         items(seasons, key = { season -> season }) { season ->
             SeasonPosterButton(
-                label = season.label(),
+                label = season.label(customSeasonLabels),
                 imageUrl = resolveSeasonPoster(
                     season = season,
                     groupedEpisodes = groupedEpisodes,
@@ -1546,8 +1573,8 @@ private fun seriesContentSizing(maxWidthDp: Float): SeriesContentSizing =
         )
     }
 
-private fun Int.label(): String =
-    if (this <= 0) {
+private fun Int.label(customLabels: Map<Int, String> = emptyMap()): String =
+    customLabels[this] ?: if (this <= 0) {
         runBlocking { getString(Res.string.episodes_specials) }
     } else {
         runBlocking { getString(Res.string.episodes_season, this@label) }

@@ -752,7 +752,19 @@ fun MetaDetailsScreen(
                 var selectedEpisodeListSeason by rememberSaveable(meta.id) {
                     mutableStateOf<Int?>(null)
                 }
-                val defaultEpisodeListSeason = (focusedSeason ?: seriesAction?.seasonNumber)
+                val defaultEpisodeListSeason = (
+                    focusedEpisode?.let { ep ->
+                        com.nuvio.app.features.sift.SiftAnimeArcs.findArcKeyForEpisode(
+                            episodeListGroupedEpisodes,
+                            ep.season,
+                            ep.episode,
+                        )
+                    } ?: com.nuvio.app.features.sift.SiftAnimeArcs.findArcKeyForEpisode(
+                        episodeListGroupedEpisodes,
+                        seriesAction?.seasonNumber,
+                        seriesAction?.episodeNumber,
+                    ) ?: focusedSeason ?: seriesAction?.seasonNumber
+                    )
                     ?.takeIf { it in episodeListGroupedEpisodes }
                     ?: episodeListSeasons.firstOrNull()
                 val currentEpisodeListSeason = selectedEpisodeListSeason

@@ -85,6 +85,17 @@ private fun HomeCatalogRowSectionContent(
 ) {
     val posterCardStyle = rememberPosterCardStyleUiState()
     val rowState = rememberLazyListState()
+    // Keep dynamically re-ranked Sift search rows ("Best Match", genre/smart shelves) anchored at index 0 as results stream in.
+    val firstEntryKey = entries.firstOrNull()?.stableKey()
+    LaunchedEffect(section.key, firstEntryKey) {
+        if (
+            section.key.startsWith("sift_") &&
+            !rowState.isScrollInProgress &&
+            (rowState.firstVisibleItemIndex != 0 || rowState.firstVisibleItemScrollOffset != 0)
+        ) {
+            rowState.scrollToItem(0)
+        }
+    }
     if (isDesktop && entries.isNotEmpty()) {
         val platformContext = LocalPlatformContext.current
         val isLandscapeMode = posterCardStyle.catalogLandscapeModeEnabled

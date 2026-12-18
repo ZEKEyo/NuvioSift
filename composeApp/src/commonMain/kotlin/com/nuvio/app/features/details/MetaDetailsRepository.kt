@@ -306,17 +306,62 @@ object MetaDetailsRepository {
             } else {
                 tmdbEnriched
             }
-            log.d { "Parsed meta: type=${enriched.type}, name=${enriched.name}, videos=${enriched.videos.size}" }
-            if (enriched.videos.isNotEmpty()) {
-                val first = enriched.videos.first()
+            val supplemented = supplementSingleSeasonAnimeFromCinemeta(enriched, fallbackId = id)
+            log.d { "Parsed meta: type=${supplemented.type}, name=${supplemented.name}, videos=${supplemented.videos.size}" }
+            if (supplemented.videos.isNotEmpty()) {
+                val first = supplemented.videos.first()
                 log.d { "First video: id=${first.id} title=${first.title} s=${first.season} e=${first.episode} embeddedStreams=${first.streams.size}" }
             }
-            enriched
+            supplemented
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
             log.e(e) { "Failed to fetch/parse meta from $url (manifest=${manifest.transportUrl})" }
             null
         }
+    }
+
+    /**
+     * Kitsu-backed metadata addons (e.g. AIOMetadata with Kitsu anime mode) often map a multi-season
+     * IMDb anime (`tt5607616` Re:Zero, `tt21209876` Solo Leveling, `tt5626028` My Hero Academia) to
+     * Season 1 only (`kitsu:...:1..N`), hiding Seasons 2+. When a series with an IMDb ID comes back
+     * with only 1 positive season, check Cinemeta — if Cinemeta has multiple seasons AND more
+     * regular episodes, restore all seasons while keeping the addon's rich ratings/artwork/cast.
+     */
+    private suspend fun supplementSingleSeasonAnimeFromCinemeta(
+        meta: MetaDetails,
+        fallbackId: String,
+    ): MetaDetails {
+        if (meta.type != "series") return meta
+        val imdbId = listOfNotNull(meta.imdbId, meta.id, fallbackId)
+            .map { it.trim() }
+            .firstOrNull { it.startsWith("tt", ignoreCase = true) && !it.contains(':') }
+            ?: return meta
+        val regularEps = meta.videos.filter { (it.season ?: 0) > 0 }
+        val positiveSeasons = regularEps.mapNotNull { it.season }.toSet()
+        if (positiveSeasons.size != 1) return meta
+        // Only check when videos look like a Kitsu single-season split or a short 1-season slice
+        val looksKitsuSingleSeason = regularEps.any { it.id.startsWith("kitsu:", ignoreCase = true) } || regularEps.size < 40
+        if (!looksKitsuSingleSeason) return meta
+
+        val cinemeta = withTimeoutOrNull(4_500L) {
+            runCatching {
+                val payload = fetchAddonResponseText("https://v3-cinemeta.strem.io/meta/series/$imdbId.json")
+                MetaDetailsParser.parse(payload)
+            }.getOrNull()
+        } ?: return meta
+
+        val cmRegular = cinemeta.videos.filter { (it.season ?: 0) > 0 }
+        val cmSeasons = cmRegular.mapNotNull { it.season }.toSet()
+        if (cmSeasons.size > 1 && cmRegular.size > regularEps.size + 3) {
+            log.i {
+                "Restored ${cmSeasons.size} seasons (${cmRegular.size} eps) from Cinemeta for ${meta.name} ($imdbId) — addon only had 1 season (${regularEps.size} eps)"
+            }
+            return meta.copy(
+                videos = cinemeta.videos,
+                seasonPosters = meta.seasonPosters.ifEmpty { cinemeta.seasonPosters },
+            )
+        }
+        return meta
     }
 
     private suspend fun findReadyMetaManifests(type: String, id: String): List<AddonManifest> {

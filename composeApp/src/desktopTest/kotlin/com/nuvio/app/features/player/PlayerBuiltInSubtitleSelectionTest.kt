@@ -125,7 +125,11 @@ class PlayerBuiltInSubtitleSelectionTest {
         ),
     ).apply {
         scope = this@PlayerBuiltInSubtitleSelectionTest.scope
-        playerSettingsUiState = PlayerSettingsUiState(preferredSubtitleLanguage = "en")
+        playerSettingsUiState = PlayerSettingsUiState(
+            preferredSubtitleLanguage = "en",
+            // Sift defaults to preferred-language subtitles only; this test picks a French one.
+            subtitleStyle = SubtitleStyleState(showOnlyPreferredLanguages = false),
+        )
         playerController = controller
     }
 

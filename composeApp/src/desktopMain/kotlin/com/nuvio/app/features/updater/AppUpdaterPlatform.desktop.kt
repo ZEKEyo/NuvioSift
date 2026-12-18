@@ -25,6 +25,7 @@ import kotlin.io.path.createDirectories
 import kotlin.system.exitProcess
 
 private const val desktopUpdaterPreferencesName = "nuvio_updater"
+internal const val SIFT_DESKTOP_TAG_PREFIX = "desktop-sift-"
 private const val ignoredTagKey = "ignored_release_tag"
 private const val updateChannelKey = "update_channel"
 
@@ -49,21 +50,31 @@ actual object AppUpdaterPlatform {
     // A Flatpak cannot install anything for itself: the sandbox has no write
     // access to /app and the manifest grants no talk-name for the host Flatpak
     // service, so the update belongs to the user's store, not to this dialog.
-    actual val isSupported: Boolean
-        get() = currentOs != DesktopUpdaterOs.UNKNOWN && linuxInstallMethod != LinuxInstallMethod.FLATPAK
+    // Nuvio Sift: a local or dev run has no numbered build, so it never asks to update.
+    private val siftBuildNumber: Int? = AppVersionConfig.SIFT_BUILD.toIntOrNull()
 
+    actual val isSupported: Boolean
+        get() = siftBuildNumber != null &&
+            currentOs != DesktopUpdaterOs.UNKNOWN && linuxInstallMethod != LinuxInstallMethod.FLATPAK
+
+    // Nuvio Sift updates come from the Sift monorepo's own desktop releases,
+    // never from upstream Nuvio Desktop (that would replace Sift with plain Nuvio).
     actual val releaseSource: AppUpdateReleaseSource = AppUpdateReleaseSource(
-        owner = "NuvioMedia",
-        repo = "NuvioDesktop",
+        owner = "ZEKEyo",
+        repo = "NuvioSift",
         channelBranch = null,
         includePrereleases = true,
-        userAgent = "NuvioDesktop",
+        userAgent = "NuvioSift-Desktop",
+        tagPrefix = SIFT_DESKTOP_TAG_PREFIX,
     )
 
     actual val assetSelector: AppUpdateAssetSelector
         get() = currentOs.assetSelector(linuxInstallMethod)
 
-    actual val currentVersionName: String = AppVersionConfig.DESKTOP_VERSION_NAME
+    // Matches the release tag ("desktop-sift-N") so the update check compares build numbers.
+    actual val currentVersionName: String = siftBuildNumber
+        ?.let { "$SIFT_DESKTOP_TAG_PREFIX$it" }
+        ?: AppVersionConfig.DESKTOP_VERSION_NAME
 
     actual fun getSupportedAbis(): List<String> = emptyList()
 

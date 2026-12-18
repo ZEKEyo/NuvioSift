@@ -111,6 +111,13 @@ import com.nuvio.app.features.details.MetaScreenBackgroundMode
 import com.nuvio.app.features.player.PlayerSettingsRepository
 import com.nuvio.app.features.servers.ServerStreams
 import com.nuvio.app.features.servers.serverDownloadMessage
+import com.nuvio.app.features.sift.LastUsedMatcher
+import com.nuvio.app.features.sift.SiftBadgeFilterOption
+import com.nuvio.app.features.sift.SiftLastUsed
+import com.nuvio.app.features.sift.SiftPreferencesRepository
+import com.nuvio.app.features.sift.SiftStreamOrdering
+import com.nuvio.app.features.sift.SiftStreamSort
+import com.nuvio.app.features.sift.dubtitle.DubtitleStatus
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import com.nuvio.app.features.watchprogress.WatchProgressEntry
 import com.nuvio.app.features.watched.WatchedRepository
@@ -262,6 +269,66 @@ fun StreamsScreen(
 
     if (showLoadingScreen) return
 
+    SiftPreferencesRepository.ensureLoaded()
+    val siftSettings by SiftPreferencesRepository.settings.collectAsStateWithLifecycle()
+    val lastUsedRevision by SiftLastUsed.revision.collectAsStateWithLifecycle()
+    val siftShowKey = remember(videoId, parentMetaId) {
+        LastUsedMatcher.showKey(videoId.ifBlank { parentMetaId })
+    }
+    var siftSortMode by remember(videoId) { mutableStateOf(SiftStreamSort.DEFAULT) }
+    var siftSelectedBadges by remember(videoId) { mutableStateOf(emptySet<String>()) }
+    val siftBadgeOptions = remember(uiState, siftSelectedBadges) {
+        SiftStreamOrdering.availableBadgeOptions(uiState, siftSelectedBadges)
+    }
+    val totalUnfilteredStreams = remember(uiState) {
+        uiState.filteredGroups.sumOf { it.streams.size }
+    }
+    val orderedUiState = remember(
+        uiState,
+        siftShowKey,
+        title,
+        seasonNumber,
+        episodeNumber,
+        siftSettings.preferDubSources,
+        siftSettings.lastUsed,
+        lastUsedRevision,
+        siftSortMode,
+        siftSelectedBadges,
+    ) {
+        SiftStreamOrdering.applyToUiState(
+            uiState = uiState,
+            showKey = siftShowKey,
+            wantedTitle = title,
+            wantedSeason = seasonNumber,
+            wantedEpisode = episodeNumber,
+            preferDubSources = siftSettings.preferDubSources,
+            rememberLastUsed = siftSettings.lastUsed,
+            sortMode = siftSortMode,
+            selectedBadges = siftSelectedBadges,
+        )
+    }
+    val matchedStreamCount = remember(orderedUiState) {
+        orderedUiState.filteredGroups.sumOf { it.streams.size }
+    }
+    val onToggleSiftBadge: (String) -> Unit = { key ->
+        siftSelectedBadges = if (key in siftSelectedBadges) siftSelectedBadges - key else siftSelectedBadges + key
+    }
+    val onClearSiftSortFilter: () -> Unit = {
+        siftSortMode = SiftStreamSort.DEFAULT
+        siftSelectedBadges = emptySet()
+    }
+    val onSiftStreamSelected: (StreamItem, Long?, Float?) -> Unit = { stream, positionMs, progressFraction ->
+        SiftLastUsed.rememberSource(
+            showKey = siftShowKey,
+            addon = stream.addonName,
+            text = SiftStreamOrdering.streamText(stream),
+            bingeGroup = stream.behaviorHints.bingeGroup,
+        )
+        DubtitleStatus.sourceName = stream.behaviorHints.filename ?: stream.title ?: stream.name
+        DubtitleStatus.episode = episodeNumber
+        onStreamSelected(stream, positionMs, progressFraction)
+    }
+
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -280,15 +347,21 @@ fun StreamsScreen(
                 seasonNumber = seasonNumber,
                 episodeNumber = episodeNumber,
                 episodeTitle = episodeTitle,
-                uiState = uiState,
+                uiState = orderedUiState,
+                sortMode = siftSortMode,
+                onSortModeSelected = { siftSortMode = it },
+                badgeOptions = siftBadgeOptions,
+                selectedBadges = siftSelectedBadges,
+                onToggleBadge = onToggleSiftBadge,
+                onClearSortFilter = onClearSiftSortFilter,
+                matchedStreamCount = matchedStreamCount,
+                totalStreamCount = totalUnfilteredStreams,
                 debridEnabled = debridSettings.canResolvePlayableLinks,
                 appendInstantServiceToDefaultName = debridSettings.canResolvePlayableLinks && !debridSettings.hasCustomStreamFormatting,
                 resumePositionMs = effectiveResumePositionMs,
                 resumeProgressFraction = effectiveResumeProgressFraction,
                 dominantColorEnabled = dominantColorEnabled,
-                onStreamSelected = { stream, positionMs, progressFraction ->
-                    onStreamSelected(stream, positionMs, progressFraction)
-                },
+                onStreamSelected = onSiftStreamSelected,
                 onStreamLongPress = { stream ->
                     streamActionsTarget = StreamActionsTarget(stream = stream)
                 },
@@ -308,14 +381,20 @@ fun StreamsScreen(
                 episodeNumber = episodeNumber,
                 episodeTitle = episodeTitle,
                 blurEpisodeThumbnail = blurEpisodeThumbnail,
-                uiState = uiState,
+                uiState = orderedUiState,
+                sortMode = siftSortMode,
+                onSortModeSelected = { siftSortMode = it },
+                badgeOptions = siftBadgeOptions,
+                selectedBadges = siftSelectedBadges,
+                onToggleBadge = onToggleSiftBadge,
+                onClearSortFilter = onClearSiftSortFilter,
+                matchedStreamCount = matchedStreamCount,
+                totalStreamCount = totalUnfilteredStreams,
                 debridEnabled = debridSettings.canResolvePlayableLinks,
                 appendInstantServiceToDefaultName = debridSettings.canResolvePlayableLinks && !debridSettings.hasCustomStreamFormatting,
                 resumePositionMs = effectiveResumePositionMs,
                 resumeProgressFraction = effectiveResumeProgressFraction,
-                onStreamSelected = { stream, positionMs, progressFraction ->
-                    onStreamSelected(stream, positionMs, progressFraction)
-                },
+                onStreamSelected = onSiftStreamSelected,
                 onStreamLongPress = { stream ->
                     streamActionsTarget = StreamActionsTarget(stream = stream)
                 },
@@ -472,6 +551,14 @@ private fun MobileStreamsLayout(
     episodeTitle: String?,
     blurEpisodeThumbnail: Boolean,
     uiState: StreamsUiState,
+    sortMode: SiftStreamSort,
+    onSortModeSelected: (SiftStreamSort) -> Unit,
+    badgeOptions: List<SiftBadgeFilterOption>,
+    selectedBadges: Set<String>,
+    onToggleBadge: (String) -> Unit,
+    onClearSortFilter: () -> Unit,
+    matchedStreamCount: Int,
+    totalStreamCount: Int,
     debridEnabled: Boolean,
     appendInstantServiceToDefaultName: Boolean,
     resumePositionMs: Long?,
@@ -523,6 +610,16 @@ private fun MobileStreamsLayout(
                     selectedFilter = uiState.selectedFilter,
                     onFilterSelected = { addonId -> StreamsRepository.selectFilter(addonId) },
                     onRefresh = onRefresh,
+                )
+                SiftStreamSortFilterBar(
+                    sortMode = sortMode,
+                    onSortModeSelected = onSortModeSelected,
+                    badgeOptions = badgeOptions,
+                    selectedBadges = selectedBadges,
+                    onToggleBadge = onToggleBadge,
+                    onClearAll = onClearSortFilter,
+                    matchedStreamCount = matchedStreamCount,
+                    totalStreamCount = totalStreamCount,
                 )
                 StreamList(
                     uiState = uiState,

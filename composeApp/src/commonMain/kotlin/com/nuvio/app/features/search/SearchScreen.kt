@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -38,7 +40,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
@@ -136,8 +140,42 @@ fun SearchScreen(
     val fullyWatchedSeriesKeys by WatchedRepository.fullyWatchedSeriesKeys.collectAsStateWithLifecycle()
     val networkStatusUiState by NetworkStatusRepository.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
+    var exactTitleOnly by rememberSaveable { mutableStateOf(false) }
     var lastRequestedQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var observedOfflineState by remember { mutableStateOf(false) }
+    var advancedExpanded by rememberSaveable { mutableStateOf(false) }
+    var advancedFilter by remember { mutableStateOf(SiftSmartSearch.AdvancedDiscoverFilter()) }
+    var savedDiscoveries by remember { mutableStateOf(SiftSmartSearch.loadSavedDiscoveries()) }
+    var smartDiscoverItems by remember { mutableStateOf<List<MetaPreview>>(emptyList()) }
+    var smartDiscoverLoading by remember { mutableStateOf(false) }
+
+    LaunchedEffect(advancedFilter, watchedUiState.watchedKeys, fullyWatchedSeriesKeys) {
+        if (!advancedFilter.isActive()) {
+            smartDiscoverItems = emptyList()
+            smartDiscoverLoading = false
+            return@LaunchedEffect
+        }
+        smartDiscoverLoading = true
+        delay(250)
+        val fetched = runCatching {
+            SiftSmartSearch.discoverWithFilter(
+                rawFilter = advancedFilter,
+                watchedKeys = watchedUiState.watchedKeys,
+                fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+            )
+        }.getOrDefault(emptyList())
+        smartDiscoverItems = if (fetched.isNotEmpty()) {
+            fetched
+        } else {
+            SiftSmartSearch.filterItemsLocally(
+                items = discoverUiState.items,
+                rawFilter = advancedFilter,
+                watchedKeys = watchedUiState.watchedKeys,
+                fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+            )
+        }
+        smartDiscoverLoading = false
+    }
     val discoverInFocus by remember(query, listState) {
         derivedStateOf {
             query.isBlank() && listState.firstVisibleItemIndex > 0
@@ -161,7 +199,7 @@ fun SearchScreen(
         SearchRepository.refreshDiscover(addonsUiState.addons)
     }
 
-    ScreenActivityEffect(query, addonRefreshKey, homeCatalogSettingsUiState.hideUnreleasedContent) { screenActive ->
+    ScreenActivityEffect(query, exactTitleOnly, addonRefreshKey, homeCatalogSettingsUiState.hideUnreleasedContent) { screenActive ->
         if (!screenActive) return@ScreenActivityEffect
         val normalizedQuery = query.trim()
         if (normalizedQuery.isBlank()) {
@@ -173,6 +211,7 @@ fun SearchScreen(
             SearchRepository.search(
                 query = normalizedQuery,
                 addons = addonsUiState.addons,
+                exactMatchOnly = exactTitleOnly,
             )
         }
     }
@@ -291,6 +330,7 @@ fun SearchScreen(
                                 }
                             }
                         }
+                        val focusManager = LocalFocusManager.current
                         NuvioInputField(
                             value = query,
                             onValueChange = {
@@ -300,6 +340,22 @@ fun SearchScreen(
                             placeholder = stringResource(Res.string.compose_search_placeholder),
                             textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
                             shape = RoundedCornerShape(NuvioTokens.Radius.xl),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    focusManager.clearFocus()
+                                    val normalized = query.trim()
+                                    if (normalized.isNotBlank()) {
+                                        lastRequestedQuery = normalized
+                                        SearchRepository.search(
+                                            query = normalized,
+                                            addons = addonsUiState.addons,
+                                            forceRefresh = true,
+                                            exactMatchOnly = exactTitleOnly,
+                                        )
+                                    }
+                                },
+                            ),
                             modifier = Modifier
                                 .focusRequester(focusRequester)
                                 .controllerFocusable(
@@ -333,6 +389,49 @@ fun SearchScreen(
                             },
                         )
                     }
+                    if (query.isNotBlank()) {
+                        androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .background(
+                                        color = if (!exactTitleOnly) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                        shape = RoundedCornerShape(999.dp),
+                                    )
+                                    .clickable { exactTitleOnly = false }
+                                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                            ) {
+                                Text(
+                                    text = "Smart Search",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (!exactTitleOnly) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (!exactTitleOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .background(
+                                        color = if (exactTitleOnly) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                        shape = RoundedCornerShape(999.dp),
+                                    )
+                                    .clickable { exactTitleOnly = true }
+                                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                            ) {
+                                Text(
+                                    text = "Exact Title",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (exactTitleOnly) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (exactTitleOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(14.dp))
                 }
             }
@@ -349,6 +448,59 @@ fun SearchScreen(
                     )
                 }
             }
+            item(key = "sift_advanced_discover_bar") {
+                SiftAdvancedDiscoverBar(
+                    expanded = advancedExpanded,
+                    onToggleExpanded = { advancedExpanded = !advancedExpanded },
+                    filter = advancedFilter,
+                    onFilterChange = { advancedFilter = it },
+                    savedDiscoveries = savedDiscoveries,
+                    onSaveDiscovery = {
+                        savedDiscoveries = SiftSmartSearch.saveDiscovery(advancedFilter)
+                    },
+                    onApplySaved = { saved ->
+                        advancedFilter = saved
+                    },
+                    onRemoveSaved = { label ->
+                        savedDiscoveries = SiftSmartSearch.removeSavedDiscovery(label)
+                    },
+                    onReset = {
+                        advancedFilter = SiftSmartSearch.AdvancedDiscoverFilter()
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+            if (advancedFilter.isActive()) {
+                val effectiveDiscover = discoverUiState.copy(
+                    items = smartDiscoverItems,
+                    isLoading = smartDiscoverLoading,
+                    nextSkip = null,
+                    emptyStateReason = if (!smartDiscoverLoading && smartDiscoverItems.isEmpty()) {
+                        DiscoverEmptyStateReason.NoResults
+                    } else null,
+                )
+                discoverContent(
+                    state = effectiveDiscover,
+                    isSourceLoading = false,
+                    columns = discoverColumns,
+                    networkCondition = networkStatusUiState.condition,
+                    onTypeSelected = { selected ->
+                        val mapped = if (selected.equals("series", true) || selected.equals("tv", true)) "series" else "movie"
+                        advancedFilter = advancedFilter.copy(mediaType = mapped)
+                    },
+                    onCatalogSelected = SearchRepository::selectDiscoverCatalog,
+                    onGenreSelected = { genre ->
+                        advancedFilter = advancedFilter.copy(genreKey = genre?.lowercase())
+                    },
+                    onRetry = {
+                        advancedFilter = advancedFilter.copy()
+                    },
+                    watchedKeys = watchedUiState.watchedKeys,
+                    fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+                    onPosterClick = onPosterClick,
+                    onPosterLongClick = onPosterLongClick,
+                )
+            } else {
                 discoverContent(
                     state = discoverUiState,
                     isSourceLoading = addonManifestsLoading,
@@ -373,6 +525,7 @@ fun SearchScreen(
                     onPosterClick = onPosterClick,
                     onPosterLongClick = onPosterLongClick,
                 )
+            }
             } else {
                 val normalizedQuery = query.trim()
                 val isWaitingForSearch = normalizedQuery.isNotBlank() && lastRequestedQuery != normalizedQuery

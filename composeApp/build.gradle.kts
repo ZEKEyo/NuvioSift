@@ -51,6 +51,12 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     abstract val desktopAppVersionCode: Property<Int>
 
     @get:Input
+    abstract val siftBuild: Property<String>
+
+    @get:Input
+    abstract val siftCommit: Property<String>
+
+    @get:Input
     abstract val supabaseUrl: Property<String>
 
     @get:Input
@@ -226,6 +232,8 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |    const val VERSION_CODE = ${appVersionCode.get()}
                 |    const val DESKTOP_VERSION_NAME = "${desktopAppVersionName.get()}"
                 |    const val DESKTOP_VERSION_CODE = ${desktopAppVersionCode.get()}
+                |    const val SIFT_BUILD = "${siftBuild.get()}"
+                |    const val SIFT_COMMIT = "${siftCommit.get()}"
                 |}
                 """.trimMargin()
             )
@@ -481,8 +489,20 @@ val desktopReleaseVersionCode = (
     ?.takeIf { it.isNotBlank() }
     ?.toIntOrNull()
     ?: 1
-val desktopReleasePackageVersion = jpackageCompatibleVersion(desktopReleaseVersionName)
-val windowsMsiUpgradeUuid = "395990ee-9b8a-3548-922c-e7a23a495b8d"
+// Nuvio Sift CI passes a package version that rises with every Sift desktop build
+// (1.0.N), because Windows Installer only upgrades to a higher version.
+val desktopReleasePackageVersion = (
+    providers.gradleProperty("nuvio.desktop.packageVersion").orNull
+        ?: System.getenv("NUVIO_DESKTOP_PACKAGE_VERSION")
+    )?.trim()
+    ?.takeIf { it.isNotBlank() }
+    ?.let(::jpackageCompatibleVersion)
+    ?: jpackageCompatibleVersion(desktopReleaseVersionName)
+// Nuvio Sift: its own installer name and upgrade id, so it installs next to
+// regular Nuvio Desktop instead of upgrading (replacing) it.
+val desktopPackageName = "Nuvio Sift"
+val desktopArtifactPrefix = "NuvioSift"
+val windowsMsiUpgradeUuid = "0af19ebf-d299-5150-9cd3-64704762308d"
 val iosDistribution = (
     providers.gradleProperty("nuvio.ios.distribution").orNull
         ?: System.getenv("NUVIO_IOS_DISTRIBUTION")
@@ -567,6 +587,8 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     appVersionCode.set(releaseAppVersionCode)
     desktopAppVersionName.set(desktopReleaseVersionName)
     desktopAppVersionCode.set(desktopReleaseVersionCode)
+    siftBuild.set(runtimeConfigValue("SIFT_BUILD", "local"))
+    siftCommit.set(runtimeConfigValue("SIFT_COMMIT", "dev"))
     supabaseUrl.set(runtimeConfigValue("NUVIO_SUPABASE_URL"))
     supabaseAnonKey.set(runtimeConfigValue("NUVIO_SUPABASE_ANON_KEY"))
     supabaseFallbackUrl.set(runtimeConfigValue("NUVIO_SUPABASE_FALLBACK_URL"))
@@ -890,6 +912,7 @@ val windowsPlayerBridgeCommand = if (missingWindowsPlayerBridgeInputs.isNotEmpty
         powershellCommand,
     )
 }
+val prebuiltWindowsPlayerBridge = layout.projectDirectory.file("src/desktopMain/native/windows/prebuilt/player_bridge.dll").asFile
 val buildWindowsPlayerBridge = tasks.register<Exec>("buildWindowsPlayerBridge") {
     notCompatibleWithConfigurationCache("Builds a host-local player bridge against WebView2 and libmpv for Windows.")
     enabled = isWindowsHost
@@ -903,7 +926,14 @@ val buildWindowsPlayerBridge = tasks.register<Exec>("buildWindowsPlayerBridge") 
     outputs.file(windowsPlayerBridgeOutput)
     outputs.file(windowsPlayerBridgeImportLib)
     outputs.file(windowsPlayerBridgePdb)
-    onlyIf { !windowsPlayerBridgeOutput.get().asFile.exists() }
+    onlyIf {
+        val out = windowsPlayerBridgeOutput.get().asFile
+        if (!out.exists() && missingWindowsPlayerBridgeInputs.isNotEmpty() && prebuiltWindowsPlayerBridge.exists()) {
+            out.parentFile.mkdirs()
+            prebuiltWindowsPlayerBridge.copyTo(out, overwrite = true)
+        }
+        !out.exists()
+    }
     commandLine(windowsPlayerBridgeCommand)
 }
 
@@ -1410,6 +1440,7 @@ kotlin {
                 implementation(libs.ktor.client.cio)
                 implementation("com.google.re2j:re2j:1.8")
                 implementation("com.squareup.okhttp3:okhttp:4.12.0")
+                implementation("com.microsoft.onnxruntime:onnxruntime:1.21.0")
                 implementation(libs.quickjs.kt)
                 implementation(libs.ksoup)
                 implementation(libs.sentry.jvm)
@@ -1534,9 +1565,9 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
-            packageName = "Nuvio"
+            packageName = desktopPackageName
             packageVersion = desktopReleasePackageVersion
-            vendor = "Nuvio Media"
+            vendor = "Nuvio Sift (ZEKEyo)"
             if (isMacHost) {
                 appResourcesRootDir.set(macosPlayerAppResourcesRoot)
             }
@@ -1593,7 +1624,7 @@ compose.desktop {
                 upgradeUuid = windowsMsiUpgradeUuid
                 shortcut = true
                 menu = true
-                menuGroup = "Nuvio"
+                menuGroup = desktopPackageName
             }
             linux {
                 iconFile.set(project.file("src/desktopMain/resources/icons/nuvio-app-icon-transparent.png"))
@@ -1637,7 +1668,7 @@ fun renameMacosDmgOutput(release: Boolean) {
     val distributionName = if (release) "main-release" else "main"
     val outputDir = layout.buildDirectory.dir("compose/binaries/$distributionName/dmg").get().asFile
     val finalDmg = outputDir.resolve("Nuvio-macOS-$macosDmgArchName-$desktopReleaseVersionName.dmg")
-    val defaultDmg = outputDir.resolve("Nuvio-$desktopReleasePackageVersion.dmg")
+    val defaultDmg = outputDir.resolve("$desktopPackageName-$desktopReleasePackageVersion.dmg")
     val sourceDmg = defaultDmg.takeIf { it.exists() }
         ?: finalDmg.takeIf { it.exists() }
         ?: error("Expected macOS DMG output in ${outputDir.absolutePath}")
@@ -1673,8 +1704,8 @@ fun publishWindowsMsiOutput(release: Boolean) {
 
     val distributionName = if (release) "main-release" else "main"
     val outputDir = layout.buildDirectory.dir("compose/binaries/$distributionName/msi").get().asFile
-    val finalMsi = outputDir.resolve("Nuvio-Windows-$windowsPlayerBridgeArch-$desktopReleaseVersionName.msi")
-    val defaultMsi = outputDir.resolve("Nuvio-$desktopReleasePackageVersion.msi")
+    val finalMsi = outputDir.resolve("$desktopArtifactPrefix-Windows-$windowsPlayerBridgeArch-$desktopReleaseVersionName.msi")
+    val defaultMsi = outputDir.resolve("$desktopPackageName-$desktopReleasePackageVersion.msi")
     val sourceMsi = defaultMsi.takeIf { it.exists() }
         ?: finalMsi.takeIf { it.exists() }
         ?: error("Expected Windows MSI output in ${outputDir.absolutePath}")
@@ -1942,7 +1973,7 @@ if (isMacHost) {
         dmgDir.set(layout.buildDirectory.dir("compose/binaries/main-release/dmg"))
         artifactDir.set(layout.buildDirectory.dir("compose/release-dmgs"))
         finalDmgName.set("Nuvio-macOS-$macosDmgArchName-$desktopReleaseVersionName.dmg")
-        defaultDmgName.set("Nuvio-$desktopReleasePackageVersion.dmg")
+        defaultDmgName.set("$desktopPackageName-$desktopReleasePackageVersion.dmg")
         keychainProfile.set(macosNotaryKeychainProfile.orEmpty())
         keychainPath.set(macosNotaryKeychainPath.orEmpty())
         signingIdentity.set(macosSigningIdentity.orEmpty())

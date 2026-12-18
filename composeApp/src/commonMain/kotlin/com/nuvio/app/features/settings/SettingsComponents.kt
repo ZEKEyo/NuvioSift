@@ -3,6 +3,7 @@ package com.nuvio.app.features.settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -275,6 +276,8 @@ internal fun SettingsSidebarItem(
             style = MaterialTheme.typography.bodyLarge,
             color = contentColor,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, repeatDelayMillis = 2000),
         )
     }
 }
@@ -375,6 +378,8 @@ internal fun SettingsNavigationRow(
                     style = MaterialTheme.typography.bodyLarge,
                     color = tokens.colors.textPrimary,
                     fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, repeatDelayMillis = 2000),
                 )
                 if (!description.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(2.dp))
@@ -426,6 +431,8 @@ internal fun SettingsSwitchRow(
                 style = MaterialTheme.typography.bodyLarge,
                 color = tokens.colors.textPrimary,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, repeatDelayMillis = 2000),
             )
             if (!description.isNullOrBlank()) {
                 Text(
@@ -475,6 +482,8 @@ internal fun SettingsChipRow(
                 style = MaterialTheme.typography.bodyLarge,
                 color = tokens.colors.textPrimary,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500, repeatDelayMillis = 2000),
             )
             Text(
                 text = description,

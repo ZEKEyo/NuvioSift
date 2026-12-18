@@ -13,8 +13,25 @@ import kotlinx.atomicfu.locks.synchronized
  * is rather than dropped: its words are as good as any other.
  */
 internal class SpeechSegmenter(
+    private val speechThreshold: Float = SPEECH_THRESHOLD,
+    private val onsetThreshold: Float = speechThreshold,
+    private val prerollFrames: Int = PREROLL_FRAMES,
+    private val tailFrames: Int = TAIL_FRAMES,
+    private val hangoverFrames: Int = HANGOVER_FRAMES,
+    private val minSpeechFrames: Int = MIN_SPEECH_FRAMES,
+    private val maxSegmentFrames: Int = MAX_SEGMENT_FRAMES,
     private val onSegment: (startFrame: Int, samples: FloatArray) -> Unit,
 ) : SpeechAnalyzer.ChunkListener {
+    constructor(onSegment: (startFrame: Int, samples: FloatArray) -> Unit) : this(
+        speechThreshold = SPEECH_THRESHOLD,
+        onsetThreshold = SPEECH_THRESHOLD,
+        prerollFrames = PREROLL_FRAMES,
+        tailFrames = TAIL_FRAMES,
+        hangoverFrames = HANGOVER_FRAMES,
+        minSpeechFrames = MIN_SPEECH_FRAMES,
+        maxSegmentFrames = MAX_SEGMENT_FRAMES,
+        onSegment = onSegment,
+    )
     private val chunk = SileroVad.CHUNK_SAMPLES
     private val preroll = ArrayDeque<FloatArray>()
     private var buffer = FloatArray(0)
@@ -32,9 +49,8 @@ internal class SpeechSegmenter(
     private fun onChunkLocked(frame: Int, chunk: FloatArray, probability: Float) {
         if (frame != expectedFrame) flushPending()
         expectedFrame = frame + 1
-        val speech = probability >= SPEECH_THRESHOLD
         if (!inSpeech) {
-            if (speech) {
+            if (probability >= onsetThreshold) {
                 inSpeech = true
                 startFrame = frame - preroll.size
                 lastSpeechFrame = frame
@@ -44,13 +60,14 @@ internal class SpeechSegmenter(
                 append(chunk)
             } else {
                 preroll.addLast(chunk.copyOf())
-                if (preroll.size > PREROLL_FRAMES) preroll.removeFirst()
+                if (preroll.size > prerollFrames) preroll.removeFirst()
             }
             return
         }
         append(chunk)
-        if (speech) lastSpeechFrame = frame
-        if (frame - lastSpeechFrame > HANGOVER_FRAMES || bufferFrames >= MAX_SEGMENT_FRAMES) finish()
+        if (probability >= speechThreshold) lastSpeechFrame = frame
+        val softPauseCut = bufferFrames >= (maxSegmentFrames * 3 / 4) && (frame - lastSpeechFrame >= 3)
+        if (frame - lastSpeechFrame > hangoverFrames || softPauseCut || bufferFrames >= maxSegmentFrames) finish()
     }
 
     override fun onReset() = synchronized(lock) { flushPending() }
@@ -58,15 +75,26 @@ internal class SpeechSegmenter(
     /** The audio ends here (e.g. sampling is done): hands on the speech in progress. */
     fun flush() = synchronized(lock) { flushPending() }
 
+    /**
+     * Ends a rolling chunk without emitting speech still in progress at the chunk boundary,
+     * returning the unfinished segment's `startFrame` (or `-1` if currently silent) so the
+     * listener can rewind the next overlapping chunk before that sentence and transcribe it whole.
+     */
+    fun flushOrDeferUnfinished(): Int = synchronized(lock) {
+        val cutoff = if (inSpeech) startFrame else -1
+        discard()
+        cutoff
+    }
+
     private fun flushPending() {
         if (inSpeech) finish()
         discard()
     }
 
     private fun finish() {
-        val keepFrames = (lastSpeechFrame - startFrame + 1 + TAIL_FRAMES).coerceAtMost(bufferFrames)
-        val speechFrames = lastSpeechFrame - startFrame + 1 - PREROLL_FRAMES
-        if (speechFrames >= MIN_SPEECH_FRAMES) {
+        val keepFrames = (lastSpeechFrame - startFrame + 1 + tailFrames).coerceAtMost(bufferFrames)
+        val speechFrames = lastSpeechFrame - startFrame + 1 - prerollFrames
+        if (speechFrames >= minSpeechFrames) {
             onSegment(startFrame, buffer.copyOf(keepFrames * chunk))
         }
         inSpeech = false
@@ -94,7 +122,7 @@ internal class SpeechSegmenter(
         private const val TAIL_FRAMES = 4
         private const val HANGOVER_FRAMES = 8
         private const val MIN_SPEECH_FRAMES = 6
-        /** 12 s. */
-        private const val MAX_SEGMENT_FRAMES = 375
+        /** 14 s hard cap (soft-cuts on the first >=96 ms micro-pause after 10.5 s). */
+        private const val MAX_SEGMENT_FRAMES = 438
     }
 }

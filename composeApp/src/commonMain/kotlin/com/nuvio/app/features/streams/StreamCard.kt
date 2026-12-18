@@ -83,8 +83,9 @@ internal fun StreamCard(
 ) {
     val partyLabel = if (isCurrent) null else LocalStreamHighlight.current(stream)
     val cardShape = RoundedCornerShape(12.dp)
+    val isLastUsed = stream.badges.any { it.name.equals("LAST USED", ignoreCase = true) }
     val badgeImages = stream.badges.filter { it.imageURL.isNotBlank() }
-    val labelBadges = stream.badges.filter { it.isLabelBadge() }
+    val labelBadges = stream.badges.filter { it.isLabelBadge() && !it.name.equals("LAST USED", ignoreCase = true) }
     val hasBadges = badgeImages.isNotEmpty() || labelBadges.isNotEmpty() ||
         (showFileSizeBadges && stream.behaviorHints.videoSize != null)
     var cardPositionInRoot by remember { mutableStateOf(Offset.Zero) }
@@ -161,6 +162,10 @@ internal fun StreamCard(
                 if (isCurrent && !currentLabel.isNullOrBlank()) {
                     Spacer(modifier = Modifier.width(8.dp))
                     CurrentStreamBadge(label = currentLabel)
+                }
+                if (isLastUsed) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    LastUsedStreamBadge()
                 }
                 if (partyLabel != null) {
                     Spacer(modifier = Modifier.width(8.dp))
@@ -342,6 +347,25 @@ private fun CurrentStreamBadge(label: String) {
             color = MaterialTheme.colorScheme.onPrimary,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun LastUsedStreamBadge() {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(Color(0xFF2E7D32))
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) {
+        Text(
+            text = "LAST USED",
+            color = Color.White,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

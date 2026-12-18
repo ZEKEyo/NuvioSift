@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -57,6 +58,7 @@ import com.nuvio.app.features.autosync.AutoSyncSyncedSubtitle
 import com.nuvio.app.isDesktop
 import com.nuvio.app.features.player.skip.internalSkipAction
 import com.nuvio.app.features.servers.ServerStreams
+import com.nuvio.app.features.sift.dubtitle.DubtitleMeter
 import com.nuvio.app.features.streams.streamAddonInstanceId
 import com.nuvio.app.features.usenet.UsenetPlayback
 import com.nuvio.app.isIos
@@ -280,6 +282,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
         else -> ""
     }
     val partyControls = if (isDesktop) rememberPartyControlsState() else PlayerControlPartyState()
+    val siftControls = if (isDesktop) rememberSiftControlsState(displayedPositionMs) else PlayerControlSiftState()
     val playerBadges = if (isDesktop) rememberPlayerBadges() else emptyList()
     val installedSubtitleFonts = remember(showSubtitleModal, subtitleFontsRevision) { if (isDesktop) SubtitleFonts.installed() else emptyList() }
     if (isDesktop) {
@@ -523,6 +526,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
         notificationMessage = playerNotificationMessage,
         notificationToken = playerNotificationToken,
         party = partyControls,
+        sift = siftControls,
         badges = playerBadges,
         showOpeningOverlay = openingOverlayWanted,
         openingArtwork = background ?: poster,
@@ -769,6 +773,71 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 suppressOpeningOverlay = isDesktop && playerSurfaceSourceUrl != null,
                 folded = fold != null,
             )
+            if (!isDesktop) {
+                com.nuvio.app.features.sift.dubtitle.AutoDubtitleCaption(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = if (controlsVisible) 88.dp else 28.dp),
+                )
+                DubtitleMeter(
+                    hidden = isInPip || controlsVisible || showSubtitleModal || showAudioModal || showVideoSettingsModal || showSourcesPanel,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 18.dp, end = horizontalSafePadding + 18.dp),
+                )
+            }
+            val siftSettingsNow by com.nuvio.app.features.sift.SiftPreferencesRepository.settings.collectAsStateWithLifecycle()
+            val sceneSkipCensorFn: ((String) -> String)? = remember(siftSettingsNow.removeProfanity, siftSettingsNow.disableProfanityForAnime) {
+                if (siftSettingsNow.effectiveRemoveProfanity(com.nuvio.app.features.sift.dubtitle.DubtitleStatus.isAnimeContent)) {
+                    com.nuvio.app.features.sift.SiftPreferencesRepository.matcher()::censor
+                } else {
+                    null
+                }
+            }
+            LaunchedEffect(displayedPositionMs, siftSettingsNow) {
+                val sceneActive = siftSettingsNow.effectiveSceneSkip(com.nuvio.app.features.sift.dubtitle.DubtitleStatus.isAnimeContent)
+                if (sceneActive) {
+                    val skipState = com.nuvio.app.features.sift.SiftSceneSkip.tick(
+                        posMs = displayedPositionMs,
+                        settings = siftSettingsNow,
+                        censorFn = sceneSkipCensorFn,
+                    )
+                    if (skipState.pendingAutoSeekMs != null) {
+                        val target = com.nuvio.app.features.sift.SiftSceneSkip.consumePendingAutoSeek()
+                        if (target != null) {
+                            playerController?.seekTo(target)
+                        }
+                    }
+                } else if (com.nuvio.app.features.sift.SiftSceneSkip.state.value.enabled) {
+                    com.nuvio.app.features.sift.SiftSceneSkip.tick(displayedPositionMs, siftSettingsNow, null)
+                }
+            }
+            if (!isDesktop) {
+                com.nuvio.app.features.sift.SiftSceneSkipOverlay(
+                    controlsVisible = controlsVisible,
+                    isInPip = isInPip,
+                    onSeekTo = { targetMs -> playerController?.seekTo(targetMs) },
+                    onShowToast = { msg -> com.nuvio.app.core.ui.NuvioToastController.show(msg) },
+                    censorFn = sceneSkipCensorFn,
+                    sourceUrl = activeSourceUrl,
+                    sourceHeaders = activeSourceHeaders,
+                    durationMs = playbackSnapshot.durationMs,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                val scrubPos = scrubbingPositionMs
+                com.nuvio.app.features.sift.SiftSeekPreviewOverlay(
+                    visible = scrubPos != null && !isInPip,
+                    sourceUrl = activeSourceUrl,
+                    sourceHeaders = activeSourceHeaders,
+                    currentPositionMs = playbackSnapshot.positionMs,
+                    targetPositionMs = scrubPos ?: displayedPositionMs,
+                    durationMs = playbackSnapshot.durationMs,
+                    thumbnailsEnabled = siftSettingsNow.seekThumbnails,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 124.dp),
+                )
+            }
         }
     }
     Box(modifier = panelModifier) {
@@ -1134,9 +1203,16 @@ internal fun PlayerScreenRuntime.handlePlayerControlsEvent(type: String, value: 
             prepareSourcesForPlayerControls(forceRefresh = true)
         }
         "selectSource" -> {
-            val streams = sourceStreamsState.groups.flatMap { it.streams }
+            val streams = orderedPlayerControlSourceStreams().map { it.second }
             val stream = streams.getOrNull(value.toInt()) ?: return true
             if (requestP2pConsentForPlayerControls(stream = stream, episode = null)) return true
+            val showKey = com.nuvio.app.features.sift.LastUsedMatcher.showKey(activeVideoId ?: parentMetaId)
+            com.nuvio.app.features.sift.SiftLastUsed.rememberSource(
+                showKey = showKey,
+                addon = stream.addonName,
+                text = com.nuvio.app.features.sift.SiftStreamOrdering.streamText(stream),
+                bingeGroup = stream.behaviorHints.bingeGroup,
+            )
             switchToSource(stream)
             playerControlsCloseModalsToken += 1
         }
@@ -1233,6 +1309,7 @@ internal fun PlayerScreenRuntime.handlePlayerControlsEvent(type: String, value: 
             selectedSubtitleIndex = index
             selectedAddonSubtitleId = null
             useCustomSubtitles = false
+            com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active = false
             persistInternalSubtitlePreference(subtitleTracks.firstOrNull { it.index == index })
             if (wasCustom) {
                 playerController?.clearExternalSubtitleAndSelect(index)
@@ -1257,6 +1334,10 @@ internal fun PlayerScreenRuntime.handlePlayerControlsEvent(type: String, value: 
         }
         "selectAddonSubtitle" -> {
             val addon = visibleAddonSubtitles.getOrNull(value.toInt()) ?: return true
+            if (addon.url == com.nuvio.app.features.sift.dubtitle.AutoDubtitle.URL) {
+                return handleSiftControlsEvent("selectSiftAiSubtitle", 0.0)
+            }
+            com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active = false
             playerControlsLog.d {
                 "selectAddonSubtitle index=${value.toInt()} addonId=${addon.id} language=${addon.language} ${playerControlLogContext()}"
             }
@@ -1370,7 +1451,7 @@ internal fun PlayerScreenRuntime.handlePlayerControlsEvent(type: String, value: 
         "parentalGuideComplete" -> {
             showParentalGuide = false
         }
-        else -> return handlePartyControlsEvent(type, value)
+        else -> return handleSiftControlsEvent(type, value) || handlePartyControlsEvent(type, value)
     }
     return true
 }
@@ -1729,6 +1810,25 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamFilters(
         selectedFilter = selectedFilter,
     )
 
+private fun PlayerScreenRuntime.orderedPlayerControlSourceStreams(): List<Pair<String, StreamItem>> {
+    val siftSettings = com.nuvio.app.features.sift.SiftPreferencesRepository.settings.value
+    val showKey = com.nuvio.app.features.sift.LastUsedMatcher.showKey(activeVideoId ?: parentMetaId)
+    val orderedState = com.nuvio.app.features.sift.SiftStreamOrdering.applyToUiState(
+        uiState = sourceStreamsState,
+        showKey = showKey,
+        wantedTitle = title,
+        wantedSeason = activeSeasonNumber,
+        wantedEpisode = activeEpisodeNumber,
+        preferDubSources = siftSettings.preferDubSources,
+        rememberLastUsed = siftSettings.lastUsed,
+        sortMode = DesktopSiftSourceFilterChannel.sortMode.value,
+        selectedBadges = DesktopSiftSourceFilterChannel.selectedBadges.value,
+    )
+    return orderedState.groups.flatMap { group ->
+        group.streams.map { stream -> group.addonId to stream }
+    }
+}
+
 @Composable
 private fun PlayerScreenRuntime.buildPlayerControlSourceItems(): List<PlayerControlSourceItem> {
     val canResolveDebrid = DebridSettingsRepository.uiState.value.canResolvePlayableLinks
@@ -1736,9 +1836,13 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(): List<PlayerCont
     val showFileSizeBadges = streamBadgeState.showFileSizeBadges
     val showAddonLogo = streamBadgeState.showAddonLogo
     val badgePlacement = streamBadgeState.badgePlacement.name
-    return sourceStreamsState.groups.flatMap { group ->
-        group.streams.map { stream -> group.addonId to stream }
-    }.mapIndexed { index, (filterId, stream) ->
+    val lastUsedRevision by com.nuvio.app.features.sift.SiftLastUsed.revision.collectAsStateWithLifecycle()
+    val sortMode by DesktopSiftSourceFilterChannel.sortMode.collectAsState()
+    val selectedBadges by DesktopSiftSourceFilterChannel.selectedBadges.collectAsState()
+    val ordered = remember(sourceStreamsState, lastUsedRevision, activeVideoId, parentMetaId, sortMode, selectedBadges) {
+        orderedPlayerControlSourceStreams()
+    }
+    return ordered.mapIndexed { index, (filterId, stream) ->
         PlayerControlSourceItem(
             index = index,
             filterId = filterId,
@@ -1861,7 +1965,25 @@ private fun autoSyncStatusLabel(state: AutoSyncState): StringResource = when (st
 @Composable
 private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerControlSubtitleSelection {
     val autoSync by AutoSyncSyncedSubtitle.status.collectAsState()
-    val selectedAddon = selectedAddonSubtitle
+    val dubtitleScores by com.nuvio.app.features.sift.dubtitle.DubtitleStatus.scores.collectAsStateWithLifecycle()
+    val siftSettings by com.nuvio.app.features.sift.SiftPreferencesRepository.settings.collectAsStateWithLifecycle()
+    val autoDubActive by com.nuvio.app.features.sift.dubtitle.AutoDubtitle.isActiveFlow.collectAsStateWithLifecycle()
+    val speechModel by com.nuvio.app.features.audiosync.SubtitleSyncStatus.speechModel.collectAsStateWithLifecycle()
+    val isAnimeContent = com.nuvio.app.features.sift.dubtitle.DubtitleStatus.isAnimeContent
+    val aiCaptionSubtitle = com.nuvio.app.features.sift.dubtitle.AutoDubtitle.addonSubtitle(isAnimeContent)
+    val includeAiCaptions = if (isAnimeContent) {
+        siftSettings.dubtitles || autoDubActive || speechModel.downloaded
+    } else {
+        siftSettings.aiLiveCaptionsEnabled || autoDubActive
+    }
+    val effectiveAddonSubtitles = remember(visibleAddonSubtitles, includeAiCaptions, isAnimeContent) {
+        if (includeAiCaptions && visibleAddonSubtitles.none { it.url == com.nuvio.app.features.sift.dubtitle.AutoDubtitle.URL }) {
+            listOf(aiCaptionSubtitle) + visibleAddonSubtitles
+        } else {
+            visibleAddonSubtitles
+        }
+    }
+    val selectedAddon = selectedAddonSubtitle ?: if (autoDubActive) aiCaptionSubtitle else null
     val syncState = autoSync?.takeIf { it.url == selectedAddon?.url }?.state
     val syncStateLabel = syncState?.let { stringResource(autoSyncStatusLabel(it)) }.orEmpty()
     var selectedLanguageKey = "__off__"
@@ -1881,7 +2003,7 @@ private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerCon
     val preferredLanguages = preferredSubtitleTargetsForSettings(playerSettingsUiState)
     val languageItems = buildSubtitleLanguageItems(
         subtitleTracks = subtitleTracks,
-        addonSubtitles = visibleAddonSubtitles,
+        addonSubtitles = effectiveAddonSubtitles,
         preferredLanguages = preferredLanguages,
         showOnlyPreferredLanguages = subtitleStyle.showOnlyPreferredLanguages && preferredLanguages.isNotEmpty(),
         selectedLanguageKey = selectedLanguageKey,
@@ -1903,44 +2025,158 @@ private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerCon
             isSelected = item.key == selectedLanguageKey,
         )
     }
+    val bestDubtitleKey = remember(dubtitleScores) {
+        com.nuvio.app.features.sift.dubtitle.DubtitleStatus.bestDubtitleUrl(dubtitleScores)
+    }
+    val showPresumedIncorrect = siftSettings.showPresumedIncorrectSubtitles
+    val perAddonLimit = siftSettings.subtitlesPerAddon
+    val activeShowTitle = com.nuvio.app.features.sift.dubtitle.DubtitleStatus.showTitle
+    val activeSeason = com.nuvio.app.features.sift.dubtitle.DubtitleStatus.season
+    val activeEpisode = com.nuvio.app.features.sift.dubtitle.DubtitleStatus.episode
+
     val options = languageItems.flatMap { language ->
-        buildSubtitleSelectionOptions(
+        val rawOptions = buildSubtitleSelectionOptions(
             languageKey = language.key,
             subtitleTracks = subtitleTracks,
-            addonSubtitles = visibleAddonSubtitles,
-        ).map { option ->
-            when (option) {
-                is SubtitleSelectionOption.BuiltIn -> PlayerControlSubtitleOptionItem(
-                    id = option.id,
-                    languageKey = language.key,
-                    kind = "builtIn",
-                    index = option.track.index,
-                    sourceLabel = builtInLabel,
-                    title = localizedTrackDisplayName(
-                        option.track.label,
-                        option.track.language,
-                        option.track.index,
-                    ),
-                    metadata = forcedLabel.takeIf { option.track.isForced }.orEmpty(),
-                    formatBadge = option.track.formatBadge?.label.orEmpty(),
-                    isSelected = option.id == selectedOptionId,
-                )
+            addonSubtitles = effectiveAddonSubtitles,
+        )
+        fun dubPercentOf(opt: SubtitleSelectionOption): Int = when (opt) {
+            is SubtitleSelectionOption.Addon -> dubtitleScores[opt.subtitle.url]?.percent ?: -1
+            is SubtitleSelectionOption.BuiltIn ->
+                com.nuvio.app.features.sift.dubtitle.DubtitleStatus.embeddedKey(opt.track.id)
+                    ?.let { dubtitleScores[it]?.percent } ?: -1
+        }
+        fun isBestDub(opt: SubtitleSelectionOption): Boolean = when (opt) {
+            is SubtitleSelectionOption.Addon -> bestDubtitleKey != null && opt.subtitle.url == bestDubtitleKey
+            is SubtitleSelectionOption.BuiltIn -> bestDubtitleKey != null &&
+                com.nuvio.app.features.sift.dubtitle.DubtitleStatus.embeddedKey(opt.track.id) == bestDubtitleKey
+        }
+        fun isAutoDubOpt(opt: SubtitleSelectionOption): Boolean =
+            opt is SubtitleSelectionOption.Addon && opt.subtitle.url == com.nuvio.app.features.sift.dubtitle.AutoDubtitle.URL
+        fun isSiftAddonOpt(opt: SubtitleSelectionOption): Boolean =
+            opt is SubtitleSelectionOption.Addon && !isAutoDubOpt(opt) && opt.subtitle.isSiftSubtitle()
 
-                is SubtitleSelectionOption.Addon -> {
-                    val title = option.subtitle.title ?: languageLabelForCode(option.subtitle.language)
+        val filtered = rawOptions.filter { opt ->
+            if (opt !is SubtitleSelectionOption.Addon) return@filter true
+            val pinned = opt.id == selectedOptionId ||
+                isAutoDubOpt(opt) ||
+                opt.subtitle.isSiftSubtitle() ||
+                dubPercentOf(opt) >= com.nuvio.app.features.sift.dubtitle.DubtitleStatus.DUBTITLE_PERCENT
+            showPresumedIncorrect || pinned || !opt.subtitle.isPresumedIncorrectEpisode(
+                showTitle = activeShowTitle,
+                season = activeSeason,
+                episode = activeEpisode,
+            )
+        }
+
+        val floatSiftSubs = siftSettings.floatSiftSubtitlesToTop
+        // Sift priority: 0 = Built-in tracks, 1 = AI Live Captions / AI Dubtitle,
+        // 2 = Sift addon subtitles (when floatSiftSubtitlesToTop is ON),
+        // 3 = Best Dubtitle match (anime), 4 = Other 75%+ Dubtitle matches (anime), 5 = Other addon subtitles.
+        val sortedOptions = filtered.sortedWith(
+            compareBy<SubtitleSelectionOption>(
+                { opt ->
+                    when {
+                        opt is SubtitleSelectionOption.BuiltIn -> 0
+                        isAutoDubOpt(opt) -> 1
+                        floatSiftSubs && isSiftAddonOpt(opt) -> 2
+                        isAnimeContent && isBestDub(opt) -> 3
+                        isAnimeContent && dubPercentOf(opt) >= com.nuvio.app.features.sift.dubtitle.DubtitleStatus.DUBTITLE_PERCENT -> 4
+                        else -> 5
+                    }
+                },
+                { opt -> if (isAnimeContent) -dubPercentOf(opt) else 0 },
+            ),
+        )
+
+        val cappedOptions = if (perAddonLimit <= 0) {
+            sortedOptions
+        } else {
+            val seenByAddon = mutableMapOf<String, Int>()
+            sortedOptions.filter { opt ->
+                if (opt !is SubtitleSelectionOption.Addon) return@filter true
+                val pinned = opt.id == selectedOptionId ||
+                    isAutoDubOpt(opt) ||
+                    opt.subtitle.isSiftSubtitle() ||
+                    dubPercentOf(opt) >= com.nuvio.app.features.sift.dubtitle.DubtitleStatus.DUBTITLE_PERCENT
+                if (pinned) return@filter true
+                val addonKey = opt.subtitle.addonName ?: ""
+                val count = seenByAddon[addonKey] ?: 0
+                if (count < perAddonLimit) {
+                    seenByAddon[addonKey] = count + 1
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+        cappedOptions.map { option ->
+            when (option) {
+                is SubtitleSelectionOption.BuiltIn -> {
+                    val score = if (isAnimeContent) {
+                        com.nuvio.app.features.sift.dubtitle.DubtitleStatus.embeddedKey(option.track.id)
+                            ?.let { dubtitleScores[it] }
+                    } else null
+                    val badge = when {
+                        score == null -> ""
+                        score.percent >= com.nuvio.app.features.sift.dubtitle.DubtitleStatus.DUBTITLE_PERCENT -> "${score.percent}% Dubtitle"
+                        else -> "${score.percent}%"
+                    }
                     PlayerControlSubtitleOptionItem(
                         id = option.id,
                         languageKey = language.key,
-                        kind = "addon",
-                        index = visibleAddonSubtitles.indexOf(option.subtitle).coerceAtLeast(0),
+                        kind = "builtIn",
+                        index = option.track.index,
+                        sourceLabel = builtInLabel,
+                        title = localizedTrackDisplayName(
+                            option.track.label,
+                            option.track.language,
+                            option.track.index,
+                        ),
+                        metadata = forcedLabel.takeIf { option.track.isForced }.orEmpty(),
+                        formatBadge = option.track.formatBadge?.label.orEmpty(),
+                        siftBadge = badge,
+                        isSelected = option.id == selectedOptionId && !autoDubActive,
+                    )
+                }
+
+                is SubtitleSelectionOption.Addon -> {
+                    val isAiOption = option.subtitle.url == com.nuvio.app.features.sift.dubtitle.AutoDubtitle.URL
+                    val isSiftAddon = !isAiOption && option.subtitle.isSiftSubtitle()
+                    val rawTitle = option.subtitle.title ?: languageLabelForCode(option.subtitle.language)
+                    val title = if (isAnimeContent) rawTitle else sanitizeNonAnimeSubtitleLabel(rawTitle)
+                    val score = if (isAiOption || !isAnimeContent) null else dubtitleScores[option.subtitle.url]
+                    val badge = when {
+                        isAiOption -> if (speechModel.downloaded) {
+                            if (isAnimeContent) "AI Dubtitle" else "AI Live"
+                        } else {
+                            "Download AI model"
+                        }
+                        score != null && score.percent >= com.nuvio.app.features.sift.dubtitle.DubtitleStatus.DUBTITLE_PERCENT ->
+                            if (isSiftAddon) "Sift · ${score.percent}% Dubtitle" else "${score.percent}% Dubtitle"
+                        isSiftAddon -> if (score != null) "Sift · ${score.percent}%" else "Sift"
+                        score != null -> "${score.percent}%"
+                        else -> ""
+                    }
+                    PlayerControlSubtitleOptionItem(
+                        id = option.id,
+                        languageKey = language.key,
+                        kind = if (isAiOption) "siftAi" else "addon",
+                        index = if (isAiOption) -100 else visibleAddonSubtitles.indexOf(option.subtitle).coerceAtLeast(0),
                         sourceLabel = option.subtitle.addonName ?: addonLabel,
                         title = title,
-                        metadata = (option.subtitle.label ?: option.subtitle.display).takeIf {
-                            it.isNotBlank() && it != title
-                        }.orEmpty(),
-                        formatBadge = option.subtitle.formatBadge?.label.orEmpty(),
-                        isSelected = option.id == selectedOptionId,
-                        isAutoSynced = option.id == selectedOptionId && syncState == AutoSyncState.SYNCED,
+                        metadata = if (isAiOption) {
+                            if (speechModel.downloaded) "On-device ${speechModel.activeModelName} speech-to-text"
+                            else "Requires AI speech model in Settings -> Nuvio Sift"
+                        } else {
+                            val rawMeta = (option.subtitle.label ?: option.subtitle.display)
+                            val cleanMeta = if (isAnimeContent) rawMeta else sanitizeNonAnimeSubtitleLabel(rawMeta)
+                            cleanMeta.takeIf { it.isNotBlank() && it != title }.orEmpty()
+                        },
+                        formatBadge = if (isAiOption) "AI" else option.subtitle.formatBadge?.label.orEmpty(),
+                        siftBadge = badge,
+                        isSelected = if (isAiOption) autoDubActive else (option.id == selectedOptionId && !autoDubActive),
+                        isAutoSynced = !isAiOption && option.id == selectedOptionId && syncState == AutoSyncState.SYNCED,
                     )
                 }
             }
@@ -2218,6 +2454,7 @@ private fun PlayerScreenRuntime.RenderPlayerModals(displayedPositionMs: Long) {
         selectedAddonSubtitle = selectedAddonSubtitle,
         subtitleAutoSyncState = subtitleAutoSyncState,
         onBuiltInSubtitleTrackSelected = { index ->
+            com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active = false
             if (serverSubtitleTracks.isNotEmpty() && index >= 0) {
                 selectServerSubtitleTrack(index)
             } else {
@@ -2237,14 +2474,36 @@ private fun PlayerScreenRuntime.RenderPlayerModals(displayedPositionMs: Long) {
             }
         },
         onAddonSubtitleSelected = { addon ->
-            isUserExplicitSubtitleSelection = true
-            selectedAddonSubtitleId = addon.selectionKey
-            selectedSubtitleIndex = -1
-            useCustomSubtitles = true
-            preferredSubtitleSelectionApplied = true
-            persistAddonSubtitlePreference(addon)
-            attachSelectedAddonSubtitleWithAutoSync(addon.url) // AutoSync hook
-            if (hasBurnedInServerSubtitle) clearServerSubtitleTrack()
+            if (addon.url == com.nuvio.app.features.sift.dubtitle.AutoDubtitle.URL) {
+                if (!com.nuvio.app.features.sift.isSiftSpeechModelReady()) {
+                    com.nuvio.app.core.ui.NuvioToastController.show("Download the English speech model in Settings → Nuvio Sift first")
+                } else {
+                    isUserExplicitSubtitleSelection = true
+                    selectedAddonSubtitleId = addon.selectionKey
+                    selectedSubtitleIndex = -1
+                    useCustomSubtitles = true
+                    preferredSubtitleSelectionApplied = true
+                    com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active = true
+                    playerController?.clearExternalSubtitleAndSelect(-1)
+                    val activeMsg = if (com.nuvio.app.features.sift.dubtitle.DubtitleStatus.isAnimeContent) {
+                        "Auto-generated dubtitle active (AI look-ahead)"
+                    } else {
+                        "AI Live Captions active (look-ahead)"
+                    }
+                    com.nuvio.app.core.ui.NuvioToastController.show(activeMsg)
+                    if (hasBurnedInServerSubtitle) clearServerSubtitleTrack()
+                }
+            } else {
+                isUserExplicitSubtitleSelection = true
+                selectedAddonSubtitleId = addon.selectionKey
+                selectedSubtitleIndex = -1
+                useCustomSubtitles = true
+                preferredSubtitleSelectionApplied = true
+                com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active = false
+                persistAddonSubtitlePreference(addon)
+                attachSelectedAddonSubtitleWithAutoSync(addon.url) // AutoSync hook
+                if (hasBurnedInServerSubtitle) clearServerSubtitleTrack()
+            }
         },
         onSubtitleStyleChanged = { style ->
             if (isAssSubtitleStyleActive) {

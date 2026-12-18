@@ -43,7 +43,7 @@ data class HomeCatalogSettingsItem(
 }
 
 data class HomeCatalogSettingsUiState(
-    val heroEnabled: Boolean = true,
+    val heroEnabled: Boolean = false,
     val showCatalogType: Boolean = true,
     val hideUnreleasedContent: Boolean = false,
     val followAddonsOrder: Boolean = false,
@@ -92,7 +92,7 @@ private data class StoredHomeCatalogPreference(
 
 @Serializable
 private data class StoredHomeCatalogSettingsPayload(
-    val heroEnabled: Boolean = true,
+    val heroEnabled: Boolean = false,
     val showCatalogType: Boolean = true,
     val hideUnreleasedContent: Boolean = false,
     val followAddonsOrder: Boolean = false,
@@ -130,7 +130,7 @@ object HomeCatalogSettingsRepository {
         set(value) {
             preferencesRef.value = value
         }
-    private var heroEnabled = true
+    private var heroEnabled = false
     private var showCatalogType = true
     private var hideUnreleasedContent = false
     private var followAddonsOrder = false
@@ -138,7 +138,7 @@ object HomeCatalogSettingsRepository {
     fun onProfileChanged() {
         hasLoaded = false
         preferences = emptyMap()
-        heroEnabled = true
+        heroEnabled = false
         showCatalogType = true
         hideUnreleasedContent = false
         followAddonsOrder = false
@@ -158,7 +158,7 @@ object HomeCatalogSettingsRepository {
         lastCatalogSync = null
         lastCollectionSync = null
         preferences = emptyMap()
-        heroEnabled = true
+        heroEnabled = false
         showCatalogType = true
         hideUnreleasedContent = false
         followAddonsOrder = false
@@ -298,7 +298,7 @@ object HomeCatalogSettingsRepository {
 
     fun resetToDefaults() {
         ensureLoaded()
-        heroEnabled = true
+        heroEnabled = false
         showCatalogType = true
         hideUnreleasedContent = false
         followAddonsOrder = false

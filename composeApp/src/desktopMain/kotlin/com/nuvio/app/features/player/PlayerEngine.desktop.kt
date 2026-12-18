@@ -37,13 +37,36 @@ import com.nuvio.app.features.player.desktop.DesktopPlayerPictureInPicture
 import com.nuvio.app.features.player.desktop.NativePlayerController
 import com.nuvio.app.features.player.desktop.NativePlayerHost
 import com.nuvio.app.features.player.desktop.desktopFullscreenChanges
+import com.nuvio.app.features.audiosync.DesktopAudioSyncRecognizers
+import com.nuvio.app.features.audiosync.LibmpvSpotReader
+import com.nuvio.app.features.audiosync.SubtitleSyncStatus
 import com.nuvio.app.features.audiosync.createDesktopAudioSyncFallback
 import com.nuvio.app.features.autosync.AutoSyncMpvCoordinator
+import com.nuvio.app.features.autosync.AutomaticSubtitleSync
 import com.nuvio.app.features.autosync.DesktopAutoSyncMpvPlatform
+import com.nuvio.app.features.sift.CleanCue
+import com.nuvio.app.features.sift.SiftAudioListener
+import com.nuvio.app.features.sift.SiftContentClassifier
+import com.nuvio.app.features.sift.SiftDiagnostics
+import com.nuvio.app.features.sift.SiftEngine
+import com.nuvio.app.features.sift.SiftPreferencesRepository
+import com.nuvio.app.features.sift.SiftSceneSkip
+import com.nuvio.app.features.sift.SiftSubtitleCensor
+import com.nuvio.app.features.sift.dubtitle.AutoDubtitle
+import com.nuvio.app.features.sift.dubtitle.DubtitleStatus
+import com.nuvio.app.features.sift.dubtitle.SiftDubtitleCacheUploader
+import com.nuvio.app.features.sift.dubtitle.SiftDubtitleCoordinator
+import com.nuvio.app.features.sift.dubtitle.SiftShowKnowledge
+import com.nuvio.app.core.storage.DesktopStorage
+import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 @Composable
 actual fun PlatformPlayerSurface(
@@ -145,6 +168,260 @@ private fun NativePlayerSurface(
     val playbackHeaders = remember(sourceHeaders) { sanitizePlaybackHeaders(sourceHeaders) }
     val latestExternalSubtitles = rememberUpdatedState(externalSubtitles)
     val autoSyncScope = rememberCoroutineScope()
+    val siftSettings by SiftPreferencesRepository.settings.collectAsState()
+    val latestSiftSettings = rememberUpdatedState(siftSettings)
+    val speechModel by SubtitleSyncStatus.speechModel.collectAsState()
+    val latestSpeechModel = rememberUpdatedState(speechModel)
+    val siftEngine = remember(sourceUrl) { SiftEngine() }
+    val siftIsAnime = remember(sourceUrl) { mutableStateOf(DubtitleStatus.isAnimeContent) }
+    val latestIsAnime = rememberUpdatedState(siftIsAnime.value)
+    val siftSubtitleJobHolder = remember(sourceUrl) { arrayOfNulls<Job>(1) }
+    val lastSnapshotHolder = remember(sourceUrl) { arrayOf(PlayerPlaybackSnapshot()) }
+
+    val dubtitleCoordinator = remember(sourceUrl, autoSyncScope) {
+        val contentKey = DubtitleStatus.currentContentKey
+        com.nuvio.app.features.sift.dubtitle.EmbeddedMkvSubtitleStore.clearForSource(sourceUrl)
+        SiftDubtitleCoordinator(
+            scope = autoSyncScope,
+            initialContentKey = contentKey,
+            sourceUrl = sourceUrl,
+            onAutoSwitch = { bestUrl, score ->
+                autoSyncScope.launch(Dispatchers.Main) {
+                    val delayMs = score.offsetMs.toInt().coerceIn(SUBTITLE_DELAY_MIN_MS, SUBTITLE_DELAY_MAX_MS)
+                    val uiHandler = DubtitleStatus.onAutoSwitchRequested
+                    if (uiHandler != null) {
+                        uiHandler(bestUrl, delayMs, score.percent)
+                    } else if (bestUrl.startsWith(DubtitleStatus.EMBEDDED_PREFIX)) {
+                        val sid = bestUrl.removePrefix(DubtitleStatus.EMBEDDED_PREFIX).toIntOrNull()
+                        if (sid != null) {
+                            controller.clearExternalSubtitleAndSelect(sid)
+                            controller.setSubtitleDelayMs(delayMs)
+                        }
+                    } else {
+                        controller.setSubtitleUri(bestUrl)
+                        controller.setSubtitleDelayMs(delayMs)
+                    }
+                }
+            },
+            log = { msg -> SiftDiagnostics.record("Dubtitle", msg) },
+        )
+    }
+
+    DisposableEffect(dubtitleCoordinator) {
+        DubtitleStatus.onUserManualPick = { dubtitleCoordinator.userManuallyPicked = true }
+        onDispose {
+            DubtitleStatus.onUserManualPick = null
+            dubtitleCoordinator.release()
+        }
+    }
+
+    LaunchedEffect(siftEngine, siftSettings, speechModel.downloaded, siftIsAnime.value) {
+        siftSettings.applyTo(siftEngine, modelReady = speechModel.downloaded, isAnime = siftIsAnime.value)
+        DubtitleStatus.enabled = siftSettings.effectiveDubtitles(siftIsAnime.value)
+        DubtitleStatus.autoSwitch = siftSettings.dubtitleAutoSwitch
+        DubtitleStatus.siftListening = siftEngine.isListening()
+        dubtitleCoordinator.setAnimeContent(siftIsAnime.value)
+        if (!siftSettings.effectiveMuteProfanity(siftIsAnime.value) && !SiftSceneSkip.state.value.muteAudio) {
+            controller.setSiftMuted(false)
+        }
+    }
+
+    LaunchedEffect(sourceUrl, siftIsAnime.value, DubtitleStatus.showTitle, DubtitleStatus.currentContentKey) {
+        SiftShowKnowledge.prepareForShow(
+            scope = autoSyncScope,
+            showKey = com.nuvio.app.features.sift.SiftLastUsed.currentShowKey ?: DubtitleStatus.currentContentKey,
+            showTitle = DubtitleStatus.showTitle,
+            isAnime = siftIsAnime.value,
+        )
+    }
+
+    LaunchedEffect(dubtitleCoordinator, externalSubtitles, siftSettings.showPresumedIncorrectSubtitles) {
+        val headersByUrl = externalSubtitles.associate { it.url to it.headers.orEmpty() }
+        SubtitleRepository.addonSubtitles.collect { addonSubs ->
+            val merged = mergeStreamAndAddonSubtitles(addonSubs, externalSubtitles)
+                .filter { sub ->
+                    siftSettings.showPresumedIncorrectSubtitles ||
+                        !sub.isPresumedIncorrectEpisode(
+                            showTitle = DubtitleStatus.showTitle,
+                            season = DubtitleStatus.season,
+                            episode = DubtitleStatus.episode,
+                        )
+                }
+            dubtitleCoordinator.updateCandidates(
+                merged.map { sub ->
+                    SiftDubtitleCoordinator.Candidate(
+                        url = sub.url,
+                        label = sub.addonName?.takeIf { it.isNotBlank() }?.let { "$it - ${sub.display}" } ?: sub.display,
+                        language = sub.language,
+                        headers = headersByUrl[sub.url].orEmpty(),
+                    )
+                },
+            )
+        }
+    }
+
+    val siftAudioListener = remember(sourceUrl, playbackHeaders, siftEngine, dubtitleCoordinator) {
+        if (!(sourceUrl.startsWith("http://", ignoreCase = true) || sourceUrl.startsWith("https://", ignoreCase = true))) {
+            null
+        } else {
+            SiftAudioListener(
+                engine = siftEngine,
+                reader = LibmpvSpotReader,
+                recognizers = DesktopAudioSyncRecognizers,
+                sourceUrl = sourceUrl,
+                sourceHeaders = playbackHeaders,
+                selectedAudioLanguage = {
+                    runCatching { controller.getAudioTracks().firstOrNull { it.isSelected }?.language }.getOrNull()
+                },
+                isPlaying = { lastSnapshotHolder[0].isPlaying },
+                isOpening = { lastSnapshotHolder[0].isLoading },
+                durationMs = { lastSnapshotHolder[0].durationMs },
+                wantsDubtitleAudio = { dubtitleCoordinator.wantsAudio() },
+                isAutoDubtitleActive = { AutoDubtitle.active },
+                onHeardWords = { words -> dubtitleCoordinator.onHeardWords(words) },
+                onAudioUnavailable = { reason -> dubtitleCoordinator.onAudioUnavailable(reason) },
+                log = { msg -> SiftDiagnostics.record("Listener", msg) },
+            )
+        }
+    }
+
+    DisposableEffect(siftAudioListener) {
+        siftAudioListener?.start()
+        onDispose {
+            siftSubtitleJobHolder[0]?.cancel()
+            siftSubtitleJobHolder[0] = null
+            siftAudioListener?.release()
+            controller.setSiftMuted(false)
+            AutoDubtitle.active = false
+            AutoDubtitle.clearReference()
+            AutoDubtitle.clearTranscript()
+        }
+    }
+
+    // Pre-warm persistent Desktop thumbnail grabber & run PC NudeNet AI visual look-ahead scanner
+    DisposableEffect(sourceUrl, playbackHeaders) {
+        DesktopSiftSeekPreviewChannel.onFullTitlePcScanRequested = {
+            com.nuvio.app.features.sift.DesktopNudeNetScanner.startFullTitleScan(
+                sourceUrl = sourceUrl,
+                sourceHeaders = playbackHeaders,
+                durationMs = lastSnapshotHolder[0].durationMs,
+            )
+        }
+        if (latestSiftSettings.value.seekThumbnails) {
+            autoSyncScope.launch(Dispatchers.IO) {
+                com.nuvio.app.features.sift.DesktopFastFrameGrabber.prewarm(sourceUrl, playbackHeaders)
+            }
+            com.nuvio.app.features.sift.DesktopFastFrameGrabber.startStoryboardPreload(
+                url = sourceUrl,
+                headers = playbackHeaders,
+                durationMsProvider = { lastSnapshotHolder[0].durationMs },
+            )
+        }
+        onDispose {
+            DesktopSiftSeekPreviewChannel.onFullTitlePcScanRequested = null
+            com.nuvio.app.features.sift.DesktopNudeNetScanner.stopAll()
+            autoSyncScope.launch(Dispatchers.IO) {
+                com.nuvio.app.features.sift.DesktopFastFrameGrabber.release()
+            }
+        }
+    }
+
+    LaunchedEffect(
+        sourceUrl,
+        playbackHeaders,
+        siftIsAnime.value,
+        siftSettings.sceneSkipEnabled,
+        siftSettings.sceneSkipDisableOnAnime,
+        siftSettings.sceneSkipVisualExperimental,
+    ) {
+        if (
+            siftSettings.effectiveSceneSkip(siftIsAnime.value) &&
+            siftSettings.sceneSkipVisualExperimental &&
+            sourceUrl.isNotBlank()
+        ) {
+            com.nuvio.app.features.sift.DesktopNudeNetScanner.startLookAhead(
+                sourceUrl = sourceUrl,
+                sourceHeaders = playbackHeaders,
+                positionMsProvider = { lastSnapshotHolder[0].positionMs },
+                durationMsProvider = { lastSnapshotHolder[0].durationMs },
+            )
+        } else {
+            com.nuvio.app.features.sift.DesktopNudeNetScanner.stopLookAhead()
+        }
+    }
+
+    val siftWrappedController = remember(controller, siftEngine, dubtitleCoordinator, siftAudioListener) {
+        object : PlayerEngineController by controller {
+            override fun setSubtitleUri(url: String) {
+                siftSubtitleJobHolder[0]?.cancel()
+                siftSubtitleJobHolder[0] = null
+                dubtitleCoordinator.activeSubtitleUrl = url
+                controller.setSubtitleUri(url)
+                val settingsNow = latestSiftSettings.value
+                val animeNow = latestIsAnime.value
+                val wantCensor = settingsNow.effectiveRemoveProfanity(animeNow)
+                val wantReference = wantCensor || settingsNow.effectiveDubtitles(animeNow) || AutoDubtitle.active || settingsNow.sceneSkipEnabled
+                if (wantReference && (url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true))) {
+                    val subtitleMeta = latestExternalSubtitles.value.firstOrNull { it.url == url }
+                    val headers = subtitleMeta?.headers.orEmpty()
+                    val languageHint = subtitleMeta?.language?.takeIf { it.isNotBlank() }
+                        ?: PlayerSettingsRepository.uiState.value.preferredSubtitleLanguage
+                    siftSubtitleJobHolder[0] = autoSyncScope.launch {
+                        runCatching {
+                            val body = AutomaticSubtitleSync.downloadSubtitleBody(url, headers, languageHint)
+                            val parsedCues = withContext(Dispatchers.Default) { CleanCue.parse(body) }
+                            if (isActive && parsedCues.isNotEmpty()) {
+                                AutoDubtitle.setReferenceCues(parsedCues)
+                                SiftSceneSkip.setSubtitleCues(
+                                    parsedCues,
+                                    latestSiftSettings.value.effectiveSceneSkip(latestIsAnime.value) &&
+                                        latestSiftSettings.value.sceneSkipSubtitleClues,
+                                )
+                                if (wantCensor) {
+                                    siftEngine.setCues(parsedCues)
+                                    siftAudioListener?.onSeek(lastSnapshotHolder[0].positionMs.coerceAtLeast(0L) * 1_000L)
+                                }
+                            }
+                            if (isActive && wantCensor) {
+                                val censored = SiftSubtitleCensor.censorFile(body, SiftPreferencesRepository.matcher())
+                                val ext = when {
+                                    censored.trimStart().startsWith("WEBVTT") -> "vtt"
+                                    censored.contains("[Events]", ignoreCase = true) -> "ass"
+                                    else -> "srt"
+                                }
+                                val subDir = DesktopStorage.cacheDir.resolve("subtitles").toFile().also { it.mkdirs() }
+                                val outFile = File(subDir, "sift-censored-${url.hashCode()}.$ext")
+                                outFile.writeText(censored)
+                                controller.setSubtitleUri(outFile.absolutePath)
+                            }
+                        }
+                    }
+                }
+            }
+
+            override fun selectSubtitleTrack(index: Int) {
+                siftSubtitleJobHolder[0]?.cancel()
+                siftSubtitleJobHolder[0] = null
+                siftEngine.setCues(null)
+                dubtitleCoordinator.activeSubtitleUrl = null
+                controller.selectSubtitleTrack(index)
+            }
+
+            override fun clearExternalSubtitleAndSelect(trackIndex: Int) {
+                siftSubtitleJobHolder[0]?.cancel()
+                siftSubtitleJobHolder[0] = null
+                siftEngine.setCues(null)
+                dubtitleCoordinator.activeSubtitleUrl = null
+                controller.clearExternalSubtitleAndSelect(trackIndex)
+            }
+
+            override fun setSubtitleDelayMs(delayMs: Int) {
+                siftEngine.setSubtitleDelayMs(delayMs)
+                controller.setSubtitleDelayMs(delayMs)
+            }
+        }
+    }
+
     val autoSyncCoordinator = remember(sourceUrl, playbackHeaders, autoSyncScope) {
         val subtitleHeaders: (String) -> Map<String, String> = { subtitleUrl ->
             latestExternalSubtitles.value
@@ -173,9 +450,35 @@ private fun NativePlayerSurface(
     DisposableEffect(autoSyncCoordinator) {
         onDispose { autoSyncCoordinator.dispose() }
     }
-    val readyController = remember(controller, autoSyncCoordinator) {
+    val readyController = remember(siftWrappedController, autoSyncCoordinator) {
         // setSubtitleUri replaces the external subtitles, so the retimed copy takes the original's place.
-        autoSyncCoordinator.wrap(controller) { _, path -> controller.setSubtitleUri(path) }
+        autoSyncCoordinator.wrap(siftWrappedController) { _, path ->
+            runCatching {
+                val syncedBody = File(path).takeIf { it.isFile }?.readText()
+                val sNow = latestSiftSettings.value
+                val animeNow = latestIsAnime.value
+                val wantCensor = sNow.effectiveRemoveProfanity(animeNow)
+                if (!syncedBody.isNullOrEmpty()) {
+                    val cues = CleanCue.parse(syncedBody)
+                    if (cues.isNotEmpty()) {
+                        AutoDubtitle.setReferenceCues(cues)
+                        SiftSceneSkip.setSubtitleCues(
+                            cues,
+                            sNow.effectiveSceneSkip(latestIsAnime.value) && sNow.sceneSkipSubtitleClues,
+                        )
+                        if (wantCensor) {
+                            siftEngine.setCues(cues)
+                            siftAudioListener?.onSeek(lastSnapshotHolder[0].positionMs.coerceAtLeast(0L) * 1_000L)
+                        }
+                    }
+                    if (wantCensor) {
+                        val censored = SiftSubtitleCensor.censorFile(syncedBody, SiftPreferencesRepository.matcher())
+                        File(path).writeText(censored)
+                    }
+                }
+            }
+            controller.setSubtitleUri(path)
+        }
     }
     val latestControlsState = rememberUpdatedState(playerControlsState)
     val latestOnPlayerControlsAction = rememberUpdatedState(onPlayerControlsAction)
@@ -339,16 +642,92 @@ private fun NativePlayerSurface(
         }
     }
 
-    LaunchedEffect(controller) {
+    LaunchedEffect(controller, siftEngine, siftAudioListener, dubtitleCoordinator) {
+        var lastPosMs = -1L
+        var wasAutoDubActive = false
+        var trackPollCounter = 0
+        var cachedAudioTracks: List<AudioTrack> = emptyList()
         while (true) {
             if (!controller.isReleasing) {
                 val (snapshot, paused) = withContext(Dispatchers.IO) {
                     controller.snapshot() to controller.isPausedForMediaControls()
                 }
+                lastSnapshotHolder[0] = snapshot
                 onSnapshot(snapshot)
                 mprisPlayer?.setPlaying(!paused)
+
+                val posMs = snapshot.positionMs.coerceAtLeast(0L)
+                val posUs = posMs * 1_000L
+                if (lastPosMs >= 0L && abs(posMs - lastPosMs) > 2_500L) {
+                    siftEngine.onSeek(posUs)
+                    siftAudioListener?.onSeek(posUs)
+                }
+                lastPosMs = posMs
+                siftAudioListener?.playheadUs = posUs
+
+                DubtitleStatus.currentContentKey?.let { key -> dubtitleCoordinator.setContentKey(key) }
+                if (trackPollCounter == 0 || cachedAudioTracks.isEmpty()) {
+                    cachedAudioTracks = runCatching { withContext(Dispatchers.IO) { controller.getAudioTracks() } }.getOrDefault(cachedAudioTracks)
+                }
+                trackPollCounter = (trackPollCounter + 1) % 15
+                val audioTracks = cachedAudioTracks
+                val selectedAudioLang = audioTracks.firstOrNull { it.isSelected }?.language
+                val allAudioLangs = audioTracks.mapNotNull { it.language?.takeIf { l -> l.isNotBlank() } }
+                val nextIsAnime = DubtitleStatus.isAnimeContent || SiftContentClassifier.isAnime(
+                    contentType = DubtitleStatus.contentType,
+                    videoId = DubtitleStatus.currentContentKey,
+                    parentMetaId = DubtitleStatus.parentMetaId,
+                    streamText = DubtitleStatus.sourceName,
+                    audioLanguages = allAudioLangs,
+                )
+                if (nextIsAnime != siftIsAnime.value) {
+                    siftIsAnime.value = nextIsAnime
+                    dubtitleCoordinator.setAnimeContent(nextIsAnime)
+                }
+                dubtitleCoordinator.isEnglishAudio = SiftDubtitleCoordinator.isEnglishOrUnknownAudio(selectedAudioLang)
+
+                val sNow = latestSiftSettings.value
+                val autoDubNow = AutoDubtitle.active
+                if (autoDubNow && !wasAutoDubActive) {
+                    dubtitleCoordinator.pauseForAutoDubtitle()
+                    siftAudioListener?.onAutoDubtitleActivated(posUs)
+                }
+                wasAutoDubActive = autoDubNow
+                if (autoDubNow) {
+                    val recentWords = siftEngine.heardBetween(
+                        (posUs - 20_000_000L).coerceAtLeast(0L),
+                        Long.MAX_VALUE,
+                    )
+                    val censorFn = if (sNow.effectiveRemoveProfanity(nextIsAnime)) {
+                        SiftPreferencesRepository.matcher()::censor
+                    } else {
+                        null
+                    }
+                    AutoDubtitle.update(
+                        words = recentWords,
+                        playheadUs = posUs,
+                        censor = censorFn,
+                        coveredUntilUs = siftAudioListener?.coveredUntilUs ?: Long.MAX_VALUE,
+                    )
+                    SiftDubtitleCacheUploader.maybeUpload(
+                        scope = autoSyncScope,
+                        contentKey = DubtitleStatus.currentContentKey,
+                        durationMs = snapshot.durationMs,
+                        forceFinal = false,
+                    )
+                }
+
+                val sceneMute = SiftSceneSkip.state.value.muteAudio
+                val profanityMute = if (sNow.effectiveMuteProfanity(nextIsAnime)) {
+                    siftEngine.tick(posUs)
+                    siftEngine.schedule.isMuted(posUs)
+                } else {
+                    if (autoDubNow) siftEngine.pruneHeardBefore(posUs - 25_000_000L)
+                    false
+                }
+                controller.setSiftMuted(sceneMute || profanityMute)
             }
-            delay(250L)
+            delay(100L)
         }
     }
 

@@ -112,6 +112,25 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
     func configureAudioOutput(audioOutput: String) {
         playerVC?.configureAudioOutput(audioOutput: audioOutput)
     }
+    func configureBufferAndNetwork(
+        cacheEnabled: Bool,
+        demuxerMaxBytesMb: Int32,
+        demuxerMaxBackBytesMb: Int32,
+        readaheadSecs: Int32,
+        parallelConnectionsEnabled: Bool,
+        parallelConnectionCount: Int32,
+        parallelChunkSizeKb: Int32
+    ) {
+        ensurePlayerViewController().configureBufferAndNetwork(
+            cacheEnabled: cacheEnabled,
+            demuxerMaxBytesMb: Int(demuxerMaxBytesMb),
+            demuxerMaxBackBytesMb: Int(demuxerMaxBackBytesMb),
+            readaheadSecs: Int(readaheadSecs),
+            parallelConnectionsEnabled: parallelConnectionsEnabled,
+            parallelConnectionCount: Int(parallelConnectionCount),
+            parallelChunkSizeKb: Int(parallelChunkSizeKb)
+        )
+    }
     func setPlaybackSpeed(speed: Float) { playerVC?.setSpeed(speed) }
     func setMuted(muted: Bool) { playerVC?.setMuted(muted) }
     func setResizeMode(mode: Int32) { playerVC?.setResize(Int(mode)) }
@@ -183,6 +202,15 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
     func setSubtitleDelayMs(delayMs: Int32) { playerVC?.setSubtitleDelayMs(Int(delayMs)) }
     func setSubtitleTextHandler(handler: SubtitleTextHandler?) {
         ensurePlayerViewController().subtitleTextHandler = handler
+    }
+    func setSiftCensorSubtitles(enabled: Bool) {
+        ensurePlayerViewController().setSiftCensorSubtitles(enabled)
+    }
+    func setSiftMuted(muted: Bool) {
+        playerVC?.setSiftMuted(muted)
+    }
+    func setSiftMuteSchedule(rangesMs: [KotlinLong]) {
+        playerVC?.setSiftMuteSchedule(rangesMs.map { $0.int64Value })
     }
 
     func applySubtitleStyle(
@@ -295,6 +323,13 @@ final class MPVPlayerViewController: UIViewController {
     private var metalLayer = MetalLayer()
     var subtitleTextHandler: SubtitleTextHandler?
     private var usesStyledSubtitles = false
+    private var siftCensorSubtitles = false
+    private var userMuted = false
+    private var siftMuted = false
+    private var siftScheduleMuted = false
+    private var siftMuteRangesMs: [Int64] = []
+    private var siftMuteTimer: DispatchSourceTimer?
+    private var cachedAudioOutputLatencyMs: Int64 = 0
     private var styledSubtitleVisible = false
     private var lastSubtitleText = ""
     private var currentCustomizeAss = false
@@ -334,6 +369,16 @@ final class MPVPlayerViewController: UIViewController {
     private var recentPlaybackLogs: [String] = []
     private var activeRequestHeaders: [String: String] = [:]
     private var preferredAudioLanguages: [String] = []
+    private var mpvCacheEnabled: Bool = true
+    private var mpvDemuxerMaxBytesMb: Int = 150
+    private var mpvDemuxerMaxBackBytesMb: Int = 50
+    private var mpvReadaheadSecs: Int = 60
+    private var parallelConnectionsEnabled: Bool = false
+    private var parallelConnectionCount: Int = 4
+    private var parallelChunkSizeKb: Int = 4096
+    private var activeParallelProxy: IosParallelRangeProxy?
+    private var parallelLoadGeneration: UInt64 = 0
+    private var lastLoadedUpstreamUrl: String?
 
     // Cached track lists
     var audioTracks: [TrackInfo] = []
@@ -401,7 +446,14 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func setPictureInPicturePlaceholderVisible(_ visible: Bool) {
-        SystemUI.shared.setPictureInPicturePlaceholder(self, visible: visible)
+        if Thread.isMainThread {
+            SystemUI.shared.setPictureInPicturePlaceholder(self, visible: visible)
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                SystemUI.shared.setPictureInPicturePlaceholder(self, visible: visible)
+            }
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -567,6 +619,7 @@ final class MPVPlayerViewController: UIViewController {
         // FFmpeg recreates it at the next frames; keep hardware decoding meanwhile.
         checkError(mpv_set_option_string(mpv, "hwdec-software-fallback", "300"))
         checkError(mpv_set_option_string(mpv, "ao", Self.defaultAudioOutput))
+        checkError(mpv_set_option_string(mpv, "audio-buffer", "0.05"))
         checkError(mpv_set_option_string(mpv, "audio-channels", "auto"))
         checkError(mpv_set_option_string(mpv, "audio-fallback-to-null", "yes"))
         checkError(mpv_set_option_string(mpv, "vulkan-swap-mode", "fifo"))
@@ -584,6 +637,7 @@ final class MPVPlayerViewController: UIViewController {
         checkError(mpv_set_option_string(mpv, "hdr-compute-peak", "yes"))
 
         checkError(mpv_initialize(mpv))
+        applyBufferSettings()
         applyAudioLanguagePreferences(preferredAudioLanguages)
 
         // Observe properties
@@ -697,18 +751,59 @@ final class MPVPlayerViewController: UIViewController {
         guard mpv != nil else { return }
         layoutMetalLayer()
         clearPlaybackError()
+        activeParallelProxy?.stop()
+        activeParallelProxy = nil
+        parallelLoadGeneration &+= 1
+        let loadGen = parallelLoadGeneration
+        lastLoadedUpstreamUrl = request.urlString
+
         let sanitizedHeaders = sanitizeRequestHeaders(request.requestHeaders)
         activeRequestHeaders = sanitizedHeaders
         applyRequestHeaders(sanitizedHeaders)
+        applyBufferSettings()
         // ClearKey keys for FFmpeg's DASH/MP4 demuxers; global like the headers, so set (or cleared) per file.
         checkError(mpv_set_property_string(mpv, "demuxer-lavf-o", request.lavfOptions))
         isPlayerLoading = true
         isPlayerEnded = false
         isFileLoaded = false
+        stopSiftMuteSchedule()
+        siftMuted = false
+        applyMute()
         applyAudioLanguagePreferences(preferredAudioLanguages)
         startupSubtitles = request.subtitles
-        command("loadfile", args: [request.urlString, "replace"])
-        if let audioUrl = request.audioUrl, !audioUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+
+        if parallelConnectionsEnabled {
+            let connCount = parallelConnectionCount
+            let chunkKb = parallelChunkSizeKb
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let proxy = IosParallelRangeProxy.startIfSupported(
+                    urlString: request.urlString,
+                    headers: sanitizedHeaders,
+                    connections: connCount,
+                    chunkSizeKb: chunkKb
+                )
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, self.mpv != nil, self.parallelLoadGeneration == loadGen else {
+                        proxy?.stop()
+                        return
+                    }
+                    self.activeParallelProxy = proxy
+                    let effectiveUrl = proxy?.localUrlString ?? request.urlString
+                    if let proxy {
+                        print("[MPV] Parallel range proxy active: \(proxy.summaryDescription)")
+                    }
+                    self.issueMpvLoadFile(urlString: effectiveUrl, audioUrl: request.audioUrl)
+                }
+            }
+        } else {
+            issueMpvLoadFile(urlString: request.urlString, audioUrl: request.audioUrl)
+        }
+    }
+
+    private func issueMpvLoadFile(urlString: String, audioUrl: String?) {
+        guard mpv != nil else { return }
+        command("loadfile", args: [urlString, "replace"])
+        if let audioUrl, !audioUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
                 self?.command("audio-add", args: [audioUrl, "select"], checkForErrors: false)
             }
@@ -782,9 +877,12 @@ final class MPVPlayerViewController: UIViewController {
 
     func retryPlayback() {
         guard mpv != nil else { return }
-        if let path = getString("path") {
+        if let path = lastLoadedUpstreamUrl ?? getString("path") {
             clearPlaybackError()
+            activeParallelProxy?.stop()
+            activeParallelProxy = nil
             applyRequestHeaders(activeRequestHeaders)
+            applyBufferSettings()
             let pos = getDouble("time-pos")
             isFileLoaded = false
             command("loadfile", args: [path, "replace"])
@@ -837,6 +935,41 @@ final class MPVPlayerViewController: UIViewController {
         setStringProperty("ao", resolvedAudioOutput)
     }
 
+    func configureBufferAndNetwork(
+        cacheEnabled: Bool,
+        demuxerMaxBytesMb: Int,
+        demuxerMaxBackBytesMb: Int,
+        readaheadSecs: Int,
+        parallelConnectionsEnabled: Bool,
+        parallelConnectionCount: Int,
+        parallelChunkSizeKb: Int
+    ) {
+        let apply = {
+            self.mpvCacheEnabled = cacheEnabled
+            self.mpvDemuxerMaxBytesMb = max(32, min(512, demuxerMaxBytesMb))
+            self.mpvDemuxerMaxBackBytesMb = max(16, min(256, demuxerMaxBackBytesMb))
+            self.mpvReadaheadSecs = max(10, min(300, readaheadSecs))
+            self.parallelConnectionsEnabled = parallelConnectionsEnabled
+            self.parallelConnectionCount = max(2, min(12, parallelConnectionCount))
+            self.parallelChunkSizeKb = max(512, min(16_384, parallelChunkSizeKb))
+            self.applyBufferSettings()
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
+        }
+    }
+
+    private func applyBufferSettings() {
+        guard mpv != nil else { return }
+        setStringProperty("cache", mpvCacheEnabled ? "yes" : "no")
+        setStringProperty("demuxer-max-bytes", "\(mpvDemuxerMaxBytesMb)MiB")
+        setStringProperty("demuxer-max-back-bytes", "\(mpvDemuxerMaxBackBytesMb)MiB")
+        var secs = Double(mpvReadaheadSecs)
+        checkError(mpv_set_property(mpv, "demuxer-readahead-secs", MPV_FORMAT_DOUBLE, &secs))
+    }
+
     func setSpeed(_ speed: Float) {
         guard mpv != nil else { return }
         var s = Double(speed)
@@ -844,22 +977,124 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func setMuted(_ muted: Bool) {
+        userMuted = muted
+        applyMute()
+    }
+
+    /// Sift's whole-line fallback mute. Combined with user mute and word-exact schedule mute.
+    func setSiftMuted(_ muted: Bool) {
+        let apply = {
+            guard self.siftMuted != muted else { return }
+            self.siftMuted = muted
+            self.applyMute()
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
+        }
+    }
+
+    /// Sift's word-exact mute schedule: sorted pairs [startMs, endMs]. Polled at 15 ms so short
+    /// swears mute and unmute cleanly without relying on Kotlin's 250 ms UI snapshot loop.
+    func setSiftMuteSchedule(_ rangesMs: [Int64]) {
+        let apply = {
+            let evenCount = rangesMs.count - (rangesMs.count % 2)
+            self.siftMuteRangesMs = evenCount == rangesMs.count ? rangesMs : Array(rangesMs.prefix(evenCount))
+            if self.siftMuteRangesMs.isEmpty {
+                self.stopSiftMuteSchedule()
+            } else {
+                self.startSiftMuteTimerIfNeeded()
+                self.tickSiftMuteSchedule()
+            }
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
+        }
+    }
+
+    private func startSiftMuteTimerIfNeeded() {
+        guard siftMuteTimer == nil else { return }
+        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.main)
+        timer.schedule(deadline: .now(), repeating: .milliseconds(10), leeway: .milliseconds(2))
+        timer.setEventHandler { [weak self] in
+            self?.tickSiftMuteSchedule()
+        }
+        siftMuteTimer = timer
+        timer.resume()
+    }
+
+    private func stopSiftMuteSchedule() {
+        siftMuteTimer?.cancel()
+        siftMuteTimer = nil
+        siftMuteRangesMs = []
+        if siftScheduleMuted {
+            siftScheduleMuted = false
+            applyMute()
+        }
+    }
+
+    private func tickSiftMuteSchedule() {
         guard mpv != nil else { return }
-        setFlag("mute", muted)
+        let pairCount = siftMuteRangesMs.count / 2
+        guard pairCount > 0 else {
+            if siftScheduleMuted {
+                siftScheduleMuted = false
+                applyMute()
+            }
+            return
+        }
+        let audioPts = getDouble("audio-pts")
+        let clockSec = audioPts > 0.0 ? audioPts : getDouble("time-pos")
+        let posMs = Int64(max(clockSec, 0.0) * 1000.0)
+        // Compensate for mpv ao=audiounit + audio-buffer (50ms) + CoreAudio/Bluetooth output
+        // latency so muting hits right before the profanity onset instead of letting the start through.
+        let outLatency = cachedAudioOutputLatencyMs
+        let leadMs = max(75, min(220, outLatency + 75))
+        let tailLeadMs = max(15, min(140, outLatency + 15))
+        var lo = 0
+        var hi = pairCount - 1
+        var shouldMute = false
+        while lo <= hi {
+            let mid = (lo + hi) >> 1
+            let start = siftMuteRangesMs[mid * 2] - leadMs
+            let end = max(start + 40, siftMuteRangesMs[mid * 2 + 1] - tailLeadMs)
+            if posMs < start {
+                hi = mid - 1
+            } else if posMs >= end {
+                lo = mid + 1
+            } else {
+                shouldMute = true
+                break
+            }
+        }
+        if shouldMute != siftScheduleMuted {
+            siftScheduleMuted = shouldMute
+            applyMute()
+        }
+    }
+
+    private func applyMute() {
+        guard mpv != nil else { return }
+        setFlag("mute", userMuted || siftMuted || siftScheduleMuted)
     }
 
     func setResize(_ mode: Int) {
         guard mpv != nil else { return }
+        setStringProperty("keepaspect", "yes")
+        setStringProperty("video-unscaled", "no")
         switch mode {
         case 1: // Fill
             setStringProperty("panscan", "1.0")
-            setStringProperty("video-unscaled", "no")
+            setStringProperty("video-zoom", "0.0")
         case 2: // Zoom
             setStringProperty("panscan", "1.0")
-            setStringProperty("video-unscaled", "no")
+            setStringProperty("video-zoom", "0.22")
         default: // Fit
             setStringProperty("panscan", "0.0")
-            setStringProperty("video-unscaled", "no")
+            setStringProperty("video-zoom", "0.0")
         }
     }
 
@@ -925,14 +1160,15 @@ final class MPVPlayerViewController: UIViewController {
         }
         command("sub-add", args: args, checkForErrors: false)
 
-        let earlierCopyPrefix = (path as NSString).deletingLastPathComponent + "/autosync_"
+        let earlierAutoSyncPrefix = (path as NSString).deletingLastPathComponent + "/autosync_"
+        let earlierSiftPrefix = (path as NSString).deletingLastPathComponent + "/sift_"
         let updatedCount = getInt("track-list/count")
         for i in stride(from: updatedCount - 1, through: 0, by: -1) {
             guard (getString("track-list/\(i)/type") ?? "") == "sub",
                   getFlag("track-list/\(i)/external"),
                   let filename = getString("track-list/\(i)/external-filename"),
                   filename != path,
-                  filename == replacedUrl || filename.hasPrefix(earlierCopyPrefix) else { continue }
+                  filename == replacedUrl || filename.hasPrefix(earlierAutoSyncPrefix) || filename.hasPrefix(earlierSiftPrefix) else { continue }
             let id = getInt("track-list/\(i)/id")
             command("sub-remove", args: ["\(id)"], checkForErrors: false)
         }
@@ -1035,6 +1271,19 @@ final class MPVPlayerViewController: UIViewController {
         updateStyledSubtitle()
     }
 
+    func setSiftCensorSubtitles(_ enabled: Bool) {
+        let apply = {
+            guard self.siftCensorSubtitles != enabled else { return }
+            self.siftCensorSubtitles = enabled
+            self.updateStyledSubtitle()
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
+        }
+    }
+
     private func updateStyledSubtitle() {
         guard mpv != nil else { return }
         let codec = getString("current-tracks/sub/codec") ?? ""
@@ -1067,7 +1316,10 @@ final class MPVPlayerViewController: UIViewController {
             }
             appliedAssBold = assBold
         }
-        let styled = usesStyledSubtitles && SubtitleRendering.shared.supportsTextOverlay(codec: codec)
+        let supportsOverlay = siftCensorSubtitles
+            ? SubtitleRendering.shared.supportsCensoredTextOverlay(codec: codec)
+            : SubtitleRendering.shared.supportsTextOverlay(codec: codec)
+        let styled = (usesStyledSubtitles || siftCensorSubtitles) && supportsOverlay
         if styled != styledSubtitleVisible {
             setStringProperty("sub-visibility", styled ? "no" : "yes")
             styledSubtitleVisible = styled
@@ -1080,6 +1332,11 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func destroyPlayer() {
+        parallelLoadGeneration &+= 1
+        activeParallelProxy?.stop()
+        activeParallelProxy = nil
+        lastLoadedUpstreamUrl = nil
+        stopSiftMuteSchedule()
         pictureInPictureController?.invalidate()
         pictureInPictureController = nil
         NotificationCenter.default.removeObserver(self)
@@ -1132,6 +1389,7 @@ final class MPVPlayerViewController: UIViewController {
         positionMs = Int64(max(position, 0) * 1000)
         bufferedMs = Int64(max(position + cached, 0) * 1000)
         currentSpeed = Float(speed > 0 ? speed : 1.0)
+        cachedAudioOutputLatencyMs = Int64(max(0.0, AVAudioSession.sharedInstance().outputLatency) * 1000.0)
 
         let shouldPublishNowPlayingState = !isPlayerLoading || isPlayerPlaying || durationMs > 0 || positionMs > 0
         if shouldPublishNowPlayingState {
@@ -1549,19 +1807,26 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     private func refreshImmersiveSystemUI() {
-        setNeedsUpdateOfHomeIndicatorAutoHidden()
-        setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
-        setNeedsStatusBarAppearanceUpdate()
+        let apply = {
+            self.setNeedsUpdateOfHomeIndicatorAutoHidden()
+            self.setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
+            self.setNeedsStatusBarAppearanceUpdate()
 
-        var currentParent = parent
-        while let controller = currentParent {
-            controller.setNeedsUpdateOfHomeIndicatorAutoHidden()
-            controller.setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
-            controller.setNeedsStatusBarAppearanceUpdate()
-            if let rootController = controller as? RootComposeViewController {
-                rootController.refreshImmersiveSystemUI()
+            var currentParent = self.parent
+            while let controller = currentParent {
+                controller.setNeedsUpdateOfHomeIndicatorAutoHidden()
+                controller.setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
+                controller.setNeedsStatusBarAppearanceUpdate()
+                if let rootController = controller as? RootComposeViewController {
+                    rootController.refreshImmersiveSystemUI()
+                }
+                currentParent = controller.parent
             }
-            currentParent = controller.parent
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
         }
     }
 }

@@ -9,7 +9,7 @@ class AppUpdaterRepositoryTest {
     fun channelsUseTheSameReleaseEndpointsAsTv() {
         assertEquals("releases/latest", AppUpdaterRepository.releasePath(UpdateChannel.STABLE))
         assertEquals("releases?per_page=100", AppUpdaterRepository.releasePath(UpdateChannel.BETA))
-        assertEquals("releases?per_page=20", AppUpdaterRepository.releasePath(UpdateChannel.ALL_RELEASES))
+        assertEquals("releases?per_page=50", AppUpdaterRepository.releasePath(UpdateChannel.ALL_RELEASES))
     }
 
     @Test
@@ -89,6 +89,41 @@ class AppUpdaterRepositoryTest {
         assertEquals(
             "app-universal.apk",
             AppUpdaterRepository.selectUpdate(response, UpdateChannel.STABLE, listOf("armeabi-v7a"))?.assetName,
+        )
+    }
+
+    @Test
+    fun siftDesktopOnlySeesItsOwnTagsInTheSharedMonorepo() {
+        val response = """[
+            {"tag_name": "sift-30", "assets": [
+                {"name": "nuvio-sift.apk", "browser_download_url": "https://example.com/tv.apk"}]},
+            {"tag_name": "ios-sift-31", "assets": [
+                {"name": "nuvio-sift.ipa", "browser_download_url": "https://example.com/ios.ipa"}]},
+            {"tag_name": "desktop-sift-4", "assets": [
+                {"name": "NuvioSift-Windows-x64-4.msi", "browser_download_url": "https://example.com/4.msi"}]},
+            {"tag_name": "desktop-sift-3", "assets": [
+                {"name": "NuvioSift-Windows-x64-3.msi", "browser_download_url": "https://example.com/3.msi"}]}
+        ]"""
+        val selector = AppUpdateAssetSelector(fileExtensions = listOf(".msi", ".exe"))
+        val update = AppUpdaterRepository.selectUpdate(
+            responseBody = response,
+            channel = UpdateChannel.ALL_RELEASES,
+            supportedAbis = emptyList(),
+            selector = selector,
+            tagPrefix = "desktop-sift-",
+        )
+        assertEquals("desktop-sift-4", update?.tag)
+        assertEquals("https://example.com/4.msi", update?.assetUrl)
+        assertEquals(true, VersionUtils.isRemoteNewerLegacy("desktop-sift-4", "desktop-sift-3"))
+        assertEquals(false, VersionUtils.isRemoteNewerLegacy("desktop-sift-4", "desktop-sift-4"))
+        assertNull(
+            AppUpdaterRepository.selectUpdate(
+                responseBody = """[{"tag_name": "sift-30", "assets": []}]""",
+                channel = UpdateChannel.ALL_RELEASES,
+                supportedAbis = emptyList(),
+                selector = selector,
+                tagPrefix = "desktop-sift-",
+            )
         )
     }
 

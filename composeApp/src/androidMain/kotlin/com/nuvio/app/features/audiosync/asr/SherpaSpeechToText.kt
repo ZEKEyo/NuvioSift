@@ -18,6 +18,12 @@ class SherpaSpeechToText(
     lowMemory: Boolean = false,
 ) : SpeechToText, AutoCloseable {
     val modelFormat = AsrModelFiles.format(modelDir)
+    val isParakeetModel = AsrModelFiles.isParakeet(modelDir)
+    private val parakeetHotwordEncoder: AsrHotwordEncoder? = if (isParakeetModel) {
+        runCatching { AsrHotwordEncoder.fromTokensText(File(modelDir, AsrModel.TOKENS).readText()) }.getOrNull()
+    } else {
+        null
+    }
     private val recognizer = OfflineRecognizer(
         config = OfflineRecognizerConfig(
             featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
@@ -28,24 +34,50 @@ class SherpaSpeechToText(
                     joiner = File(modelDir, "joiner.int8.${modelFormat.extension}").absolutePath,
                 ),
                 tokens = File(modelDir, AsrModel.TOKENS).absolutePath,
-                numThreads = threads,
-                modelType = "transducer",
+                numThreads = if (isParakeetModel && !lowMemory) maxOf(threads, 4) else threads,
+                modelType = if (isParakeetModel) AsrModelFiles.PARAKEET_MODEL_TYPE else AsrModelFiles.ZIPFORMER_MODEL_TYPE,
                 provider = AsrModelFiles.provider(modelDir, modelFormat, lowMemory),
             ),
-            decodingMethod = "greedy_search",
+            decodingMethod = if (isParakeetModel) "modified_beam_search" else "greedy_search",
+            maxActivePaths = 4,
+            hotwordsScore = AsrHotwordEncoder.PARAKEET_HOTWORDS_SCORE,
         ),
     )
 
-    override fun transcribe(samples: FloatArray): List<Pair<Double, String>> {
-        val stream = recognizer.createStream()
+    override fun transcribe(samples: FloatArray): List<Pair<Double, String>> =
+        transcribe(samples, emptyList())
+
+    override fun transcribe(samples: FloatArray, hotwords: Collection<String>): List<Pair<Double, String>> {
+        val encoded = if (isParakeetModel && hotwords.isNotEmpty() && parakeetHotwordEncoder != null) {
+            parakeetHotwordEncoder.encode(hotwords)
+        } else {
+            ""
+        }
+        val stream = if (encoded.isNotEmpty()) {
+            runCatching { recognizer.createStream(encoded) }.getOrElse { recognizer.createStream() }
+        } else {
+            recognizer.createStream()
+        }
         try {
-            stream.acceptWaveform(samples, SAMPLE_RATE)
+            val normalized = normalizeGain(samples)
+            stream.acceptWaveform(normalized, SAMPLE_RATE)
             recognizer.decode(stream)
             val result = recognizer.getResult(stream)
             return mergeTokens(result.tokens, result.timestamps)
         } finally {
             stream.release()
         }
+    }
+
+    private fun normalizeGain(samples: FloatArray): FloatArray {
+        var peak = 0f
+        for (s in samples) {
+            val a = if (s < 0f) -s else s
+            if (a > peak) peak = a
+        }
+        if (peak < 0.012f || peak >= 0.60f) return samples
+        val gain = (0.78f / peak).coerceAtMost(12f)
+        return FloatArray(samples.size) { i -> (samples[i] * gain).coerceIn(-0.98f, 0.98f) }
     }
 
     override fun close() = recognizer.release()

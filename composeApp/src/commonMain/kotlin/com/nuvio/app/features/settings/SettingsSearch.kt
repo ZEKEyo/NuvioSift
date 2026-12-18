@@ -207,6 +207,63 @@ internal fun settingsSearchEntries(
         description = stringResource(Res.string.compose_settings_root_account_description),
         category = accountCategory,
     )
+    // Nuvio Sift: index the Nuvio Sift page and every Sift setting so Settings Search finds them all.
+    val siftPageLabel = stringResource(Res.string.settings_page_nuvio_sift)
+    addPage(
+        page = SettingsPage.NuvioSift,
+        key = "nuvio-sift",
+        title = siftPageLabel,
+        description = stringResource(Res.string.settings_page_nuvio_sift_description),
+    )
+    listOf(
+        Triple("sift-recommended", "Use recommended settings", "Quick Setup · Profanity filter, dubtitles, AI live captions, scene skipping, audio sync"),
+        Triple("sift-parakeet-pro", "Parakeet Pro speech model", "Quick Setup · Unified English speech model for AI Live Captions, dubtitles, and profanity muting"),
+        Triple("sift-zipformer", "Zipformer Compact speech model", "Quick Setup · Lightweight fallback speech model"),
+        Triple("sift-remove-profanity", "Remove Profanity", "Profanity Filter · Censor profanity in subtitles as ****"),
+        Triple("sift-mute-profanity", "Mute Profanity", "Profanity Filter · Word-exact profanity audio muting"),
+        Triple("sift-listen-audio", "Listen to the audio", "Profanity Filter · On-device speech recognition for word-exact profanity muting"),
+        Triple("sift-listen-everything", "Listen to everything", "Profanity Filter · Transcribe all dialogue even with subtitles off"),
+        Triple("sift-noisy-scene", "Play it safe in noisy scenes", "Profanity Filter · Whole-line fallback in loud scenes"),
+        Triple("sift-head-start", "Give Sift a head start", "Profanity Filter · Hold playback briefly after seek so Sift hears ahead"),
+        Triple("sift-disable-profanity-anime", "Disable profanity filter for anime", "Profanity Filter · Keep dubtitles running while turning off profanity filtering on anime"),
+        Triple("sift-ai-live-captions", "AI Live Captions", "Dubtitles & AI Live Captions · Real-time on-device AI subtitles for Movies, TV shows, and Anime"),
+        Triple("sift-dubtitles", "Find dubtitles", "Dubtitles & AI Live Captions · Match English subtitles to English dub audio"),
+        Triple("sift-dubtitles-anime-only", "Only find dubtitles for anime", "Dubtitles & AI Live Captions · Skip dubtitle hunt on live-action movies and shows"),
+        Triple("sift-dubtitle-auto-switch", "Auto-switch to best dubtitle", "Dubtitles & AI Live Captions · Automatically switch at 80%+ match"),
+        Triple("sift-share-ai-dubtitles", "Save & share AI dubtitles", "Dubtitles & AI Live Captions · Export SRT and share to Sift Dubtitle Cache"),
+        Triple("sift-ai-proofreader", "Apple Intelligence AI Proofreader", "Dubtitles & AI Live Captions · Free on-device 3B LLM proofreader"),
+        Triple("sift-subtitles-per-addon", "Subtitles per addon", "Dubtitles & AI Live Captions · Cap how many subtitles each addon shows"),
+        Triple("sift-float-sift-subs", "Float Sift subtitles to top", "Dubtitles & AI Live Captions · Place Sift addon subtitles below Built-in and AI Live Captions"),
+        Triple("sift-scene-skip", "Adult Content Filter / Scene Skipping", "Scene Skipping · Automatically skip or hide nudity, sex, and intimate scenes"),
+        Triple("sift-scene-skip-anime", "Disable scene skipping on anime", "Scene Skipping · Turn off adult scene skipping and AI nudity scanning on anime"),
+        Triple("sift-scene-skip-action", "Scene skip action (Ask / Auto-skip / Hide screen & mute)", "Scene Skipping · Choose prompt, auto-skip, or black screen with mute"),
+        Triple("sift-scene-skip-community", "Community skip hub", "Scene Skipping · Shared timestamps from sift-nuvio.vercel.app/scenes"),
+        Triple("sift-scene-skip-subtitles", "Subtitle & SDH clue detection", "Scene Skipping · Optional subtitle audio clue detection (off by default)"),
+        Triple("sift-scene-skip-ai-summary", "Missed dialogue AI summary", "Scene Skipping · 1-2 sentence summary for skipped and hidden scenes"),
+        Triple("sift-scene-skip-visual", "Visual nudity look-ahead scanner", "Scene Skipping · On-device PC AI NudeNet 640m scanner"),
+        Triple("sift-manage-flagged-scenes", "Manage flagged scenes", "Scene Skipping · View, edit, or delete your locally flagged scenes"),
+        Triple("sift-finish-time", "Show finish time (Ends at)", "Player Upgrades · Display speed-aware finish clock in player controls"),
+        Triple("sift-dead-link-skip", "Dead link skip", "Player Upgrades · Automatically try next source when a stream fails"),
+        Triple("sift-seek-thumbnails", "Seek-bar preview thumbnails", "Player Upgrades · Live keyframe thumbnail preview while scrubbing"),
+        Triple("sift-prefer-dub-sources", "Prefer Dual Audio / English dub sources", "Sources & Memory · Off by default (max quality/size first); toggle to float Dual Audio"),
+        Triple("sift-sink-foreign-audio", "Sink foreign-only audio sources", "Sources & Memory · Move non-English-only releases below English/compatible audio"),
+        Triple("sift-anime-arcs", "Group long anime into story arcs", "Sources & Memory · Split single-season long anime into selectable story arcs"),
+        Triple("sift-smart-search", "Smart Search (genres, foreign & people)", "Sources & Memory · Toggle Sift Smart Search enhancements vs raw addon search"),
+        Triple("sift-last-used", "Remember last used source and subtitle", "Sources & Memory · Float your last picked source & subtitle with LAST USED badge"),
+        Triple("sift-tv-companion", "Phone to TV Companion Remote", "TV Companion · Local Wi-Fi remote and live Now Playing drawer for Android TV"),
+        Triple("sift-parallel-chunks", "Simultaneous chunk downloads", "Buffer & Network · Multi-connection parallel range downloads"),
+        Triple("sift-storage", "Sift Storage & Cache", "Storage & Diagnostics · Speech models, temp subtitles, glossaries, flagged scenes"),
+        Triple("sift-diagnostics", "Copy Sift diagnostics & SRT", "Storage & Diagnostics · Copy runtime Sift logs and last AI dubtitle SRT"),
+    ).forEach { (key, title, desc) ->
+        addRow(
+            page = SettingsPage.NuvioSift,
+            key = key,
+            title = title,
+            description = desc,
+            pageLabel = siftPageLabel,
+            section = desc.substringBefore(" · "),
+        )
+    }
     addPage(
         page = SettingsPage.TraktAuthentication,
         key = "tracking",
@@ -444,6 +501,17 @@ internal fun settingsSearchEntries(
             description = stringResource(Res.string.settings_advanced_opengl_renderer_description),
             pageLabel = advancedPage,
             section = stringResource(Res.string.settings_advanced_section_windows_graphics),
+            category = advancedCategory,
+        )
+    }
+    if (DiscordRichPresenceRepository.isSupported) {
+        addRow(
+            page = SettingsPage.Advanced,
+            key = "discord-rich-presence",
+            title = stringResource(Res.string.settings_advanced_discord_rich_presence),
+            description = stringResource(Res.string.settings_advanced_discord_rich_presence_description),
+            pageLabel = advancedPage,
+            section = stringResource(Res.string.settings_advanced_section_discord),
             category = advancedCategory,
         )
     }

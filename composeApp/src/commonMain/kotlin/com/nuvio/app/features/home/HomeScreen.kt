@@ -198,10 +198,18 @@ fun HomeScreen(
     }.collectAsStateWithLifecycle()
     val navBarScrollState = LocalNuvioNavBarScrollState.current
     var observedOfflineState by remember { mutableStateOf(false) }
+    var carouselResetToken by remember { mutableStateOf(0) }
 
     ScreenActivityEffect(scrollToTopRequests) { active ->
         if (!active) return@ScreenActivityEffect
         scrollToTopRequests.collect {
+            carouselResetToken += 1
+            if (continueWatchingListState.firstVisibleItemIndex > 0 || continueWatchingListState.firstVisibleItemScrollOffset > 0) {
+                continueWatchingListState.animateScrollToItem(0)
+            }
+            if (upcomingListState.firstVisibleItemIndex > 0 || upcomingListState.firstVisibleItemScrollOffset > 0) {
+                upcomingListState.animateScrollToItem(0)
+            }
             homeListState.animateScrollToItem(0)
             navBarScrollState?.expand()
         }
@@ -1106,6 +1114,9 @@ fun HomeScreen(
         } else {
             null
         }
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.nuvio.app.core.ui.LocalHomeCarouselResetToken provides carouselResetToken,
+        ) {
         NuvioScreen(
             modifier = Modifier
                 .fillMaxSize()
@@ -1355,6 +1366,7 @@ fun HomeScreen(
                     }
                 }
             }
+        }
         }
     }
 }

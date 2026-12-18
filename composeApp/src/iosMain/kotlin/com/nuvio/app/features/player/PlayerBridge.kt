@@ -46,6 +46,15 @@ interface NuvioPlayerBridge {
         gamma: Int,
     )
     fun configureAudioOutput(audioOutput: String)
+    fun configureBufferAndNetwork(
+        cacheEnabled: Boolean,
+        demuxerMaxBytesMb: Int,
+        demuxerMaxBackBytesMb: Int,
+        readaheadSecs: Int,
+        parallelConnectionsEnabled: Boolean,
+        parallelConnectionCount: Int,
+        parallelChunkSizeKb: Int,
+    )
     fun setPlaybackSpeed(speed: Float)
     fun setMuted(muted: Boolean)
     fun setResizeMode(mode: Int) // 0=Fit, 1=Fill, 2=Zoom
@@ -76,6 +85,11 @@ interface NuvioPlayerBridge {
     fun clearExternalSubtitleAndSelect(trackId: Int)
     fun setSubtitleDelayMs(delayMs: Int)
     fun setSubtitleTextHandler(handler: SubtitleTextHandler?)
+    fun setSiftCensorSubtitles(enabled: Boolean)
+    /** Sift's own mute, kept apart from the user's mute so neither undoes the other. */
+    fun setSiftMuted(muted: Boolean)
+    /** Sorted non-overlapping [startMs, endMs] muted ranges polled at ~15 ms precision in Swift. */
+    fun setSiftMuteSchedule(rangesMs: List<Long>)
     fun applySubtitleStyle(
         textColor: String,
         backgroundColor: String,

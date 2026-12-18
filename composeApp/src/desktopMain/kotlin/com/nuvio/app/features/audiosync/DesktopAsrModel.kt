@@ -18,19 +18,46 @@ internal object DesktopAsrModel {
         val joiner: String,
         val tokens: String,
         val provider: String,
+        val modelType: String,
+        val isParakeet: Boolean,
     )
 
     private val log = Logger.withTag("NuvioAsrModel")
     private val downloading = AtomicBoolean(false)
+    @Volatile
+    private var downloadingTier: String? = null
 
     fun initialize() {
         SubtitleSyncStatus.modelActions = object : SpeechModelActions {
-            override fun download() {
-                startAudioSyncThread("NuvioAsrModelDownload") { downloadModel() }
-            }
+            override fun download() = downloadPro()
 
             override fun delete() {
                 if (downloading.get()) return
+                DesktopSharedRecognizer.resetNow()
+                parakeetDirectory().deleteRecursively()
+                ortDirectory().deleteRecursively()
+                onnxDirectory().deleteRecursively()
+                publish()
+            }
+
+            override fun downloadPro() {
+                startAudioSyncThread("NuvioAsrModelProDownload") { downloadParakeetModel() }
+            }
+
+            override fun deletePro() {
+                if (downloading.get()) return
+                DesktopSharedRecognizer.resetNow()
+                parakeetDirectory().deleteRecursively()
+                publish()
+            }
+
+            override fun downloadCompact() {
+                startAudioSyncThread("NuvioAsrModelCompactDownload") { downloadCompactModel() }
+            }
+
+            override fun deleteCompact() {
+                if (downloading.get()) return
+                DesktopSharedRecognizer.resetNow()
                 ortDirectory().deleteRecursively()
                 onnxDirectory().deleteRecursively()
                 publish()
@@ -39,26 +66,56 @@ internal object DesktopAsrModel {
         publish()
     }
 
-    fun isReady(): Boolean = readyDirectory() != null
+    fun isParakeetReady(): Boolean = isComplete(parakeetDirectory(), AsrModelFiles.parakeet)
+
+    fun isCompactReady(): Boolean =
+        isComplete(ortDirectory(), AsrModelFiles.optimized) ||
+            isComplete(onnxDirectory(), AsrModelFiles.legacy)
+
+    fun isReady(): Boolean = isParakeetReady() || isCompactReady()
+
+    fun diskUsageBytes(): Triple<Long, Long, Long> {
+        fun dirBytes(dir: File): Long =
+            if (!dir.isDirectory) 0L else dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        val pro = dirBytes(parakeetDirectory())
+        val compact = dirBytes(ortDirectory()) + dirBytes(onnxDirectory())
+        return Triple(pro, compact, pro + compact)
+    }
 
     fun recognizerFiles(): RecognizerFiles? {
-        val (directory, format) = readyDirectory() ?: return null
+        if (isParakeetReady()) {
+            val dir = parakeetDirectory()
+            return RecognizerFiles(
+                encoder = File(dir, "encoder.int8.onnx").absolutePath,
+                decoder = File(dir, "decoder.int8.onnx").absolutePath,
+                joiner = File(dir, "joiner.int8.onnx").absolutePath,
+                tokens = File(dir, AsrModelFiles.TOKENS).absolutePath,
+                provider = "cpu",
+                modelType = AsrModelFiles.PARAKEET_MODEL_TYPE,
+                isParakeet = true,
+            )
+        }
+        val (directory, format) = readyCompactDirectory() ?: return null
         return RecognizerFiles(
             encoder = File(directory, "encoder.int8.${format.extension}").absolutePath,
             decoder = File(directory, "decoder.int8.${format.extension}").absolutePath,
             joiner = File(directory, "joiner.int8.${format.extension}").absolutePath,
             tokens = File(directory, AsrModelFiles.TOKENS).absolutePath,
             provider = provider(directory, format),
+            modelType = AsrModelFiles.ZIPFORMER_MODEL_TYPE,
+            isParakeet = false,
         )
     }
 
     private fun baseDirectory(): File = DesktopStorage.rootDir.resolve("audiosync/asr").toFile()
 
+    private fun parakeetDirectory(): File = File(baseDirectory(), AsrModelFiles.PARAKEET_VERSION)
+
     private fun ortDirectory(): File = File(baseDirectory(), AsrModelFiles.ORT_VERSION)
 
     private fun onnxDirectory(): File = File(baseDirectory(), AsrModelFiles.ONNX_VERSION)
 
-    private fun readyDirectory(): Pair<File, AsrModelFiles.Format>? {
+    private fun readyCompactDirectory(): Pair<File, AsrModelFiles.Format>? {
         ortDirectory().takeIf { isComplete(it, AsrModelFiles.optimized) }?.let { return it to AsrModelFiles.Format.ORT }
         onnxDirectory().takeIf { isComplete(it, AsrModelFiles.legacy) }?.let { return it to AsrModelFiles.Format.ONNX }
         return null
@@ -77,24 +134,60 @@ internal object DesktopAsrModel {
     }
 
     private fun publish(progress: Float = 0f, error: String? = null) {
+        val pro = isParakeetReady()
+        val compact = isCompactReady()
         SubtitleSyncStatus.publishSpeechModel(
             SpeechModelState(
                 supported = true,
-                sizeMb = AsrModelFiles.DOWNLOAD_MB,
-                downloaded = isReady(),
+                sizeMb = if (pro) AsrModelFiles.PARAKEET_DOWNLOAD_MB else AsrModelFiles.DOWNLOAD_MB,
+                downloaded = pro || compact,
                 downloading = downloading.get(),
                 progress = progress,
                 error = error,
+                proDownloaded = pro,
+                compactDownloaded = compact,
+                proSizeMb = AsrModelFiles.PARAKEET_DOWNLOAD_MB,
+                compactSizeMb = AsrModelFiles.DOWNLOAD_MB,
+                activeModelName = when {
+                    pro -> "Parakeet Pro"
+                    compact -> "Zipformer Compact"
+                    else -> "None"
+                },
+                downloadingTier = downloadingTier,
             ),
         )
     }
 
-    private fun downloadModel() {
-        if (isReady()) {
+    private fun downloadParakeetModel() {
+        if (isParakeetReady()) {
             publish()
             return
         }
         if (!downloading.compareAndSet(false, true)) return
+        downloadingTier = "pro"
+        var error: String? = null
+        try {
+            publish()
+            error = downloadAll(parakeetDirectory(), AsrModelFiles.parakeet) {
+                AsrModelFiles.PARAKEET_DOWNLOAD + it
+            }
+            if (error == null) {
+                DesktopSharedRecognizer.resetNow()
+            }
+        } finally {
+            downloading.set(false)
+            downloadingTier = null
+            publish(error = error)
+        }
+    }
+
+    private fun downloadCompactModel() {
+        if (isCompactReady()) {
+            publish()
+            return
+        }
+        if (!downloading.compareAndSet(false, true)) return
+        downloadingTier = "compact"
         var error: String? = null
         try {
             publish()
@@ -112,6 +205,7 @@ internal object DesktopAsrModel {
             error = listOfNotNull(ortFailure, onnxFailure).joinToString("; ")
         } finally {
             downloading.set(false)
+            downloadingTier = null
             publish(error = error)
         }
     }

@@ -36,7 +36,9 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.sift.SiftPreferencesRepository
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_player_auto_sync
 import nuvio.composeapp.generated.resources.compose_player_capture_line
@@ -84,6 +86,31 @@ fun SubtitleStylePanel(
                 color = Color.White,
                 style = MaterialTheme.typography.titleMedium,
             )
+        }
+
+        val siftSettings by remember {
+            SiftPreferencesRepository.ensureLoaded()
+            SiftPreferencesRepository.settings
+        }.collectAsStateWithLifecycle()
+
+        SubtitleToggleControl(
+            title = "Remove Profanity (Nuvio Sift)",
+            checked = siftSettings.removeProfanity,
+            onCheckedChange = SiftPreferencesRepository::setRemoveProfanity,
+        )
+        if (siftSettings.removeProfanity) {
+            SubtitleToggleControl(
+                title = "Mute Profanity (Nuvio Sift)",
+                checked = siftSettings.muteSwears,
+                onCheckedChange = SiftPreferencesRepository::setMuteSwears,
+            )
+            if (siftSettings.muteSwears) {
+                SubtitleToggleControl(
+                    title = "Listen to the audio (Nuvio Sift)",
+                    checked = siftSettings.listenToAudio,
+                    onCheckedChange = SiftPreferencesRepository::setListenToAudio,
+                )
+            }
         }
 
         SubtitleStyleSection(title = stringResource(Res.string.compose_player_subtitle_delay)) {

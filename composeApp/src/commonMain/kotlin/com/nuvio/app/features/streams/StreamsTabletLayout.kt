@@ -69,6 +69,8 @@ import dev.chrisbanes.haze.rememberHazeState
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.nuvio.app.core.i18n.localizedEpisodeTitle
+import com.nuvio.app.features.sift.SiftBadgeFilterOption
+import com.nuvio.app.features.sift.SiftStreamSort
 
 @Composable
 internal fun TabletStreamsLayout(
@@ -82,6 +84,14 @@ internal fun TabletStreamsLayout(
     episodeNumber: Int?,
     episodeTitle: String?,
     uiState: StreamsUiState,
+    sortMode: SiftStreamSort = SiftStreamSort.DEFAULT,
+    onSortModeSelected: (SiftStreamSort) -> Unit = {},
+    badgeOptions: List<SiftBadgeFilterOption> = emptyList(),
+    selectedBadges: Set<String> = emptySet(),
+    onToggleBadge: (String) -> Unit = {},
+    onClearSortFilter: () -> Unit = {},
+    matchedStreamCount: Int = 0,
+    totalStreamCount: Int = 0,
     debridEnabled: Boolean,
     appendInstantServiceToDefaultName: Boolean,
     resumePositionMs: Long?,
@@ -105,6 +115,14 @@ internal fun TabletStreamsLayout(
             episodeNumber = episodeNumber,
             episodeTitle = episodeTitle,
             uiState = uiState,
+            sortMode = sortMode,
+            onSortModeSelected = onSortModeSelected,
+            badgeOptions = badgeOptions,
+            selectedBadges = selectedBadges,
+            onToggleBadge = onToggleBadge,
+            onClearSortFilter = onClearSortFilter,
+            matchedStreamCount = matchedStreamCount,
+            totalStreamCount = totalStreamCount,
             debridEnabled = debridEnabled,
             appendInstantServiceToDefaultName = appendInstantServiceToDefaultName,
             resumePositionMs = resumePositionMs,
@@ -279,6 +297,17 @@ internal fun TabletStreamsLayout(
                         onRefresh = onRefresh,
                     )
 
+                    SiftStreamSortFilterBar(
+                        sortMode = sortMode,
+                        onSortModeSelected = onSortModeSelected,
+                        badgeOptions = badgeOptions,
+                        selectedBadges = selectedBadges,
+                        onToggleBadge = onToggleBadge,
+                        onClearAll = onClearSortFilter,
+                        matchedStreamCount = matchedStreamCount,
+                        totalStreamCount = totalStreamCount,
+                    )
+
                     ActiveScrapersStatusBlock(
                         groups = uiState.groups,
                         modifier = Modifier.padding(bottom = 4.dp),
@@ -313,6 +342,14 @@ private fun LegacyTabletStreamsLayout(
     episodeNumber: Int?,
     episodeTitle: String?,
     uiState: StreamsUiState,
+    sortMode: SiftStreamSort = SiftStreamSort.DEFAULT,
+    onSortModeSelected: (SiftStreamSort) -> Unit = {},
+    badgeOptions: List<SiftBadgeFilterOption> = emptyList(),
+    selectedBadges: Set<String> = emptySet(),
+    onToggleBadge: (String) -> Unit = {},
+    onClearSortFilter: () -> Unit = {},
+    matchedStreamCount: Int = 0,
+    totalStreamCount: Int = 0,
     debridEnabled: Boolean,
     appendInstantServiceToDefaultName: Boolean,
     resumePositionMs: Long?,
@@ -456,6 +493,17 @@ private fun LegacyTabletStreamsLayout(
                                 selectedFilter = uiState.selectedFilter,
                                 onFilterSelected = { addonId -> StreamsRepository.selectFilter(addonId) },
                                 onRefresh = onRefresh,
+                            )
+
+                            SiftStreamSortFilterBar(
+                                sortMode = sortMode,
+                                onSortModeSelected = onSortModeSelected,
+                                badgeOptions = badgeOptions,
+                                selectedBadges = selectedBadges,
+                                onToggleBadge = onToggleBadge,
+                                onClearAll = onClearSortFilter,
+                                matchedStreamCount = matchedStreamCount,
+                                totalStreamCount = totalStreamCount,
                             )
 
                             ActiveScrapersStatusBlock(

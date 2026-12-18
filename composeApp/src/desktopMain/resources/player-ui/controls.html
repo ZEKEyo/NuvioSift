@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="controls.css">
   <link rel="stylesheet" href="party.css">
+  <link rel="stylesheet" href="sift.css">
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
@@ -302,6 +303,7 @@
               <input id="volumeSlider" class="volume-slider" type="range" min="0" max="200" value="100" aria-label="Volume">
             </div>
             <div class="time-label" id="timeLabel" aria-label="Show remaining time" title="Show remaining time">00:00 / 00:00</div>
+            <span class="sift-finish-time" id="siftFinishTime" hidden></span>
           </div>
         </div>
       </section>
@@ -331,6 +333,7 @@
             </section>
             <section class="subtitle-rail subtitle-options-rail">
               <div class="subtitle-rail-title" id="subtitleOptionsRailTitle">Subtitles</div>
+              <div class="sift-dub-check-banner" id="siftSubtitlesDubSummary" hidden></div>
               <div class="track-list" id="addonSubtitleList"></div>
             </section>
             <section class="subtitle-rail subtitle-style-rail" id="subtitleStyleRail" hidden>
@@ -460,6 +463,10 @@
           </div>
           <div class="panel-context" id="sourceContextLabel"></div>
           <div class="filter-row" id="sourceFilterList"></div>
+          <div class="sift-source-controls" id="siftSourceControls" hidden>
+            <div class="sift-source-chip-row" id="siftSourceSortRow"></div>
+            <div class="sift-source-chip-row" id="siftSourceBadgeRow"></div>
+          </div>
           <div class="track-list" id="sourceList"></div>
         </div>
       </section>
@@ -615,11 +622,145 @@
           </div>
         </div>
       </section>
+      <!-- Nuvio Sift Overlays -->
+      <div class="sift-ai-caption" id="siftAiCaption" hidden></div>
+      <div class="sift-dubtitle-meter" id="siftDubtitleMeter" hidden>
+        <span class="sift-dubtitle-dot"></span>
+        <span id="siftDubtitleMeterText">Finding dubtitle…</span>
+      </div>
+
+      <div class="sift-flag-bar" id="siftFlagBar" hidden>
+        <button class="sift-flag-pill" id="siftFlagToggleBtn" type="button">Flag Scene</button>
+        <button class="sift-flag-pill" id="siftFlagLast30Btn" type="button">Last 30s</button>
+        <button class="sift-flag-pill" id="siftFlagManageBtn" type="button">Manual</button>
+      </div>
+
+      <div class="sift-seek-preview" id="siftSeekPreview" hidden>
+        <div class="sift-seek-thumb-box">
+          <img class="sift-seek-thumb-img" id="siftSeekThumbImg" alt="" hidden>
+          <span class="sift-seek-thumb-placeholder" id="siftSeekThumbPlaceholder">0:00</span>
+        </div>
+        <div class="sift-seek-meta">
+          <span id="siftSeekClock">0:00</span>
+          <span class="sift-seek-delta" id="siftSeekDelta"></span>
+        </div>
+      </div>
+
+      <section class="sift-scene-shield" id="siftSceneShield" aria-label="Hidden scene" hidden>
+        <div class="sift-shield-card">
+          <div class="sift-shield-kicker">Nuvio Sift · Scene Filter</div>
+          <div class="sift-shield-title" id="siftShieldCategory">Adult scene hidden · Audio muted</div>
+          <div class="sift-shield-sub" id="siftShieldSub">Ends in 0s</div>
+          <div class="sift-summary-box" id="siftShieldSummaryBox" hidden>
+            <div class="sift-summary-label">Scene Summary</div>
+            <div id="siftShieldSummaryText"></div>
+          </div>
+          <div class="sift-dialogue-list" id="siftShieldDialogueBox" hidden></div>
+          <div class="sift-card-actions">
+            <button class="sift-btn primary" id="siftShieldSkipBtn" type="button">Skip to end</button>
+            <button class="sift-btn" id="siftShieldShowBtn" type="button">Show anyway</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sift-scene-card" id="siftScenePrompt" aria-label="Skip scene prompt" hidden>
+        <div class="sift-scene-card-head">
+          <div>
+            <div class="sift-scene-card-title" id="siftPromptTitle">Scene ahead</div>
+            <div class="sift-scene-card-meta" id="siftPromptMeta"></div>
+          </div>
+        </div>
+        <div class="sift-card-actions">
+          <button class="sift-btn primary small" id="siftPromptSkipBtn" type="button">Skip</button>
+          <button class="sift-btn small" id="siftPromptHideBtn" type="button">Hide</button>
+          <button class="sift-btn small" id="siftPromptShowBtn" type="button">Show</button>
+        </div>
+      </section>
+
+      <section class="sift-scene-card" id="siftSceneSummary" aria-label="Skipped scene summary" hidden>
+        <div class="sift-scene-card-head">
+          <div class="sift-scene-card-title" id="siftSummaryTitle">Skipped scene</div>
+          <button class="sift-btn small" id="siftSummaryCloseBtn" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="sift-summary-box" id="siftSummaryAiBox" hidden>
+          <div class="sift-summary-label">What you missed</div>
+          <div id="siftSummaryAiText"></div>
+        </div>
+        <div class="sift-dialogue-list" id="siftSummaryDialogueBox" hidden></div>
+        <div class="sift-card-actions">
+          <button class="sift-btn small" id="siftSummaryRewindBtn" type="button">Rewind &amp; Show</button>
+        </div>
+      </section>
+
+      <section class="modal-layer" id="siftFlagModal" aria-label="Flag or manage scenes" hidden>
+        <div class="track-panel sift-flag-panel">
+          <div class="track-header-row">
+            <div class="track-title" id="siftFlagModalTitle">Flag / Manage Scenes</div>
+            <div class="panel-actions">
+              <button class="panel-button" id="siftFlagCloseBtn" type="button">Close</button>
+            </div>
+          </div>
+          <div class="sift-flag-form">
+            <div class="sift-flag-row">
+              <div class="sift-flag-field">
+                <label for="siftFlagStartInput">Start (MM:SS or HH:MM:SS)</label>
+                <input class="sift-flag-input" id="siftFlagStartInput" value="0:00" placeholder="58:00">
+              </div>
+              <button class="sift-btn small" id="siftFlagCaptureStartBtn" type="button">Now</button>
+            </div>
+            <div class="sift-flag-row">
+              <div class="sift-flag-field">
+                <label for="siftFlagEndInput">End (MM:SS or HH:MM:SS)</label>
+                <input class="sift-flag-input" id="siftFlagEndInput" value="0:30" placeholder="58:45">
+              </div>
+              <button class="sift-btn small" id="siftFlagCaptureEndBtn" type="button">Now</button>
+            </div>
+            <div class="sift-flag-field">
+              <label>Category</label>
+              <div class="sift-flag-chips">
+                <button class="sift-flag-chip selected" type="button" data-sift-cat="nudity">Nudity</button>
+                <button class="sift-flag-chip" type="button" data-sift-cat="sex">Adult scene</button>
+                <button class="sift-flag-chip" type="button" data-sift-cat="intimate">Intimate</button>
+              </div>
+            </div>
+            <div class="sift-flag-field">
+              <label for="siftFlagNoteInput">Note (optional)</label>
+              <input class="sift-flag-input" id="siftFlagNoteInput" placeholder="e.g. Bedroom scene">
+            </div>
+            <label class="sift-flag-check">
+              <input type="checkbox" id="siftFlagShareCheck" checked>
+              <span>Share timestamp anonymously with Sift community</span>
+            </label>
+            <div class="sift-flag-error" id="siftFlagError" hidden></div>
+            <div class="modal-actions">
+              <button class="panel-button" id="siftFlagCancelBtn" type="button">Cancel</button>
+              <button class="panel-button primary" id="siftFlagSaveBtn" type="button">Save Flag</button>
+            </div>
+          </div>
+          <div class="sift-seg-section-title" id="siftSegSectionTitle">Flagged scenes for this title (0)</div>
+          <div class="sift-source-breakdown" id="siftSourceBreakdown"></div>
+          <div class="sift-pc-tools">
+            <div class="sift-pc-scan-status" id="siftPcScanStatus" hidden></div>
+            <div class="sift-pc-actions">
+              <button class="sift-btn small primary" id="siftPcScanFullBtn" type="button">Scan Full Title (PC AI)</button>
+              <button class="sift-btn small" id="siftSyncDevicesBtn" type="button">Send Skips to Phone &amp; TV</button>
+            </div>
+            <div class="sift-flag-row">
+              <div class="sift-flag-field">
+                <label for="siftLanTvIpInput">Optional LAN Android TV IP (from TV Sift Settings)</label>
+                <input class="sift-flag-input" id="siftLanTvIpInput" placeholder="e.g. 192.168.1.45:8787 (blank = sync via Hub)">
+              </div>
+            </div>
+          </div>
+          <div class="sift-seg-list" id="siftSegList"></div>
+        </div>
+      </section>
     </div>
   </div>
 
   <script src="loading-indicator.js"></script>
   <script src="party.js"></script>
   <script src="controls.js"></script>
+  <script src="sift.js"></script>
 </body>
 </html>

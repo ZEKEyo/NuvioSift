@@ -6,6 +6,9 @@ data class AppUpdateReleaseSource(
     val channelBranch: String? = null,
     val includePrereleases: Boolean = false,
     val userAgent: String,
+    // Nuvio Sift: one repo holds the TV, iPhone and desktop releases, so a
+    // platform can limit the update check to its own tags (e.g. "desktop-sift-").
+    val tagPrefix: String? = null,
 )
 
 data class AppUpdateAssetSelector(

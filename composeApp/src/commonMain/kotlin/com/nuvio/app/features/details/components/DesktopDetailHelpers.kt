@@ -31,7 +31,15 @@ internal fun desktopYearLabel(meta: MetaDetails): String? =
         ?.take(4)
 
 internal fun desktopSeasonCountLabel(meta: MetaDetails): String? {
-    val seasons = meta.videos.mapNotNull { it.season }.filter { it > 0 }.toSet().size
+    val regularEps = meta.videos.filter { (it.season ?: 0) > 0 }
+    val seasons = regularEps.mapNotNull { it.season }.toSet().size
     if (seasons <= 0) return null
-    return if (seasons == 1) "1 Season" else "$seasons Seasons"
+    val seasonText = if (seasons == 1) "1 Season" else "$seasons Seasons"
+    val epCount = regularEps.size
+    return if (epCount > 0) {
+        val epText = if (epCount == 1) "1 Episode" else "$epCount Episodes"
+        "$seasonText · $epText"
+    } else {
+        seasonText
+    }
 }

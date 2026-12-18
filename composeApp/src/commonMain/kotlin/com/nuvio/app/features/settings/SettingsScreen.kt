@@ -139,7 +139,6 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
         SettingsPage.Usenet, SettingsPage.UsenetSorting, SettingsPage.UsenetDiagnostics, SettingsPage.UsenetStats ->
             UsenetRepository.isSupported
         SettingsPage.PlaybackPlayer -> playerSelectionAvailable
-        SettingsPage.PlaybackBuffer -> !isIos && !isDesktop
         SettingsPage.Notifications -> AppFeaturePolicy.notificationsEnabled
         else -> true
     }
@@ -612,7 +611,7 @@ private fun MobileSettingsScreen(
 ) {
     val saveableStateHolder = rememberSaveableStateHolder()
     saveableStateHolder.SaveableStateProvider(page.name) {
-        var rootSearchVisible by rememberSaveable { mutableStateOf(isDesktop) }
+        var rootSearchVisible by rememberSaveable { mutableStateOf(true) }
         var rootSearchRevealAnimating by rememberSaveable { mutableStateOf(false) }
         val listState = rememberLazyListState()
         ScreenActivityEffect(listState) { screenActive ->
@@ -754,6 +753,7 @@ private fun MobileSettingsScreen(
                     page = page,
                     onPageChange = onPageChange,
                 )
+                SettingsPage.NuvioSift -> nuvioSiftSettingsContent(isTablet = false)
                 SettingsPage.Streams -> streamsSettingsContent(
                     isTablet = false,
                 )
@@ -1065,7 +1065,7 @@ private fun TabletSettingsScreen(
         }
 
         saveableStateHolder.SaveableStateProvider(page.name) {
-            var rootSearchVisible by rememberSaveable { mutableStateOf(isDesktop) }
+            var rootSearchVisible by rememberSaveable { mutableStateOf(true) }
             var rootSearchRevealAnimating by rememberSaveable { mutableStateOf(false) }
             val hapticFeedback = LocalHapticFeedback.current
             val hapticScope = rememberCoroutineScope()
@@ -1208,6 +1208,7 @@ private fun TabletSettingsScreen(
                             page = page,
                             onPageChange = ::openInlinePage,
                         )
+                        SettingsPage.NuvioSift -> nuvioSiftSettingsContent(isTablet = true)
                         SettingsPage.Streams -> streamsSettingsContent(
                             isTablet = true,
                         )

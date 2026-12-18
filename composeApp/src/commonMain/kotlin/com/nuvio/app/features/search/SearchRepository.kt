@@ -31,6 +31,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -79,6 +80,7 @@ object SearchRepository {
         query: String,
         addons: List<ManagedAddon>,
         forceRefresh: Boolean = false,
+        exactMatchOnly: Boolean = false,
     ) {
         val normalizedQuery = query.trim()
         if (normalizedQuery.isBlank()) {
@@ -122,6 +124,8 @@ object SearchRepository {
 
         val requestKey = buildString {
             append(normalizedQuery.lowercase())
+            append("|exact=")
+            append(exactMatchOnly)
             append('|')
             append(HomeCatalogSettingsRepository.snapshot().hideUnreleasedContent)
             append('|')
@@ -155,6 +159,15 @@ object SearchRepository {
         _uiState.value = SearchUiState(isLoading = true)
 
         activeJob = scope.launch {
+            val queryIntent = SiftSmartSearch.parseSmartQuery(normalizedQuery)
+            val smartDeferred = if (exactMatchOnly) {
+                async { emptyList<HomeCatalogSection>() }
+            } else {
+                async {
+                    runCatching { SiftSmartSearch.fetchSmartSections(normalizedQuery) }
+                        .getOrDefault(emptyList())
+                }
+            }
             val resultChannel = Channel<IndexedSearchResult>(Channel.UNLIMITED)
             val jobs = loaders.mapIndexed { index, load ->
                 launch {
@@ -189,11 +202,16 @@ object SearchRepository {
             try {
                 for (result in resultChannel) {
                     results[result.index] = result
-                    val sections = results.orderedSections()
-                    if (sections.isNotEmpty()) {
+                    // For pure genre/category queries ("anime", "horror", "foreign"), wait for smart
+                    // discovery so junk literal title-contains rows never flash on screen.
+                    if (!exactMatchOnly && queryIntent.isStructuredDiscovery && !smartDeferred.isCompleted) continue
+                    val rawSections = results.orderedSections()
+                    val smartNow = if (smartDeferred.isCompleted) runCatching { smartDeferred.getCompleted() }.getOrDefault(emptyList()) else emptyList()
+                    val merged = composeSmartSearchSections(normalizedQuery, rawSections, smartNow, exactMatchOnly = exactMatchOnly)
+                    if (merged.isNotEmpty()) {
                         _uiState.value = SearchUiState(
                             isLoading = true,
-                            sections = sections,
+                            sections = merged,
                         )
                     }
                 }
@@ -203,9 +221,11 @@ object SearchRepository {
             }
 
             val completedResults = results.filterNotNull()
-            val sections = results.orderedSections()
+            val rawSections = results.orderedSections()
+            val smartSections = runCatching { smartDeferred.await() }.getOrDefault(emptyList())
+            val sections = composeSmartSearchSections(normalizedQuery, rawSections, smartSections, exactMatchOnly = exactMatchOnly)
             val firstFailure = completedResults.firstNotNullOfOrNull { result -> result.error?.let { it.serverMessage() ?: it.message } }
-            val allFailed = completedResults.isNotEmpty() && completedResults.all { it.error != null }
+            val allFailed = completedResults.isNotEmpty() && completedResults.all { it.error != null } && smartSections.isEmpty()
 
             _uiState.value = SearchUiState(
                 isLoading = sections.isEmpty() && hasPendingAddonManifests,
@@ -218,6 +238,84 @@ object SearchRepository {
                 },
                 errorMessage = if (allFailed) firstFailure else null,
             )
+        }
+    }
+
+    private fun composeSmartSearchSections(
+        query: String,
+        addonSections: List<HomeCatalogSection>,
+        smartSections: List<HomeCatalogSection>,
+        exactMatchOnly: Boolean = false,
+    ): List<HomeCatalogSection> {
+        if (exactMatchOnly) {
+            return SiftSmartSearch.filterExactTitleSections(query, addonSections)
+        }
+        if (!com.nuvio.app.features.sift.SiftPreferencesRepository.settings.value.smartSearchEnabled) {
+            return addonSections
+        }
+        val intent = SiftSmartSearch.parseSmartQuery(query)
+        val smartItems = smartSections.flatMap { it.items }
+        val smartPersonSections = smartSections.filter { SiftSmartSearch.isPersonCatalogSection(it) && it.items.isNotEmpty() }
+        val addonPersonSections = addonSections.filter { SiftSmartSearch.isPersonCatalogSection(it) && it.items.isNotEmpty() }
+        val otherAddonSections = addonSections.filter { !SiftSmartSearch.isPersonCatalogSection(it) }
+        val otherSmartSections = smartSections.filter { !SiftSmartSearch.isPersonCatalogSection(it) && it.items.isNotEmpty() }
+
+        val normQ = query.trim().lowercase()
+        val hasExactTitleMatch = (otherAddonSections + otherSmartSections)
+            .flatMap { it.items }
+            .any { it.name.trim().lowercase() == normQ }
+        val isObviousPersonQuery = !intent.isStructuredDiscovery &&
+            (smartPersonSections.isNotEmpty() || (addonPersonSections.isNotEmpty() && !hasExactTitleMatch))
+
+        val bestMatch = SiftSmartSearch.buildUnifiedBestMatchSection(
+            query = query,
+            sections = otherAddonSections,
+            extraSmartItems = otherSmartSections.flatMap { it.items },
+        )
+        val pureGenreMode = intent.isStructuredDiscovery && smartItems.isNotEmpty()
+        return buildList {
+            // Float People Search catalogs & Person filmography to the VERY TOP when the query is obviously a person!
+            if (isObviousPersonQuery) {
+                addAll(addonPersonSections)
+                addAll(smartPersonSections)
+            }
+            if (bestMatch != null) add(bestMatch)
+            if (pureGenreMode) {
+                val movies = smartItems.filter { it.type.equals("movie", ignoreCase = true) }
+                val series = smartItems.filter { !it.type.equals("movie", ignoreCase = true) }
+                val label = intent.detectedChips.joinToString(" · ").ifBlank { query.trim() }
+                if (movies.isNotEmpty()) {
+                    add(
+                        HomeCatalogSection(
+                            key = "sift_smart_movies:${query.lowercase()}",
+                            title = "$label — Movies",
+                            subtitle = "Movies in $label",
+                            addonName = "Sift Smart Discover",
+                            target = smartSections.first().target,
+                            items = movies,
+                        ),
+                    )
+                }
+                if (series.isNotEmpty()) {
+                    add(
+                        HomeCatalogSection(
+                            key = "sift_smart_series:${query.lowercase()}",
+                            title = "$label — Series",
+                            subtitle = "Series in $label",
+                            addonName = "Sift Smart Discover",
+                            target = smartSections.first().target,
+                            items = series,
+                        ),
+                    )
+                }
+            } else {
+                addAll(otherSmartSections)
+                if (!isObviousPersonQuery) {
+                    addAll(addonPersonSections)
+                    addAll(smartPersonSections)
+                }
+                addAll(otherAddonSections)
+            }
         }
     }
 

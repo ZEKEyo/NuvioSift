@@ -548,6 +548,9 @@ const chromeInteractionSelector = [
   ".modal-layer",
   ".skip-prompt",
   ".next-episode-card",
+  ".sift-scene-shield",
+  ".sift-scene-card",
+  ".sift-flag-bar",
 ].join(",");
 
 const send = (type, value = 0) => {
@@ -1288,12 +1291,13 @@ const displayLanguageName = (language, fallback = "") => {
 
 const subtitleSelectionOptions = () => normalizeItems(state.subtitleOptionItems).map(item => ({
   id: String(item.id || ""),
-  kind: item.kind === "addon" ? "addon" : "builtIn",
+  kind: item.kind === "siftAi" ? "siftAi" : (item.kind === "addon" ? "addon" : "builtIn"),
   languageKey: String(item.languageKey || "__unknown__"),
   sourceLabel: String(item.sourceLabel || ""),
   title: String(item.title || ""),
   metadata: String(item.metadata || ""),
   formatBadge: String(item.formatBadge || ""),
+  siftBadge: String(item.siftBadge || ""),
   selected: Boolean(item.isSelected),
   autoSynced: Boolean(item.isAutoSynced),
   index: Number(item.index) || 0,
@@ -1364,7 +1368,8 @@ const appendSubtitleOptionRow = option => {
     pendingSubtitleOptionId = option.id;
     clearPendingCustomSubtitleStyling();
     showHiddenSubtitles();
-    if (option.kind === "builtIn") send("selectBuiltInSubtitleTrack", option.index);
+    if (option.kind === "siftAi") send("selectSiftAiSubtitle", 0);
+    else if (option.kind === "builtIn") send("selectBuiltInSubtitleTrack", option.index);
     else send("selectAddonSubtitle", option.index);
     renderSubtitleModal();
   });
@@ -1384,6 +1389,12 @@ const appendSubtitleOptionRow = option => {
     text.textContent = state.autoSyncedLabel || "Auto synced";
     chip.appendChild(text);
     sourceRow.appendChild(chip);
+  }
+  if (option.siftBadge) {
+    const siftChip = document.createElement("span");
+    siftChip.className = `sift-badge-chip${option.siftBadge.includes("Dubtitle") ? " dubtitle-hit" : ""}`;
+    siftChip.textContent = option.siftBadge;
+    sourceRow.appendChild(siftChip);
   }
   copy.appendChild(sourceRow);
   const titleRow = document.createElement("span");
@@ -1882,6 +1893,13 @@ const buildSourceRow = (item, onSelect) => {
     chip.className = "status-chip";
     chip.textContent = state.playingLabel || "Playing";
     top.appendChild(chip);
+  }
+  const hasLastUsed = Array.isArray(item.badges) && item.badges.some(b => b && String(b.name || "").toUpperCase() === "LAST USED");
+  if (hasLastUsed) {
+    const luChip = document.createElement("span");
+    luChip.className = "status-chip sift-last-used-chip";
+    luChip.textContent = "LAST USED";
+    top.appendChild(luChip);
   }
 
   let subtitle = null;
@@ -2820,7 +2838,7 @@ const renderChrome = () => {
   root.classList.toggle("pip-mode", Boolean(state.isInPip));
   if (!state.isInPip && isPipLocked) setPipLocked(false);
   root.classList.toggle("chrome-hidden", Boolean(showError || !state.controlsVisible));
-  root.classList.toggle("modal-open", Boolean(activeModal));
+  root.classList.toggle("modal-open", Boolean(activeModal) || (typeof siftFlagModalOpen !== "undefined" && siftFlagModalOpen));
   root.classList.toggle("info-open", activeModal === "streamInfo");
   root.classList.toggle("source-visible", Boolean(!showError && !isPlaying && !state.isLoading && (state.streamTitle || state.providerName)));
   root.classList.toggle("cursor-hidden", !showError && !state.controlsVisible && !activeModal);
@@ -2907,6 +2925,7 @@ const renderChrome = () => {
     renderNativePlaybackPrompts();
   }
   renderPartyChrome();
+  if (typeof renderSiftOverlays === "function") renderSiftOverlays();
   syncChromeAutoHideTimer(showOpening);
 };
 
@@ -3679,6 +3698,7 @@ seek.addEventListener("input", () => {
   scrubPositionMs = rangePositionMs();
   setProgress(scrubPositionMs, state.durationMs, state.bufferedPositionMs);
   send("scrubChange", scrubPositionMs);
+  if (typeof renderSiftOverlays === "function") renderSiftOverlays();
 });
 
 seek.addEventListener("change", () => {
@@ -3686,6 +3706,7 @@ seek.addEventListener("change", () => {
   scrubPositionMs = rangePositionMs();
   isScrubbing = false;
   send("scrubFinish", scrubPositionMs);
+  send("siftSeekPreview", -1);
   state.positionMs = scrubPositionMs;
   render();
 });
@@ -4224,6 +4245,13 @@ document.addEventListener("keyup", event => {
 });
 
 document.addEventListener("keydown", event => {
+  if (typeof siftFlagModalOpen !== "undefined" && siftFlagModalOpen) {
+    return;
+  }
+  const keyTarget = event.target;
+  if (keyTarget && keyTarget.matches && keyTarget.matches("input, textarea, select, [contenteditable='true']")) {
+    return;
+  }
   if (event.key === "Escape" && isPartyConfirmOpen()) {
     event.preventDefault();
     closePartyConfirm();

@@ -6,6 +6,7 @@ import com.nuvio.app.features.player.PlayerControlAddonSubtitleItem
 import com.nuvio.app.features.player.PlayerControlEpisodeItem
 import com.nuvio.app.features.player.PlayerControlFilterItem
 import com.nuvio.app.features.player.PlayerControlPartyState
+import com.nuvio.app.features.player.PlayerControlSiftState
 import com.nuvio.app.features.player.PlayerControlSeasonItem
 import com.nuvio.app.features.player.PlayerControlSourceItem
 import com.nuvio.app.features.player.PlayerControlSubtitleCueItem
@@ -126,6 +127,8 @@ internal class NativePlayerController(
     private var pictureInPictureActive = false
     @Volatile
     private var currentVolumeLevel = rememberedVolumeLevel.coerceDesktopPlayerVolumeLevel()
+    @Volatile
+    private var siftMuted: Boolean = false
     private var pendingSubtitleDelayMs: Int? = null
     private var pendingSubtitleStyle: SubtitleStyleState? = null
     private var pendingUseLibass: Boolean = false
@@ -769,6 +772,16 @@ internal class NativePlayerController(
     }
 
     @Synchronized
+    fun setSiftMuted(muted: Boolean) {
+        if (siftMuted == muted) return
+        siftMuted = muted
+        val current = handle
+        if (current != 0L) {
+            NativePlayerBridge.setVolume(current, if (muted) 0f else currentVolumeLevel)
+        }
+    }
+
+    @Synchronized
     private fun setFallbackVolume(level: Float) {
         val current = handle
         if (current != 0L) {
@@ -776,7 +789,7 @@ internal class NativePlayerController(
             rememberedVolumeLevel = nextLevel
             currentVolumeLevel = nextLevel
             DesktopPlayerVolumeStorage.saveVolumeLevel(nextLevel)
-            NativePlayerBridge.setVolume(current, nextLevel)
+            NativePlayerBridge.setVolume(current, if (siftMuted) 0f else nextLevel)
             controlsState = controlsState.copy(volumeLevel = nextLevel)
             updateControls(controlsState)
         }
@@ -788,7 +801,7 @@ internal class NativePlayerController(
         if (current != 0L) {
             val nextLevel = level.coerceDesktopPlayerVolumeLevel()
             currentVolumeLevel = nextLevel
-            NativePlayerBridge.setVolume(current, nextLevel)
+            NativePlayerBridge.setVolume(current, if (siftMuted) 0f else nextLevel)
             controlsState = controlsState.copy(volumeLevel = nextLevel)
             updateControls(controlsState)
         }
@@ -1988,6 +2001,8 @@ private fun PlayerControlsState.toControlsJson(isFullscreen: Boolean, onImageRea
         }
         append(",\"party\":")
         append(partyJson.encodeToString(PlayerControlPartyState.serializer(), party.withWebviewImages(onImageReady)))
+        append(",\"sift\":")
+        append(partyJson.encodeToString(PlayerControlSiftState.serializer(), sift))
         append('}')
     }
 
@@ -2188,6 +2203,8 @@ private fun StringBuilder.appendSubtitleOptionItemJson(item: PlayerControlSubtit
     appendJsonField("metadata", item.metadata)
     append(',')
     appendJsonField("formatBadge", item.formatBadge)
+    append(',')
+    appendJsonField("siftBadge", item.siftBadge)
     append(',')
     appendJsonField("isSelected", item.isSelected)
     append(',')

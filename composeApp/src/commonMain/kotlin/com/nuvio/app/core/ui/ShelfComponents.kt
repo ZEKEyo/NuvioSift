@@ -106,6 +106,9 @@ enum class NuvioViewAllPillSize {
 /** Stable per-row group key so spatial Up/Down can jump between shelves predictably. */
 private var nextShelfGroupId = 1L
 
+/** Incremented when the user taps the Home tab again so every horizontal shelf resets to index 0. */
+val LocalHomeCarouselResetToken = androidx.compose.runtime.compositionLocalOf { 0 }
+
 @Composable
 fun <T> NuvioShelfSection(
     title: String,
@@ -128,6 +131,12 @@ fun <T> NuvioShelfSection(
         key?.let { entries.withDuplicateSafeLazyKeys(it) }
     }
     val shelfGroupKey = rememberSaveable { "shelf_${nextShelfGroupId++}" }
+    val carouselResetToken = LocalHomeCarouselResetToken.current
+    LaunchedEffect(carouselResetToken) {
+        if (carouselResetToken > 0 && (state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0)) {
+            state.animateScrollToItem(0)
+        }
+    }
 
     ScreenActivityEffect(state) { active ->
         if (!active) state.stopScroll()

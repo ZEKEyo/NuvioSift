@@ -3,9 +3,15 @@ package com.nuvio.app.features.player
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.autosync.AutoSyncPlayerController
 import com.nuvio.app.features.autosync.AutoSyncPreferencesRepository
 import com.nuvio.app.features.autosync.AutoSyncSubtitleCandidate
+import com.nuvio.app.features.sift.LastUsedMatcher
+import com.nuvio.app.features.sift.SiftContentClassifier
+import com.nuvio.app.features.sift.SiftDiagnostics
+import com.nuvio.app.features.sift.SiftLastUsed
+import com.nuvio.app.features.sift.dubtitle.DubtitleStatus
 import kotlinx.coroutines.flow.collect
 
 private fun List<AddonSubtitle>.toAutoSyncCandidates(
@@ -62,7 +68,102 @@ internal fun PlayerScreenRuntime.BindAutoSyncRuntimeEffects() {
     DisposableEffect(activeController) {
         // Runs once playerController is set, which Nuvio only does for the live playback key.
         activeController?.let { configureAutoSyncController(it) }
-        onDispose { activeController?.setAutoSyncAppliedListener(null) }
+        DubtitleStatus.onAutoSwitchRequested = { bestUrl, delayMs, percent ->
+            if (
+                activeController != null &&
+                !com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active &&
+                !isUserExplicitSubtitleSelection
+            ) {
+                val clampedDelay = delayMs.coerceIn(SUBTITLE_DELAY_MIN_MS, SUBTITLE_DELAY_MAX_MS)
+                if (bestUrl.startsWith(DubtitleStatus.EMBEDDED_PREFIX)) {
+                    val embeddedId = bestUrl.removePrefix(DubtitleStatus.EMBEDDED_PREFIX)
+                    val matchedBuiltIn = subtitleTracks.firstOrNull {
+                        DubtitleStatus.embeddedKey(it.id) == bestUrl || it.id == embeddedId
+                    }
+                    if (matchedBuiltIn != null) {
+                        com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active = false
+                        selectedSubtitleIndex = matchedBuiltIn.index
+                        selectedAddonSubtitleId = null
+                        useCustomSubtitles = false
+                        preferredSubtitleSelectionApplied = true
+                        activeController.clearExternalSubtitleAndSelect(matchedBuiltIn.index)
+                        subtitleDelayMs = clampedDelay
+                        activeController.setSubtitleDelayMs(clampedDelay)
+                        NuvioToastController.show("Built-in dubtitle matched ($percent%)")
+                    }
+                } else {
+                    val matchedSub = addonSubtitles.firstOrNull { it.url == bestUrl }
+                    if (matchedSub != null) {
+                        com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active = false
+                        selectedAddonSubtitleId = matchedSub.selectionKey
+                        selectedSubtitleIndex = -1
+                        useCustomSubtitles = true
+                        preferredSubtitleSelectionApplied = true
+                        activeController.setSubtitleUri(bestUrl)
+                        subtitleDelayMs = clampedDelay
+                        activeController.setSubtitleDelayMs(clampedDelay)
+                        NuvioToastController.show("Dubtitle matched ($percent%)")
+                    }
+                }
+            }
+        }
+        onDispose {
+            DubtitleStatus.onAutoSwitchRequested = null
+            activeController?.setAutoSyncAppliedListener(null)
+        }
+    }
+    LaunchedEffect(
+        activeVideoId,
+        parentMetaId,
+        parentMetaType,
+        activeStreamTitle,
+        activeSeasonNumber,
+        activeEpisodeNumber,
+        currentStreamFilename,
+        activeStreamFilename,
+        playerMeta,
+        audioTracks,
+    ) {
+        val id = activeVideoId?.takeIf { it.isNotBlank() } ?: parentMetaId.takeIf { it.isNotBlank() }
+        if (id != null && DubtitleStatus.currentContentKey != id) {
+            DubtitleStatus.clear()
+            com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active = false
+            com.nuvio.app.features.sift.dubtitle.AutoDubtitle.clearReference()
+        }
+        com.nuvio.app.features.sift.SiftSceneSkip.prepareForContent(
+            contentKey = id,
+            fetchCommunity = com.nuvio.app.features.sift.SiftPreferencesRepository.settings.value.sceneSkipCommunity,
+        )
+        SiftLastUsed.currentShowKey = LastUsedMatcher.showKey(id)
+        DubtitleStatus.currentContentKey = id
+        DubtitleStatus.showTitle = playerMeta?.name?.takeIf { it.isNotBlank() } ?: activeStreamTitle.takeIf { it.isNotBlank() }
+        DubtitleStatus.season = activeSeasonNumber
+        DubtitleStatus.episode = activeEpisodeNumber
+        DubtitleStatus.contentType = parentMetaType.takeIf { it.isNotBlank() } ?: contentType
+        DubtitleStatus.parentMetaId = parentMetaId.takeIf { it.isNotBlank() }
+        val streamText = listOfNotNull(
+            currentStreamFilename,
+            activeStreamFilename,
+            activeStream?.title,
+            activeStream?.name,
+            activeStreamSubtitle,
+        ).joinToString(" ")
+        val trackLangs = audioTracks.mapNotNull { it.language?.takeIf { lang -> lang.isNotBlank() } }
+        val detectedAnime = SiftContentClassifier.isAnime(
+            contentType = parentMetaType.takeIf { it.isNotBlank() } ?: contentType,
+            videoId = activeVideoId,
+            parentMetaId = parentMetaId,
+            genres = playerMeta?.genres.orEmpty(),
+            streamText = streamText,
+            audioLanguages = trackLangs,
+        )
+        if (DubtitleStatus.isAnimeContent != detectedAnime) {
+            SiftDiagnostics.record(
+                "Session",
+                "isAnime=$detectedAnime (type=${parentMetaType}, id=${id ?: "-"}, title=${DubtitleStatus.showTitle ?: "-"}, tracks=${trackLangs.joinToString(",")})",
+            )
+        }
+        DubtitleStatus.isAnimeContent = detectedAnime
     }
     LaunchedEffect(playerController, playbackSnapshot.isLoading, isLoadingAddonSubtitles, addonSubtitles) {
         // Add-ons can finish after Nuvio has completed its first track scan with no subtitle.

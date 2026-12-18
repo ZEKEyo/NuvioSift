@@ -84,6 +84,7 @@ internal object AppUpdaterRepository {
             channel = channel,
             supportedAbis = AppUpdaterPlatform.getSupportedAbis(),
             selector = AppUpdaterPlatform.assetSelector,
+            tagPrefix = source.tagPrefix,
         )
             ?: throw NoChannelReleaseException()
     }
@@ -91,7 +92,7 @@ internal object AppUpdaterRepository {
     internal fun releasePath(channel: UpdateChannel): String = when (channel) {
         UpdateChannel.STABLE -> "releases/latest"
         UpdateChannel.BETA -> "releases?per_page=100"
-        UpdateChannel.ALL_RELEASES -> "releases?per_page=20"
+        UpdateChannel.ALL_RELEASES -> "releases?per_page=50"
     }
 
     internal fun selectUpdate(
@@ -104,11 +105,14 @@ internal object AppUpdaterRepository {
             preferredNameFragments = supportedAbis,
             fallbackNameFragments = listOf("universal", "all"),
         ),
+        tagPrefix: String? = null,
     ): AppUpdate? {
         val releases = when (channel) {
             UpdateChannel.STABLE -> listOf(json.decodeFromString<GitHubReleaseDto>(responseBody))
             UpdateChannel.BETA, UpdateChannel.ALL_RELEASES ->
                 json.decodeFromString<List<GitHubReleaseDto>>(responseBody)
+        }.filter { release ->
+            tagPrefix.isNullOrBlank() || release.tagName.orEmpty().startsWith(tagPrefix)
         }
         val eligibleReleases = ReleaseSelector.eligibleReleases(releases, channel)
         val releasesToCheck = if (channel == UpdateChannel.ALL_RELEASES) {

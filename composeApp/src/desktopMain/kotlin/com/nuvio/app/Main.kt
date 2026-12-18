@@ -1,6 +1,7 @@
 package com.nuvio.app
 
 import com.nuvio.app.features.autosync.AutoSyncPreferencesDesktop
+import com.nuvio.app.features.sift.SiftPreferencesDesktop
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -80,6 +81,7 @@ fun main(args: Array<String>) {
     ProfileRepository.loadCachedProfiles()
     AppIconRepository.ensureLoaded()
     AutoSyncPreferencesDesktop.initialize()
+    SiftPreferencesDesktop.initialize()
     DiscordPresenceManager.start()
 
     application {
@@ -122,7 +124,7 @@ fun main(args: Array<String>) {
 
         SwingWindow(
             onCloseRequest = closeApplication,
-            title = if (smokePlayerUrl == null) "Nuvio" else "Nuvio Player Smoke",
+            title = if (smokePlayerUrl == null) "Nuvio Sift" else "Nuvio Sift Player Smoke",
             state = windowState,
             icon = remember(appIconState.selected) { windowsIconPreview(appIconState.selected) }
                 ?: painterResource(appIconState.selected.transparentPreviewResource),

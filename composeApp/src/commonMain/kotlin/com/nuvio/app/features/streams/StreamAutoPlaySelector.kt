@@ -141,7 +141,7 @@ object StreamAutoPlaySelector {
             StreamAutoPlayMode.REGEX_MATCH -> {
                 val pattern = regexPattern.trim()
 
-                val userRegex = runCatching { Regex(pattern, RegexOption.IGNORE_CASE) }.getOrNull()
+                val userRegex = compileBadgeRegex("(?i)$pattern")
                     ?: return StreamAutoPlayEvaluation()
 
                 val exclusionMatches = Regex("\\(\\?![^)]*?\\(([^)]+)\\)").findAll(pattern)

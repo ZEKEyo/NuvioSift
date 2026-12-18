@@ -3,6 +3,7 @@ package com.nuvio.app.features.player
 import android.app.Application
 import android.content.Context
 import androidx.compose.ui.Modifier
+import com.nuvio.app.features.sift.SiftPreferencesRepository
 import com.nuvio.app.features.streams.StreamAutoPlayMode
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
@@ -41,12 +42,27 @@ class PlayerSourceFallbackTest {
         PlayerSettingsStorage.initialize(context)
         WatchProgressStorage.initialize(context)
         WatchProgressRepository.clearLocalState()
+        // These tests cover the upstream fallback rules; Sift's Dead Link Skip has its own tests.
+        SiftPreferencesRepository.setDeadLinkSkip(false)
     }
 
     @After
     fun cleanup() {
         scope.cancel()
         WatchProgressRepository.clearLocalState()
+        SiftPreferencesRepository.setDeadLinkSkip(true)
+    }
+
+    @Test
+    fun siftDeadLinkSkipPicksTheNextSourceInListOrderUnderManualSelection() {
+        val manual = settings().copy(streamAutoPlayMode = StreamAutoPlayMode.MANUAL)
+        val tried = setOfNotNull(candidates[0].playerSourceIdentityKey())
+
+        assertNull(nextSourceFallbackCandidate(candidates, manual, tried))
+        assertEquals(
+            candidates[1],
+            nextSourceFallbackCandidate(candidates, manual.forSourceFallback(SourceFallbackKind.SIFT_DEAD_LINK), tried),
+        )
     }
 
     @Test

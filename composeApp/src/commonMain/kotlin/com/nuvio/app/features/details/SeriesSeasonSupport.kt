@@ -40,13 +40,19 @@ internal fun preferredEpisodeNumberForSeason(
     preferredEpisodeNumber: Int?,
 ): Int? = preferredEpisodeNumber.takeIf { displayedSeasonNumber == preferredSeasonNumber }
 
-internal fun MetaDetails.groupedEpisodesForDisplay(): Map<Int, List<MetaVideo>> {
+internal fun MetaDetails.groupedEpisodesWithLabelsForDisplay(): Pair<Map<Int, List<MetaVideo>>, Map<Int, String>> {
     val numberedEpisodes = videos.filter { it.season != null || it.episode != null }
-    return when {
+    val raw: Map<Int, List<MetaVideo>> = when {
         numberedEpisodes.isNotEmpty() -> numberedEpisodes
             .sortedWith(metaVideoSeasonEpisodeComparator)
             .groupBy { normalizeSeasonNumber(it.season) }
         type != "series" && videos.isNotEmpty() -> mapOf(normalizeSeasonNumber(null) to videos)
         else -> emptyMap()
     }
+    if (raw.isEmpty()) return raw to emptyMap()
+    return com.nuvio.app.features.sift.SiftAnimeArcs.resolveArcGroups(this, raw)
+        ?: (raw to emptyMap())
 }
+
+internal fun MetaDetails.groupedEpisodesForDisplay(): Map<Int, List<MetaVideo>> =
+    groupedEpisodesWithLabelsForDisplay().first

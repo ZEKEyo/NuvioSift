@@ -31,11 +31,12 @@ private interface LibMpv : Library {
 internal object LibmpvSpotReader : AudioSyncSpotReader {
     private const val SAMPLE_RATE = 16_000
     private const val BYTES_PER_SAMPLE = 4
-    private const val CHUNK_SAMPLES = SAMPLE_RATE
+    private const val CHUNK_SAMPLES = SAMPLE_RATE // 1 s chunks
+    private const val STREAM_STEP_BYTES = CHUNK_SAMPLES * BYTES_PER_SAMPLE
     private const val READAHEAD_MS = 2_000L
     private const val MAX_SEEK_MISS_MS = 30_000L
     private const val MIN_SPEED_RATIO = 3.0
-    private const val WAIT_SECONDS = 0.1
+    private const val WAIT_SECONDS = 0.08
 
     private const val EVENT_SHUTDOWN = 1
     private const val EVENT_END_FILE = 7
@@ -81,9 +82,9 @@ internal object LibmpvSpotReader : AudioSyncSpotReader {
                 bytes / elapsedMs >= MIN_SPEED_RATIO * bytesPerMs
             val pcm = File.createTempFile("spot", ".pcm", directory)
             try {
-                val spot = readSpot(library, request, spotStartMs, pcm, sink) { rate ->
+                val spot = readSpotStreaming(library, request, spotStartMs, pcm, sink) { rate ->
                     bytesPerMs = rate
-                    if (rate <= 0.0) return@readSpot request.spotMs
+                    if (rate <= 0.0) return@readSpotStreaming request.spotMs
                     val budgetMs = ((min(share, request.maxBytes - bytes) / rate).toLong() - READAHEAD_MS)
                     when {
                         budgetMs >= request.spotMs -> request.spotMs
@@ -98,7 +99,7 @@ internal object LibmpvSpotReader : AudioSyncSpotReader {
                 }
                 if (spot.decodedMs <= 0L) continue
                 bytes += if (bytesPerMs > 0.0) ((spot.decodedMs + READAHEAD_MS) * bytesPerMs).toLong() else 0L
-                if (emit(pcm, spotStartMs, sink)) {
+                if (spot.emittedSamples > 0) {
                     sampled++
                     sink.onSpotEnd()
                 }
@@ -109,9 +110,14 @@ internal object LibmpvSpotReader : AudioSyncSpotReader {
         return AudioSyncSpotResult(sampled, bytes, failure)
     }
 
-    private class Spot(val decodedMs: Long, val failure: String?)
+    private class Spot(val decodedMs: Long, val emittedSamples: Int, val failure: String?)
 
-    private fun readSpot(
+    /**
+     * Decodes a spot using libmpv `ao=pcm` and **incrementally streams** 1-second PCM chunks to
+     * [sink] as they arrive (instead of blocking until the entire 30s chunk finishes), stamped
+     * with the **actual** post-seek `time-pos` so captions align tightly even on huge 4K MKVs.
+     */
+    private fun readSpotStreaming(
         library: LibMpv,
         request: AudioSyncSpotRequest,
         spotStartMs: Long,
@@ -119,7 +125,43 @@ internal object LibmpvSpotReader : AudioSyncSpotReader {
         sink: AudioSyncSpotSink,
         lengthFor: (bytesPerMs: Double) -> Long,
     ): Spot {
-        val handle = library.mpv_create() ?: return Spot(0, "audio decoder unavailable")
+        val handle = library.mpv_create() ?: return Spot(0, 0, "audio decoder unavailable")
+        var actualStartMs = spotStartMs
+        var emittedSamples = 0
+        var lengthMs = request.spotMs
+        val readBuf = ByteArray(STREAM_STEP_BYTES)
+
+        fun drainAvailable(flushTail: Boolean) {
+            if (sink.isCancelled()) return
+            val availableSamples = (pcm.length() / BYTES_PER_SAMPLE).toInt()
+            val pending = availableSamples - emittedSamples
+            if (pending <= 0) return
+            if (!flushTail && pending < CHUNK_SAMPLES) return
+            runCatching {
+                RandomAccessFile(pcm, "r").use { file ->
+                    file.seek(emittedSamples.toLong() * BYTES_PER_SAMPLE)
+                    while (emittedSamples < availableSamples) {
+                        if (sink.isCancelled()) return
+                        val remaining = availableSamples - emittedSamples
+                        if (!flushTail && remaining < CHUNK_SAMPLES) break
+                        val count = min(CHUNK_SAMPLES, remaining)
+                        file.readFully(readBuf, 0, count * BYTES_PER_SAMPLE)
+                        val samples = FloatArray(count)
+                        ByteBuffer.wrap(readBuf, 0, count * BYTES_PER_SAMPLE)
+                            .order(ByteOrder.LITTLE_ENDIAN)
+                            .asFloatBuffer()
+                            .get(samples, 0, count)
+                        normalizeQuietDialogueZeroLatency(samples, count)
+                        val timeUs = actualStartMs * 1_000L + emittedSamples * 1_000_000L / SAMPLE_RATE
+                        sink.onPcm(samples, count, SAMPLE_RATE, timeUs)
+                        emittedSamples += count
+                    }
+                }
+            }
+        }
+
+        var failure: String? = null
+        var terminated = false
         try {
             val options = buildList {
                 add("config" to "no")
@@ -131,8 +173,9 @@ internal object LibmpvSpotReader : AudioSyncSpotReader {
                 add("load-scripts" to "no")
                 add("audio-display" to "no")
                 add("input-default-bindings" to "no")
-                add("cache" to "no")
-                add("demuxer-readahead-secs" to (READAHEAD_MS / 1_000).toString())
+                add("cache" to "yes")
+                add("demuxer-max-bytes" to "24MiB")
+                add("demuxer-readahead-secs" to "25")
                 add("network-timeout" to "20")
                 add("hr-seek" to "yes")
                 add("ao" to "pcm")
@@ -141,6 +184,9 @@ internal object LibmpvSpotReader : AudioSyncSpotReader {
                 add("audio-format" to "float")
                 add("audio-samplerate" to SAMPLE_RATE.toString())
                 add("audio-channels" to "mono")
+                add("audio-normalize-downmix" to "yes")
+                // NOTE: Do NOT use lavfi dynaudnorm here — its Gaussian look-ahead window shifts PCM
+                // timestamps by 1.5–2.5s and truncates chunk tails. Zero-latency RMS AGC runs in Kotlin instead.
                 add("start" to seconds(spotStartMs))
                 add("end" to seconds(spotStartMs + request.spotMs))
                 request.audioLanguage?.takeIf { it.isNotBlank() }?.let { add("alang" to it) }
@@ -153,58 +199,54 @@ internal object LibmpvSpotReader : AudioSyncSpotReader {
                 }
             }
             options.forEach { (name, value) -> library.mpv_set_option_string(handle, name, value) }
-            if (library.mpv_initialize(handle) < 0) return Spot(0, "audio decoder unavailable")
+            if (library.mpv_initialize(handle) < 0) return Spot(0, 0, "audio decoder unavailable")
             library.mpv_command(handle, arrayOf("loadfile", request.url, null))
-            var lengthMs = request.spotMs
             var started = false
             while (true) {
-                if (sink.isCancelled()) return Spot(0, null)
+                if (sink.isCancelled()) return Spot(0, emittedSamples, null)
                 val event = library.mpv_wait_event(handle, WAIT_SECONDS).getInt(0)
                 when (event) {
                     EVENT_FILE_LOADED -> {
-                        if (property(library, handle, "seekable") == "no") return Spot(0, "stream cannot seek")
+                        if (property(library, handle, "seekable") == "no") {
+                            failure = "stream cannot seek"
+                            break
+                        }
                         val size = property(library, handle, "file-size")?.toLongOrNull() ?: 0L
                         val durationMs = property(library, handle, "duration")?.toDoubleOrNull()?.times(1_000.0) ?: 0.0
                         lengthMs = lengthFor(if (size > 0 && durationMs > 0.0) size / durationMs else 0.0)
-                        if (lengthMs <= 0L) return Spot(0, null)
+                        if (lengthMs <= 0L) break
                     }
                     EVENT_PLAYBACK_RESTART -> if (!started) {
                         started = true
                         val positionMs = property(library, handle, "time-pos")?.toDoubleOrNull()?.times(1_000.0)
-                        if (positionMs != null && abs(positionMs - spotStartMs) > MAX_SEEK_MISS_MS) {
-                            return Spot(0, "stream cannot seek")
+                        if (positionMs != null) {
+                            // ao=pcm decodes untimed at 50-100x realtime, so time-pos is already ahead
+                            // by however much PCM has already been written. Subtract decodedMs to get sample-0 start!
+                            val alreadyDecodedMs = pcm.length() / BYTES_PER_SAMPLE * 1_000.0 / SAMPLE_RATE
+                            val estimatedStartMs = (positionMs - alreadyDecodedMs).coerceAtLeast(0.0)
+                            if (abs(estimatedStartMs - spotStartMs) > MAX_SEEK_MISS_MS) {
+                                failure = "stream cannot seek"
+                                break
+                            }
                         }
                     }
                     EVENT_END_FILE, EVENT_SHUTDOWN -> break
                 }
-                if (started && pcm.length() / BYTES_PER_SAMPLE >= lengthMs * SAMPLE_RATE / 1_000) break
+                if (started) {
+                    drainAvailable(flushTail = false)
+                    if (pcm.length() / BYTES_PER_SAMPLE >= lengthMs * SAMPLE_RATE / 1_000) break
+                }
             }
-            val decodedMs = pcm.length() / BYTES_PER_SAMPLE * 1_000 / SAMPLE_RATE
-            return Spot(min(decodedMs, lengthMs), null)
         } finally {
             library.mpv_terminate_destroy(handle)
+            terminated = true
         }
-    }
-
-    private fun emit(pcm: File, spotStartMs: Long, sink: AudioSyncSpotSink): Boolean {
-        val total = (pcm.length() / BYTES_PER_SAMPLE).toInt()
-        if (total <= 0) return false
-        RandomAccessFile(pcm, "r").use { file ->
-            val bytes = ByteArray(CHUNK_SAMPLES * BYTES_PER_SAMPLE)
-            var offset = 0
-            while (offset < total) {
-                if (sink.isCancelled()) return false
-                val count = min(CHUNK_SAMPLES, total - offset)
-                file.readFully(bytes, 0, count * BYTES_PER_SAMPLE)
-                val samples = FloatArray(count)
-                ByteBuffer.wrap(bytes, 0, count * BYTES_PER_SAMPLE).order(ByteOrder.LITTLE_ENDIAN)
-                    .asFloatBuffer().get(samples, 0, count)
-                val timeUs = spotStartMs * 1_000L + offset * 1_000_000L / SAMPLE_RATE
-                sink.onPcm(samples, count, SAMPLE_RATE, timeUs)
-                offset += count
-            }
+        // After mpv closes and flushes the PCM file, emit any remaining buffered tail samples.
+        if (failure == null && terminated && !sink.isCancelled()) {
+            drainAvailable(flushTail = true)
         }
-        return true
+        val decodedMs = pcm.length() / BYTES_PER_SAMPLE * 1_000 / SAMPLE_RATE
+        return Spot(min(decodedMs, lengthMs), emittedSamples, failure)
     }
 
     private fun property(library: LibMpv, handle: Pointer, name: String): String? {
@@ -217,4 +259,36 @@ internal object LibmpvSpotReader : AudioSyncSpotReader {
     }
 
     private fun seconds(ms: Long): String = String.format(Locale.ROOT, "%.3f", ms / 1_000.0)
+
+    /**
+     * Zero-latency adaptive dialogue gain (per 250 ms sub-window): boosts quiet 5.1 downmixed
+     * speech up toward target RMS 0.14 (up to 6x gain) with soft knee limiting, while leaving
+     * pure silence (< 0.003 RMS) untouched so Silero VAD never false-triggers on noise floor.
+     */
+    private fun normalizeQuietDialogueZeroLatency(samples: FloatArray, count: Int) {
+        val window = SAMPLE_RATE / 4 // 250 ms
+        var offset = 0
+        while (offset < count) {
+            val end = min(count, offset + window)
+            var sumSq = 0.0
+            for (i in offset until end) {
+                val v = samples[i].toDouble()
+                sumSq += v * v
+            }
+            val rms = kotlin.math.sqrt(sumSq / max(1, end - offset)).toFloat()
+            if (rms in 0.003f..0.135f) {
+                val gain = (0.14f / rms).coerceIn(1.0f, 6.0f)
+                for (i in offset until end) {
+                    val boosted = samples[i] * gain
+                    // Smooth soft-clip above 0.90 to avoid harsh distortion
+                    samples[i] = when {
+                        boosted > 0.90f -> 0.90f + 0.09f * kotlin.math.tanh(((boosted - 0.90f) * 5f).toDouble()).toFloat()
+                        boosted < -0.90f -> -0.90f + 0.09f * kotlin.math.tanh(((boosted + 0.90f) * 5f).toDouble()).toFloat()
+                        else -> boosted
+                    }
+                }
+            }
+            offset = end
+        }
+    }
 }

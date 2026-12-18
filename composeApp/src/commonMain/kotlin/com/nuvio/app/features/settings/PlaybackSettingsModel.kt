@@ -32,7 +32,7 @@ internal fun visiblePlaybackSections(
 ): List<PlaybackSection> = PlaybackSection.entries.filter { section ->
     when (section) {
         PlaybackSection.Player -> playerSelectionAvailable
-        PlaybackSection.Buffer -> !ios && !isDesktop && engine != AndroidPlaybackEngine.Libmpv
+        PlaybackSection.Buffer -> true
         PlaybackSection.P2p -> p2pVisible
         else -> true
     }

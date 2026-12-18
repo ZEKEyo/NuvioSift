@@ -1,6 +1,6 @@
 # Sift handoff (read this first)
 
-Context for any developer or AI agent picking up Sift. Last updated 2026-12-17.
+Context for any developer or AI agent picking up Sift. Last updated 2026-12-18.
 
 Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
 - **This repo (`ZEKEyo/NuvioTV-Sift`, branch `dev`)** is the Android TV app and the hub for every platform.
@@ -9,7 +9,7 @@ Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
 ## Flagship features
 1. **Profanity filter.** Censors subtitle text and mutes profanity in the audio, with word-exact muting from on-device speech recognition. Shipped on Android TV & iPhone.
 2. **Dubtitles.** Finds the English subtitle file that matches the English *dub* audio, plus AI Auto-Dubtitle & shared Vercel cache. Shipped on Android TV & iPhone.
-3. **Nudity and sex scene skipping.** Built and batched for `sift-27` / `ios-sift-27` (community hub, SDH clue clustering, in-player flagging, Ask/Auto-skip/Hide+Mute).
+3. **Nudity and sex scene skipping.** Live in `sift-27` / `ios-sift-28` (community hub, SDH clue clustering, in-player flagging, Ask/Auto-skip/Hide+Mute).
 
 ## Working rules (from the owner)
 - **Batch, then push.** Keep fixes batched into one build locally. Commit and push only when the owner says "push".
@@ -70,8 +70,10 @@ Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
   - GitHub REST works. GraphQL (`gh release list` and similar) is blocked, so use `gh api repos/...`.
   - Repo settings writes and release edits were refused.
 
-## Current state (2026-12-17)
-- **Batched locally for `sift-27` (Phases 1–4 + Continue Watching + ReSeq Companion Server — 100% parity with iPhone `ios-sift-27`, ready when owner says "push"):**
+## Current state (2026-12-18)
+- **Android TV: `sift-27` is LIVE** on `dev` (commit `7e35eae36`, run `50043107805`, `/releases/latest` for Obtainium).
+- **iPhone: `ios-sift-28` is LIVE** on `cmp-rewrite` (commit `709f6575`, run `50199324359`, mirrored onto `ZEKEyo/NuvioTV-Sift` Releases as `ios-sift-28` + `ios-latest`).
+- **Shipped in `sift-27` (Phases 1–4 + Continue Watching + ReSeq Companion Server — 100% parity with iPhone `ios-sift-28`):**
   - **Phase 1 — AI Live Captions for regular Movies & TV + Source Selector Sort & Multi-Badge AND Filter (`AutoDubtitle.kt`, `PlayerScreen.kt`, `PlayerRuntimeControllerSift.kt`, `SiftShowKnowledge.kt`, `SiftTvStreamSortFilter.kt`, `StreamScreen.kt`, `StreamSourcesSidePanel.kt`):**
     - Offers on-device AI transcription as **"AI Live Captions"** (never "dubtitle") on non-anime Movies & TV while anime keeps **"Auto-generated dubtitle (AI)"**, and seeds title proper nouns into Parakeet Pro hotwords.
     - D-pad focusable Sort chips (**Smart**, **Dual Audio**, **Quality**, **Size ↓**, **Size ↑**, **Most Badges**) + multi-select Badge chips (strict **AND** logic) on both the main Stream screen and in-player Sources side panel.
@@ -144,9 +146,9 @@ Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
 - **The README** is the hub: flagship features, a Get Sift table (Android TV, iPhone test builds, Apple TV planned, addon), extra features and a planned list.
 
 ## Next priorities, in order
-1. **Test `ios-sift-15` (iPhone 17 Pro) and later `sift-21` (Android TV):** verify zero-overhead built-in MKV dubtitle scoring, AI Auto-Dubtitle `.srt` export & shared Vercel cache (`sift-nuvio.vercel.app`), 80–100% auto-switch & 4 s meter fade-out, reactive `LAST USED` updates, `±10 s` skip fix, and updated defaults.
-2. **Deeper cleanup & optimization pass** across both `NuvioTV-Sift` and `NuvioMobile-Sift`.
-3. **Optional:** mirror iPhone releases to this repo's releases page. This needs a PAT secret from the owner, with a walkthrough when asked.
+1. **Test `sift-27` (Android TV) & `ios-sift-28` (iPhone 17 Pro):** verify Phases 1–4 (AI Live Captions, Source Sort & Multi-Badge AND Filter, Scene Skipping + `sift-nuvio.vercel.app/scenes`, AudioPassthroughPolicy / Dead Link Skip / TV Seek Preview, Unified Smart Search + Advanced Discover) and ReSeq 2.0 LAN Companion Server (`:8787`).
+2. **Phase 5:** Enhanced Account Sync.
+3. **Phase 6:** Full Nuvio + IPTV merge (`NuvioPlusIPTV` / `NuvioPlusIPTV-IOS` reference forks).
 
 ## Paused (don't start unless the owner asks)
 - **Porting Nuvio Arc features into the current Sift.** The owner chose to port them rather than rebase on Arc. The list:

@@ -170,7 +170,8 @@ class SettingsPagesTest {
         compose.onNodeWithText("libmpv").performClick()
         assertEquals(AndroidPlaybackEngine.Libmpv, PlayerSettingsRepository.uiState.value.androidPlaybackEngine)
         compose.onNodeWithText("Back").performScrollTo().performClick()
-        compose.onNodeWithText("Buffer and cache").assertDoesNotExist()
+        // Sift: Buffer settings stay available with libmpv (they drive its cache).
+        compose.onNodeWithText("Buffer and cache").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -242,7 +243,8 @@ class SettingsPagesTest {
             PlayerSettingsRepository.setAndroidPlaybackEngine(AndroidPlaybackEngine.Libmpv)
         }
         compose.runOnIdle {
-            assertTrue(entries.none { it.target == SettingsSearchTarget.Page(SettingsPage.PlaybackBuffer) })
+            // Sift: Buffer settings stay searchable with libmpv.
+            assertTrue(entries.any { it.target == SettingsSearchTarget.Page(SettingsPage.PlaybackBuffer) })
             assertTrue(entries.any { it.target == SettingsSearchTarget.Page(SettingsPage.PlaybackVideo) })
         }
     }

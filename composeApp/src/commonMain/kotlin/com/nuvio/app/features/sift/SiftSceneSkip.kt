@@ -115,8 +115,15 @@ object SiftSceneSkip {
     private const val HUB_ENDPOINT = "https://sift-nuvio.vercel.app/scenes"
     private const val STORE_KEY = "sift_scene_skip_user_v1"
     private const val MAX_STORED_TITLES = 60
-    private const val LEAD_IN_PROMPT_MS = 5_000L
-    private const val AUTO_SKIP_PAD_MS = 250L
+    private const val LEAD_IN_PROMPT_MS = 12_000L
+    // Start hiding a little before the scene so slow seeks never show its first frames.
+    private const val PRE_TRIGGER_AUTO_SKIP_MS = 2_500L
+    private const val PRE_TRIGGER_HIDE_MS = 2_000L
+    private const val POST_HIDE_PAD_MS = 1_500L
+    private const val AUTO_SKIP_PAD_MS = 500L
+    // Scenes this close together are treated as one (matches Android TV and the PC app).
+    internal const val SCENE_COALESCE_GAP_MS = 90_000L
+    private const val REARM_MARGIN_MS = 1_000L
     private const val SUMMARY_SHOW_WINDOW_MS = 12_000L
 
     @Serializable
@@ -173,8 +180,20 @@ object SiftSceneSkip {
     fun prepareForContent(contentKey: String?, fetchCommunity: Boolean) {
         val normalized = contentKey?.trim()?.takeIf { it.isNotBlank() }
         var shouldFetch = false
+        val sameTitle = synchronized(lock) { activeContentKey == normalized && normalized != null }
+        if (sameTitle) {
+            // Same title again (e.g. a source switch): keep the on-screen state, but fetch the
+            // community hub if that hasn't happened yet for this title.
+            synchronized(lock) {
+                if (fetchCommunity && normalized !in fetchedKeys) {
+                    fetchedKeys.add(normalized!!)
+                    shouldFetch = true
+                }
+            }
+            if (shouldFetch && normalized != null) fetchCommunityScenesAsync(normalized)
+            return
+        }
         synchronized(lock) {
-            if (activeContentKey == normalized && normalized != null) return
             activeContentKey = normalized
             subtitleCues = emptyList()
             subtitleSegments = emptyList()
@@ -383,15 +402,34 @@ object SiftSceneSkip {
                 }
             }
 
-            // Find active or upcoming (within 5 s) non-dismissed segment
+            // Re-arm auto-skip once the playhead is back before a skipped scene (rewind or replay),
+            // so it skips again instead of staying hidden for its whole length.
+            if (autoSkippedIds.isNotEmpty()) {
+                mergedSegments.forEach { seg ->
+                    if (seg.id in autoSkippedIds && posMs < seg.startMs - PRE_TRIGGER_AUTO_SKIP_MS - REARM_MARGIN_MS) {
+                        autoSkippedIds.remove(seg.id)
+                    }
+                }
+            }
+
+            // Find the active segment (Auto-skip and Hide & mute start a little early, and Hide & mute
+            // ends a little late, so no frames slip through) or the upcoming one within the lead-in.
             val activeSeg = mergedSegments.firstOrNull { seg ->
-                seg.id !in dismissedIds && posMs >= seg.startMs && posMs < seg.endMs
+                if (seg.id in dismissedIds) return@firstOrNull false
+                val hides = seg.id in forcedHideIds || action == SceneSkipAction.HIDE_MUTE
+                val preMs = when {
+                    hides -> PRE_TRIGGER_HIDE_MS
+                    action == SceneSkipAction.AUTO_SKIP -> PRE_TRIGGER_AUTO_SKIP_MS
+                    else -> 0L
+                }
+                val postMs = if (hides) POST_HIDE_PAD_MS else 0L
+                posMs >= (seg.startMs - preMs).coerceAtLeast(0L) && posMs < seg.endMs + postMs
             }
             val leadSeg = activeSeg ?: mergedSegments.firstOrNull { seg ->
                 seg.id !in dismissedIds && posMs >= (seg.startMs - LEAD_IN_PROMPT_MS) && posMs < seg.startMs
             }
 
-            // Pre-warm AI summary 5 s ahead so it's instant when the scene skips/hides!
+            // Pre-warm the AI summary during the lead-in so it's ready when the scene skips/hides.
             if (leadSeg != null && settings.sceneSkipAiSummary && leadSeg.id !in aiSummaryCache && leadSeg.id !in aiSummaryInFlight) {
                 val preLines = extractMissedDialogueLocked(leadSeg, censorFn)
                 if (preLines.isNotEmpty()) {
@@ -408,18 +446,22 @@ object SiftSceneSkip {
                         dialogue = extractMissedDialogueLocked(activeSeg, censorFn)
                         aiSum = aiSummaryCache[activeSeg.id]
                     }
-                    action == SceneSkipAction.AUTO_SKIP && activeSeg.id !in autoSkippedIds -> {
-                        autoSkippedIds.add(activeSeg.id)
-                        val jumpTo = activeSeg.endMs + AUTO_SKIP_PAD_MS
-                        pendingAutoSeek = jumpTo
-                        autoSeekTarget = jumpTo
-                        val lines = extractMissedDialogueLocked(activeSeg, censorFn)
-                        activeSkippedCard = SkippedSceneSummary(
-                            segment = activeSeg,
-                            missedDialogue = lines,
-                            aiSummary = aiSummaryCache[activeSeg.id],
-                            shownAtPositionMs = jumpTo,
-                        )
+                    action == SceneSkipAction.AUTO_SKIP -> {
+                        // Keep the screen hidden while the seek lands (and if the viewer rewinds into it).
+                        hidden = activeSeg
+                        dialogue = extractMissedDialogueLocked(activeSeg, censorFn)
+                        if (activeSeg.id !in autoSkippedIds) {
+                            autoSkippedIds.add(activeSeg.id)
+                            val jumpTo = activeSeg.endMs + AUTO_SKIP_PAD_MS
+                            pendingAutoSeek = jumpTo
+                            autoSeekTarget = jumpTo
+                            activeSkippedCard = SkippedSceneSummary(
+                                segment = activeSeg,
+                                missedDialogue = dialogue,
+                                aiSummary = aiSummaryCache[activeSeg.id],
+                                shownAtPositionMs = jumpTo,
+                            )
+                        }
                     }
                     else -> {
                         upcoming = activeSeg
@@ -459,6 +501,18 @@ object SiftSceneSkip {
             userSegments = emptyList()
             communitySegments = emptyList()
             visualSegments = emptyList()
+            // Also end the current session, so the next title (even the same one) starts fresh.
+            activeContentKey = null
+            subtitleCues = emptyList()
+            subtitleSegments = emptyList()
+            dismissedIds.clear()
+            forcedHideIds.clear()
+            autoSkippedIds.clear()
+            aiSummaryCache.clear()
+            aiSummaryInFlight.clear()
+            flaggingStartMs = null
+            activeSkippedCard = null
+            pendingAutoSeek = null
             rebuildMergedLocked()
             storeLoaded = true
             SiftPreferencesRepository.writeString(STORE_KEY, "")
@@ -745,7 +799,7 @@ object SiftSceneSkip {
         var cur = sorted[0]
         for (i in 1 until sorted.size) {
             val nxt = sorted[i]
-            if (nxt.startMs <= cur.endMs + 4_000L) {
+            if (nxt.startMs <= cur.endMs + SCENE_COALESCE_GAP_MS) {
                 val winner = if (nxt.sourceEnum.priority > cur.sourceEnum.priority) nxt else cur
                 cur = winner.copy(
                     startMs = min(cur.startMs, nxt.startMs),

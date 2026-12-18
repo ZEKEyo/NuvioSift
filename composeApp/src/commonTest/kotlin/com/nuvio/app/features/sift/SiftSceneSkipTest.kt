@@ -86,4 +86,39 @@ class SiftSceneSkipTest {
 
         SiftSceneSkip.clearAll()
     }
+
+    @Test
+    fun autoSkipStartsEarlyHidesDuringTheSeekAndRearmsAfterARewind() {
+        SiftSceneSkip.clearAll()
+        SiftSceneSkip.prepareForContent("tt7777777", fetchCommunity = false)
+        assertEquals(1, SiftSceneSkip.importSkipText("00:10:00 - 00:11:00 | Nudity"))
+        val auto = SiftSettingsSnapshot(
+            sceneSkipEnabled = true,
+            sceneSkipAction = SceneSkipAction.AUTO_SKIP.id,
+            sceneSkipAiSummary = false,
+        )
+        // 2 s before the scene it is already hidden and seeking to 0.5 s past its end.
+        val early = SiftSceneSkip.tick(598_000L, auto)
+        assertNotNull(early.hiddenScene)
+        assertEquals(660_500L, early.pendingAutoSeekMs)
+        assertEquals(660_500L, SiftSceneSkip.consumePendingAutoSeek())
+        // Once the seek lands the scene is over.
+        assertNull(SiftSceneSkip.tick(661_000L, auto).hiddenScene)
+        // Rewinding well before the scene re-arms it, so playing into it skips again.
+        SiftSceneSkip.tick(500_000L, auto)
+        assertEquals(660_500L, SiftSceneSkip.tick(599_000L, auto).pendingAutoSeekMs)
+        SiftSceneSkip.clearAll()
+    }
+
+    @Test
+    fun scenesUnder90SecondsApartMergeIntoOne() {
+        val a = SceneSkipSegment(id = "a", startMs = 600_000L, endMs = 630_000L, source = SceneSkipSource.COMMUNITY.id)
+        val b = a.copy(id = "b", startMs = 700_000L, endMs = 720_000L)
+        val c = a.copy(id = "c", startMs = 900_000L, endMs = 920_000L)
+        val merged = SiftSceneSkip.mergeSegments(listOf(c, a, b))
+        assertEquals(2, merged.size)
+        assertEquals(600_000L, merged[0].startMs)
+        assertEquals(720_000L, merged[0].endMs)
+        assertEquals(900_000L, merged[1].startMs)
+    }
 }

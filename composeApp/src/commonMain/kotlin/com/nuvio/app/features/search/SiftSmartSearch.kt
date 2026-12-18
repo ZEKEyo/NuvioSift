@@ -346,8 +346,41 @@ object SiftSmartSearch {
         val normalizedQuery = normalizeText(query)
         if (normalizedQuery.isBlank()) return null
 
+        val intent = parseSmartQuery(query)
         val seenKeys = hashSetOf<String>()
         val candidates = mutableListOf<Pair<MetaPreview, Double>>()
+
+        // A genre/category/mood query ("anime", "horror", "foreign", "90s sci-fi") shows the matching
+        // discover titles as-is, not titles whose names happen to contain the words (matches Android TV).
+        if (intent.isStructuredDiscovery && extraSmartItems.isNotEmpty()) {
+            val pureItems = mutableListOf<MetaPreview>()
+            for (item in extraSmartItems) {
+                if (item.name.isBlank()) continue
+                val dedupKey = "${canonicalType(item.type)}:${item.id.lowercase()}"
+                val titleKey = "${canonicalType(item.type)}:${normalizeText(item.name)}:${extractYear(item) ?: 0}"
+                if (seenKeys.add(dedupKey) && seenKeys.add(titleKey)) {
+                    pureItems += item
+                    if (pureItems.size >= maxItems) break
+                }
+            }
+            if (pureItems.isNotEmpty()) {
+                val categoryTitle = intent.detectedChips.joinToString(" · ").ifBlank { "Best Match" }
+                return HomeCatalogSection(
+                    key = "sift_best_match:${normalizedQuery}",
+                    title = "Best Match · $categoryTitle",
+                    subtitle = "Movies & Series in $categoryTitle",
+                    addonName = "Sift Smart Search",
+                    target = sections.firstOrNull()?.target ?: CatalogTarget.Addon(
+                        manifestUrl = "sift://smart-search",
+                        contentType = if (intent.filter.mediaType == "series") "series" else "movie",
+                        catalogId = "sift_best_match",
+                    ),
+                    items = pureItems,
+                    availableItemCount = pureItems.size,
+                    hasMore = false,
+                )
+            }
+        }
 
         fun consider(item: MetaPreview, boost: Double) {
             if (item.name.isBlank()) return
@@ -375,7 +408,6 @@ object SiftSmartSearch {
             .take(maxItems)
             .map { it.first }
 
-        val intent = parseSmartQuery(query)
         val subtitle = if (intent.detectedChips.isNotEmpty()) {
             "Movies & Series · ${intent.detectedChips.joinToString(" · ")}"
         } else {
@@ -509,15 +541,18 @@ object SiftSmartSearch {
         val wantMovies = filter.mediaType == "all" || filter.mediaType == "movie"
         val wantSeries = filter.mediaType == "all" || filter.mediaType == "series"
 
+        // TMDB discover has no "exclude language" filter, so "foreign" drops English titles after the
+        // fetch. Read three pages so enough non-English titles are left.
+        val pages = if (filter.language == "foreign") listOf(1, 2, 3) else listOf(1)
         val movieDeferred = if (wantMovies) {
-            async { fetchTmdbDiscover(isSeries = false, filter = filter, apiKey = apiKey) }
+            pages.map { page -> async { fetchTmdbDiscover(isSeries = false, filter = filter, apiKey = apiKey, page = page) } }
         } else null
         val tvDeferred = if (wantSeries) {
-            async { fetchTmdbDiscover(isSeries = true, filter = filter, apiKey = apiKey) }
+            pages.map { page -> async { fetchTmdbDiscover(isSeries = true, filter = filter, apiKey = apiKey, page = page) } }
         } else null
 
-        val movies = movieDeferred?.await().orEmpty()
-        val series = tvDeferred?.await().orEmpty()
+        val movies = movieDeferred?.flatMap { it.await() }.orEmpty()
+        val series = tvDeferred?.flatMap { it.await() }.orEmpty()
 
         val merged = (movies + series)
             .distinctBy { "${it.type}:${it.id}" }
@@ -601,13 +636,14 @@ object SiftSmartSearch {
         isSeries: Boolean,
         filter: AdvancedDiscoverFilter,
         apiKey: String,
+        page: Int = 1,
     ): List<MetaPreview> {
         val path = if (isSeries) "discover/tv" else "discover/movie"
         val params = linkedMapOf(
             "api_key" to apiKey,
             "include_adult" to "false",
             "sort_by" to filter.sortBy,
-            "page" to "1",
+            "page" to page.toString(),
         )
         val genreIds = mutableListOf<Int>()
         if (filter.animeOnly) genreIds += 16
@@ -621,8 +657,10 @@ object SiftSmartSearch {
         when (val lang = filter.language) {
             null, "" -> Unit
             "foreign" -> {
-                // Exclude English-original titles by requesting top international languages
+                // Not a documented TMDB filter (it may be ignored); English titles are also dropped
+                // below, which is what guarantees it.
                 params["without_original_language"] = "en"
+                params["vote_count.gte"] = "50"
             }
             else -> params["with_original_language"] = lang
         }

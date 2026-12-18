@@ -31,7 +31,7 @@ data class SiftSettingsSnapshot(
     val mpvDemuxerMaxBytesMb: Int = 160,
     val mpvDemuxerMaxBackBytesMb: Int = 80,
     val mpvReadaheadSecs: Int = 80,
-    val sceneSkipEnabled: Boolean = false,
+    val sceneSkipEnabled: Boolean = true,
     val sceneSkipAction: String = "prompt",
     val sceneSkipSubtitleClues: Boolean = true,
     val sceneSkipCommunity: Boolean = true,
@@ -182,7 +182,7 @@ object SiftPreferencesRepository {
     private val _mpvReadaheadSecs = MutableStateFlow(80)
     val mpvReadaheadSecs: StateFlow<Int> = _mpvReadaheadSecs.asStateFlow()
 
-    private val _sceneSkipEnabled = MutableStateFlow(false)
+    private val _sceneSkipEnabled = MutableStateFlow(true)
     val sceneSkipEnabled: StateFlow<Boolean> = _sceneSkipEnabled.asStateFlow()
 
     private val _sceneSkipAction = MutableStateFlow("prompt")
@@ -264,7 +264,7 @@ object SiftPreferencesRepository {
         _mpvDemuxerMaxBytesMb.value = loadString?.invoke(MPV_DEMUXER_MAX_BYTES_MB_KEY)?.toIntOrNull()?.coerceIn(32, 512) ?: 160
         _mpvDemuxerMaxBackBytesMb.value = loadString?.invoke(MPV_DEMUXER_MAX_BACK_BYTES_MB_KEY)?.toIntOrNull()?.coerceIn(16, 256) ?: 80
         _mpvReadaheadSecs.value = loadString?.invoke(MPV_READAHEAD_SECS_KEY)?.toIntOrNull()?.coerceIn(10, 300) ?: 80
-        _sceneSkipEnabled.value = load?.invoke(SCENE_SKIP_ENABLED_KEY) ?: false
+        _sceneSkipEnabled.value = load?.invoke(SCENE_SKIP_ENABLED_KEY) ?: true
         _sceneSkipAction.value = loadString?.invoke(SCENE_SKIP_ACTION_KEY)
             ?.takeIf { it in setOf("prompt", "auto_skip", "hide_mute") } ?: "prompt"
         _sceneSkipSubtitleClues.value = load?.invoke(SCENE_SKIP_SUBTITLE_CLUES_KEY) ?: true

@@ -18,7 +18,7 @@ All three are on Android TV (with Scene skipping planned). **The iPhone app has 
 - **Batch, then push.** Keep fixes batched and push only when the owner says "push".
 - **Always keep `HANDOFF.md` updated in GitHub** whenever state, rules, or priorities change.
 - **Docs need no build.** Docs-only commits use `[skip ci]`.
-- **Every push to `dev` that changes `NuvioMobile/` without `[skip ci]` builds a new IPA** (root `.github/workflows/sift-ios-build.yml`; build number = run number + 27). First cold build took ~27 min; warm-cache builds take ~15 min (and SwiftPM + native dep caching is batched to cut that further).
+- **Every push to `dev` that changes `NuvioMobile/` without `[skip ci]` builds a new IPA** (root `.github/workflows/sift-ios-build.yml`; build number = newest `ios-sift-N` release + 1). First cold build took ~27 min; warm-cache builds take ~15 min (and SwiftPM + native dep caching is batched to cut that further).
 - **The owner sideloads** with LiveContainer and SideStore on a free Apple ID, on an iPhone 17 Pro. Regular Nuvio and Nuvio Enhanced are also installed, so Sift must keep its own app id.
 - **Never mention "CleanStream" or "Clean Stream".**
 

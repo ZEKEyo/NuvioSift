@@ -1,74 +1,19 @@
-<div align="center">
+# Nuvio Sift for Windows (preview)
 
-  <img src="https://nuvio.tv/assets/nuvio-app-logo-wordmark.webp" alt="Nuvio" width="320" />
+This folder is the Windows app of **Nuvio Sift**. It is based on [NuvioMedia/NuvioDesktop](https://github.com/NuvioMedia/NuvioDesktop) (Kotlin Multiplatform and Compose Desktop, playback through libmpv).
 
-  <p>
-    A free, open-source media app for Windows, macOS, and Linux.
-    <br />
-    Bring your own sources. Nuvio turns them into a library with artwork, ratings, subtitles, and your place saved on every screen.
-  </p>
+- **Download:** the newest `desktop-sift-*` release has `NuvioSift-Windows-x64.msi`. See the [main README](../README.md).
+- **Developer notes:** [HANDOFF.md](HANDOFF.md) and the root [HANDOFF.md](../HANDOFF.md).
 
-  [Website](https://nuvio.tv) · [GitHub releases](https://github.com/NuvioMedia/NuvioDesktop/releases/latest) · [Support Nuvio](https://nuvio.tv/support)
-
-</div>
-
-## Get Nuvio Desktop
-
-Download the latest build from [GitHub Releases](https://github.com/NuvioMedia/NuvioDesktop/releases/latest).
-
-- Windows: MSI installer
-- macOS: DMG installer
-- Linux: DEB, RPM, Flatpak, or AppImage
-
-## Build from source
-
-```bash
-git clone https://github.com/NuvioMedia/NuvioDesktop.git
-cd NuvioDesktop
+## Run it from source (Windows)
+From the repo root, in PowerShell:
 ```
-
-### Run the app
-
-```bash
-./gradlew :composeApp:run
+scripts\run-desktop.ps1
 ```
+It downloads `libmpv-2.dll`, `WebView2Loader.dll` and a prebuilt `player_bridge.dll` from the `desktop-runtime` release (checked by SHA-256), then runs `gradlew.bat :composeApp:run`. Java 25 is needed.
 
-On Windows PowerShell:
+Tests: `cd NuvioDesktop` then `gradlew.bat :composeApp:desktopTest --no-configuration-cache`.
 
-```powershell
-.\gradlew.bat :composeApp:run
-```
+Only the Windows build is shipped. The macOS runtime libraries are not in this repo.
 
-### Package the app
-
-Build a release package for the current host:
-
-```bash
-./gradlew :composeApp:packageReleaseDistributionForCurrentOS
-```
-
-For platform-specific packaging:
-
-Windows PowerShell:
-
-```powershell
-.\gradlew.bat :composeApp:packageReleaseMsi --rerun-tasks
-```
-
-macOS:
-
-```bash
-./scripts/build-macos-release-dmgs.sh --package-only
-```
-
-Linux:
-
-```bash
-./gradlew :composeApp:packageReleaseDeb
-```
-
-The shared app is built with Kotlin Multiplatform and Compose Multiplatform.
-
-## License
-
-[GNU General Public License v3.0](./LICENSE)
+License: GPL-3.0 (see [LICENSE](LICENSE)).

@@ -2,9 +2,9 @@
 
 Context for any developer or AI agent picking up the iPhone side of Sift. Last updated 2026-12-18.
 
-This repo is `ZEKEyo/NuvioMobile-Sift`, a fork of NuvioMedia/NuvioMobile. **Work on branch `cmp-rewrite`, the default; `main` is legacy.**
+> **Monorepo note (2026-12-18):** this file now lives at `NuvioMobile/HANDOFF.md` inside **`ZEKEyo/NuvioSift`** (branch `dev`). `ZEKEyo/NuvioMobile-Sift` is archived. **Read the root `HANDOFF.md` first**: it has the current state, rules, CI and priorities. This file keeps the iPhone feature history and file map. Paths below are relative to `NuvioMobile/` (except `.github/`, which is at the repo root). Upstream is NuvioMedia/NuvioMobile, branch `cmp-rewrite`.
 
-The main project, with its features, rules and priorities, lives in **`ZEKEyo/NuvioTV-Sift` (branch `dev`)**, the Android TV app and hub for every platform. Read that repo's `HANDOFF.md` too.
+The Android TV app is in `../NuvioTV/` and the Windows app in `../NuvioDesktop/` (same Kotlin Multiplatform code as this folder).
 
 ## What Sift is
 An unofficial Nuvio fork with three flagship features:
@@ -18,7 +18,7 @@ All three are on Android TV (with Scene skipping planned). **The iPhone app has 
 - **Batch, then push.** Keep fixes batched and push only when the owner says "push".
 - **Always keep `HANDOFF.md` updated in GitHub** whenever state, rules, or priorities change.
 - **Docs need no build.** Docs-only commits use `[skip ci]`.
-- **Every push to `cmp-rewrite` without `[skip ci]` builds a new IPA.** First cold build took ~27 min; warm-cache builds take ~15 min (and SwiftPM + native dep caching is batched to cut that further).
+- **Every push to `dev` that changes `NuvioMobile/` without `[skip ci]` builds a new IPA** (root `.github/workflows/sift-ios-build.yml`; build number = run number + 28). First cold build took ~27 min; warm-cache builds take ~15 min (and SwiftPM + native dep caching is batched to cut that further).
 - **The owner sideloads** with LiveContainer and SideStore on a free Apple ID, on an iPhone 17 Pro. Regular Nuvio and Nuvio Enhanced are also installed, so Sift must keep its own app id.
 - **Never mention "CleanStream" or "Clean Stream".**
 
@@ -161,10 +161,8 @@ All three are on Android TV (with Scene skipping planned). **The iPhone app has 
     - Added `SIFT_BUILD` and `SIFT_COMMIT` to `AppVersionConfig` (stamped in `.github/workflows/sift-ios-build.yml` via `local.properties` + env vars), shown in **Settings → About** (matching Android TV: `Nuvio Sift fork of Nuvio ...` + `Sift version: build N · <sha>`) and stamped at the top of copied diagnostics.
   - **Verification:** All new & existing unit tests pass via `.\gradlew.bat :composeApp:testAndroidHostTest`, and `git diff composeApp/src/iosMain/ iosApp/` audited line-by-line with zero new C/Swift interop symbols.
 
-## Next priorities, in order
-1. **Test `ios-sift-28` (iPhone 17 Pro) & `sift-27` (Android TV):** verify Phases 1–4 (AI Live Captions, Source Sort & Multi-Badge AND Filter, Scene Skipping + `sift-nuvio.vercel.app/scenes`, Finish Time / Dead Link Skip / Seek Preview Thumbnails, Unified Smart Search + Advanced Discover) and ReSeq 2.0 Phone ↔ TV Companion Remote.
-2. **Phase 5:** Enhanced Account Sync.
-3. **Phase 6:** Full Nuvio + IPTV merge (`NuvioPlusIPTV` / `NuvioPlusIPTV-IOS` reference forks).
+## Next priorities
+See the root `HANDOFF.md`.
 
 ## Paused
 - **Apple TV (tvOS).** The owner has no Apple TV to test on.

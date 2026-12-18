@@ -90,6 +90,46 @@ class SourceFallbackTest {
         assertEquals(candidates[2], next(candidates, settings = regexSettings))
     }
 
+    @Test
+    fun siftDeadLinkSkipMovesOnFromASourceTheUserPicked() {
+        assertEquals(
+            SourceFallbackKind.SIFT_DEAD_LINK,
+            sourceFallbackKind(autoPlayFallbackActive = false, failedUrl = "https://a", autoSelectedSourceUrl = null, startupTimeout = false)
+        )
+    }
+
+    @Test
+    fun siftDeadLinkSkipNeverCutsOffASlowStart() {
+        assertNull(
+            sourceFallbackKind(autoPlayFallbackActive = false, failedUrl = "https://a", autoSelectedSourceUrl = null, startupTimeout = true)
+        )
+        // The upstream auto-play fallback still replaces a slow auto-selected source.
+        assertEquals(
+            SourceFallbackKind.AUTO_PLAY,
+            sourceFallbackKind(autoPlayFallbackActive = true, failedUrl = "https://a", autoSelectedSourceUrl = "https://a", startupTimeout = true)
+        )
+    }
+
+    @Test
+    fun eachFallbackKeepsItsOwnLimit() {
+        assertEquals(2, sourceFallbackMaxAttempts(SourceFallbackKind.AUTO_PLAY, 2))
+        assertEquals(SIFT_DEAD_LINK_MIN_SOURCES, sourceFallbackMaxAttempts(SourceFallbackKind.SIFT_DEAD_LINK, 2))
+        assertEquals(5, sourceFallbackMaxAttempts(SourceFallbackKind.SIFT_DEAD_LINK, 5))
+    }
+
+    @Test
+    fun siftDeadLinkSkipPicksTheNextSourceInListOrderUnderManualSelection() {
+        val manual = settings.copy(streamAutoPlayMode = StreamAutoPlayMode.MANUAL)
+        val tried = setOf(candidates[0].sourceFallbackKey())
+
+        assertNull(next(candidates, settings = manual, triedKeys = tried))
+        assertEquals(
+            candidates[1],
+            next(candidates, settings = manual.forSourceFallback(SourceFallbackKind.SIFT_DEAD_LINK), triedKeys = tried)
+        )
+        assertEquals(StreamAutoPlayMode.MANUAL, manual.forSourceFallback(SourceFallbackKind.AUTO_PLAY).streamAutoPlayMode)
+    }
+
     private fun next(
         streams: List<Stream>,
         settings: PlayerSettings = this.settings,

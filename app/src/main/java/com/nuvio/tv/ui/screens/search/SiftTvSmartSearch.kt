@@ -306,8 +306,39 @@ object SiftTvSmartSearch {
         val normalizedQuery = normalizeText(query)
         if (normalizedQuery.isBlank()) return null
 
+        val intent = parseSmartQuery(query)
         val seenKeys = hashSetOf<String>()
         val candidates = mutableListOf<Pair<MetaPreview, Double>>()
+
+        if (intent.isStructuredDiscovery && extraSmartRows.any { it.items.isNotEmpty() }) {
+            val pureItems = mutableListOf<MetaPreview>()
+            extraSmartRows.forEach { row ->
+                row.items.forEach { item ->
+                    if (item.name.isBlank() || item.id.startsWith("__placeholder_")) return@forEach
+                    val cType = canonicalType(item.apiType)
+                    val dedupKey = "$cType:${item.id.lowercase()}"
+                    val titleKey = "$cType:${normalizeText(item.name)}:${extractYear(item) ?: 0}"
+                    if (seenKeys.add(dedupKey) && seenKeys.add(titleKey)) {
+                        pureItems += item
+                    }
+                }
+            }
+            if (pureItems.isNotEmpty()) {
+                val categoryTitle = intent.detectedChips.joinToString(" · ").ifBlank { "Best Match" }
+                return CatalogRow(
+                    addonId = "sift_smart_search",
+                    addonName = "Sift Smart Search",
+                    addonBaseUrl = "",
+                    catalogId = "sift_best_match",
+                    catalogName = "Best Match · $categoryTitle",
+                    type = ContentType.MOVIE,
+                    rawType = "movie",
+                    items = pureItems.take(maxItems),
+                    isLoading = false,
+                    hasMore = false,
+                )
+            }
+        }
 
         fun consider(item: MetaPreview, boost: Double) {
             if (item.name.isBlank() || item.id.startsWith("__placeholder_")) return
@@ -435,8 +466,19 @@ object SiftTvSmartSearch {
         val wantMovies = filter.mediaType == "all" || filter.mediaType == "movie"
         val wantSeries = filter.mediaType == "all" || filter.mediaType == "series"
 
-        val movieDef = if (wantMovies) async(Dispatchers.IO) { fetchTmdbDiscover(false, filter, apiKey) } else null
-        val tvDef = if (wantSeries) async(Dispatchers.IO) { fetchTmdbDiscover(true, filter, apiKey) } else null
+        // TMDB discover has no "exclude language/country" filter, so "foreign" drops English titles
+        // after the fetch. Read three pages so enough non-English titles are left.
+        val pages = if (filter.language == "foreign") listOf(1, 2, 3) else listOf(1)
+        val movieDef = if (wantMovies) async(Dispatchers.IO) {
+            pages.map { page -> async(Dispatchers.IO) { fetchTmdbDiscover(false, filter, apiKey, page) } }
+                .flatMap { it.await() }
+                .distinctBy { "${it.apiType}:${it.id}" }
+        } else null
+        val tvDef = if (wantSeries) async(Dispatchers.IO) {
+            pages.map { page -> async(Dispatchers.IO) { fetchTmdbDiscover(true, filter, apiKey, page) } }
+                .flatMap { it.await() }
+                .distinctBy { "${it.apiType}:${it.id}" }
+        } else null
 
         (movieDef?.await().orEmpty() + tvDef?.await().orEmpty())
             .distinctBy { "${it.apiType}:${it.id}" }
@@ -516,13 +558,14 @@ object SiftTvSmartSearch {
         isSeries: Boolean,
         filter: AdvancedDiscoverFilter,
         apiKey: String,
+        page: Int = 1,
     ): List<MetaPreview> {
         val path = if (isSeries) "discover/tv" else "discover/movie"
         val params = linkedMapOf(
             "api_key" to apiKey,
             "include_adult" to "false",
             "sort_by" to filter.sortBy,
-            "page" to "1",
+            "page" to page.toString(),
         )
         val genreIds = mutableListOf<Int>()
         if (filter.animeOnly) genreIds += 16
@@ -533,7 +576,12 @@ object SiftTvSmartSearch {
         if (genreIds.isNotEmpty()) params["with_genres"] = genreIds.joinToString(",")
         when (val lang = filter.language) {
             null, "" -> Unit
-            "foreign" -> params["without_original_language"] = "en"
+            "foreign" -> {
+                // Not a documented TMDB filter (it may be ignored); English titles are also
+                // dropped after the fetch (excludeEnglish below), which is what guarantees it.
+                params["without_original_language"] = "en"
+                params["vote_count.gte"] = "50"
+            }
             else -> params["with_original_language"] = lang
         }
         val (minY, maxY) = resolveYearBounds(filter)

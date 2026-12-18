@@ -23,8 +23,9 @@ function homePage(origin) {
 
 <h2>Get Nuvio Sift</h2>
 <table>
-${row('iPhone / iPad', 'Available (full parity)', '<a class="btn" href="https://github.com/ZEKEyo/NuvioMobile-Sift/releases/latest">Download IPA</a> · SideStore / AltStore source: <code>https://github.com/ZEKEyo/NuvioMobile-Sift/releases/latest/download/sidestore.json</code>')}
-${row('Android TV / Google TV', 'Available', '<a class="btn" href="https://github.com/ZEKEyo/NuvioTV-Sift/releases/latest">Download APK</a> · <a href="https://github.com/ZEKEyo/NuvioTV-Sift#install">Install guide</a>')}
+${row('Android TV / Google TV', 'Available', '<a class="btn" href="https://github.com/ZEKEyo/NuvioSift/releases/latest">Download APK</a> · <a href="https://github.com/ZEKEyo/NuvioSift#install-on-android-tv">Install guide</a>')}
+${row('iPhone / iPad', 'Available', '<a class="btn" href="https://github.com/ZEKEyo/NuvioSift/releases/tag/ios-latest">Download IPA</a> · SideStore / AltStore source: <code>https://github.com/ZEKEyo/NuvioSift/releases/download/ios-latest/sidestore.json</code>')}
+${row('Windows PC', 'Preview', '<a class="btn" href="https://github.com/ZEKEyo/NuvioSift/releases">Download MSI</a> (newest <code>desktop-sift-*</code> release)')}
 ${row('Any Nuvio or Stremio app', 'Available', `<a class="btn" href="${origin}/configure">Configure Sift Subtitles &amp; Dubtitle Hub</a>`)}
 ${row('Apple TV', '<span class="soon">Planned</span>', '')}
 </table>
@@ -33,9 +34,9 @@ ${row('Apple TV', '<span class="soon">Planned</span>', '')}
 <ul>
   <li><b>Profanity filter:</b> censors profanity in any subtitle and mutes only the profanity word in the audio, recognized on-device.</li>
   <li><b>Dubtitles &amp; AI Dubtitle Hub:</b> matches English subtitles (including built-in MKV tracks and CC/SDH sources) to what an English dub actually says, generates live formatted AI dubtitles with character-name alignment, and caches completed dubtitles for instant reuse.</li>
-  <li><b>Scene skipping</b> (planned): skip nudity and sex scenes, with the dialogue you'd miss shown on screen.</li>
+  <li><b>Scene skipping:</b> skips nudity and sex scenes, with the dialogue you'd miss shown on screen.</li>
 </ul>
-<p><a href="https://github.com/ZEKEyo/NuvioMobile-Sift">iPhone / Mobile repo</a> · <a href="https://github.com/ZEKEyo/NuvioTV-Sift">Android TV repo</a></p>
+<p><a href="https://github.com/ZEKEyo/NuvioSift">Source code (Android TV, iPhone and Windows)</a></p>
 <footer>Nuvio Sift by ZEKEyo · Built on <a href="https://nuvio.tv">Nuvio</a> · GPL-3.0.</footer>
 </main></body></html>`;
 }

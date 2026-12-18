@@ -102,8 +102,13 @@ object SiftSceneSkip {
     private const val PREFS_NAME = "sift_scene_skip_v1"
     private const val KEY_BLOB = "titles_json"
     private const val MAX_STORED_TITLES = 60
-    private const val LEAD_IN_PROMPT_MS = 5_000L
-    private const val AUTO_SKIP_PAD_MS = 250L
+    private const val LEAD_IN_PROMPT_MS = 12_000L
+    private const val PRE_TRIGGER_AUTO_SKIP_MS = 2_500L
+    private const val PRE_TRIGGER_HIDE_MS = 2_000L
+    private const val POST_HIDE_PAD_MS = 1_500L
+    private const val AUTO_SKIP_PAD_MS = 500L
+    private const val SCENE_COALESCE_GAP_MS = 90_000L
+    private const val REARM_MARGIN_MS = 1_000L
     private const val SUMMARY_SHOW_WINDOW_MS = 12_000L
 
     private val lock = Any()
@@ -112,12 +117,16 @@ object SiftSceneSkip {
     private var storeLoaded = false
     private val userStore = LinkedHashMap<String, List<SceneSkipSegment>>()
     private val communityCache = HashMap<String, List<SceneSkipSegment>>()
+    // Scenes pushed from the PC over the LAN (POST /scenes). Kept apart from communityCache so a
+    // community-hub fetch that finishes later can't overwrite them.
+    private val lanCache = HashMap<String, List<SceneSkipSegment>>()
     private val fetchedKeys = HashSet<String>()
 
     private var activeContentKey: String? = null
     private var subtitleCues: List<CleanCue> = emptyList()
     private var subtitleSegments: List<SceneSkipSegment> = emptyList()
     private var communitySegments: List<SceneSkipSegment> = emptyList()
+    private var lanSegments: List<SceneSkipSegment> = emptyList()
     private var userSegments: List<SceneSkipSegment> = emptyList()
     private var mergedSegments: List<SceneSkipSegment> = emptyList()
 
@@ -135,30 +144,84 @@ object SiftSceneSkip {
         val normalized = contentKey?.trim()?.takeIf { it.isNotBlank() }
         val appCtx = context.applicationContext
         var shouldFetch = false
+        var contentChanged = false
         synchronized(lock) {
-            if (activeContentKey == normalized && normalized != null) return
-            activeContentKey = normalized
-            subtitleCues = emptyList()
-            subtitleSegments = emptyList()
-            dismissedIds.clear()
-            forcedHideIds.clear()
-            autoSkippedIds.clear()
-            flaggingStartMs = null
-            activeSkippedCard = null
-            pendingAutoSeek = null
-            ensureStoreLoadedLocked(appCtx)
-            userSegments = normalized?.let { userStore[it] }.orEmpty()
-            communitySegments = normalized?.let { communityCache[it] }.orEmpty()
-            rebuildMergedLocked()
-            if (fetchCommunity && normalized != null && normalized !in fetchedKeys) {
-                fetchedKeys.add(normalized)
-                shouldFetch = true
+            if (activeContentKey == normalized && normalized != null) {
+                // Same title again (e.g. a source switch): keep the on-screen state, but fetch the
+                // community hub if that hasn't happened yet for this title.
+                if (fetchCommunity && normalized !in fetchedKeys) {
+                    fetchedKeys.add(normalized)
+                    shouldFetch = true
+                }
+            } else {
+                contentChanged = true
+                activeContentKey = normalized
+                subtitleCues = emptyList()
+                subtitleSegments = emptyList()
+                dismissedIds.clear()
+                forcedHideIds.clear()
+                autoSkippedIds.clear()
+                flaggingStartMs = null
+                activeSkippedCard = null
+                pendingAutoSeek = null
+                ensureStoreLoadedLocked(appCtx)
+                userSegments = normalized?.let { userStore[it] }.orEmpty()
+                communitySegments = normalized?.let { communityCache[it] }.orEmpty()
+                lanSegments = normalized?.let { lanCache[it] }.orEmpty()
+                rebuildMergedLocked()
+                if (fetchCommunity && normalized != null && normalized !in fetchedKeys) {
+                    fetchedKeys.add(normalized)
+                    shouldFetch = true
+                }
             }
         }
-        _state.value = SceneSkipUiState(segmentCount = synchronized(lock) { mergedSegments.size })
+        if (contentChanged) {
+            _state.value = SceneSkipUiState(segmentCount = synchronized(lock) { mergedSegments.size })
+        }
         if (shouldFetch && normalized != null) {
             fetchCommunityScenesAsync(normalized)
         }
+    }
+
+    fun importLanScenes(contentKey: String, jsonBody: String): Int {
+        val key = contentKey.trim().takeIf { it.isNotBlank() } ?: return 0
+        val parsed = runCatching {
+            val root = org.json.JSONObject(jsonBody)
+            val arr = root.optJSONArray("segments") ?: return 0
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val s = o.optLong("startMs", -1L)
+                    val e = o.optLong("endMs", -1L)
+                    if (s >= 0L && e > s + 1_500L) {
+                        add(
+                            SceneSkipSegment(
+                                id = o.optString("id").ifBlank { "lan_${s / 1000}_${e / 1000}" },
+                                startMs = s,
+                                endMs = e,
+                                category = o.optString("category", SceneSkipCategory.NUDITY.id),
+                                source = SceneSkipSource.COMMUNITY.id,
+                                confidence = o.optDouble("confidence", 0.9).toFloat(),
+                                note = o.optString("note").takeIf { it.isNotBlank() } ?: "Synced from PC",
+                            ),
+                        )
+                    }
+                }
+            }
+        }.getOrDefault(emptyList())
+        if (parsed.isEmpty()) return 0
+        synchronized(lock) {
+            val existing = lanCache[key].orEmpty()
+            val merged = mergeSegments(existing + parsed)
+            lanCache[key] = merged
+            if (activeContentKey == key) {
+                lanSegments = merged
+                rebuildMergedLocked()
+            }
+        }
+        _state.value = _state.value.copy(segmentCount = synchronized(lock) { mergedSegments.size })
+        SiftDiagnostics.record("SceneSkip", "imported ${parsed.size} scene(s) from PC LAN sync for $key")
+        return parsed.size
     }
 
     fun setSubtitleCues(cues: List<CleanCue>, detectClues: Boolean) {
@@ -284,8 +347,25 @@ object SiftSceneSkip {
                 }
             }
 
+            // Re-arm auto-skip once the playhead is back before a skipped scene (rewind or replay),
+            // so it skips again instead of staying hidden for its whole length.
+            if (autoSkippedIds.isNotEmpty()) {
+                mergedSegments.forEach { seg ->
+                    if (seg.id in autoSkippedIds && posMs < seg.startMs - PRE_TRIGGER_AUTO_SKIP_MS - REARM_MARGIN_MS) {
+                        autoSkippedIds.remove(seg.id)
+                    }
+                }
+            }
+
             val activeSeg = mergedSegments.firstOrNull { seg ->
-                seg.id !in dismissedIds && posMs >= seg.startMs && posMs < seg.endMs
+                if (seg.id in dismissedIds) return@firstOrNull false
+                val preMs = when {
+                    seg.id in forcedHideIds || action == SceneSkipAction.HIDE_MUTE -> PRE_TRIGGER_HIDE_MS
+                    action == SceneSkipAction.AUTO_SKIP -> PRE_TRIGGER_AUTO_SKIP_MS
+                    else -> 0L
+                }
+                val postMs = if (seg.id in forcedHideIds || action == SceneSkipAction.HIDE_MUTE) POST_HIDE_PAD_MS else 0L
+                posMs >= (seg.startMs - preMs).coerceAtLeast(0L) && posMs < (seg.endMs + postMs)
             }
             val leadSeg = activeSeg ?: mergedSegments.firstOrNull { seg ->
                 seg.id !in dismissedIds && posMs >= (seg.startMs - LEAD_IN_PROMPT_MS) && posMs < seg.startMs
@@ -298,16 +378,20 @@ object SiftSceneSkip {
                         hidden = activeSeg
                         dialogue = extractMissedDialogueLocked(activeSeg, censorFn)
                     }
-                    action == SceneSkipAction.AUTO_SKIP && activeSeg.id !in autoSkippedIds -> {
-                        autoSkippedIds.add(activeSeg.id)
-                        val jumpTo = activeSeg.endMs + AUTO_SKIP_PAD_MS
-                        pendingAutoSeek = jumpTo
-                        autoSeekTarget = jumpTo
-                        activeSkippedCard = SkippedSceneSummary(
-                            segment = activeSeg,
-                            missedDialogue = extractMissedDialogueLocked(activeSeg, censorFn),
-                            shownAtPositionMs = jumpTo,
-                        )
+                    action == SceneSkipAction.AUTO_SKIP -> {
+                        hidden = activeSeg
+                        dialogue = extractMissedDialogueLocked(activeSeg, censorFn)
+                        if (activeSeg.id !in autoSkippedIds) {
+                            autoSkippedIds.add(activeSeg.id)
+                            val jumpTo = activeSeg.endMs + AUTO_SKIP_PAD_MS
+                            pendingAutoSeek = jumpTo
+                            autoSeekTarget = jumpTo
+                            activeSkippedCard = SkippedSceneSummary(
+                                segment = activeSeg,
+                                missedDialogue = dialogue,
+                                shownAtPositionMs = jumpTo,
+                            )
+                        }
                     }
                     else -> {
                         upcoming = activeSeg
@@ -464,7 +548,7 @@ object SiftSceneSkip {
     }
 
     private fun rebuildMergedLocked() {
-        mergedSegments = mergeSegments(userSegments + communitySegments + subtitleSegments)
+        mergedSegments = mergeSegments(userSegments + communitySegments + lanSegments + subtitleSegments)
     }
 
     private fun ensureStoreLoadedLocked(appCtx: Context) {
@@ -639,7 +723,7 @@ object SiftSceneSkip {
         var cur = sorted[0]
         for (i in 1 until sorted.size) {
             val nxt = sorted[i]
-            if (nxt.startMs <= cur.endMs + 4_000L) {
+            if (nxt.startMs <= cur.endMs + SCENE_COALESCE_GAP_MS) {
                 val winner = if (nxt.sourceEnum.priority > cur.sourceEnum.priority) nxt else cur
                 cur = winner.copy(
                     startMs = min(cur.startMs, nxt.startMs),

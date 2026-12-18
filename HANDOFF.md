@@ -1,10 +1,10 @@
-# Sift handoff (read this first)
+# Sift Android TV handoff
 
-Context for any developer or AI agent picking up Sift. Last updated 2026-12-18.
+> **Monorepo note (2026-12-18):** this file now lives at `NuvioTV/HANDOFF.md` inside **`ZEKEyo/NuvioSift`** (the renamed `NuvioTV-Sift` repo). **Read the root `HANDOFF.md` first**: it has the current state, rules, CI and priorities. This file keeps the Android TV feature history and file map. Paths below are relative to `NuvioTV/`.
 
 Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
-- **This repo (`ZEKEyo/NuvioTV-Sift`, branch `dev`)** is the Android TV app and the hub for every platform.
-- **`ZEKEyo/NuvioMobile-Sift`, branch `cmp-rewrite`,** is the iPhone app. See its own `HANDOFF.md`.
+- **`NuvioTV/` in `ZEKEyo/NuvioSift` (branch `dev`)** is the Android TV app.
+- **`NuvioMobile/`** is the iPhone app and **`NuvioDesktop/`** is the Windows app. Each has its own `HANDOFF.md`.
 
 ## Flagship features
 1. **Profanity filter.** Censors subtitle text and mutes profanity in the audio, with word-exact muting from on-device speech recognition. Shipped on Android TV & iPhone.
@@ -62,8 +62,8 @@ Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
 - To deploy, use the Vercel MCP `create_deployment` with inline files. Changed files must be sent inline.
 
 ## CI and builds
-- **Workflow:** `.github/workflows/sift-build.yml`, which runs on push to `dev` unless the message has `[skip ci]`.
-- **Main APK:** the **full** flavor (`:app:assembleFullRelease`, lint and sentry tasks skipped), published as `nuvio-sift.apk`. A sed in the workflow sets the full flavor's `applicationId = "com.nuvio.app"` (installs as `com.nuvio.app.sift`) and `GITHUB_REPO` to NuvioTV-Sift.
+- **Workflow:** the root `.github/workflows/sift-build.yml` (not `NuvioTV/.github/`, which is upstream's and inert). It runs on a push to `dev` that changes `NuvioTV/`, unless the message has `[skip ci]`.
+- **Main APK:** the **full** flavor (`:app:assembleFullRelease`, lint and sentry tasks skipped), published as `nuvio-sift.apk`. A sed in the workflow sets the full flavor's `applicationId = "com.nuvio.app"` (installs as `com.nuvio.app.sift`) and `GITHUB_REPO` to `NuvioSift`.
 - **Backup APK:** after the main release, the Play Store flavor builds as `playstore-backup-nuvio-sift.apk`. That step is continue-on-error, and the two editions build one after the other because both at once ran out of memory.
 - **Releases:** tagged `sift-N`. Obtainium users get `nuvio-sift.apk`.
 - **Session limits seen from Claude sessions:**
@@ -145,22 +145,20 @@ Sift is an unofficial fork of Nuvio. It adds family-friendly viewing to Nuvio.
 - **iPhone: `ios-sift-12` is live** (NuvioMobile-Sift run #12, 2026-12-10 11:30 UTC; pushed as "ios-sift-11", but run #11 never got an `xcode-27` Mac runner). 100% parity, (plus iOS FFmpeg seek/ISO-639 fix, CoreAudio output-latency mute compensation, libmpv buffer controls, iOS/Android parallel chunk downloads, and cleaned-up GitHub/README).
 - **The README** is the hub: flagship features, a Get Sift table (Android TV, iPhone test builds, Apple TV planned, addon), extra features and a planned list.
 
-## Next priorities, in order
-1. **Test `sift-27` (Android TV) & `ios-sift-28` (iPhone 17 Pro):** verify Phases 1–4 (AI Live Captions, Source Sort & Multi-Badge AND Filter, Scene Skipping + `sift-nuvio.vercel.app/scenes`, AudioPassthroughPolicy / Dead Link Skip / TV Seek Preview, Unified Smart Search + Advanced Discover) and ReSeq 2.0 LAN Companion Server (`:8787`).
-2. **Phase 5:** Enhanced Account Sync.
-3. **Phase 6:** Full Nuvio + IPTV merge (`NuvioPlusIPTV` / `NuvioPlusIPTV-IOS` reference forks).
+## Landed with the monorepo (2026-12-18, next build `sift-28`)
+Scene-skip timing, `POST /scenes` (PC → TV scene sync), scene skipping on by default, smart-search fixes and the Dead Link Skip fix. The full list is in the root `HANDOFF.md`.
+
+## Next priorities
+See the root `HANDOFF.md`.
 
 ## Paused (don't start unless the owner asks)
 - **Porting Nuvio Arc features into the current Sift.** The owner chose to port them rather than rebase on Arc. The list:
-  - Audio fallback to in-app decoding.
   - A memory-sized buffer.
   - Amlogic decoder fixes.
-  - Dead-link skip.
   - Auto speed-up.
   - Device assessment.
-  - Seek thumbnails, including thumbnails from a second copy.
+  - Seek thumbnails from a second copy (the seek preview card shipped in `sift-27`).
 
   These are why Arc runs well on weak boxes.
-- **Scene skipping** (flagship feature 3).
 - **Apple TV.** The owner has no Apple TV to test on.
 - **Dual subtitles, and playback work for budget boxes.**

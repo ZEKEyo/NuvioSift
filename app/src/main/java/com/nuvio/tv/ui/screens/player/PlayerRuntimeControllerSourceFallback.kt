@@ -5,6 +5,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.debrid.DirectDebridPlayableResult
 import com.nuvio.tv.core.player.StreamAutoPlaySelector
 import com.nuvio.tv.data.local.PlayerSettings
+import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.domain.model.Stream
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -31,7 +32,7 @@ internal fun PlayerRuntimeController.scheduleSourceStartupTimeout() {
         // The last source allowed keeps loading, as it would without the fallback.
         if (sourceFallbackAttempts >= streamAutoPlayFallbackMaxSources) return@launch
         val message = context.getString(R.string.player_error_source_startup_timeout, timeoutSeconds)
-        if (tryFallbackToNextSourceAfterError(message)) {
+        if (tryFallbackToNextSourceAfterError(message, startupTimeout = true)) {
             Log.w(PlayerRuntimeController.TAG, "Source showed no first frame in ${timeoutSeconds}s, falling back")
         }
     }
@@ -75,15 +76,24 @@ internal fun PlayerRuntimeController.showErrorUnlessSourceFallback(errorMessage:
  *
  * Returns `true` when a fallback was started and the error must not be shown yet.
  */
-internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMessage: String): Boolean {
+internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(
+    errorMessage: String,
+    startupTimeout: Boolean = false
+): Boolean {
     if (sourceFallbackJob?.isActive == true) return true
     if (autoSwitchInternalPlayerOnErrorEnabled) return false
     if (hasRenderedFirstFrame && !tunneledFirstFrameAssumed) return false
     val failedUrl = currentStreamUrl
     if (failedUrl.isBlank()) return false
-    // Nuvio Sift / Arc Dead Link Skip: allow automatic fallback on manually picked dead links too
-    // (capped cleanly to avoid infinite loops).
-    val maxAttempts = streamAutoPlayFallbackMaxSources.coerceAtLeast(3)
+    // Nuvio Sift / Arc Dead Link Skip: a manually picked dead link falls back too (capped), but a
+    // slow start of a source the user picked is never cut off.
+    val kind = sourceFallbackKind(
+        autoPlayFallbackActive = streamAutoPlayFallbackActive,
+        failedUrl = failedUrl,
+        autoSelectedSourceUrl = autoSelectedSourceUrl,
+        startupTimeout = startupTimeout
+    ) ?: return false
+    val maxAttempts = sourceFallbackMaxAttempts(kind, streamAutoPlayFallbackMaxSources)
     if (sourceFallbackAttempts >= maxAttempts) {
         // The last source tried was saved for reuse when it started playing, but it failed.
         streamCacheKey?.let { key -> scope.launch { streamLinkCacheDataStore.remove(key) } }
@@ -102,11 +112,11 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
         showRecoveryOverlay()
         // Joins the shared source search, so results the stream screen already found are reused.
         loadSourceStreams(forceRefresh = false)
-        val settings = playerSettingsDataStore.playerSettings.first()
+        val settings = playerSettingsDataStore.playerSettings.first().forSourceFallback(kind)
         val installedAddonNames = streamAddonsFor(videoId).map { it.displayName }.toSet()
 
         var polls = 0
-        while (sourceFallbackAttempts < streamAutoPlayFallbackMaxSources) {
+        while (sourceFallbackAttempts < maxAttempts) {
             val sources = _uiState.value
             val next = nextSourceFallbackCandidate(
                 streams = sources.sourceAllStreams,
@@ -157,6 +167,50 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
     }
     return true
 }
+
+internal enum class SourceFallbackKind {
+    /** Upstream: the auto-selected source failed, with "fall back on failure" on. */
+    AUTO_PLAY,
+
+    /** Nuvio Sift Dead Link Skip: any source that failed to load, even one the user picked. */
+    SIFT_DEAD_LINK
+}
+
+/** Nuvio Sift: Dead Link Skip tries at least this many further sources. */
+internal const val SIFT_DEAD_LINK_MIN_SOURCES = 3
+
+/**
+ * Which fallback applies to a source that failed before playback started, or `null` for none.
+ * A slow start ([startupTimeout]) is not a dead link: only the upstream fallback replaces it.
+ */
+internal fun sourceFallbackKind(
+    autoPlayFallbackActive: Boolean,
+    failedUrl: String,
+    autoSelectedSourceUrl: String?,
+    startupTimeout: Boolean
+): SourceFallbackKind? = when {
+    failedUrl.isBlank() -> null
+    autoPlayFallbackActive && failedUrl == autoSelectedSourceUrl -> SourceFallbackKind.AUTO_PLAY
+    !startupTimeout -> SourceFallbackKind.SIFT_DEAD_LINK
+    else -> null
+}
+
+internal fun sourceFallbackMaxAttempts(kind: SourceFallbackKind, configuredMaxSources: Int): Int =
+    when (kind) {
+        SourceFallbackKind.AUTO_PLAY -> configuredMaxSources
+        SourceFallbackKind.SIFT_DEAD_LINK -> configuredMaxSources.coerceAtLeast(SIFT_DEAD_LINK_MIN_SOURCES)
+    }
+
+/**
+ * Manual source selection has no "next auto pick", so Dead Link Skip moves on to the next source
+ * in list order instead.
+ */
+internal fun PlayerSettings.forSourceFallback(kind: SourceFallbackKind): PlayerSettings =
+    if (kind == SourceFallbackKind.SIFT_DEAD_LINK && streamAutoPlayMode == StreamAutoPlayMode.MANUAL) {
+        copy(streamAutoPlayMode = StreamAutoPlayMode.FIRST_STREAM)
+    } else {
+        this
+    }
 
 /**
  * The best stream auto source selection would pick from [streams], leaving out the sources

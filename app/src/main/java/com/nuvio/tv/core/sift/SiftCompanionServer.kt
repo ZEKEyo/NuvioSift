@@ -142,7 +142,7 @@ object SiftCompanionServer {
             }
 
             var body = ""
-            if (method == "POST" && contentLength in 1..16_384) {
+            if (method == "POST" && contentLength in 1..65_536) {
                 val buf = CharArray(contentLength)
                 var readTotal = 0
                 while (readTotal < contentLength) {
@@ -162,6 +162,11 @@ object SiftCompanionServer {
                     val cmd = parseControlCommand(query = query, jsonBody = body)
                     val handled = if (cmd != null) dispatchCommand(cmd) else false
                     buildStatusJson(extraOk = handled)
+                }
+                path == "/scenes" && method == "POST" -> {
+                    val key = runCatching { JSONObject(body).optString("contentKey").trim() }.getOrDefault("")
+                    val imported = if (key.isNotBlank()) SiftSceneSkip.importLanScenes(key, body) else 0
+                    JSONObject().put("ok", imported > 0).put("imported", imported).put("contentKey", key).toString()
                 }
                 else -> JSONObject().put("ok", false).put("error", "Not found").toString()
             }

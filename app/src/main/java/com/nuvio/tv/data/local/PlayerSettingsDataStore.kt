@@ -185,7 +185,7 @@ data class SubtitleStyleSettings(
     /** Sift: show addon subtitles whose episode/season doesn't appear to match the playing episode. */
     val siftShowPresumedIncorrectSubtitles: Boolean = false,
     /** Sift Flagship #3: adult & nudity scene skipping master switch. */
-    val siftSceneSkipEnabled: Boolean = false,
+    val siftSceneSkipEnabled: Boolean = true,
     /** Sift Flagship #3: action on adult scenes ("prompt", "auto_skip", "hide_mute"). */
     val siftSceneSkipAction: String = "prompt",
     /** Sift Flagship #3: scan loaded subtitles for adult SDH cues. */
@@ -1347,7 +1347,7 @@ class PlayerSettingsDataStore @Inject constructor(
                         siftDubtitleAutoSwitch = prefs[siftDubtitleAutoSwitchKey] ?: true,
                         siftShareAiDubtitles = prefs[siftShareAiDubtitlesKey] ?: true,
                         siftShowPresumedIncorrectSubtitles = prefs[siftShowPresumedIncorrectSubtitlesKey] ?: false,
-                        siftSceneSkipEnabled = prefs[siftSceneSkipEnabledKey] ?: false,
+                        siftSceneSkipEnabled = prefs[siftSceneSkipEnabledKey] ?: true,
                         siftSceneSkipAction = prefs[siftSceneSkipActionKey]
                             ?.takeIf { it in setOf("prompt", "auto_skip", "hide_mute") } ?: "prompt",
                         siftSceneSkipSubtitleClues = prefs[siftSceneSkipSubtitleCluesKey] ?: true,

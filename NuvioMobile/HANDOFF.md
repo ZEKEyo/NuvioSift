@@ -2,7 +2,7 @@
 
 Context for any developer or AI agent picking up the iPhone side of Sift. Last updated 2026-12-18.
 
-> **Monorepo note (2026-12-18):** this file now lives at `NuvioMobile/HANDOFF.md` inside **`ZEKEyo/NuvioSift`** (branch `dev`). `ZEKEyo/NuvioMobile-Sift` is retired (moved notice; to be archived). **Read the root `HANDOFF.md` first**: it has the current state, rules, CI and priorities. This file keeps the iPhone feature history and file map. Paths below are relative to `NuvioMobile/` (except `.github/`, which is at the repo root). Upstream is NuvioMedia/NuvioMobile, branch `cmp-rewrite`.
+> **Monorepo note (2026-12-18):** this file now lives at `NuvioMobile/HANDOFF.md` inside **`ZEKEyo/NuvioSift`** (branch `dev`). `ZEKEyo/NuvioMobile-Sift` is archived. **Read the root `HANDOFF.md` first**: it has the current state, rules, CI and priorities. This file keeps the iPhone feature history and file map. Paths below are relative to `NuvioMobile/` (except `.github/`, which is at the repo root). Upstream is NuvioMedia/NuvioMobile, branch `cmp-rewrite`.
 
 The Android TV app is in `../NuvioTV/` and the Windows app in `../NuvioDesktop/` (same Kotlin Multiplatform code as this folder).
 

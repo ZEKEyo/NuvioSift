@@ -55,11 +55,11 @@ git merge -X subtree=NuvioTV upstream-tv/dev
 Same for `NuvioMobile` (`NuvioMedia/NuvioMobile`, `cmp-rewrite`) and `NuvioDesktop` (`NuvioMedia/NuvioDesktop`, `Dev`). Use `GIT_LFS_SKIP_SMUDGE=1` for desktop merges.
 
 ## Current state (2026-12-18)
-- **Monorepo created 2026-12-18:** `ZEKEyo/NuvioTV-Sift` renamed to `ZEKEyo/NuvioSift`; the iPhone and Windows apps were merged in with their full history (commit `3cce37855`). `ZEKEyo/NuvioMobile-Sift` shows a "moved" notice; archive it once `ios-sift-29` exists (first upload that build's `sidestore.json` to its latest release, so the old SideStore source reaches the new build).
+- **Monorepo created 2026-12-18:** `ZEKEyo/NuvioTV-Sift` renamed to `ZEKEyo/NuvioSift`; the iPhone and Windows apps were merged in with their full history (commit `3cce37855`). `ZEKEyo/NuvioMobile-Sift` is **archived** with a "moved" notice. Its old SideStore source (on its `ios-sift-28` release) was updated once to offer `ios-sift-29` from this repo; it gets nothing newer.
 - **Live:**
   - Android TV **`sift-28`** (run `50333235712`, `/releases/latest`).
   - Windows **`desktop-sift-1`** (run `50333235722`, pre-release, `NuvioSift-Windows-x64.msi`, 356 MB). First Sift Windows build.
-  - iPhone: still **`ios-sift-28`** (old repo build). Run `50333235487` (run #1) never built: 16 attempts got no `xcode-27` runner, and attempt 17 failed because Xcode 27.3 RC can't unpack onnxruntime-libs on an empty SwiftPM cache. Run #2 failed the same way on stable Xcode 27.3.0. The workflow now resolves packages with Xcode 27.2.0 first (as the old repo's cache did) and numbers builds from the newest release, so the next successful run is **`ios-sift-29`**.
+  - iPhone **`ios-sift-29`** (run `50381582849`, also on `ios-latest`). Getting there: run #1 waited through 16 attempts with no `xcode-27` runner, then it and run #2 failed because Xcode 27.3's SwiftPM can't unpack onnxruntime-libs on an empty cache. Fixed by resolving packages with Xcode 27.2.0 first.
 - **In the first monorepo push (all three apps):**
   - Scene skip timing: Ask prompt 12 s ahead; Auto-skip starts 2.5 s early and hides the screen while the seek lands; Hide & mute starts 2 s early and holds 1.5 s after; scenes less than 90 s apart merge into one; Scene skipping is on by default.
   - Fixed: a rewound or replayed scene that was already auto-skipped is skipped again (it used to stay blacked out for its whole length).

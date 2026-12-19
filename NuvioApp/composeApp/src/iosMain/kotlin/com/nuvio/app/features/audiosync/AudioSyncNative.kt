@@ -66,6 +66,9 @@ interface AudioSyncNativeBridge {
 
     fun proofreadDubtitle(instructions: String, prompt: String): String?
 
+    /** True when iOS reports thermal state serious or critical. */
+    fun isDeviceHot(): Boolean
+
     fun scanVisualSceneAhead(
         url: String,
         headers: Map<String, String>,

@@ -174,6 +174,11 @@ final class AudioSyncNativeBridgeImpl: NSObject, AudioSyncNativeBridge {
         return nil
     }
 
+    func isDeviceHot() -> Bool {
+        let state = ProcessInfo.processInfo.thermalState
+        return state == .serious || state == .critical
+    }
+
     func scanVisualSceneAhead(
         url: String,
         headers: [String: String],

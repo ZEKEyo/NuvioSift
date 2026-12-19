@@ -23,11 +23,9 @@ internal actual fun siftSleepMs(ms: Long) {
 
 internal actual fun isSiftSpeechModelReady(): Boolean = IosAsrModel.isReady()
 
-internal actual fun siftDeviceRunningHot(): Boolean {
-    val state = platform.Foundation.NSProcessInfo.processInfo.thermalState
-    return state == platform.Foundation.NSProcessInfoThermalState.NSProcessInfoThermalStateSerious ||
-        state == platform.Foundation.NSProcessInfoThermalState.NSProcessInfoThermalStateCritical
-}
+// NSProcessInfo.thermalState isn't exposed to Kotlin/Native, so Swift reads it.
+internal actual fun siftDeviceRunningHot(): Boolean =
+    AudioSyncNativeRegistry.bridge?.isDeviceHot() ?: false
 
 private fun iosTempSubtitlesDirectory(): String? {
     val caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true)

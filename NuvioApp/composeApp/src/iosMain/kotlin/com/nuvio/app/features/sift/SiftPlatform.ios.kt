@@ -23,6 +23,12 @@ internal actual fun siftSleepMs(ms: Long) {
 
 internal actual fun isSiftSpeechModelReady(): Boolean = IosAsrModel.isReady()
 
+internal actual fun siftDeviceRunningHot(): Boolean {
+    val state = platform.Foundation.NSProcessInfo.processInfo.thermalState
+    return state == platform.Foundation.NSProcessInfoThermalState.NSProcessInfoThermalStateSerious ||
+        state == platform.Foundation.NSProcessInfoThermalState.NSProcessInfoThermalStateCritical
+}
+
 private fun iosTempSubtitlesDirectory(): String? {
     val caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true)
         .firstOrNull() as? String ?: return null

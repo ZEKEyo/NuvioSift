@@ -99,7 +99,7 @@ class SiftSceneSkipTest {
         val defaults = SiftSettingsSnapshot()
         assertTrue(defaults.sceneSkipEnabled)
         assertTrue(defaults.sceneSkipDisableOnAnime)
-        assertTrue(defaults.sceneSkipVisualExperimental)
+        assertFalse(defaults.sceneSkipVisualExperimental)
         assertFalse(defaults.sceneSkipSubtitleClues)
         assertTrue(defaults.sceneSkipCommunity)
         assertTrue(defaults.sceneSkipAiSummary)

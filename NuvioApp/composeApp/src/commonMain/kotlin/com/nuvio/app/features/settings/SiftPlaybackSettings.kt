@@ -424,23 +424,17 @@ internal fun NuvioSiftSettingsPage(isTablet: Boolean) {
                     onCheckedChange = SiftPreferencesRepository::setSceneSkipAiSummary,
                 )
                 SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = if (com.nuvio.app.isDesktop) {
-                        "PC AI Visual Nudity Detector (NudeNet)"
-                    } else {
-                        "Experimental: Visual nudity scan (iPhone)"
-                    },
-                    description = if (com.nuvio.app.isDesktop) {
-                        "Runs high-accuracy NudeNet 640m with multi-frame confirmation and full-scene tracing so entire scenes skip in one jump. Open 'Scenes / Manual' in the player to full-scan or sync skips to Phone & TV."
-                    } else {
-                        "Samples frames 15–25 s ahead on iPhone using low-power skin/silhouette heuristics."
-                    },
-                    checked = settings.sceneSkipVisualExperimental,
-                    enabled = enabled && settings.sceneSkipEnabled,
-                    isTablet = isTablet,
-                    onCheckedChange = SiftPreferencesRepository::setSceneSkipVisualExperimental,
-                )
-                SettingsGroupDivider(isTablet = isTablet)
+                if (com.nuvio.app.isDesktop) {
+                    SettingsSwitchRow(
+                        title = "PC AI Visual Nudity Detector (NudeNet)",
+                        description = "Off by default. Scans the video with NudeNet while you watch. It uses a lot of CPU and memory and still misses or wrongly flags scenes; community skips are more reliable. Open 'Scenes / Manual' in the player to full-scan or sync skips to Phone & TV.",
+                        checked = settings.sceneSkipVisualExperimental,
+                        enabled = enabled && settings.sceneSkipEnabled,
+                        isTablet = isTablet,
+                        onCheckedChange = SiftPreferencesRepository::setSceneSkipVisualExperimental,
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
                 val flagRevision by com.nuvio.app.features.sift.SiftSceneSkip.revision.collectAsStateWithLifecycle()
                 val savedFlagMap = remember(flagRevision) {
                     com.nuvio.app.features.sift.SiftSceneSkip.allSavedUserSegments()

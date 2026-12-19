@@ -84,6 +84,19 @@ Same for `NuvioApp` from `NuvioMedia/NuvioDesktop` (`Dev`): `git merge -X subtre
 - **NuvioApp's shared code now builds for iPhone too.** Windows code in `commonMain` had used Java-only calls (`System.currentTimeMillis`, `synchronized`, `@Volatile`, `@Synchronized`, `Dispatchers.IO`). Use the common versions instead: `WatchProgressClock.nowEpochMs()`, atomicfu `SynchronizedObject`/`synchronized`, `kotlin.concurrent.Volatile`, `Dispatchers.Default`. A local `compileKotlinDesktop` does not catch these; only the iPhone CI build does, so test NuvioApp changes on a `ci-test/` branch.
 - CI test runs now upload the APK/MSI from the build folder (they used to look for a file only the publish step makes).
 
+## Build 31 (in progress, 2026-12-19; not pushed)
+From the owner's build-30 iPhone test (Wolf of Wall Street 40-90 GB: extreme lag, hot phone; Windows 1.3 GB idle, 2.5-3 GB and 10-30% CPU playing).
+- **iPhone heat causes found (all Sift-added):**
+  1. The profanity listener ("Listen to everything", on by default) re-opens the file over its own connection for every 28 s of audio. Audio is interleaved with video, so on a 4K remux it downloads the whole movie a second time next to mpv (~2x network, plus TrueHD decode and ASR). **Fix:** once a read shows >= 2.5 MB/s (`HEAVY_STREAM_BYTES_PER_SEC`), or iOS reports thermal state serious, it listens only around subtitle swear lines (guided mode) when subtitles are known. Without subtitles it still listens to everything. TV is not affected: it copies the audio ExoPlayer already demuxed.
+  2. The iPhone "visual nudity scan" (skin-colour heuristic) software-decoded 4K keyframes from a second download every 6 s, and it was on by default. **Removed** from iPhone (the Swift `SiftVisualSceneScanner` is now unused).
+  3. The word-mute timer read two mpv properties on the main thread every 10 ms for the whole film. **Now adaptive:** 250 ms, 10 ms only near a mute edge.
+  4. Parallel range proxy: a dropped connection left a truncated chunk marked complete (stalls on re-request); chunk Data grew without reserved capacity; a 200 reply (range ignored) would have buffered the whole file. All fixed.
+- **Visual nudity detection off by default** on Windows too (new pref key `sift_scene_skip_visual_v2`, so everyone starts off). The NudeNet ONNX session is now freed when playback ends.
+- Windows storyboard (seek previews) grabs spaced 600 ms apart (was 90 ms) to stop CPU spikes at film start.
+- **iPhone search:** keyboard now closes on Search and when results are scrolled (the field's focus was captured, so `clearFocus()` was ignored).
+- **iPhone settings Back:** sub-pages (Playback > Player, Layout > Streams, About > Licenses, Integrations > TMDB, Usenet > Sorting, Media Servers > server) opened in place inside one nav entry, so Back jumped two levels. `SettingsRootDestination` now pushes each sub-page as its own route.
+- **Logos:** every `app_logo_wordmark*.png` (NuvioApp and TV) now reads "nuvio / SIFT" (generated from the originals; the SIFT colour matches each icon variant). Used by the startup animation, sign-in and headers.
+
 ## Open issues
 - iPhone users who added the old `NuvioMobile-Sift` SideStore source must re-add the new one (`.../NuvioSift/releases/download/ios-latest/sidestore.json`). The old `NuvioTV-Sift/.../ios-latest/sidestore.json` URL keeps working through GitHub's redirect.
 - The repo still shows "forked from NuvioMedia/NuvioTV"; only GitHub Support can detach it.

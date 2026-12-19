@@ -329,6 +329,8 @@ final class MPVPlayerViewController: UIViewController {
     private var siftScheduleMuted = false
     private var siftMuteRangesMs: [Int64] = []
     private var siftMuteTimer: DispatchSourceTimer?
+    private var siftMuteTimerIntervalMs: Int = 250
+    private static let siftMuteSlowIntervalMs: Int = 250
     private var cachedAudioOutputLatencyMs: Int64 = 0
     private var styledSubtitleVisible = false
     private var lastSubtitleText = ""
@@ -1018,12 +1020,34 @@ final class MPVPlayerViewController: UIViewController {
     private func startSiftMuteTimerIfNeeded() {
         guard siftMuteTimer == nil else { return }
         let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.main)
-        timer.schedule(deadline: .now(), repeating: .milliseconds(10), leeway: .milliseconds(2))
+        siftMuteTimerIntervalMs = Self.siftMuteSlowIntervalMs
+        timer.schedule(deadline: .now(), repeating: .milliseconds(siftMuteTimerIntervalMs), leeway: .milliseconds(5))
         timer.setEventHandler { [weak self] in
             self?.tickSiftMuteSchedule()
         }
         siftMuteTimer = timer
         timer.resume()
+    }
+
+    /// Polls fast (10 ms) only when a mute edge is near and slowly (250 ms) otherwise. A constant
+    /// 10 ms timer read two mpv properties on the main thread 100 times a second for the whole film.
+    private func rescheduleSiftMuteTimer(msToNextEdge: Int64?) {
+        guard let timer = siftMuteTimer else { return }
+        let wanted: Int
+        if let distance = msToNextEdge {
+            wanted = Int(max(10, min(Int64(Self.siftMuteSlowIntervalMs), distance - 300)))
+        } else {
+            wanted = Self.siftMuteSlowIntervalMs
+        }
+        // Only reschedule on a real change so the timer isn't reset every tick.
+        if abs(wanted - siftMuteTimerIntervalMs) < 8 && wanted != 10 { return }
+        if wanted == siftMuteTimerIntervalMs { return }
+        siftMuteTimerIntervalMs = wanted
+        timer.schedule(
+            deadline: .now() + .milliseconds(wanted),
+            repeating: .milliseconds(wanted),
+            leeway: .milliseconds(wanted <= 10 ? 2 : 20)
+        )
     }
 
     private func stopSiftMuteSchedule() {
@@ -1057,6 +1081,7 @@ final class MPVPlayerViewController: UIViewController {
         var lo = 0
         var hi = pairCount - 1
         var shouldMute = false
+        var msToNextEdge: Int64?
         while lo <= hi {
             let mid = (lo + hi) >> 1
             let start = siftMuteRangesMs[mid * 2] - leadMs
@@ -1067,9 +1092,15 @@ final class MPVPlayerViewController: UIViewController {
                 lo = mid + 1
             } else {
                 shouldMute = true
+                msToNextEdge = end - posMs
                 break
             }
         }
+        if !shouldMute && lo < pairCount {
+            // `lo` is the first range that has not ended yet: its start is the next edge.
+            msToNextEdge = (siftMuteRangesMs[lo * 2] - leadMs) - posMs
+        }
+        rescheduleSiftMuteTimer(msToNextEdge: msToNextEdge)
         if shouldMute != siftScheduleMuted {
             siftScheduleMuted = shouldMute
             applyMute()

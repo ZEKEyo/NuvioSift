@@ -42,7 +42,7 @@ data class SiftSettingsSnapshot(
     val sceneSkipSubtitleClues: Boolean = false,
     val sceneSkipCommunity: Boolean = true,
     val sceneSkipAiSummary: Boolean = true,
-    val sceneSkipVisualExperimental: Boolean = true,
+    val sceneSkipVisualExperimental: Boolean = false,
     val showFinishTime: Boolean = true,
     val deadLinkSkip: Boolean = true,
     val seekThumbnails: Boolean = true,
@@ -117,7 +117,9 @@ object SiftPreferencesRepository {
     const val SCENE_SKIP_SUBTITLE_CLUES_KEY = "sift_scene_skip_subtitle_clues_v2"
     const val SCENE_SKIP_COMMUNITY_KEY = "sift_scene_skip_community"
     const val SCENE_SKIP_AI_SUMMARY_KEY = "sift_scene_skip_ai_summary"
-    const val SCENE_SKIP_VISUAL_EXPERIMENTAL_KEY = "sift_scene_skip_visual_experimental"
+    // New key (build 31): the old one was on by default; everyone starts with the unreliable
+    // visual scanner off and can turn it back on (Windows only).
+    const val SCENE_SKIP_VISUAL_EXPERIMENTAL_KEY = "sift_scene_skip_visual_v2"
     const val SHOW_FINISH_TIME_KEY = "sift_show_finish_time"
     const val DEAD_LINK_SKIP_KEY = "sift_dead_link_skip"
     const val SEEK_THUMBNAILS_KEY = "sift_seek_thumbnails"
@@ -231,7 +233,7 @@ object SiftPreferencesRepository {
     private val _sceneSkipAiSummary = MutableStateFlow(true)
     val sceneSkipAiSummary: StateFlow<Boolean> = _sceneSkipAiSummary.asStateFlow()
 
-    private val _sceneSkipVisualExperimental = MutableStateFlow(true)
+    private val _sceneSkipVisualExperimental = MutableStateFlow(false)
     val sceneSkipVisualExperimental: StateFlow<Boolean> = _sceneSkipVisualExperimental.asStateFlow()
 
     private val _showFinishTime = MutableStateFlow(true)
@@ -313,7 +315,7 @@ object SiftPreferencesRepository {
         _sceneSkipSubtitleClues.value = load?.invoke(SCENE_SKIP_SUBTITLE_CLUES_KEY) ?: false
         _sceneSkipCommunity.value = load?.invoke(SCENE_SKIP_COMMUNITY_KEY) ?: true
         _sceneSkipAiSummary.value = load?.invoke(SCENE_SKIP_AI_SUMMARY_KEY) ?: true
-        _sceneSkipVisualExperimental.value = load?.invoke(SCENE_SKIP_VISUAL_EXPERIMENTAL_KEY) ?: true
+        _sceneSkipVisualExperimental.value = load?.invoke(SCENE_SKIP_VISUAL_EXPERIMENTAL_KEY) ?: false
         _showFinishTime.value = load?.invoke(SHOW_FINISH_TIME_KEY) ?: true
         _deadLinkSkip.value = load?.invoke(DEAD_LINK_SKIP_KEY) ?: true
         _seekThumbnails.value = load?.invoke(SEEK_THUMBNAILS_KEY) ?: true
@@ -408,7 +410,7 @@ object SiftPreferencesRepository {
         setSceneSkipSubtitleClues(false)
         setSceneSkipCommunity(true)
         setSceneSkipAiSummary(true)
-        setSceneSkipVisualExperimental(true)
+        setSceneSkipVisualExperimental(false)
         setPreferDubSources(false)
         setSinkForeignAudioSources(true)
         setFloatSiftSubtitlesToTop(true)

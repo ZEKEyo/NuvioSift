@@ -28,6 +28,8 @@ internal actual fun siftSleepMs(ms: Long) {
     if (ms > 0L) runCatching { Thread.sleep(ms) }
 }
 
+internal actual fun siftDeviceRunningHot(): Boolean = false
+
 internal actual fun isSiftSpeechModelReady(): Boolean =
     SubtitleSyncStatus.speechModel.value.downloaded || DesktopAsrModel.isReady()
 
@@ -193,7 +195,9 @@ internal object DesktopFastFrameGrabber {
                     }
                     SiftStoryboardCache.put(url, sec, "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(jpeg))
                 }
-                delay(90L)
+                // Each grab decodes a full-size keyframe in software (4K on remuxes). Space them
+                // out so the preview strip doesn't pin the CPU while the film starts.
+                delay(600L)
             }
         }
     }

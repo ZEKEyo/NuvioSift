@@ -8,6 +8,9 @@ internal expect fun siftSleepMs(ms: Long)
 
 internal expect fun isSiftSpeechModelReady(): Boolean
 
+/** True when the OS reports the device is getting hot (iPhone thermal state serious or worse). */
+internal expect fun siftDeviceRunningHot(): Boolean
+
 internal data class SiftDiskUsage(
     val parakeetBytes: Long = 0L,
     val compactBytes: Long = 0L,

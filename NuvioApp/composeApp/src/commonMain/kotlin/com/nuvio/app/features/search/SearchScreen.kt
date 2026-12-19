@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -112,6 +113,22 @@ fun SearchScreen(
 ) {
     val focusRequester = remember { FocusRequester() }
     var isSearchFocused by remember { mutableStateOf(false) }
+    val screenFocusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    // Phones keep the search field's focus captured while typing, so a plain clearFocus() is
+    // ignored and the keyboard never goes away. Release the capture first, then hide it.
+    val dismissSearchKeyboard: () -> Unit = {
+        if (!isDesktop) {
+            focusRequester.freeFocus()
+            screenFocusManager.clearFocus(force = true)
+            keyboardController?.hide()
+        }
+    }
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress }
+            .distinctUntilChanged()
+            .collect { scrolling -> if (scrolling && isSearchFocused) dismissSearchKeyboard() }
+    }
 
     ScreenActivityEffect(listState) { screenActive ->
         if (!screenActive) {
@@ -343,7 +360,7 @@ fun SearchScreen(
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(
                                 onSearch = {
-                                    focusManager.clearFocus()
+                                    if (isDesktop) focusManager.clearFocus() else dismissSearchKeyboard()
                                     val normalized = query.trim()
                                     if (normalized.isNotBlank()) {
                                         lastRequestedQuery = normalized

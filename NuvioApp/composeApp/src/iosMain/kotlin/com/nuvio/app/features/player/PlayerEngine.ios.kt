@@ -266,43 +266,9 @@ actual fun PlatformPlayerSurface(
         }
     }
 
-    // Experimental iOS visual look-ahead scanner for Flagship #3 (off by default, low-power keyframe only).
-    LaunchedEffect(sourceUrl, sanitizedSourceHeaders, siftSettings.sceneSkipEnabled, siftSettings.sceneSkipVisualExperimental) {
-        if (!siftSettings.sceneSkipEnabled || !siftSettings.sceneSkipVisualExperimental) return@LaunchedEffect
-        val native = AudioSyncNativeRegistry.bridge ?: return@LaunchedEffect
-        if (!(sourceUrl.startsWith("http://", ignoreCase = true) || sourceUrl.startsWith("https://", ignoreCase = true))) {
-            return@LaunchedEffect
-        }
-        var lastScannedUntilMs = -1L
-        while (isActive) {
-            delay(6_000L)
-            if (!bridge.getIsPlaying() || bridge.getIsOpening()) continue
-            val posMs = bridge.getPositionMs().coerceAtLeast(0L)
-            val durMs = bridge.getDurationMs()
-            if (durMs > 0L && posMs + 15_000L >= durMs) continue
-            val winStart = maxOf(posMs + 15_000L, lastScannedUntilMs)
-            val winEnd = (posMs + 38_000L).let { if (durMs > 0L) minOf(it, durMs) else it }
-            if (winEnd - winStart < 8_000L) continue
-            val hit = withContext(Dispatchers.Default) {
-                runCatching {
-                    native.scanVisualSceneAhead(
-                        url = sourceUrl,
-                        headers = sanitizedSourceHeaders,
-                        startMs = winStart,
-                        endMs = winEnd,
-                    )
-                }.getOrNull()
-            }
-            lastScannedUntilMs = winEnd
-            if (hit != null) {
-                com.nuvio.app.features.sift.SiftSceneSkip.addVisualDetection(
-                    startMs = hit.startMs,
-                    endMs = hit.endMs,
-                    confidence = hit.confidence,
-                )
-            }
-        }
-    }
+    // The iPhone visual nudity scan (skin-colour guesses on software-decoded keyframes from a
+    // second download) was removed in build 31: it made big 4K files stutter and heat the phone,
+    // and it missed or wrongly flagged scenes. Community and saved skips still apply.
 
     fun triggerHeadStartIfEnabled(targetPosUs: Long, jumpDeltaMs: Long) {
         // Never hold/pause playback for short ±10 s skips or when Sift already transcribed ahead.

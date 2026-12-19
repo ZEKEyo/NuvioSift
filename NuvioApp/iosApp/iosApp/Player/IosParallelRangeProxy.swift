@@ -412,6 +412,8 @@ private final class ParallelChunkEntry {
         self.startOffset = startOffset
         self.endOffset = endOffset
         self.expectedLength = Int(endOffset - startOffset + 1)
+        // Reserve the whole chunk once; growing a 16 MB Data piece by piece re-copies it many times.
+        buffer.reserveCapacity(expectedLength)
     }
 
     func append(_ data: Data) {
@@ -598,7 +600,9 @@ private final class ParallelChunkManager: NSObject, URLSessionDataDelegate {
         didReceive response: URLResponse,
         completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
     ) {
-        if let http = response as? HTTPURLResponse, http.statusCode != 206 && http.statusCode != 200 {
+        // Only a 206 is a byte range. A 200 here means the server ignored Range and is sending the
+        // whole file, which would pile tens of GB into one chunk's memory.
+        if let http = response as? HTTPURLResponse, http.statusCode != 206 {
             completionHandler(.cancel)
             return
         }
@@ -625,7 +629,13 @@ private final class ParallelChunkManager: NSObject, URLSessionDataDelegate {
         lock.unlock()
 
         guard let entry else { return }
-        if error != nil || entry.buffer.isEmpty {
+        entry.condition.lock()
+        let received = entry.buffer.count
+        entry.condition.unlock()
+        // A connection that dropped part-way used to be marked complete, so the player got a
+        // truncated chunk, its request ended early and every retry hit the same short chunk.
+        // Mark it failed instead: the next request for this chunk downloads it again.
+        if error != nil || received < entry.expectedLength {
             entry.markFailed()
         } else {
             entry.markComplete()

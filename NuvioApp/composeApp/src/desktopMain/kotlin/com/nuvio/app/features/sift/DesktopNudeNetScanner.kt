@@ -711,10 +711,24 @@ internal object DesktopNudeNetScanner {
     }
 
     fun stopAll() {
+        val running = listOfNotNull(lookAheadJob, fullScanJob)
         stopLookAhead()
         fullScanJob?.cancel()
         fullScanJob = null
         SiftSceneSkip.updateVisualScanStatus("", active = false)
+        // The ONNX session holds a few hundred MB; free it when playback ends instead of keeping
+        // it for the rest of the app's life. It reloads in about a second the next time it's needed.
+        scope.launch {
+            running.forEach { it.join() }
+            if (lookAheadJob == null && fullScanJob == null) releaseSession()
+        }
+    }
+
+    private fun releaseSession() = synchronized(ortLock) {
+        val session = ortSession ?: return@synchronized
+        ortSession = null
+        runCatching { session.close() }
+        log.i { "NudeNet ONNX session released" }
     }
 
     fun stopLookAhead() {

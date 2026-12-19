@@ -73,6 +73,15 @@ internal class SiftAudioListener(
     private var lastEmittedContinuousEndUs: Long = Long.MIN_VALUE
     private var pendingDeferredStartUs: Long = Long.MIN_VALUE
 
+    /**
+     * True once a read shows the source is a high-bitrate file (4K remux and similar). Audio is
+     * interleaved with video, so listening to every second of such a file downloads the whole
+     * movie a second time next to the player. That was the main cause of iPhone heat and stutter.
+     */
+    @Volatile
+    private var heavyStream = false
+    private var lastHotNoticeAtMs = 0L
+
     fun start() {
         if (!started.compareAndSet(expect = false, update = true)) return
         startAudioSyncThread("NuvioSiftListener") { runLoop() }
@@ -275,7 +284,15 @@ internal class SiftAudioListener(
                 }
 
                 val nowUs = playheadUs
-                val guided = engine.cuesKnown() && !engine.isListenAll() && !wantsDubtitleAudio() && !isAutoDubtitleActive()
+                // On a heavy stream or a hot device, listen only around the subtitle lines that
+                // contain swears (when subtitles are known) instead of the whole soundtrack.
+                val hot = siftDeviceRunningHot()
+                if (hot) noteHot()
+                val saveWork = heavyStream || hot
+                val guided = engine.cuesKnown() &&
+                    (!engine.isListenAll() || saveWork) &&
+                    !wantsDubtitleAudio() &&
+                    !isAutoDubtitleActive()
                 if (guided) {
                     val scanFrom = max(max(0L, nowUs - 1_000_000L), coveredUntilUs)
                     val scanTo = nowUs + GUIDED_LOOKAHEAD_US
@@ -351,6 +368,7 @@ internal class SiftAudioListener(
                     )
                     val maxDecodedUs = outcome.maxDecodedUs
                     if (released.value || seekGeneration.value != gen) continue
+                    updateHeavyStream(outcome.bytes, startUs, maxDecodedUs)
                     if (maxDecodedUs >= 0L) {
                         consecutiveFailures = 0
                         firstContinuousRead = false
@@ -386,7 +404,29 @@ internal class SiftAudioListener(
     private data class SpotReadOutcome(
         val maxDecodedUs: Long,
         val deferredSpeechStartUs: Long = Long.MIN_VALUE,
+        val bytes: Long = 0L,
     )
+
+    private fun updateHeavyStream(bytes: Long, startUs: Long, maxDecodedUs: Long) {
+        if (heavyStream || bytes <= 0L) return
+        val decodedUs = maxDecodedUs - startUs
+        if (decodedUs < 5_000_000L) return
+        val bytesPerSec = bytes * 1_000_000L / decodedUs
+        if (bytesPerSec >= HEAVY_STREAM_BYTES_PER_SEC) {
+            heavyStream = true
+            SiftDiagnostics.record(
+                "Listener",
+                "high-bitrate source (${bytesPerSec / 1_000_000L} MB/s): listening only around swear lines when subtitles are known",
+            )
+        }
+    }
+
+    private fun noteHot() {
+        val now = com.nuvio.app.features.watchprogress.WatchProgressClock.nowEpochMs()
+        if (now - lastHotNoticeAtMs < 60_000L) return
+        lastHotNoticeAtMs = now
+        SiftDiagnostics.record("Listener", "device is hot: listening only around swear lines when subtitles are known")
+    }
 
     /**
      * Reads [spotsMs] (each up to [spotMs]) through [reader], returning the highest PCM timestamp
@@ -460,7 +500,7 @@ internal class SiftAudioListener(
             log("Sift audio spot read failed: ${result.failure}")
             return SpotReadOutcome(-1L)
         }
-        return SpotReadOutcome(maxPcmEndUs, deferredSpeechStartUs)
+        return SpotReadOutcome(maxPcmEndUs, deferredSpeechStartUs, result.bytes)
     }
 
     private fun processSegment(
@@ -600,6 +640,9 @@ internal class SiftAudioListener(
         private const val DUBTITLE_SPOT_MS = 10_000L
         private const val MAX_WINDOW_BYTES = 10_000_000_000L
         private const val MAX_CONSECUTIVE_FAILURES = 4
+
+        /** About 20 Mbit/s: above typical 1080p web files, below 4K remuxes. */
+        private const val HEAVY_STREAM_BYTES_PER_SEC = 2_500_000L
 
         /**
          * Picks 4 dialogue-likely spots scattered across the video, skipping opening songs (0..12%)

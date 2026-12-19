@@ -52,6 +52,12 @@ internal fun SettingsRootDestination(
         requestedPageName = route.pageName,
         onRequestedPageConsumed = {},
         rootActionsEnabled = false,
+        // Sub-pages (Playback > Player, About > Licenses, ...) open as their own screen. Without
+        // this they replaced the page in place, so Back skipped straight to the settings root.
+        onNavigatePage = { pageName, title ->
+            navController.navigate(SettingsPageRoute(pageName, title))
+        },
+        onExternalBack = onBack,
         onCollectionsClick = {
             navController.navigate(CollectionsRoute(collectionsTitle))
         },

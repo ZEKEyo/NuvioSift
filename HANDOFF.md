@@ -84,7 +84,7 @@ Same for `NuvioApp` from `NuvioMedia/NuvioDesktop` (`Dev`): `git merge -X subtre
 - **NuvioApp's shared code now builds for iPhone too.** Windows code in `commonMain` had used Java-only calls (`System.currentTimeMillis`, `synchronized`, `@Volatile`, `@Synchronized`, `Dispatchers.IO`). Use the common versions instead: `WatchProgressClock.nowEpochMs()`, atomicfu `SynchronizedObject`/`synchronized`, `kotlin.concurrent.Volatile`, `Dispatchers.Default`. A local `compileKotlinDesktop` does not catch these; only the iPhone CI build does, so test NuvioApp changes on a `ci-test/` branch.
 - CI test runs now upload the APK/MSI from the build folder (they used to look for a file only the publish step makes).
 
-## Build 31 (in progress, 2026-12-19; not pushed)
+## Build 31 (released 2026-12-19: `sift-31`, `ios-sift-31`, `desktop-sift-31`, run `50481705412`)
 From the owner's build-30 iPhone test (Wolf of Wall Street 40-90 GB: extreme lag, hot phone; Windows 1.3 GB idle, 2.5-3 GB and 10-30% CPU playing).
 - **iPhone heat causes found (all Sift-added):**
   1. The profanity listener ("Listen to everything", on by default) re-opens the file over its own connection for every 28 s of audio. Audio is interleaved with video, so on a 4K remux it downloads the whole movie a second time next to mpv (~2x network, plus TrueHD decode and ASR). **Fix:** once a read shows >= 2.5 MB/s (`HEAVY_STREAM_BYTES_PER_SEC`), or iOS reports thermal state serious, it listens only around subtitle swear lines (guided mode) when subtitles are known. Without subtitles it still listens to everything. TV is not affected: it copies the audio ExoPlayer already demuxed.
@@ -102,7 +102,9 @@ From the owner's build-30 iPhone test (Wolf of Wall Street 40-90 GB: extreme lag
 - The repo still shows "forked from NuvioMedia/NuvioTV"; only GitHub Support can detach it.
 
 ## Next priorities, in order
-1. **Test build 30 on all three apps** (`sift-30`, `ios-sift-30`, `desktop-sift-30`): scene-skip timing (20 s merge), Windows first start copying settings into `Nuvio Sift`, Dead Link Skip, PC → TV scene sync, smart search.
+1. **Test build 31 on all three apps:** iPhone lag/heat on a big 4K file (Wolf of Wall Street), search keyboard, settings Back, new logos; TV smoothness; Windows CPU/RAM while playing. Still untested from build 30: scene-skip timing, Windows first start, Dead Link Skip, PC → TV scene sync, smart search.
+   - Gotcha from build 31: `NSProcessInfo.thermalState` is not visible to Kotlin/Native; Swift reads it (`AudioSyncNativeBridge.isDeviceHot()`).
+   - Idea on hold: a one-session Rust + libmpv Windows player spike to compare RAM/CPU with the Java app (owner asked about a Rust rewrite; full rewrite is ~700k lines, not recommended).
 2. **Grow `sift-core/`:** move profanity lists, dubtitle scoring and smart-search parsing there once the TV and app versions are made to match.
 3. **Phase 5:** Enhanced Account Sync.
 4. **Phase 6:** Full Nuvio + IPTV merge (`NuvioPlusIPTV` / `NuvioPlusIPTV-IOS` reference forks).

@@ -1,6 +1,7 @@
 package com.nuvio.app.features.player
 
-import kotlin.jvm.Synchronized
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 
 // Ported from NuvioTV (PlayerRuntimeControllerMpvEvents.kt) so both apps build the same
 // libmpv error message. Keep the two in step.
@@ -35,15 +36,14 @@ private val MPV_OUTPUT_CAUSE_REGEX = Regex(
  * audio output.
  */
 internal class MpvErrorLog {
+    private val lock = SynchronizedObject()
     private var logLine: String? = null
 
-    @Synchronized
-    fun clear() {
+    fun clear() = synchronized(lock) {
         logLine = null
     }
 
-    @Synchronized
-    fun onLog(prefix: String, level: Int, text: String) {
+    fun onLog(prefix: String, level: Int, text: String): Unit = synchronized(lock) {
         val isHttp = MPV_HTTP_ERROR_REGEX.containsMatchIn(text)
         if (level > MPV_LOG_LEVEL_INFO) return
         if (MPV_DEPRECATION_REGEX.containsMatchIn(text)) return
@@ -56,8 +56,7 @@ internal class MpvErrorLog {
         logLine = rememberMpvErrorLog(logLine, line)
     }
 
-    @Synchronized
-    fun logLine(): String? = logLine
+    fun logLine(): String? = synchronized(lock) { logLine }
 }
 
 internal fun mpvHttpStatusCode(logLine: String?): Int? {

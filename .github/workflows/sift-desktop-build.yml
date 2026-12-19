@@ -139,5 +139,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nuvio-sift-windows-msi
-          path: NuvioApp/NuvioSift-Windows-x64.msi
+          path: NuvioApp/composeApp/build/compose/release-msis/*.msi
           if-no-files-found: error

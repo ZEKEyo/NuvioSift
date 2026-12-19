@@ -4,6 +4,7 @@
  */
 package com.nuvio.app.controller
 
+import com.nuvio.app.features.watchprogress.WatchProgressClock
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -465,7 +466,7 @@ object ControllerFocusEngine {
                     _focusedNodeId.value = null
                     _focusedNodeSnapshot.value = null
                     pendingRestoredNodeId = targetId
-                    pendingRestoredAt = System.currentTimeMillis()
+                    pendingRestoredAt = WatchProgressClock.nowEpochMs()
                     val scope = activeCoroutineScope ?: nodes.values.firstNotNullOfOrNull { it.coroutineScope }
                     pendingRestoreFallbackJob = scope?.launch {
                         var waited = 0L
@@ -544,7 +545,7 @@ object ControllerFocusEngine {
                 )
                 return
             }
-            if (System.currentTimeMillis() - pendingRestoredAt < PENDING_RESTORE_TIMEOUT_MS) return
+            if (WatchProgressClock.nowEpochMs() - pendingRestoredAt < PENDING_RESTORE_TIMEOUT_MS) return
         }
 
         if (currentId == node.id) {

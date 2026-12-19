@@ -62,7 +62,7 @@ private data class DesktopSiftFlagSavePayload(
 )
 
 private val desktopSiftJson = Json { ignoreUnknownKeys = true }
-private val desktopSiftBgScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+private val desktopSiftBgScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 private const val LAN_TV_IP_PREF_KEY = "sift_lan_tv_ip_v1"
 
 @OptIn(ExperimentalEncodingApi::class)
@@ -154,7 +154,7 @@ internal fun PlayerScreenRuntime.rememberSiftControlsState(
             activeThumbDataUrl = ""
         }
         delay(if (bestInstant != null) 140L else 50L)
-        val dataUrl = withContext(Dispatchers.IO) {
+        val dataUrl = withContext(Dispatchers.Default) {
             runCatching {
                 val jpeg = siftGrabSeekThumbnailJpeg(sourceUrl, sourceHeaders, previewBucketSec * 1_000L)
                 if (jpeg != null && jpeg.size > 120) {

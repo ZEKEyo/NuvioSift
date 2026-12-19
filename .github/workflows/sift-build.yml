@@ -10,6 +10,11 @@ on:
         description: Build number shared by all Sift apps (from sift-release.yml)
         required: true
         type: string
+      publish:
+        description: false on ci-test/* branches - build and check, but release nothing
+        required: false
+        type: boolean
+        default: true
 
 defaults:
   run:
@@ -103,6 +108,7 @@ jobs:
           --stacktrace
 
       - name: Publish release for Obtainium
+        if: inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
           SIFT_BUILD: ${{ inputs.build }}
@@ -125,6 +131,7 @@ jobs:
             xargs -r -I{} gh release delete {} --cleanup-tag -y
 
       - name: Build Play Store edition (backup)
+        if: inputs.publish
         # Added to the release afterwards; a failure here never holds up the main download.
         continue-on-error: true
         env:

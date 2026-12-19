@@ -107,12 +107,11 @@ Open **https://sift-nuvio.vercel.app/configure**, choose your options, copy the 
 | Folder | What it is | Built by |
 |---|---|---|
 | [`NuvioTV/`](./NuvioTV) | Android TV app (from [NuvioMedia/NuvioTV](https://github.com/NuvioMedia/NuvioTV)) | `.github/workflows/sift-build.yml` → release `sift-N` |
-| [`NuvioMobile/`](./NuvioMobile) | iPhone / iPad app, Kotlin Multiplatform (from [NuvioMedia/NuvioMobile](https://github.com/NuvioMedia/NuvioMobile)) | `.github/workflows/sift-ios-build.yml` → release `ios-sift-N` and `ios-latest` |
-| [`NuvioDesktop/`](./NuvioDesktop) | Windows app, Kotlin Multiplatform (from [NuvioMedia/NuvioDesktop](https://github.com/NuvioMedia/NuvioDesktop)) | `.github/workflows/sift-desktop-build.yml` → pre-release `desktop-sift-N` |
+| [`NuvioApp/`](./NuvioApp) | iPhone / iPad and Windows app, one Kotlin Multiplatform codebase (from [NuvioMedia/NuvioDesktop](https://github.com/NuvioMedia/NuvioDesktop), which also builds iOS) | `sift-ios-build.yml` → `ios-sift-N` and `ios-latest`; `sift-desktop-build.yml` → pre-release `desktop-sift-N` |
 | [`sift-addon/`](./sift-addon) | The Sift website, subtitles addon, dubtitle cache and scene hub (Vercel) | Deployed by hand |
 | [`scripts/`](./scripts) | Helper scripts for the whole repo (desktop runtime download, running the desktop app) | |
 
-Each app builds only when a push to `dev` changes its own folder. Docs-only commits use `[skip ci]`.
+A push to `dev` that changes an app builds all three apps with one shared build number (`sift-release.yml`). Docs-only commits use `[skip ci]`.
 
 ## Make your own copy
 

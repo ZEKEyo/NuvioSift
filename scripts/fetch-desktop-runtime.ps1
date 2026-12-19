@@ -13,7 +13,7 @@ $ProgressPreference = "SilentlyContinue"
 
 $repo = if ($env:GITHUB_REPOSITORY) { $env:GITHUB_REPOSITORY } else { "ZEKEyo/NuvioSift" }
 $base = "https://github.com/$repo/releases/download/desktop-runtime"
-$native = Join-Path $PSScriptRoot "..\NuvioDesktop\composeApp\src\desktopMain\native\windows"
+$native = Join-Path $PSScriptRoot "..\NuvioApp\composeApp\src\desktopMain\native\windows"
 
 $files = @(
     @{ Name = "libmpv-2.dll"; Dir = "runtime"; Sha256 = "07c68bb211f23a218ded0a36eb12207dc3aeb44e5318ffca6ce9dcc7c3173906" }

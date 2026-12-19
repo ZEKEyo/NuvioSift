@@ -10,10 +10,15 @@ on:
         description: Build number shared by all Sift apps (from sift-release.yml)
         required: true
         type: string
+      publish:
+        description: false on ci-test/* branches - build and check, but release nothing
+        required: false
+        type: boolean
+        default: true
 
 defaults:
   run:
-    working-directory: NuvioDesktop
+    working-directory: NuvioApp
 
 jobs:
   windows:
@@ -108,6 +113,7 @@ jobs:
           }
 
       - name: Publish release
+        if: inputs.publish
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -133,5 +139,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nuvio-sift-windows-msi
-          path: NuvioDesktop/NuvioSift-Windows-x64.msi
+          path: NuvioApp/NuvioSift-Windows-x64.msi
           if-no-files-found: error

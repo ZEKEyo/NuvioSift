@@ -343,6 +343,8 @@ android {
             jniLibs.srcDirs("src/main/jniLibs")
             jniLibs.srcDir(layout.buildDirectory.dir("generated/usenet/jniLibs"))
             assets.srcDir(rootProject.file("native/usenet/licenses"))
+            // Sift logic shared with the iPhone and Windows app (repo root sift-core/).
+            java.srcDir(rootProject.file("../sift-core/src/commonMain/kotlin"))
         }
     }
 

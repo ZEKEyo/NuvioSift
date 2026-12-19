@@ -4,19 +4,20 @@ Technical instructions for AI coding agents working on `ZEKEyo/NuvioSift` (branc
 
 ## Start here
 1. **Read `HANDOFF.md` first.** It holds the live release state, rules, open issues and priorities.
-2. For deeper per-app history, read `NuvioTV/HANDOFF.md`, `NuvioMobile/HANDOFF.md` or `NuvioDesktop/HANDOFF.md`.
+2. For deeper per-app history, read `NuvioTV/HANDOFF.md`, `NuvioApp/HANDOFF.md` or `NuvioApp/HANDOFF-iPhone-history.md`.
 3. Older chat history lives outside the repo in the owner's chats folder (`C:\Users\zeket\Projects\Chats\projects\nuvio\`).
 
 ## Layout
 - `NuvioTV/`: Android TV app. Gradle root is `NuvioTV/`. Sift code: `app/src/main/java/com/nuvio/tv/core/sift/` and `ui/screens/player/{sift,dubtitle,audiosync}/`.
-- `NuvioMobile/`: iPhone app (Kotlin Multiplatform). Gradle root is `NuvioMobile/`. Sift code: `composeApp/src/commonMain/kotlin/com/nuvio/app/features/sift/`; iOS bridges in `iosApp/` and `composeApp/src/iosMain/`.
-- `NuvioDesktop/`: Windows app (same KMP codebase as mobile, newer upstream). Gradle root is `NuvioDesktop/`. Desktop-only Sift code: `composeApp/src/desktopMain/kotlin/com/nuvio/app/features/sift/`.
+- `NuvioApp/`: iPhone **and** Windows app, one Kotlin Multiplatform codebase (upstream `NuvioMedia/NuvioDesktop`). Gradle root is `NuvioApp/`. Sift code: `composeApp/src/commonMain/kotlin/com/nuvio/app/features/sift/`; iOS bridges in `iosApp/` and `composeApp/src/iosMain/`; Windows-only Sift code in `composeApp/src/desktopMain/kotlin/com/nuvio/app/features/sift/`.
+- `sift-core/`: Sift logic shared by all three apps (package `com.nuvio.sift.core`, plain Kotlin only). Compiled into both builds as extra source; see `sift-core/README.md`.
 - `sift-addon/`: Node addon and website on Vercel (project `sift-nuvio`, deployed by hand, not from git).
 - `.github/workflows/`: the only active CI. `sift-release.yml` runs on every push that changes an app and builds all three with one shared build number by calling `sift-build.yml` (TV), `sift-ios-build.yml` (iPhone) and `sift-desktop-build.yml` (Windows). The `.github/` folders inside each app are upstream leftovers and do nothing.
 
 ## Rules
 - **Batch, then push.** Commit and push only when the owner asks.
-- **Parity:** a Sift feature or fix goes into all three apps. Mobile and desktop are separate copies of the same KMP code, so change both.
+- **Parity:** a Sift feature or fix goes into all three apps. iPhone and Windows share `NuvioApp/`; logic TV also needs belongs in `sift-core/` when possible, otherwise change `NuvioTV/` too.
+- **Risky iPhone changes:** push a `ci-test/<name>` branch first. It runs all three builds without publishing.
 - **Docs-only commits** use `[skip ci]`.
 - **Naming:** always **Nuvio Sift** / **Sift**. Never the old name.
 - **Bundle and package ids:** keep Sift installable next to regular Nuvio (`com.nuvio.app.sift` on iOS, `.sift` suffix on Android TV, "Nuvio Sift" MSI with its own upgrade id on Windows).
@@ -29,9 +30,9 @@ Technical instructions for AI coding agents working on `ZEKEyo/NuvioSift` (branc
 ## Building and testing locally (Windows)
 - **TV:** needs `NuvioTV/local.properties` with `sdk.dir=...`. Run Gradle with `--no-daemon` (the daemon fails with "Permission denied: getsockopt" on the owner's PC):
   `cd NuvioTV && ./gradlew :app:compileFullReleaseKotlin :app:testFullReleaseUnitTest --tests "com.nuvio.tv.core.sift.*" --no-daemon`
-- **Mobile:** `cd NuvioMobile && ./gradlew :composeApp:testAndroidHostTest --no-daemon`. iOS compiles only on the `xcode-27` CI runner.
+- **iPhone:** iOS compiles only on the `xcode-27` CI runner. Shared Sift tests run with the Windows tests below.
 - **Desktop:** `scripts/fetch-desktop-runtime.ps1 -LocalDev` once, then with `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true`:
-  `cd NuvioDesktop && ./gradlew :composeApp:desktopTest --no-daemon --no-configuration-cache`. Run the app with `scripts/run-desktop.ps1`.
+  `cd NuvioApp && ./gradlew :composeApp:desktopTest --no-daemon --no-configuration-cache`. Run the app with `scripts/run-desktop.ps1`.
 - Known Windows-only test failures are listed in `HANDOFF.md`; anything else failing is new.
 
 ## Communication

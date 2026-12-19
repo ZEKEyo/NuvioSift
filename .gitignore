@@ -6,14 +6,14 @@
 .DS_Store
 Thumbs.db
 
-# iOS build dependencies that NuvioMobile/scripts/prepare-ios-dependencies.sh downloads next to the app folder
+# iOS build dependencies that NuvioApp/scripts/prepare-ios-dependencies.sh downloads next to the app folder
 /nuvio-engine/
 /nuvio-usenet-engine/
 
 # Desktop runtime binaries come from the desktop-runtime release (scripts/fetch-desktop-runtime.ps1)
-/NuvioDesktop/composeApp/src/desktopMain/native/windows/runtime/*.dll
-/NuvioDesktop/composeApp/src/desktopMain/native/windows/prebuilt/
-/NuvioDesktop/composeApp/src/desktopMain/native/macos/runtime/
+/NuvioApp/composeApp/src/desktopMain/native/windows/runtime/*.dll
+/NuvioApp/composeApp/src/desktopMain/native/windows/prebuilt/
+/NuvioApp/composeApp/src/desktopMain/native/macos/runtime/
 
 # Local Sift tooling
-/NuvioDesktop/run-windows.ps1
+/NuvioApp/run-windows.ps1

@@ -1,8 +1,4 @@
-[submodule "NuvioMobile/MPVKit"]
-	path = NuvioMobile/MPVKit
-	url = https://github.com/NuvioMedia/MPVKit.git
-	branch = Nuvio
-[submodule "NuvioDesktop/MPVKit"]
-	path = NuvioDesktop/MPVKit
+[submodule "NuvioApp/MPVKit"]
+	path = NuvioApp/MPVKit
 	url = https://github.com/NuvioMedia/MPVKit.git
 	branch = Nuvio

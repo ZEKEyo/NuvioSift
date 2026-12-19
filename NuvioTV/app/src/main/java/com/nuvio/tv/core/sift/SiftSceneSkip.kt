@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.sift
 
+import com.nuvio.sift.core.SiftSceneRules
 import android.content.Context
 import com.nuvio.tv.ui.screens.player.sift.CleanCue
 import java.net.HttpURLConnection
@@ -98,7 +99,7 @@ data class SceneSkipUiState(
  * and live in-player flagging.
  */
 object SiftSceneSkip {
-    private const val HUB_ENDPOINT = "https://sift-nuvio.vercel.app/scenes"
+    private const val HUB_ENDPOINT = SiftSceneRules.HUB_ENDPOINT
     private const val PREFS_NAME = "sift_scene_skip_v1"
     private const val KEY_BLOB = "titles_json"
     private const val MAX_STORED_TITLES = 60
@@ -107,9 +108,8 @@ object SiftSceneSkip {
     private const val PRE_TRIGGER_HIDE_MS = 2_000L
     private const val POST_HIDE_PAD_MS = 1_500L
     private const val AUTO_SKIP_PAD_MS = 500L
-    // Scenes closer than this are joined into one skip. Kept short so two separate scenes never
-    // become one long skip (it used to be 90 s, which hid whole stretches of story).
-    private const val SCENE_COALESCE_GAP_MS = 20_000L
+    // Shared with every Sift app (sift-core/SiftSceneRules.kt).
+    private const val SCENE_COALESCE_GAP_MS = SiftSceneRules.SCENE_GAP_MS
     private const val REARM_MARGIN_MS = 1_000L
     private const val SUMMARY_SHOW_WINDOW_MS = 12_000L
 
@@ -715,31 +715,22 @@ object SiftSceneSkip {
         return mergeSegments(out)
     }
 
-    internal fun mergeSegments(input: List<SceneSkipSegment>): List<SceneSkipSegment> {
-        if (input.size <= 1) return input.sortedBy { it.startMs }
-        val sorted = input
-            .filter { it.endMs > it.startMs + 1_000L }
-            .sortedWith(compareBy<SceneSkipSegment> { it.startMs }.thenByDescending { it.sourceEnum.priority })
-        if (sorted.isEmpty()) return emptyList()
-        val merged = ArrayList<SceneSkipSegment>()
-        var cur = sorted[0]
-        for (i in 1 until sorted.size) {
-            val nxt = sorted[i]
-            if (nxt.startMs <= cur.endMs + SCENE_COALESCE_GAP_MS) {
-                val winner = if (nxt.sourceEnum.priority > cur.sourceEnum.priority) nxt else cur
-                cur = winner.copy(
-                    startMs = min(cur.startMs, nxt.startMs),
-                    endMs = max(cur.endMs, nxt.endMs),
-                    confidence = max(cur.confidence, nxt.confidence),
-                    votes = max(cur.votes, nxt.votes),
-                )
-            } else {
-                merged.add(cur)
-                cur = nxt
-            }
-        }
-        merged.add(cur)
-        return merged
+    internal fun mergeSegments(
+        input: List<SceneSkipSegment>,
+        gapMs: Long = SCENE_COALESCE_GAP_MS,
+    ): List<SceneSkipSegment> = SiftSceneRules.merge(
+        input = input,
+        gapMs = gapMs,
+        startOf = { it.startMs },
+        endOf = { it.endMs },
+        priority = { it.sourceEnum.priority },
+    ) { winner, other, startMs, endMs ->
+        winner.copy(
+            startMs = startMs,
+            endMs = endMs,
+            confidence = max(winner.confidence, other.confidence),
+            votes = max(winner.votes, other.votes),
+        )
     }
 
     fun formatClock(ms: Long): String {

@@ -10,10 +10,15 @@ on:
         description: Build number shared by all Sift apps (from sift-release.yml)
         required: true
         type: string
+      publish:
+        description: false on ci-test/* branches - build and check, but release nothing
+        required: false
+        type: boolean
+        default: true
 
 defaults:
   run:
-    working-directory: NuvioMobile
+    working-directory: NuvioApp
 
 jobs:
   build:
@@ -56,27 +61,27 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('NuvioMobile/gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('NuvioApp/gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-${{ runner.arch }}-
 
-      # The prepare script downloads these next to the NuvioMobile folder (the repo root here).
+      # The prepare script downloads these next to the NuvioApp folder (the repo root here).
       - name: Cache iOS native dependencies
         uses: actions/cache@v5
         with:
           path: |
             nuvio-engine
             nuvio-usenet-engine
-          key: ios-native-deps-${{ hashFiles('NuvioMobile/scripts/prepare-ios-dependencies.sh') }}
+          key: ios-native-deps-${{ hashFiles('NuvioApp/scripts/prepare-ios-dependencies.sh') }}
 
       - name: Cache SwiftPM packages
         uses: actions/cache@v5
         with:
           path: |
-            NuvioMobile/build/ios-derived-full-debug/SourcePackages
-            NuvioMobile/build/ios-derived-full-debug/SwiftPMModuleCache.noindex
-            NuvioMobile/build/ios-derived-full-release/SourcePackages
-            NuvioMobile/build/ios-derived-full-release/SwiftPMModuleCache.noindex
-          key: swiftpm-${{ env.IOS_CONFIGURATION }}-${{ hashFiles('NuvioMobile/iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', '.gitmodules') }}
+            NuvioApp/build/ios-derived-full-debug/SourcePackages
+            NuvioApp/build/ios-derived-full-debug/SwiftPMModuleCache.noindex
+            NuvioApp/build/ios-derived-full-release/SourcePackages
+            NuvioApp/build/ios-derived-full-release/SwiftPMModuleCache.noindex
+          key: swiftpm-${{ env.IOS_CONFIGURATION }}-${{ hashFiles('NuvioApp/iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', '.gitmodules') }}
           restore-keys: |
             swiftpm-${{ env.IOS_CONFIGURATION }}-
             swiftpm-
@@ -129,6 +134,7 @@ jobs:
         run: ./scripts/build-ios-ipa.sh
 
       - name: Publish release and SideStore source
+        if: inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

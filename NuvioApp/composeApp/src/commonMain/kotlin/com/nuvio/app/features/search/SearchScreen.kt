@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.gestures.stopScroll
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +83,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_retry
@@ -124,10 +126,13 @@ fun SearchScreen(
             keyboardController?.hide()
         }
     }
+    // Only a finger drag on the results closes the keyboard. isScrollInProgress is no good here:
+    // the field sits in the list's sticky header, so every keystroke (and the keyboard opening)
+    // scrolls the list to keep the cursor in view, which closed the keyboard after one letter.
     LaunchedEffect(listState) {
-        snapshotFlow { listState.isScrollInProgress }
-            .distinctUntilChanged()
-            .collect { scrolling -> if (scrolling && isSearchFocused) dismissSearchKeyboard() }
+        listState.interactionSource.interactions
+            .filterIsInstance<DragInteraction.Start>()
+            .collect { if (isSearchFocused) dismissSearchKeyboard() }
     }
 
     ScreenActivityEffect(listState) { screenActive ->

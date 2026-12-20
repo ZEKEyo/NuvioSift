@@ -46,6 +46,7 @@ import com.nuvio.app.features.sift.SiftPreferencesRepository
 import com.nuvio.app.features.sift.SiftSubtitleCensor
 import com.nuvio.app.features.sift.dubtitle.DubtitleStatus
 import com.nuvio.app.features.sift.dubtitle.SiftDubtitleCoordinator
+import com.nuvio.app.features.watchprogress.WatchProgressClock
 import kotlin.math.abs
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
@@ -53,6 +54,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,6 +71,7 @@ import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.stringWithContentsOfFile
 
 private const val TAG = "NuvioiOSPlayer"
+private const val HEALTH_NOTE_EVERY_MS = 15_000L
 
 @OptIn(ExperimentalForeignApi::class)
 @Composable
@@ -120,6 +124,10 @@ actual fun PlatformPlayerSurface(
     val latestPlayWhenReady = rememberUpdatedState(playWhenReady)
     val latestExternalSubtitles = rememberUpdatedState(externalSubtitles)
     val coroutineScope = rememberCoroutineScope()
+    // Sift's work in the player (swear schedule, AI Live Captions, subtitle indexing and censoring)
+    // runs on this one background lane, in order, never on the main thread. It used to share the
+    // main thread with the player controls, so on a long, swear-heavy film every button lagged.
+    val siftLane = remember { Dispatchers.Default.limitedParallelism(1) }
     var subtitleText by remember(sourceUrl) { mutableStateOf("") }
     var subtitleStyle by remember { mutableStateOf(SubtitleStyleState.DEFAULT) }
     val siftSubtitleJobHolder = remember(sourceUrl) { arrayOfNulls<Job>(1) }
@@ -469,7 +477,7 @@ actual fun PlatformPlayerSurface(
             override fun selectSubtitleTrack(index: Int) {
                 siftSubtitleJobHolder[0]?.cancel()
                 siftSubtitleJobHolder[0] = null
-                siftEngine.setCues(null)
+                coroutineScope.launch(siftLane) { siftEngine.setCues(null) }
                 dubtitleCoordinator.activeSubtitleUrl = null
                 if (index < 0) {
                     bridge.selectSubtitleTrack(-1) // disable
@@ -524,21 +532,25 @@ actual fun PlatformPlayerSurface(
                                 headers = headers,
                                 languageHint = languageHint,
                             )
-                            // Feed raw (uncensored) cues into AutoDubtitle (for names, punctuation, SFX/signs)
-                            // and into SiftEngine when profanity filtering is active.
-                            val parsedCues = withContext(Dispatchers.Default) { CleanCue.parse(body) }
-                            if (isActive && parsedCues.isNotEmpty()) {
-                                com.nuvio.app.features.sift.dubtitle.AutoDubtitle.setReferenceCues(parsedCues)
-                                com.nuvio.app.features.sift.SiftSceneSkip.setSubtitleCues(
-                                    cues = parsedCues,
-                                    detectClues = latestSiftSettings.value.sceneSkipSubtitleClues,
-                                )
-                                if (wantCensor) {
-                                    siftEngine.setCues(parsedCues)
-                                    siftAudioListener?.onSeek(bridge.getPositionMs().coerceAtLeast(0L) * 1_000L)
+                            // Parsing, indexing and censoring a whole film's subtitles (thousands of
+                            // lines) used to run on the main thread at every subtitle pick, including
+                            // each automatic dubtitle switch, and froze the player controls meanwhile.
+                            val censoredPath = withContext(siftLane) {
+                                // Feed raw (uncensored) cues into AutoDubtitle (for names, punctuation, SFX/signs)
+                                // and into SiftEngine when profanity filtering is active.
+                                val parsedCues = CleanCue.parse(body)
+                                if (isActive && parsedCues.isNotEmpty()) {
+                                    com.nuvio.app.features.sift.dubtitle.AutoDubtitle.setReferenceCues(parsedCues)
+                                    com.nuvio.app.features.sift.SiftSceneSkip.setSubtitleCues(
+                                        cues = parsedCues,
+                                        detectClues = latestSiftSettings.value.sceneSkipSubtitleClues,
+                                    )
+                                    if (wantCensor) {
+                                        siftEngine.setCues(parsedCues)
+                                        siftAudioListener?.onSeek(bridge.getPositionMs().coerceAtLeast(0L) * 1_000L)
+                                    }
                                 }
-                            }
-                            if (wantCensor) {
+                                if (!wantCensor || !isActive) return@withContext null
                                 val censored = SiftSubtitleCensor.censorFile(
                                     content = body,
                                     matcher = SiftPreferencesRepository.matcher(),
@@ -550,14 +562,14 @@ actual fun PlatformPlayerSurface(
                                 }
                                 val prefix = "sift_${url.hashCode().toUInt().toString(16)}_"
                                 val fileName = "$prefix${censored.hashCode().toUInt().toString(16)}.$extension"
-                                val path = IosAutoSyncMpvPlatform.writeSubtitleFile(
+                                IosAutoSyncMpvPlatform.writeSubtitleFile(
                                     fileName = fileName,
                                     stalePrefix = prefix,
                                     content = censored,
                                 )
-                                if (path != null && isActive) {
-                                    bridge.replaceExternalSubtitle(url, path)
-                                }
+                            }
+                            if (censoredPath != null && isActive) {
+                                bridge.replaceExternalSubtitle(url, censoredPath)
                             }
                         } catch (cancel: CancellationException) {
                             throw cancel
@@ -571,7 +583,7 @@ actual fun PlatformPlayerSurface(
             override fun clearExternalSubtitle() {
                 siftSubtitleJobHolder[0]?.cancel()
                 siftSubtitleJobHolder[0] = null
-                siftEngine.setCues(null)
+                coroutineScope.launch(siftLane) { siftEngine.setCues(null) }
                 dubtitleCoordinator.activeSubtitleUrl = null
                 bridge.clearExternalSubtitle()
             }
@@ -579,7 +591,7 @@ actual fun PlatformPlayerSurface(
             override fun clearExternalSubtitleAndSelect(trackIndex: Int) {
                 siftSubtitleJobHolder[0]?.cancel()
                 siftSubtitleJobHolder[0] = null
-                siftEngine.setCues(null)
+                coroutineScope.launch(siftLane) { siftEngine.setCues(null) }
                 dubtitleCoordinator.activeSubtitleUrl = null
                 val trackId = if (trackIndex < 0) {
                     -1
@@ -608,7 +620,7 @@ actual fun PlatformPlayerSurface(
 
             override fun setSubtitleDelayMs(delayMs: Int) {
                 val clamped = delayMs.coerceIn(SUBTITLE_DELAY_MIN_MS, SUBTITLE_DELAY_MAX_MS)
-                siftEngine.setSubtitleDelayMs(clamped)
+                coroutineScope.launch(siftLane) { siftEngine.setSubtitleDelayMs(clamped) }
                 bridge.setSubtitleDelayMs(clamped)
             }
 
@@ -768,37 +780,46 @@ actual fun PlatformPlayerSurface(
 
     // Live visible-line mute hook: uses SiftEngine word-exact placement for built-in subtitles
     // when speech listening is active, and falls back to whole-line mute when unplaced or offline.
-    val sceneSkipState by com.nuvio.app.features.sift.SiftSceneSkip.state.collectAsStateWithLifecycle()
-    LaunchedEffect(bridge, siftEngine, subtitleText, removeProfanity, muteSwears, siftSettings.listenToAudio, speechModel.downloaded, sceneSkipState.muteAudio) {
-        val sceneHideMute = sceneSkipState.muteAudio
+    // Only the scene-skip mute flag: the scene-skip state changes on every playback tick, and
+    // reading all of it here redrew this whole player view 4 times a second.
+    val sceneHideMuteFlow = remember {
+        com.nuvio.app.features.sift.SiftSceneSkip.state.map { it.muteAudio }.distinctUntilChanged()
+    }
+    val sceneHideMute by sceneHideMuteFlow.collectAsStateWithLifecycle(initialValue = false)
+    LaunchedEffect(bridge, siftEngine, subtitleText, removeProfanity, muteSwears, siftSettings.listenToAudio, speechModel.downloaded, sceneHideMute) {
         if (!removeProfanity || !muteSwears) {
             bridge.setSiftMuted(sceneHideMute)
             return@LaunchedEffect
         }
         val posUs = bridge.getPositionMs().coerceAtLeast(0L) * 1_000L
-        if (siftEngine.cuesKnown()) {
-            // Addon cues drive the millisecond schedule; only mute whole-line if schedule hasn't caught up yet.
-            val fallback = !siftEngine.isListening() &&
-                siftEngine.schedule.isEmpty &&
-                SiftMute.shouldMute(subtitleText, SiftPreferencesRepository.matcher())
-            bridge.setSiftMuted(fallback || sceneHideMute)
-        } else {
-            val beforeVersion = siftEngine.schedule.version
-            val muteWholeLine = siftEngine.onVisibleLine(subtitleText, posUs)
-            if (siftEngine.schedule.version != beforeVersion) {
-                bridge.setSiftMuteSchedule(siftEngine.schedule.snapshotRangesMs().toList())
+        val line = subtitleText
+        val muteNow = withContext(siftLane) {
+            if (siftEngine.cuesKnown()) {
+                // Addon cues drive the millisecond schedule; only mute whole-line if schedule hasn't caught up yet.
+                !siftEngine.isListening() &&
+                    siftEngine.schedule.isEmpty &&
+                    SiftMute.shouldMute(line, SiftPreferencesRepository.matcher())
+            } else {
+                val beforeVersion = siftEngine.schedule.version
+                val muteWholeLine = siftEngine.onVisibleLine(line, posUs)
+                if (siftEngine.schedule.version != beforeVersion) {
+                    bridge.setSiftMuteSchedule(siftEngine.schedule.snapshotRangesMs().toList())
+                }
+                muteWholeLine
             }
-            bridge.setSiftMuted(muteWholeLine || sceneHideMute)
         }
+        bridge.setSiftMuted(muteNow || sceneHideMute)
     }
 
-    // Polling for snapshots + SiftEngine tick + schedule push
+    // Polling for snapshots on the main thread: player state for the controls, audio track, and a
+    // health check. Sift's own per-tick work runs in the loop below, on its background lane.
     LaunchedEffect(bridge, siftEngine, siftAudioListener, dubtitleCoordinator) {
         var lastReportedError: String? = null
-        var lastPosMs = -1L
-        var lastScheduleVersion = -1L
         var lastAudioTrackKey: String? = null
-        var wasAutoDubActive = false
+        var lastLoopAtMs = -1L
+        var worstDelayMs = 0L
+        var lastStallNoteAtMs = 0L
+        var lastHealthAtMs = WatchProgressClock.nowEpochMs()
         while (isActive) {
             val isLoading = bridge.getIsLoading()
             val isOpening = bridge.getIsOpening()
@@ -821,15 +842,6 @@ actual fun PlatformPlayerSurface(
             )
             latestOnSnapshot.value(snapshot)
 
-            // Drive SiftEngine & SiftAudioListener with current playhead
-            val posUs = positionMs.coerceAtLeast(0L) * 1_000L
-            if (lastPosMs >= 0L && abs(positionMs - lastPosMs) > 2_500L) {
-                siftEngine.onSeek(posUs)
-                siftAudioListener?.onSeek(posUs)
-            }
-            lastPosMs = positionMs
-            siftAudioListener?.playheadUs = posUs
-
             val audioTrackKey = bridge.selectedAudioTrackKey()
             val audioLang = bridge.selectedAudioLanguage()
             val bridgeAudioLangs = bridge.allAudioLanguages()
@@ -850,67 +862,116 @@ actual fun PlatformPlayerSurface(
                 lastAudioTrackKey = audioTrackKey
                 SiftDiagnostics.record("Player", "audio track -> $audioTrackKey (lang=${audioLang ?: "none"}, allLangs=${bridgeAudioLangs.joinToString(",")}, isAnime=$nextIsAnime)")
                 if (changedAfterStart) {
-                    siftEngine.onSeek(posUs)
-                    siftAudioListener?.onAudioTrackChanged(posUs)
+                    val posUs = positionMs.coerceAtLeast(0L) * 1_000L
+                    coroutineScope.launch(siftLane) {
+                        siftEngine.onSeek(posUs)
+                        siftAudioListener?.onAudioTrackChanged(posUs)
+                    }
                 }
             }
             dubtitleCoordinator.isEnglishAudio = SiftDubtitleCoordinator.isEnglishOrUnknownAudio(audioLang)
-
-            val settingsNow = latestSiftSettings.value
-            val autoDubNow = com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active
-            if (autoDubNow && !wasAutoDubActive) {
-                dubtitleCoordinator.pauseForAutoDubtitle()
-                siftAudioListener?.onAutoDubtitleActivated(posUs)
-            }
-            wasAutoDubActive = autoDubNow
-            if (autoDubNow) {
-                // Pass the full look-ahead heard timeline plus listener coverage so AutoDubtitle
-                // builds stable complete sentences ahead of playback — never popping word by word.
-                val recentWords = siftEngine.heardBetween(
-                    (posUs - 20_000_000L).coerceAtLeast(0L),
-                    Long.MAX_VALUE,
-                )
-                val censorFn = if (settingsNow.effectiveRemoveProfanity(nextIsAnime)) {
-                    SiftPreferencesRepository.matcher()::censor
-                } else {
-                    null
-                }
-                com.nuvio.app.features.sift.dubtitle.AutoDubtitle.update(
-                    words = recentWords,
-                    playheadUs = posUs,
-                    censor = censorFn,
-                    coveredUntilUs = siftAudioListener?.coveredUntilUs ?: Long.MAX_VALUE,
-                )
-                com.nuvio.app.features.sift.dubtitle.SiftDubtitleCacheUploader.maybeUpload(
-                    scope = coroutineScope,
-                    contentKey = DubtitleStatus.currentContentKey,
-                    durationMs = durationMs,
-                    forceFinal = false,
-                )
-            }
-            if (settingsNow.effectiveMuteProfanity(nextIsAnime)) {
-                siftEngine.tick(posUs)
-                val ver = siftEngine.schedule.version
-                if (ver != lastScheduleVersion) {
-                    lastScheduleVersion = ver
-                    bridge.setSiftMuteSchedule(siftEngine.schedule.snapshotRangesMs().toList())
-                }
-            } else {
-                if (autoDubNow) {
-                    siftEngine.pruneHeardBefore(posUs - 25_000_000L)
-                }
-                if (lastScheduleVersion != 0L) {
-                    lastScheduleVersion = 0L
-                    bridge.setSiftMuteSchedule(emptyList())
-                }
-            }
 
             val errorMessage = bridge.getErrorMessage().ifBlank { null }
             if (errorMessage != lastReportedError) {
                 lastReportedError = errorMessage
                 latestOnError.value(errorMessage)
             }
+
+            // Health check. This loop should come round every ~250 ms; a much longer gap means the
+            // main thread, which also runs every button press, was blocked. Saved to diagnostics.
+            val nowMs = WatchProgressClock.nowEpochMs()
+            if (lastLoopAtMs > 0L) {
+                val lateMs = nowMs - lastLoopAtMs - 250L
+                // Gaps over 2 minutes are the app sitting in the background, not a block.
+                if (lateMs in (worstDelayMs + 1)..120_000L) worstDelayMs = lateMs
+                if (lateMs in 2_000L..120_000L && nowMs - lastStallNoteAtMs >= 10_000L) {
+                    lastStallNoteAtMs = nowMs
+                    SiftDiagnostics.record("Health", "main thread blocked ${lateMs} ms at ${positionMs / 1000}s")
+                }
+            }
+            lastLoopAtMs = nowMs
+            if (!isOpening && nowMs - lastHealthAtMs >= HEALTH_NOTE_EVERY_MS) {
+                lastHealthAtMs = nowMs
+                SiftDiagnostics.record(
+                    "Health",
+                    "${positionMs / 1000}s ${if (isPlaying) "playing" else if (isLoading) "buffering" else "paused"}: " +
+                        "${bridge.playbackHealth()}, worst main-thread delay ${worstDelayMs.coerceAtLeast(0L)} ms",
+                )
+                worstDelayMs = 0L
+            }
             delay(250L)
+        }
+    }
+
+    // Sift's per-tick work on its background lane: playhead and seeks for the listener, AI Live
+    // Captions, and the word-mute schedule (Swift applies it on the main thread itself).
+    LaunchedEffect(bridge, siftEngine, siftAudioListener, dubtitleCoordinator) {
+        withContext(siftLane) {
+            var lastPosMs = -1L
+            var lastScheduleVersion = -1L
+            var wasAutoDubActive = false
+            while (isActive) {
+                val positionMs = bridge.getPositionMs()
+                val durationMs = bridge.getDurationMs()
+                val posUs = positionMs.coerceAtLeast(0L) * 1_000L
+                if (lastPosMs >= 0L && abs(positionMs - lastPosMs) > 2_500L) {
+                    siftEngine.onSeek(posUs)
+                    siftAudioListener?.onSeek(posUs)
+                }
+                lastPosMs = positionMs
+                siftAudioListener?.playheadUs = posUs
+
+                val settingsNow = latestSiftSettings.value
+                val isAnimeNow = latestIsAnime.value
+                val autoDubNow = com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active
+                if (autoDubNow && !wasAutoDubActive) {
+                    withContext(Dispatchers.Main) { dubtitleCoordinator.pauseForAutoDubtitle() }
+                    siftAudioListener?.onAutoDubtitleActivated(posUs)
+                }
+                wasAutoDubActive = autoDubNow
+                if (autoDubNow) {
+                    // Pass the full look-ahead heard timeline plus listener coverage so AutoDubtitle
+                    // builds stable complete sentences ahead of playback — never popping word by word.
+                    val recentWords = siftEngine.heardBetween(
+                        (posUs - 20_000_000L).coerceAtLeast(0L),
+                        Long.MAX_VALUE,
+                    )
+                    val censorFn = if (settingsNow.effectiveRemoveProfanity(isAnimeNow)) {
+                        SiftPreferencesRepository.matcher()::censor
+                    } else {
+                        null
+                    }
+                    com.nuvio.app.features.sift.dubtitle.AutoDubtitle.update(
+                        words = recentWords,
+                        playheadUs = posUs,
+                        censor = censorFn,
+                        coveredUntilUs = siftAudioListener?.coveredUntilUs ?: Long.MAX_VALUE,
+                    )
+                    com.nuvio.app.features.sift.dubtitle.SiftDubtitleCacheUploader.maybeUpload(
+                        scope = coroutineScope,
+                        contentKey = DubtitleStatus.currentContentKey,
+                        durationMs = durationMs,
+                        forceFinal = false,
+                    )
+                }
+                if (settingsNow.effectiveMuteProfanity(isAnimeNow)) {
+                    siftEngine.tick(posUs)
+                    val ver = siftEngine.schedule.version
+                    if (ver != lastScheduleVersion) {
+                        lastScheduleVersion = ver
+                        bridge.setSiftMuteSchedule(siftEngine.schedule.snapshotRangesMs().toList())
+                    }
+                } else {
+                    if (autoDubNow) {
+                        siftEngine.pruneHeardBefore(posUs - 25_000_000L)
+                    }
+                    if (lastScheduleVersion != 0L) {
+                        lastScheduleVersion = 0L
+                        bridge.setSiftMuteSchedule(emptyList())
+                    }
+                }
+                delay(250L)
+            }
         }
     }
 

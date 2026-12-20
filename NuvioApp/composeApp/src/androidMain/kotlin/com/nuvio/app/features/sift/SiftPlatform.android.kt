@@ -92,3 +92,8 @@ internal actual fun siftGrabSeekThumbnailJpeg(
 internal actual fun siftDecodeImageBitmap(bytes: ByteArray): ImageBitmap? = runCatching {
     android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
 }.getOrNull()
+
+// This app's Android target isn't shipped (Android TV is its own app), so the log stays in memory.
+internal actual fun siftReadDiagnosticsLog(): String? = null
+
+internal actual fun siftWriteDiagnosticsLog(text: String) = Unit

@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import com.nuvio.app.features.audiosync.AudioSyncNativeRegistry
 import com.nuvio.app.features.audiosync.IosAsrModel
+import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.convert
@@ -13,8 +14,13 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
 import platform.Foundation.NSNumber
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSString
 import platform.Foundation.NSThread
+import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.NSUserDomainMask
+import platform.Foundation.create
+import platform.Foundation.stringWithContentsOfFile
+import platform.Foundation.writeToFile
 import platform.posix.memcpy
 
 internal actual fun siftSleepMs(ms: Long) {
@@ -79,11 +85,17 @@ internal actual fun siftAiProofreaderStatus(): String =
 internal actual fun runSiftAiProofread(instructions: String, prompt: String): String? =
     AudioSyncNativeRegistry.bridge?.proofreadDubtitle(instructions, prompt)
 
-internal actual fun siftFormatLocalClock(epochMs: Long): String = runCatching {
-    val formatter = platform.Foundation.NSDateFormatter().apply {
+// One shared formatter: making an NSDateFormatter is slow, and the player's "Ends at" time used to
+// make a new one on every redraw of the controls.
+private val shortTimeFormatter by lazy {
+    platform.Foundation.NSDateFormatter().apply {
         dateStyle = platform.Foundation.NSDateFormatterNoStyle
         timeStyle = platform.Foundation.NSDateFormatterShortStyle
     }
+}
+
+internal actual fun siftFormatLocalClock(epochMs: Long): String = runCatching {
+    val formatter = shortTimeFormatter
     val date = platform.Foundation.NSDate(timeIntervalSinceReferenceDate = (epochMs / 1000.0) - 978307200.0)
     formatter.stringFromDate(date)
 }.getOrDefault("")
@@ -108,3 +120,21 @@ internal actual fun siftGrabSeekThumbnailJpeg(
 internal actual fun siftDecodeImageBitmap(bytes: ByteArray): ImageBitmap? = runCatching {
     org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap()
 }.getOrNull()
+
+private fun iosDiagnosticsLogPath(): String? {
+    val caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true)
+        .firstOrNull() as? String ?: return null
+    return "$caches/sift_diagnostics.log"
+}
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+internal actual fun siftReadDiagnosticsLog(): String? {
+    val path = iosDiagnosticsLogPath() ?: return null
+    return NSString.stringWithContentsOfFile(path, NSUTF8StringEncoding, null)
+}
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+internal actual fun siftWriteDiagnosticsLog(text: String) {
+    val path = iosDiagnosticsLogPath() ?: return
+    NSString.create(string = text).writeToFile(path, true, NSUTF8StringEncoding, null)
+}

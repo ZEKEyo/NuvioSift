@@ -90,6 +90,8 @@ interface NuvioPlayerBridge {
     fun setSiftMuted(muted: Boolean)
     /** Sorted non-overlapping [startMs, endMs] muted ranges polled at ~15 ms precision in Swift. */
     fun setSiftMuteSchedule(rangesMs: List<Long>)
+    /** One line for Sift diagnostics: hardware decoding, dropped frames, cache, heat, app memory. */
+    fun playbackHealth(): String
     fun applySubtitleStyle(
         textColor: String,
         backgroundColor: String,

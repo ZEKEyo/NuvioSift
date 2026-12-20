@@ -11,6 +11,7 @@ import com.nuvio.app.features.audiosync.SpeechTimeline
 import com.nuvio.app.features.audiosync.asr.SpeechSegmenter
 import com.nuvio.app.features.audiosync.asr.SpeechToText
 import com.nuvio.app.features.audiosync.startAudioSyncThread
+import com.nuvio.app.isDesktop
 import kotlin.concurrent.Volatile
 import kotlin.math.max
 import kotlin.math.min
@@ -81,6 +82,7 @@ internal class SiftAudioListener(
     @Volatile
     private var heavyStream = false
     private var lastHotNoticeAtMs = 0L
+    private var pausedForHeavyStreamNoted = false
 
     fun start() {
         if (!started.compareAndSet(expect = false, update = true)) return
@@ -332,6 +334,13 @@ internal class SiftAudioListener(
                     } else if (seekGeneration.value == gen) {
                         consecutiveFailures = 0
                     }
+                } else if (saveWork && !isDesktop && !isAutoDubtitleActive()) {
+                    // iPhone on a heavy stream or running hot, and no subtitles to say where the swears are:
+                    // listening to everything would download the whole film a second time next to
+                    // the player (stutter, heat). Wait instead; guided mode takes over as soon as
+                    // subtitles load. AI Live Captions, when the user turns it on, still runs.
+                    notePausedForHeavyStream(hot)
+                    siftSleepMs(1_000L)
                 } else {
                     val autoDubNow = isAutoDubtitleActive()
                     val aheadLimit = when {
@@ -419,6 +428,17 @@ internal class SiftAudioListener(
                 "high-bitrate source (${bytesPerSec / 1_000_000L} MB/s): listening only around swear lines when subtitles are known",
             )
         }
+    }
+
+    private fun notePausedForHeavyStream(hot: Boolean) {
+        if (pausedForHeavyStreamNoted) return
+        pausedForHeavyStreamNoted = true
+        val why = if (heavyStream) "high-bitrate source" else "device is hot"
+        SiftDiagnostics.record(
+            "Listener",
+            "$why and no subtitles: word muting paused so the film isn't downloaded twice " +
+                "(load subtitles to mute around swear lines)${if (hot) " [hot]" else ""}",
+        )
     }
 
     private fun noteHot() {

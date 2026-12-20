@@ -32,9 +32,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 /**
  * Floating seek-bar scrubbing preview card (live keyframe thumbnail + exact target time + delta).
@@ -60,12 +58,7 @@ internal fun SiftSeekPreviewOverlay(
         if (bucketSec == lastRequestedBucket && thumbBitmap != null) return@LaunchedEffect
         delay(160L)
         lastRequestedBucket = bucketSec
-        val bmp = withContext(Dispatchers.Default) {
-            runCatching {
-                val jpeg = siftGrabSeekThumbnailJpeg(sourceUrl, sourceHeaders, bucketSec * 1_000L)
-                jpeg?.let { siftDecodeImageBitmap(it) }
-            }.getOrNull()
-        }
+        val bmp = siftGrabSeekThumbnailBitmap(sourceUrl, sourceHeaders, bucketSec * 1_000L)
         if (bmp != null) {
             thumbBitmap = bmp
         }

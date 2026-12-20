@@ -3,6 +3,10 @@ package com.nuvio.app.features.sift
 import androidx.compose.ui.graphics.ImageBitmap
 import com.nuvio.app.features.sift.dubtitle.DubtitleMemory
 import com.nuvio.app.features.sift.dubtitle.SiftShowKnowledge
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 internal expect fun siftSleepMs(ms: Long)
 
@@ -36,6 +40,31 @@ internal expect fun siftGrabSeekThumbnailJpeg(
 
 /** Decodes a JPEG/PNG [ByteArray] directly into a Compose [ImageBitmap] (avoids Coil ByteArray gaps on iOS/Skiko). */
 internal expect fun siftDecodeImageBitmap(bytes: ByteArray): ImageBitmap?
+
+/** Diagnostics events saved to disk, so a session that froze and had to be force-closed can still be exported. */
+internal expect fun siftReadDiagnosticsLog(): String?
+
+internal expect fun siftWriteDiagnosticsLog(text: String)
+
+private val seekThumbnailGate = Mutex()
+
+/**
+ * One seek thumbnail at a time. Each grab opens the stream again and decodes a keyframe (on iPhone
+ * a 4K keyframe in software), and scrubbing used to start a new grab for every 2 s of the bar while
+ * the earlier ones were still running. Callers still waiting are dropped when the user moves on.
+ */
+internal suspend fun siftGrabSeekThumbnailBitmap(
+    url: String,
+    headers: Map<String, String>,
+    positionMs: Long,
+): ImageBitmap? = seekThumbnailGate.withLock {
+    if (siftDeviceRunningHot()) return@withLock null
+    withContext(Dispatchers.Default) {
+        runCatching {
+            siftGrabSeekThumbnailJpeg(url, headers, positionMs)?.let { siftDecodeImageBitmap(it) }
+        }.getOrNull()
+    }
+}
 
 /**
  * In-memory storyboard thumbnail cache (seconds -> Base64 JPEG data URL) shared between Desktop's

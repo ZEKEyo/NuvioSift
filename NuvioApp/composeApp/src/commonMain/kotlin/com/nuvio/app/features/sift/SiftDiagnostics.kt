@@ -1,6 +1,7 @@
 package com.nuvio.app.features.sift
 
 import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.features.watchprogress.WatchProgressClock
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 
@@ -11,16 +12,47 @@ import kotlinx.atomicfu.locks.synchronized
  */
 object SiftDiagnostics {
     private const val MAX_LINES = 180
+    private const val SAVE_EVERY_MS = 5_000L
 
     private val lock = SynchronizedObject()
     private val lines = ArrayDeque<String>(MAX_LINES)
     private var seq = 0L
+    private var lastSavedAtMs = 0L
+
+    // The events live in memory, so a session that froze and had to be force-closed used to export
+    // as "no playback events". They are now saved to disk every few seconds, and the export also
+    // shows the previous app session's events. Read once, before this session first overwrites them.
+    private val previousSession: String? by lazy {
+        runCatching { siftReadDiagnosticsLog() }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
 
     fun record(tag: String, message: String) {
+        var toSave: String? = null
         synchronized(lock) {
             if (lines.size >= MAX_LINES) lines.removeFirst()
-            lines.addLast("#${++seq} [$tag] $message")
+            val now = WatchProgressClock.nowEpochMs()
+            lines.addLast("#${++seq} ${clockOf(now)} [$tag] $message")
+            if (now - lastSavedAtMs >= SAVE_EVERY_MS) {
+                lastSavedAtMs = now
+                toSave = lines.joinToString("\n")
+            }
         }
+        toSave?.let { save(it) }
+    }
+
+    private fun save(text: String) {
+        previousSession // load the last session's log before overwriting it
+        runCatching { siftWriteDiagnosticsLog(text) }
+    }
+
+    /** Wall-clock HH:mm:ss (UTC), enough to line events up against each other. */
+    private fun clockOf(epochMs: Long): String {
+        val daySec = (epochMs / 1000L) % 86_400L
+        val h = daySec / 3600L
+        val m = (daySec % 3600L) / 60L
+        val s = daySec % 60L
+        fun two(v: Long) = if (v < 10L) "0$v" else "$v"
+        return "${two(h)}:${two(m)}:${two(s)}"
     }
 
     fun clear() {
@@ -80,6 +112,11 @@ object SiftDiagnostics {
                 appendLine("  (no playback events recorded yet)")
             } else {
                 for (line in lines) appendLine("  $line")
+            }
+            val previous = previousSession
+            if (previous != null) {
+                appendLine("previous app session (saved before the app was last closed):")
+                for (line in previous.lineSequence()) appendLine("  $line")
             }
         }
     }

@@ -47,9 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 private data class FlagDraft(
     val startMs: Long,
@@ -490,12 +488,7 @@ private fun FlagSceneEditorOverlay(
     LaunchedEffect(sourceUrl, previewBucketSec) {
         if (sourceUrl.isBlank()) return@LaunchedEffect
         delay(220L)
-        val bmp = withContext(Dispatchers.Default) {
-            runCatching {
-                siftGrabSeekThumbnailJpeg(sourceUrl, sourceHeaders, previewBucketSec * 1_000L)
-                    ?.let { siftDecodeImageBitmap(it) }
-            }.getOrNull()
-        }
+        val bmp = siftGrabSeekThumbnailBitmap(sourceUrl, sourceHeaders, previewBucketSec * 1_000L)
         if (bmp != null) previewBitmap = bmp
     }
 

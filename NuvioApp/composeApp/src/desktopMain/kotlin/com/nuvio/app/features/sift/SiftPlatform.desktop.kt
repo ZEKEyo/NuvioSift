@@ -450,3 +450,16 @@ internal actual fun siftGrabSeekThumbnailJpeg(
 internal actual fun siftDecodeImageBitmap(bytes: ByteArray): ImageBitmap? = runCatching {
     org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap()
 }.getOrNull()
+
+private fun desktopDiagnosticsLogFile(): File = DesktopStorage.cacheDir.resolve("sift_diagnostics.log").toFile()
+
+internal actual fun siftReadDiagnosticsLog(): String? =
+    runCatching { desktopDiagnosticsLogFile().takeIf { it.isFile }?.readText() }.getOrNull()
+
+internal actual fun siftWriteDiagnosticsLog(text: String) {
+    runCatching {
+        val file = desktopDiagnosticsLogFile()
+        file.parentFile?.mkdirs()
+        file.writeText(text)
+    }
+}

@@ -212,6 +212,9 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
     func setSiftMuteSchedule(rangesMs: [KotlinLong]) {
         playerVC?.setSiftMuteSchedule(rangesMs.map { $0.int64Value })
     }
+    func playbackHealth() -> String {
+        playerVC?.playbackHealthSummary() ?? "no player"
+    }
 
     func applySubtitleStyle(
         textColor: String,
@@ -332,6 +335,7 @@ final class MPVPlayerViewController: UIViewController {
     private var siftMuteTimerIntervalMs: Int = 250
     private static let siftMuteSlowIntervalMs: Int = 250
     private var cachedAudioOutputLatencyMs: Int64 = 0
+    private var lastAudioLatencyReadAt: CFTimeInterval = 0
     private var styledSubtitleVisible = false
     private var lastSubtitleText = ""
     private var currentCustomizeAss = false
@@ -1397,6 +1401,48 @@ final class MPVPlayerViewController: UIViewController {
         audioSessionController.deactivate()
     }
 
+    // MARK: - Playback health (Sift diagnostics)
+
+    /// One line for Sift diagnostics: is the video decoded in hardware, is it keeping up, how full is
+    /// the cache, and how hot and how big the app is. Called every 15 s while playing.
+    func playbackHealthSummary() -> String {
+        guard mpv != nil else { return "player not ready" }
+        let codec = getString("video-codec") ?? getString("video-format") ?? "?"
+        let hwdec = getString("hwdec-current") ?? "?"
+        let width = getInt("width")
+        let height = getInt("height")
+        let fps = getDouble("estimated-vf-fps")
+        let drops = getInt("frame-drop-count")
+        let decoderDrops = getInt("decoder-frame-drop-count")
+        let cacheSecs = getDouble("demuxer-cache-duration")
+        let cacheMbit = Double(getInt("cache-speed")) * 8.0 / 1_000_000.0
+        let thermal: String
+        switch ProcessInfo.processInfo.thermalState {
+        case .nominal: thermal = "nominal"
+        case .fair: thermal = "fair"
+        case .serious: thermal = "serious"
+        case .critical: thermal = "critical"
+        @unknown default: thermal = "unknown"
+        }
+        let proxy = activeParallelProxy != nil ? "on" : "off"
+        return "video \(codec) \(width)x\(height) hwdec=\(hwdec) fps=\(String(format: "%.1f", fps)) " +
+            "dropped=\(drops) decoderDropped=\(decoderDrops) cache=\(String(format: "%.0f", cacheSecs))s " +
+            "net=\(String(format: "%.1f", cacheMbit))Mbit/s thermal=\(thermal) " +
+            "appMemory=\(Self.memoryFootprintMb())MB proxy=\(proxy)"
+    }
+
+    private static func memoryFootprintMb() -> Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        guard result == KERN_SUCCESS else { return -1 }
+        return Int(info.phys_footprint / 1_048_576)
+    }
+
     // MARK: - State Update
 
     /// Lightweight state refresh — called by Kotlin polling (every 250ms).
@@ -1420,7 +1466,13 @@ final class MPVPlayerViewController: UIViewController {
         positionMs = Int64(max(position, 0) * 1000)
         bufferedMs = Int64(max(position + cached, 0) * 1000)
         currentSpeed = Float(speed > 0 ? speed : 1.0)
-        cachedAudioOutputLatencyMs = Int64(max(0.0, AVAudioSession.sharedInstance().outputLatency) * 1000.0)
+        // Asking the audio session for its latency is a call into the system audio server; it only
+        // changes when the output route does (speaker, AirPods), so every 2 s is plenty.
+        let now = CACurrentMediaTime()
+        if now - lastAudioLatencyReadAt >= 2.0 {
+            lastAudioLatencyReadAt = now
+            cachedAudioOutputLatencyMs = Int64(max(0.0, AVAudioSession.sharedInstance().outputLatency) * 1000.0)
+        }
 
         let shouldPublishNowPlayingState = !isPlayerLoading || isPlayerPlaying || durationMs > 0 || positionMs > 0
         if shouldPublishNowPlayingState {

@@ -8,7 +8,7 @@ Read the root `HANDOFF.md` first. This file covers only the PC port. Last update
 Only the **Windows** build is released (`desktop-sift-N`, pre-release, `NuvioSift-Windows-x64.msi`). macOS and Linux packaging is upstream code that Sift does not build or test.
 
 ## Desktop-only Sift pieces
-- `desktopMain/.../features/sift/DesktopNudeNetScanner.kt`: optional on-device visual nudity detection with NudeNet ONNX models (onnxruntime 1.21). Models download on first use to `%APPDATA%\Nuvio\sift\nudenet\` and are checked against pinned SHA-256 hashes.
+- `desktopMain/.../features/sift/DesktopNudeNetScanner.kt`: optional on-device visual nudity detection with NudeNet ONNX models (onnxruntime 1.21). Models download on first use to `%APPDATA%\Nuvio Sift\sift\nudenet\` and are checked against pinned SHA-256 hashes.
 - `SiftSceneSkip.syncActiveScenesToHubAndLan()` (commonMain): sends user, visual and online-database scenes to the hub (`sift-nuvio.vercel.app/scenes`) and to a Sift TV's companion server (`http://<tv-ip>:8787/scenes`).
 - `desktopMain/resources/player-ui/sift.js` and `sift.css`: Sift overlays (scene prompt, scene shield, missed-dialogue summary, dubtitle meter, AI captions, finish time) in the WebView2 player UI.
 - `SiftPreferencesDesktop.kt`, `SiftPlatform.desktop.kt`: settings storage and platform hooks.

@@ -4,7 +4,7 @@ Technical instructions for AI coding agents working on `ZEKEyo/NuvioSift` (branc
 
 ## Start here
 1. **Read `HANDOFF.md` first.** It holds the live release state, rules, open issues and priorities.
-2. For deeper per-app history, read `NuvioTV/HANDOFF.md`, `NuvioApp/HANDOFF.md` or `NuvioApp/HANDOFF-iPhone-history.md`.
+2. For deeper per-app history, read `NuvioTV/HANDOFF.md`, `NuvioApp/HANDOFF.md` or `NuvioApp/HANDOFF-iPhone-history.md`. Notes for past builds are in `HANDOFF-history.md` and `NuvioTV/HANDOFF-history.md`; open them only when you need an old decision.
 3. Older chat history lives outside the repo in the owner's chats folder (`C:\Users\zeket\Projects\Chats\projects\nuvio\`).
 
 ## Layout

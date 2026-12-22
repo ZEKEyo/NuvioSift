@@ -2,6 +2,9 @@ package com.nuvio.tv.domain.model
 
 data class TmdbSettings(
     val enabled: Boolean = false,
+    // The user's own TMDB key; blank uses the built-in one
+    val apiKey: String = "",
+    val useKeyForSearch: Boolean = true,
     val modernHomeEnabled: Boolean = false,
     val enrichContinueWatching: Boolean = true,
     // TMDB language preference (ISO-639-1, default English)

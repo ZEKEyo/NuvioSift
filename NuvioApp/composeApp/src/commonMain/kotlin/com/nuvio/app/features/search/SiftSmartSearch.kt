@@ -484,7 +484,7 @@ object SiftSmartSearch {
      * Search is fast, accurate, and typo-tolerant out of the box on every device.
      */
     suspend fun fetchSmartSections(query: String): List<HomeCatalogSection> = coroutineScope {
-        val apiKey = runCatching { TmdbSettingsRepository.effectiveApiKey() }.getOrNull().orEmpty()
+        val apiKey = runCatching { TmdbSettingsRepository.searchApiKey() }.getOrNull().orEmpty()
         val intent = parseSmartQuery(query)
         val out = mutableListOf<HomeCatalogSection>()
 
@@ -660,7 +660,7 @@ object SiftSmartSearch {
         rawFilter: AdvancedDiscoverFilter,
         watchedKeys: Set<String> = emptySet(),
         fullyWatchedSeriesKeys: Set<String> = emptySet(),
-        apiKey: String = runCatching { TmdbSettingsRepository.effectiveApiKey() }.getOrNull().orEmpty(),
+        apiKey: String = runCatching { TmdbSettingsRepository.searchApiKey() }.getOrNull().orEmpty(),
         limit: Int = 30,
     ): List<MetaPreview> = coroutineScope {
         val filter = mergeNaturalPrompt(rawFilter)

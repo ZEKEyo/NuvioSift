@@ -68,6 +68,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
+/**
+ * How early to send a mute or unmute. Windows has about 50 ms of audio queued in the sound device that
+ * a volume change can't reach any more. The extra 50 ms on the mute covers the loop's own step and
+ * word timings that are slightly late; unmuting keeps none, so the next word isn't cut.
+ */
+private const val SIFT_MUTE_LEAD_US = 100_000L
+private const val SIFT_UNMUTE_LEAD_US = 40_000L
+
+/** Large enough to also cover 2x playback, where an edge arrives twice as fast. */
+private const val SIFT_MUTE_EDGE_MARGIN_MS = 150L
+
 @Composable
 actual fun PlatformPlayerSurface(
     sourceUrl: String,
@@ -717,17 +728,30 @@ private fun NativePlayerSurface(
                     )
                 }
 
-                val sceneMute = SiftSceneSkip.state.value.muteAudio
-                val profanityMute = if (sNow.effectiveMuteProfanity(nextIsAnime)) {
+                if (sNow.effectiveMuteProfanity(nextIsAnime)) {
                     siftEngine.tick(posUs)
-                    siftEngine.schedule.isMuted(posUs)
-                } else {
-                    if (autoDubNow) siftEngine.pruneHeardBefore(posUs - 25_000_000L)
-                    false
+                } else if (autoDubNow) {
+                    siftEngine.pruneHeardBefore(posUs - 25_000_000L)
                 }
-                controller.setSiftMuted(sceneMute || profanityMute)
             }
             delay(100L)
+        }
+    }
+
+    // The muting itself runs on its own, off the UI thread. It used to be a step of the loop above,
+    // which only came round every 100 ms plus however long the UI was busy, so swears muted late.
+    LaunchedEffect(controller, siftEngine) {
+        withContext(Dispatchers.IO) {
+            while (true) {
+                val wordMute = latestSiftSettings.value.effectiveMuteProfanity(siftIsAnime.value) &&
+                    !siftEngine.schedule.isEmpty
+                val positionUs = if (wordMute && !controller.isReleasing) controller.audioPositionUs() else null
+                val decision = positionUs?.let { siftEngine.schedule.decide(it, SIFT_MUTE_LEAD_US, SIFT_UNMUTE_LEAD_US) }
+                controller.setSiftMuted(decision?.muted == true || SiftSceneSkip.state.value.muteAudio)
+                // Often near an edge, rarely otherwise. 100 ms at most, so a seek into a swear is caught.
+                val untilEdgeMs = (decision?.untilChangeUs ?: Long.MAX_VALUE) / 1_000L
+                delay((untilEdgeMs - SIFT_MUTE_EDGE_MARGIN_MS).coerceIn(10L, 100L))
+            }
         }
     }
 

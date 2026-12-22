@@ -80,6 +80,36 @@ class MuteSchedule {
         return false
     }
 
+    /** Whether to mute now, and how much media time is left until that answer changes. */
+    data class Decision(val muted: Boolean, val untilChangeUs: Long)
+
+    /**
+     * Like [isMuted], for a player that mutes by changing the volume. A volume change is only heard
+     * once the audio already waiting in the output device has played, so it has to be sent early:
+     * [startLeadUs] before a range starts and [endLeadUs] before it ends. Every range stays muted
+     * for at least [MIN_MUTE_US]. The iPhone's Swift timer follows the same rule.
+     */
+    fun decide(positionUs: Long, startLeadUs: Long, endLeadUs: Long): Decision {
+        val r = flatRanges
+        var lo = 0
+        var hi = (r.size ushr 1) - 1
+        while (lo <= hi) {
+            val mid = (lo + hi) ushr 1
+            val start = r[mid shl 1] - startLeadUs
+            val end = max(start + MIN_MUTE_US, r[(mid shl 1) + 1] - endLeadUs)
+            if (positionUs < start) {
+                hi = mid - 1
+            } else if (positionUs >= end) {
+                lo = mid + 1
+            } else {
+                return Decision(muted = true, untilChangeUs = end - positionUs)
+            }
+        }
+        val next = lo shl 1
+        val untilUs = if (next < r.size) r[next] - startLeadUs - positionUs else Long.MAX_VALUE
+        return Decision(muted = false, untilChangeUs = untilUs)
+    }
+
     /** Muted ranges overlapping [fromUs, toUs), clipped to it. Lock-free & zero-alloc when empty. */
     fun overlapping(fromUs: Long, toUs: Long): List<LongRange> {
         val r = flatRanges
@@ -195,5 +225,6 @@ class MuteSchedule {
 
     private companion object {
         val EMPTY_RANGES = LongArray(0)
+        const val MIN_MUTE_US = 40_000L
     }
 }

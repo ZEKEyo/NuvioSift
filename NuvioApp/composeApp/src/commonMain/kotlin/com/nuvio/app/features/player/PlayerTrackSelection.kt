@@ -448,11 +448,14 @@ internal fun filterAddonSubtitlesForSettings(
     val targets = preferredSubtitleTargetsForSettings(settings)
     if (targets.isEmpty()) return subtitles
 
+    val shownByLanguage = HashMap<String, Boolean>()
     return subtitles.filter { subtitle ->
-        subtitleLanguageKey(subtitle.language) == SubtitleUnknownLanguageKey ||
-            targets.any { target ->
-                SubtitleLanguageMatching.matchesLanguageCode(subtitle.language, target)
-            }
+        shownByLanguage.getOrPut(subtitle.language) {
+            subtitleLanguageKey(subtitle.language) == SubtitleUnknownLanguageKey ||
+                targets.any { target ->
+                    SubtitleLanguageMatching.matchesLanguageCode(subtitle.language, target)
+                }
+        }
     }
 }
 

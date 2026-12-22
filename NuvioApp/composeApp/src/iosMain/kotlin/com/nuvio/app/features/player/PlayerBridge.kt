@@ -15,7 +15,9 @@ interface NuvioPlayerBridge {
         headersJson: String?,
         subtitlesJson: String? = null,
         // libmpv `demuxer-lavf-o` value (ClearKey keys), empty to clear it.
-        lavfOptions: String? = null
+        lavfOptions: String? = null,
+        // Where playback starts, 0 for the beginning.
+        startPositionMs: Long = 0L,
     )
     fun play()
     fun pause()

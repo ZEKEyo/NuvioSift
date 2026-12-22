@@ -13,6 +13,8 @@ import platform.Foundation.NSUserDefaults
 actual object TmdbSettingsStorage {
     private const val enabledKey = "tmdb_enabled"
     private const val apiKeyKey = "tmdb_api_key"
+    // Left out of syncKeys: each device decides for itself what to do with the key.
+    private const val useKeyForSearchKey = "tmdb_use_key_for_search"
     private const val languageKey = "tmdb_language"
     private const val useTrailersKey = "tmdb_use_trailers"
     private const val useArtworkKey = "tmdb_use_artwork"
@@ -54,6 +56,8 @@ actual object TmdbSettingsStorage {
         NSUserDefaults.standardUserDefaults.setObject(apiKey, forKey = ProfileScopedKey.of(apiKeyKey))
     }
 
+    actual fun loadUseKeyForSearch(): Boolean? = loadBoolean(useKeyForSearchKey)
+    actual fun saveUseKeyForSearch(enabled: Boolean) = saveBoolean(useKeyForSearchKey, enabled)
     actual fun loadLanguage(): String? =
         NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(languageKey))
 

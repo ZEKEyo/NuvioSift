@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.tmdb.TmdbApiKeys
 import com.nuvio.tv.domain.model.TmdbSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,6 +27,10 @@ class TmdbSettingsDataStore @Inject constructor(
 ) {
     companion object {
         private const val FEATURE = "tmdb_settings"
+
+        // Kept out of the account settings sync (see credentialProfileSettingsKeys).
+        internal const val API_KEY = "tmdb_api_key"
+        internal const val USE_KEY_FOR_SEARCH = "tmdb_use_key_for_search"
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -35,6 +41,8 @@ class TmdbSettingsDataStore @Inject constructor(
     private val enabledKey = booleanPreferencesKey("tmdb_enabled")
     private val modernHomeEnabledKey = booleanPreferencesKey("tmdb_modern_home_enabled")
     private val enrichContinueWatchingKey = booleanPreferencesKey("tmdb_enrich_continue_watching")
+    private val apiKeyKey = stringPreferencesKey(API_KEY)
+    private val useKeyForSearchKey = booleanPreferencesKey(USE_KEY_FOR_SEARCH)
     private val languageKey = stringPreferencesKey("tmdb_language")
     private val useArtworkKey = booleanPreferencesKey("tmdb_use_artwork")
     private val useBasicInfoKey = booleanPreferencesKey("tmdb_use_basic_info")
@@ -52,6 +60,8 @@ class TmdbSettingsDataStore @Inject constructor(
         factory.get(pid, FEATURE).data.map { prefs ->
             TmdbSettings(
                 enabled = prefs[enabledKey] ?: false,
+                apiKey = prefs[apiKeyKey].orEmpty(),
+                useKeyForSearch = prefs[useKeyForSearchKey] ?: true,
                 modernHomeEnabled = prefs[modernHomeEnabledKey] ?: false,
                 enrichContinueWatching = prefs[enrichContinueWatchingKey] ?: true,
                 language = prefs[languageKey] ?: "en",
@@ -68,10 +78,18 @@ class TmdbSettingsDataStore @Inject constructor(
                 useCollections = prefs[useCollectionsKey] ?: true
             )
         }
-    }.stateIn(scope, SharingStarted.Eagerly, TmdbSettings())
+    }.onEach { TmdbApiKeys.update(it.apiKey, it.useKeyForSearch) }.stateIn(scope, SharingStarted.Eagerly, TmdbSettings())
 
     suspend fun setEnabled(enabled: Boolean) {
         store().edit { it[enabledKey] = enabled }
+    }
+
+    suspend fun setApiKey(apiKey: String) {
+        store().edit { it[apiKeyKey] = apiKey.trim() }
+    }
+
+    suspend fun setUseKeyForSearch(enabled: Boolean) {
+        store().edit { it[useKeyForSearchKey] = enabled }
     }
 
     suspend fun setModernHomeEnabled(enabled: Boolean) {

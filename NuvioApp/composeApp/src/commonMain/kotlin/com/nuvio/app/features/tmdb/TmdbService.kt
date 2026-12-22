@@ -2,6 +2,8 @@ package com.nuvio.app.features.tmdb
 
 import co.touchlab.kermit.Logger
 import com.nuvio.app.features.addons.httpGetText
+import com.nuvio.app.features.addons.httpRequestRaw
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
@@ -64,6 +66,27 @@ object TmdbService {
             imdbToTmdbCache["$imdbId:${normalizeMediaType(mediaType)}"] = tmdbId.toString()
         }
         return imdbId
+    }
+
+    enum class KeyCheck { VALID, INVALID, UNREACHABLE }
+
+    /** Asks TMDB whether it accepts [apiKey]. A wrong key would silently empty search and metadata. */
+    suspend fun checkApiKey(apiKey: String): KeyCheck = try {
+        val status = httpRequestRaw(
+            method = "GET",
+            url = buildTmdbUrl(endpoint = "configuration", apiKey = apiKey),
+            headers = mapOf("Accept" to "application/json"),
+            body = "",
+        ).status
+        when (status) {
+            in 200..299 -> KeyCheck.VALID
+            401, 403 -> KeyCheck.INVALID
+            else -> KeyCheck.UNREACHABLE
+        }
+    } catch (cancel: CancellationException) {
+        throw cancel
+    } catch (_: Exception) {
+        KeyCheck.UNREACHABLE
     }
 
     private suspend fun imdbToTmdb(imdbId: String, mediaType: String, apiKey: String): String? {

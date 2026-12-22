@@ -1,7 +1,7 @@
 package com.nuvio.tv.ui.screens.search
 
+import com.nuvio.tv.core.tmdb.TmdbApiKeys
 import android.content.Context
-import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.model.MetaPreview
@@ -413,7 +413,7 @@ object SiftTvSmartSearch {
     }
 
     suspend fun fetchSmartRows(query: String): List<CatalogRow> = withContext(Dispatchers.IO) {
-        val apiKey = BuildConfig.TMDB_API_KEY
+        val apiKey = TmdbApiKeys.search
         if (apiKey.isBlank()) return@withContext emptyList()
         val intent = parseSmartQuery(query)
         val rows = mutableListOf<CatalogRow>()
@@ -458,7 +458,7 @@ object SiftTvSmartSearch {
         rawFilter: AdvancedDiscoverFilter,
         watchedMovieIds: Set<String> = emptySet(),
         watchedSeriesIds: Set<String> = emptySet(),
-        apiKey: String = BuildConfig.TMDB_API_KEY,
+        apiKey: String = TmdbApiKeys.search,
         limit: Int = 36,
     ): List<MetaPreview> = coroutineScope {
         if (apiKey.isBlank()) return@coroutineScope emptyList()

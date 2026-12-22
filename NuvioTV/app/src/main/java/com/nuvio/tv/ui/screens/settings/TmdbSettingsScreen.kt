@@ -54,6 +54,8 @@ fun TmdbSettingsContent(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showApiKeyDialog by remember { mutableStateOf(false) }
+    var askAboutSearch by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -92,6 +94,26 @@ fun TmdbSettingsContent(
                                     Modifier
                                 })
                     )
+                }
+
+                item(key = "tmdb_api_key") {
+                    SettingsActionRow(
+                        title = stringResource(R.string.tmdb_key_title),
+                        subtitle = stringResource(R.string.tmdb_key_subtitle),
+                        value = maskApiKey(uiState.apiKey, stringResource(R.string.mdblist_not_set)),
+                        onClick = { showApiKeyDialog = true }
+                    )
+                }
+
+                if (uiState.apiKey.isNotBlank()) {
+                    item(key = "tmdb_key_for_search") {
+                        SettingsToggleRow(
+                            title = stringResource(R.string.tmdb_key_for_search_title),
+                            subtitle = stringResource(R.string.tmdb_key_for_search_subtitle),
+                            checked = uiState.useKeyForSearch,
+                            onToggle = { viewModel.setUseKeyForSearch(!uiState.useKeyForSearch) }
+                        )
+                    }
                 }
 
                 item(key = "tmdb_modern_home_enabled") {
@@ -264,6 +286,32 @@ fun TmdbSettingsContent(
             SettingsVerticalScrollIndicators(state = tmdbListState)
             }
         }
+    }
+
+    if (showApiKeyDialog) {
+        TmdbApiKeyDialog(
+            currentValue = uiState.apiKey,
+            viewModel = viewModel,
+            onSaved = { hasKey ->
+                showApiKeyDialog = false
+                askAboutSearch = hasKey
+            },
+            onClear = {
+                viewModel.clearApiKey()
+                showApiKeyDialog = false
+            },
+            onDismiss = { showApiKeyDialog = false }
+        )
+    }
+
+    if (askAboutSearch && uiState.apiKey.isNotBlank()) {
+        TmdbKeyForSearchDialog(
+            onAnswer = { useKey ->
+                viewModel.setUseKeyForSearch(useKey)
+                askAboutSearch = false
+            },
+            onDismiss = { askAboutSearch = false }
+        )
     }
 
     if (showLanguageDialog) {

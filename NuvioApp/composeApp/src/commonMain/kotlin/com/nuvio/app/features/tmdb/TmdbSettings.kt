@@ -3,6 +3,8 @@ package com.nuvio.app.features.tmdb
 data class TmdbSettings(
     val enabled: Boolean = false,
     val apiKey: String = "",
+    /** Whether Sift's smart search and discover use [apiKey] too, or stay on the built-in key. */
+    val useKeyForSearch: Boolean = true,
     val language: String = "en",
     val useTrailers: Boolean = true,
     val useArtwork: Boolean = true,

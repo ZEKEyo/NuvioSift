@@ -149,30 +149,32 @@ internal fun PlayerScreenModalHosts(
         onNightModeChanged = onNightModeChanged,
     )
 
-    SubtitleModal(
-        visible = showSubtitleModal,
-        subtitleTracks = subtitleTracks,
-        selectedSubtitleIndex = selectedSubtitleIndex,
-        addonSubtitles = addonSubtitles,
-        selectedAddonSubtitleId = selectedAddonSubtitleId,
-        isLoadingAddonSubtitles = isLoadingAddonSubtitles,
-        preferredSubtitleLanguage = playerSettings.preferredSubtitleLanguage,
-        secondaryPreferredSubtitleLanguage = playerSettings.secondaryPreferredSubtitleLanguage,
-        subtitleStyle = subtitleStyle,
-        supportsAssStyleCustomization = supportsAssStyleCustomization,
-        subtitleDelayMs = subtitleDelayMs,
-        selectedAddonSubtitle = selectedAddonSubtitle,
-        subtitleAutoSyncState = subtitleAutoSyncState,
-        onBuiltInTrackSelected = onBuiltInSubtitleTrackSelected,
-        onAddonSubtitleSelected = onAddonSubtitleSelected,
-        onStyleChanged = onSubtitleStyleChanged,
-        onSubtitleDelayChanged = onSubtitleDelayChanged,
-        onSubtitleDelayReset = onSubtitleDelayReset,
-        onAutoSyncCapture = onAutoSyncCapture,
-        onAutoSyncCueSelected = onAutoSyncCueSelected,
-        onAutoSyncReload = onAutoSyncReload,
-        onDismiss = onSubtitleModalDismissed,
-    )
+    ComposeWhileShown(showSubtitleModal) { shown ->
+        SubtitleModal(
+            visible = shown,
+            subtitleTracks = subtitleTracks,
+            selectedSubtitleIndex = selectedSubtitleIndex,
+            addonSubtitles = addonSubtitles,
+            selectedAddonSubtitleId = selectedAddonSubtitleId,
+            isLoadingAddonSubtitles = isLoadingAddonSubtitles,
+            preferredSubtitleLanguage = playerSettings.preferredSubtitleLanguage,
+            secondaryPreferredSubtitleLanguage = playerSettings.secondaryPreferredSubtitleLanguage,
+            subtitleStyle = subtitleStyle,
+            supportsAssStyleCustomization = supportsAssStyleCustomization,
+            subtitleDelayMs = subtitleDelayMs,
+            selectedAddonSubtitle = selectedAddonSubtitle,
+            subtitleAutoSyncState = subtitleAutoSyncState,
+            onBuiltInTrackSelected = onBuiltInSubtitleTrackSelected,
+            onAddonSubtitleSelected = onAddonSubtitleSelected,
+            onStyleChanged = onSubtitleStyleChanged,
+            onSubtitleDelayChanged = onSubtitleDelayChanged,
+            onSubtitleDelayReset = onSubtitleDelayReset,
+            onAutoSyncCapture = onAutoSyncCapture,
+            onAutoSyncCueSelected = onAutoSyncCueSelected,
+            onAutoSyncReload = onAutoSyncReload,
+            onDismiss = onSubtitleModalDismissed,
+        )
+    }
 
     IosVideoSettingsModal(
         visible = showVideoSettingsModal,
@@ -181,19 +183,21 @@ internal fun PlayerScreenModalHosts(
         onDismiss = onVideoSettingsModalDismissed,
     )
 
-    PlayerSourcesPanel(
-        visible = showSourcesPanel,
-        streamsUiState = sourceStreamsState,
-        contentTitle = contentTitle,
-        currentSeason = activeSeasonNumber,
-        currentEpisode = activeEpisodeNumber,
-        currentEpisodeTitle = activeEpisodeTitle,
-        currentStream = currentStream,
-        onFilterSelected = onSourceFilterSelected,
-        onStreamSelected = onSourceStreamSelected,
-        onReload = onReloadSources,
-        onDismiss = onSourcesPanelDismissed,
-    )
+    ComposeWhileShown(showSourcesPanel) { shown ->
+        PlayerSourcesPanel(
+            visible = shown,
+            streamsUiState = sourceStreamsState,
+            contentTitle = contentTitle,
+            currentSeason = activeSeasonNumber,
+            currentEpisode = activeEpisodeNumber,
+            currentEpisodeTitle = activeEpisodeTitle,
+            currentStream = currentStream,
+            onFilterSelected = onSourceFilterSelected,
+            onStreamSelected = onSourceStreamSelected,
+            onReload = onReloadSources,
+            onDismiss = onSourcesPanelDismissed,
+        )
+    }
 
     if (isSeries) {
         PlayerEpisodesPanel(

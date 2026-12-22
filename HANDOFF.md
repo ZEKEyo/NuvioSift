@@ -1,6 +1,6 @@
 # Nuvio Sift handoff (read this first)
 
-Context for any developer or AI agent picking up Sift. Last updated 2026-12-21.
+Context for any developer or AI agent picking up Sift. Last updated 2026-12-22.
 
 Sift is an unofficial fork of Nuvio that adds family-friendly viewing. **This repo, `ZEKEyo/NuvioSift` (branch `dev`), holds every Sift app and every release.** It was the `NuvioTV-Sift` repo, renamed and turned into a monorepo on 2026-12-18; old links redirect here.
 
@@ -71,6 +71,17 @@ Same for `NuvioApp` from `NuvioMedia/NuvioDesktop` (`Dev`): `git merge -X subtre
 - **NuvioApp's shared code now builds for iPhone too.** Windows code in `commonMain` had used Java-only calls (`System.currentTimeMillis`, `synchronized`, `@Volatile`, `@Synchronized`, `Dispatchers.IO`). Use the common versions instead: `WatchProgressClock.nowEpochMs()`, atomicfu `SynchronizedObject`/`synchronized`, `kotlin.concurrent.Volatile`, `Dispatchers.Default`. A local `compileKotlinDesktop` does not catch these; only the iPhone CI build does, so test NuvioApp changes on a `ci-test/` branch.
 - **Visual nudity detection off by default** on Windows too (new pref key `sift_scene_skip_visual_v2`, so everyone starts off). The NudeNet ONNX session is now freed when playback ends.
 
+## Next build (33): in the working tree, not pushed yet
+From the owner's build-32 test: iPhone player still very slow (20-30 s to load, sound from the start and then a jump to the resume point, controls up to 30 s late, timestamps stuck, sound after force-close); Windows mutes swears slightly late.
+- **iPhone cause:** `RenderPlayerRuntimeUi` rebuilt the whole `PlayerControlsState` on every playback tick (4x/s) on the main thread. Only the Windows player uses it; the iPhone threw it away. It came with the app merge (`1c60e38e3`) and includes every subtitle, source and episode. The owner's film had 1,417 subtitles, and diagnostics showed the main thread blocked 5-12 s at a time, even paused. Now `buildPlayerControlsState()` runs only when `isDesktop`. **Never build it on iPhone again.**
+- **Subtitle menu (Windows too):** built only when an input changes. `PlayerControlsSubtitleCostTest` (1,417 subtitles): 30.2 ms → 0.7 ms per tick on the dev PC. `visibleAddonSubtitles` is now a `derivedStateOf`. The subtitle and sources panels are composed only while open (`ComposeWhileShown`).
+- **iPhone resume:** mpv opens the file at the resume point (`start`, new `startPositionMs` on the bridge). Until playback starts, the player reports the resume point, not 0. Retry uses the last played position. Percent-only resume still seeks after loading.
+- **iPhone, smaller:** dubtitle candidate sorting runs on `siftLane`; no head-start pause on a stream too heavy to listen to; the player mutes and pauses on `willTerminate`.
+- **Windows mute timing:** its own loop off the UI thread, reading `audio-pts`, muting 100 ms early and unmuting 40 ms early (`MuteSchedule.decide`, `SIFT_MUTE_LEAD_US` / `SIFT_UNMUTE_LEAD_US` in `PlayerEngine.desktop.kt`). It was one step of the 100 ms UI loop with no lead. `setSiftMuted` no longer takes the controller lock.
+- **Diagnostics:** iPhone `[Health]` lines add "player screen rebuilds: Nx, avg, worst ms". If the main thread still blocks while that is low, the cause is outside the player screen.
+- **Your own TMDB key (all three apps):** Settings > TMDB. The key is checked with TMDB before it is saved, then the app asks "Use your key for better search?"; a toggle ("Use my key for smart search") stays under the key. No key = the built-in one, as before. iPhone/Windows: `TmdbSettingsRepository.effectiveApiKey()` (metadata) and `searchApiKey()` (smart search, Discover). TV (new there): `core/tmdb/TmdbApiKeys` replaces every direct `BuildConfig.TMDB_API_KEY`. On TV the key stays on the device: it is in `credentialProfileSettingsKeys`, so the account settings upload skips it. Moving it between devices is Phase 5 work.
+- Checked: full `desktopTest`, 2,595 tests, only the 6 known failures. **iPhone and Swift code not compiled yet** (needs CI), and neither fix has been tried on a real device.
+
 ## Build 32 (released 2026-12-20: `sift-32`, `ios-sift-32`, `desktop-sift-32`, run `50571965885`; iPhone code checked first on `ci-test/build32-iphone`, run `50570183731`)
 From the owner's build-31 test: startup animation still says only "nuvio"; iPhone search closes the keyboard after one letter; iPhone still "extreme lag and player issues" (heat not tested long enough).
 - **Startup animation:** the iPhone/Windows intro is `NuvioApp/composeApp/src/commonMain/composeResources/files/splash*.json` (Lottie, vector letters), not the wordmark PNG. All 7 variants now move "nuvio" up 66 px and fade in S, I, F, T underneath (Arial Bold outlines fitted to the PNG letters, gradient from each variant's PNG), frames 48-70; length 1.2 s → 1.4 s. `SplashAnimationResourcesTest` (desktop) parses and draws all 7.
@@ -89,7 +100,7 @@ From the owner's build-31 test: startup animation still says only "nuvio"; iPhon
 - The repo still shows "forked from NuvioMedia/NuvioTV"; only GitHub Support can detach it.
 
 ## Next priorities, in order
-1. **Check build 32 on iPhone:** owner plays Wolf of Wall Street for ~1 minute (pause, skip) and exports Sift diagnostics; the previous session is included even after a force-close. Read the `[Health]` lines: `hwdec` should be `videotoolbox`, "main thread blocked" should be gone, and watch `appMemory`/`thermal`. Also confirm the startup logo and search keyboard. Still to test from build 31: settings Back, TV smoothness, Windows CPU/RAM while playing. Still untested from build 30: scene-skip timing, Windows first start, Dead Link Skip, PC → TV scene sync, smart search.
+1. **Ship build 33:** when the owner says "push", push `ci-test/build33-player` first (iPhone compile check), then `dev`. Then check it on iPhone: owner plays Wolf of Wall Street for ~1 minute (pause, skip) and exports Sift diagnostics; the previous session is included even after a force-close. Read the `[Health]` lines: `hwdec` should be `videotoolbox`, "main thread blocked" should be gone, and watch `appMemory`/`thermal`. Also confirm the startup logo and search keyboard. Still to test from build 31: settings Back, TV smoothness, Windows CPU/RAM while playing. Still untested from build 30: scene-skip timing, Windows first start, Dead Link Skip, PC → TV scene sync, smart search.
    - Gotcha from build 31: `NSProcessInfo.thermalState` is not visible to Kotlin/Native; Swift reads it (`AudioSyncNativeBridge.isDeviceHot()`).
    - Idea on hold: a one-session Rust + libmpv Windows player spike to compare RAM/CPU with the Java app (owner asked about a Rust rewrite; full rewrite is ~700k lines, not recommended).
 2. **Grow `sift-core/`:** move profanity lists, dubtitle scoring and smart-search parsing there once the TV and app versions are made to match.

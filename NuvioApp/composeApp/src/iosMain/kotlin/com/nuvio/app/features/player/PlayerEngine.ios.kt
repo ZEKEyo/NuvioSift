@@ -107,6 +107,9 @@ actual fun PlatformPlayerSurface(
     val latestOnControllerReady = rememberUpdatedState(onControllerReady)
     val latestOnSnapshot = rememberUpdatedState(onSnapshot)
     val latestOnError = rememberUpdatedState(onError)
+    val latestOnInitialPositionHandled = rememberUpdatedState(onInitialPositionHandled)
+    val latestInitialPositionMs = rememberUpdatedState(initialPositionMs)
+    val latestInitialPositionRequestKey = rememberUpdatedState(initialPositionRequestKey)
     val density = LocalDensity.current
     PlayerSettingsRepository.ensureLoaded()
     SiftPreferencesRepository.ensureLoaded()
@@ -219,25 +222,28 @@ actual fun PlatformPlayerSurface(
     LaunchedEffect(dubtitleCoordinator, externalSubtitles, siftSettings.showPresumedIncorrectSubtitles) {
         val headersByUrl = externalSubtitles.associate { it.url to it.headers.orEmpty() }
         SubtitleRepository.addonSubtitles.collect { addonSubs ->
-            val merged = mergeStreamAndAddonSubtitles(addonSubs, externalSubtitles)
-                .filter { sub ->
-                    siftSettings.showPresumedIncorrectSubtitles ||
-                        !sub.isPresumedIncorrectEpisode(
-                            showTitle = DubtitleStatus.showTitle,
-                            season = DubtitleStatus.season,
-                            episode = DubtitleStatus.episode,
+            // Checks and sorts every subtitle by name (1,400+ for a popular film), so not on the main thread.
+            withContext(siftLane) {
+                val merged = mergeStreamAndAddonSubtitles(addonSubs, externalSubtitles)
+                    .filter { sub ->
+                        siftSettings.showPresumedIncorrectSubtitles ||
+                            !sub.isPresumedIncorrectEpisode(
+                                showTitle = DubtitleStatus.showTitle,
+                                season = DubtitleStatus.season,
+                                episode = DubtitleStatus.episode,
+                            )
+                    }
+                dubtitleCoordinator.updateCandidates(
+                    merged.map { sub ->
+                        SiftDubtitleCoordinator.Candidate(
+                            url = sub.url,
+                            label = sub.addonName?.takeIf { it.isNotBlank() }?.let { "$it - ${sub.display}" } ?: sub.display,
+                            language = sub.language,
+                            headers = headersByUrl[sub.url].orEmpty(),
                         )
-                }
-            dubtitleCoordinator.updateCandidates(
-                merged.map { sub ->
-                    SiftDubtitleCoordinator.Candidate(
-                        url = sub.url,
-                        label = sub.addonName?.takeIf { it.isNotBlank() }?.let { "$it - ${sub.display}" } ?: sub.display,
-                        language = sub.language,
-                        headers = headersByUrl[sub.url].orEmpty(),
-                    )
-                },
-            )
+                    },
+                )
+            }
         }
     }
 
@@ -287,6 +293,7 @@ actual fun PlatformPlayerSurface(
             !currentSettings.effectiveMuteProfanity(latestIsAnime.value) ||
             !currentSettings.listenToAudio ||
             !currentSettings.headStart ||
+            !listener.canListenAhead ||
             !latestSpeechModel.value.downloaded
         ) {
             return
@@ -726,13 +733,24 @@ actual fun PlatformPlayerSurface(
         bridge.setSiftMuted(false)
         bridge.applyIosVideoOutputSettings(latestPlayerSettings.value)
         bridge.applyIosBufferAndNetworkSettings(latestSiftSettings.value)
+        // mpv opens the file at the resume point. It used to open at 0 and jump once the player had
+        // loaded, so the film's first seconds were heard and the start was downloaded for nothing.
+        val startPositionMs = latestInitialPositionMs.value?.coerceAtLeast(0L) ?: 0L
+        val startPositionKey = latestInitialPositionRequestKey.value
+        siftEngine.onSeek(startPositionMs * 1_000L)
+        siftAudioListener?.onSeek(startPositionMs * 1_000L)
         bridge.loadFileWithAudio(
             videoUrl = sourceUrl,
             audioUrl = sourceAudioUrl,
             headersJson = encodePlaybackHeadersForBridge(sourceHeaders),
             subtitlesJson = encodeExternalSubtitlesForBridge(externalSubtitles),
             lavfOptions = clearKeys?.let(::clearKeyLavfOptions).orEmpty(),
+            startPositionMs = startPositionMs,
         )
+        // A resume point known only as a percentage still needs the seek after loading.
+        if (startPositionMs > 0L && startPositionKey != null) {
+            latestOnInitialPositionHandled.value(startPositionKey, true)
+        }
         if (playWhenReady) {
             bridge.play()
         } else {
@@ -895,7 +913,8 @@ actual fun PlatformPlayerSurface(
                 SiftDiagnostics.record(
                     "Health",
                     "${positionMs / 1000}s ${if (isPlaying) "playing" else if (isLoading) "buffering" else "paused"}: " +
-                        "${bridge.playbackHealth()}, worst main-thread delay ${worstDelayMs.coerceAtLeast(0L)} ms",
+                        "${bridge.playbackHealth()}, worst main-thread delay ${worstDelayMs.coerceAtLeast(0L)} ms, " +
+                        "player screen rebuilds: ${PlayerUiCost.takeSummary()}",
                 )
                 worstDelayMs = 0L
             }

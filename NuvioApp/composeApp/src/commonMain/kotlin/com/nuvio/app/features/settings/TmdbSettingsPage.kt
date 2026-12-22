@@ -14,11 +14,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.NuvioStatusModal
+import com.nuvio.app.features.tmdb.TmdbService
 import com.nuvio.app.features.tmdb.TmdbSettings
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.features.tmdb.normalizeLanguage
@@ -28,6 +32,14 @@ import nuvio.composeapp.generated.resources.settings_tmdb_api_key_label
 import nuvio.composeapp.generated.resources.settings_tmdb_api_key_override_description
 import nuvio.composeapp.generated.resources.settings_tmdb_enable_enrichment
 import nuvio.composeapp.generated.resources.settings_tmdb_enable_enrichment_description
+import nuvio.composeapp.generated.resources.settings_tmdb_key_for_search
+import nuvio.composeapp.generated.resources.settings_tmdb_key_for_search_description
+import nuvio.composeapp.generated.resources.settings_tmdb_key_invalid
+import nuvio.composeapp.generated.resources.settings_tmdb_key_search_prompt_confirm
+import nuvio.composeapp.generated.resources.settings_tmdb_key_search_prompt_dismiss
+import nuvio.composeapp.generated.resources.settings_tmdb_key_search_prompt_message
+import nuvio.composeapp.generated.resources.settings_tmdb_key_search_prompt_title
+import nuvio.composeapp.generated.resources.settings_tmdb_key_unreachable
 import nuvio.composeapp.generated.resources.settings_tmdb_language_code_label
 import nuvio.composeapp.generated.resources.settings_tmdb_module_artwork
 import nuvio.composeapp.generated.resources.settings_tmdb_module_artwork_description
@@ -57,6 +69,7 @@ import nuvio.composeapp.generated.resources.settings_tmdb_preferred_language_des
 import nuvio.composeapp.generated.resources.settings_tmdb_section_localization
 import nuvio.composeapp.generated.resources.settings_tmdb_section_modules
 import nuvio.composeapp.generated.resources.settings_tmdb_section_title
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 internal fun LazyListScope.tmdbSettingsContent(
@@ -84,6 +97,17 @@ internal fun LazyListScope.tmdbSettingsContent(
                     value = settings.apiKey,
                     onApiKeyCommitted = TmdbSettingsRepository::setApiKey,
                 )
+                if (settings.apiKey.isNotBlank()) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    TmdbToggleRow(
+                        isTablet = isTablet,
+                        title = stringResource(Res.string.settings_tmdb_key_for_search),
+                        description = stringResource(Res.string.settings_tmdb_key_for_search_description),
+                        checked = settings.useKeyForSearch,
+                        enabled = true,
+                        onCheckedChange = TmdbSettingsRepository::setUseKeyForSearch,
+                    )
+                }
             }
         }
     }
@@ -221,6 +245,26 @@ private fun TmdbApiKeyRow(
 ) {
     var draft by rememberSaveable(value) { mutableStateOf(value) }
     val normalizedDraft = draft.trim()
+    val scope = rememberCoroutineScope()
+    var isChecking by remember { mutableStateOf(false) }
+    var checkResult by remember { mutableStateOf<TmdbService.KeyCheck?>(null) }
+    var askAboutSearch by remember { mutableStateOf(false) }
+
+    NuvioStatusModal(
+        title = stringResource(Res.string.settings_tmdb_key_search_prompt_title),
+        message = stringResource(Res.string.settings_tmdb_key_search_prompt_message),
+        isVisible = askAboutSearch,
+        confirmText = stringResource(Res.string.settings_tmdb_key_search_prompt_confirm),
+        dismissText = stringResource(Res.string.settings_tmdb_key_search_prompt_dismiss),
+        onConfirm = {
+            TmdbSettingsRepository.setUseKeyForSearch(true)
+            askAboutSearch = false
+        },
+        onDismiss = {
+            TmdbSettingsRepository.setUseKeyForSearch(false)
+            askAboutSearch = false
+        },
+    )
 
     Column(
         modifier = Modifier
@@ -243,16 +287,44 @@ private fun TmdbApiKeyRow(
         }
         SettingsSecretTextField(
             value = draft,
-            onValueChange = { draft = it },
+            onValueChange = {
+                draft = it
+                checkResult = null
+            },
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(Res.string.settings_tmdb_api_key_label),
         )
+        val checkError = when (checkResult) {
+            TmdbService.KeyCheck.INVALID -> stringResource(Res.string.settings_tmdb_key_invalid)
+            TmdbService.KeyCheck.UNREACHABLE -> stringResource(Res.string.settings_tmdb_key_unreachable)
+            else -> null
+        }
+        if (checkError != null) {
+            Text(
+                text = checkError,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         Button(
             onClick = {
-                draft = normalizedDraft
-                onApiKeyCommitted(normalizedDraft)
+                if (normalizedDraft.isBlank()) {
+                    draft = ""
+                    onApiKeyCommitted("")
+                } else {
+                    scope.launch {
+                        isChecking = true
+                        val result = TmdbService.checkApiKey(normalizedDraft)
+                        isChecking = false
+                        checkResult = result
+                        if (result == TmdbService.KeyCheck.VALID) {
+                            onApiKeyCommitted(normalizedDraft)
+                            askAboutSearch = true
+                        }
+                    }
+                }
             },
-            enabled = normalizedDraft != value,
+            enabled = normalizedDraft != value && !isChecking,
         ) {
             Text(stringResource(Res.string.action_save))
         }

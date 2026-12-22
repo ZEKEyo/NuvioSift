@@ -2,14 +2,20 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.R
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
+import com.nuvio.tv.data.remote.api.TmdbApi
 import com.nuvio.tv.data.trailer.TrailerService
 import com.nuvio.tv.domain.model.TmdbSettings
 import com.nuvio.tv.domain.repository.MetaRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
@@ -21,11 +27,20 @@ class TmdbSettingsViewModel @Inject constructor(
     private val dataStore: TmdbSettingsDataStore,
     private val trailerService: TrailerService,
     private val metaRepository: MetaRepository,
-    private val cwEnrichmentCache: ContinueWatchingEnrichmentCache
+    private val cwEnrichmentCache: ContinueWatchingEnrichmentCache,
+    private val tmdbApi: TmdbApi
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TmdbSettingsUiState())
     val uiState: StateFlow<TmdbSettingsUiState> = _uiState.asStateFlow()
+
+    private val _checkingKey = MutableStateFlow(false)
+    val checkingKey: StateFlow<Boolean> = _checkingKey.asStateFlow()
+
+    private val _keyError = MutableSharedFlow<Int>(extraBufferCapacity = 1)
+
+    /** String resource saying why the key was not saved. */
+    val keyError: SharedFlow<Int> = _keyError.asSharedFlow()
 
     init {
         viewModelScope.launch {
@@ -66,6 +81,41 @@ class TmdbSettingsViewModel @Inject constructor(
         }
     }
 
+    /** Saves the key only if TMDB accepts it: a wrong one would silently empty search and metadata. */
+    fun checkAndSaveApiKey(value: String, onSaved: (hasKey: Boolean) -> Unit) {
+        val key = value.trim()
+        if (key.isBlank()) {
+            clearApiKey()
+            onSaved(false)
+            return
+        }
+        if (_checkingKey.value) return
+        viewModelScope.launch {
+            _checkingKey.value = true
+            val code = try {
+                tmdbApi.getMovieGenres(key, "en").code()
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                0
+            } finally {
+                _checkingKey.value = false
+            }
+            when (code) {
+                in 200..299 -> {
+                    dataStore.setApiKey(key)
+                    onSaved(true)
+                }
+                401, 403 -> _keyError.emit(R.string.tmdb_key_invalid)
+                else -> _keyError.emit(R.string.tmdb_key_unreachable)
+            }
+        }
+    }
+
+    fun clearApiKey() = update { dataStore.setApiKey("") }
+
+    fun setUseKeyForSearch(enabled: Boolean) = update { dataStore.setUseKeyForSearch(enabled) }
+
     private fun update(action: suspend () -> Unit) {
         viewModelScope.launch { action() }
     }
@@ -73,6 +123,8 @@ class TmdbSettingsViewModel @Inject constructor(
 
 data class TmdbSettingsUiState(
     val enabled: Boolean = false,
+    val apiKey: String = "",
+    val useKeyForSearch: Boolean = true,
     val modernHomeEnabled: Boolean = false,
     val enrichContinueWatching: Boolean = true,
     val language: String = "en",
@@ -90,6 +142,8 @@ data class TmdbSettingsUiState(
 ) {
     fun fromSettings(settings: TmdbSettings): TmdbSettingsUiState = copy(
         enabled = settings.enabled,
+        apiKey = settings.apiKey,
+        useKeyForSearch = settings.useKeyForSearch,
         modernHomeEnabled = settings.modernHomeEnabled,
         enrichContinueWatching = settings.enrichContinueWatching,
         language = settings.language,

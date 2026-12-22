@@ -22,13 +22,14 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
     }
 
     func loadFile(url: String) { ensurePlayerViewController().loadFile(url) }
-    func loadFileWithAudio(videoUrl: String, audioUrl: String?, headersJson: String?, subtitlesJson: String?, lavfOptions: String?) {
+    func loadFileWithAudio(videoUrl: String, audioUrl: String?, headersJson: String?, subtitlesJson: String?, lavfOptions: String?, startPositionMs: Int64) {
         ensurePlayerViewController().loadFile(
             videoUrl,
             audioUrl: audioUrl,
             requestHeaders: parseRequestHeaders(headersJson),
             subtitles: parseSubtitles(subtitlesJson),
-            lavfOptions: lavfOptions ?? ""
+            lavfOptions: lavfOptions ?? "",
+            startPositionMs: startPositionMs
         )
     }
 
@@ -307,6 +308,7 @@ private struct PendingLoadRequest {
     let requestHeaders: [String: String]
     let subtitles: [PluginSubtitle]
     let lavfOptions: String
+    let startPositionMs: Int64
     let queuedAtUptime: TimeInterval
 }
 
@@ -396,6 +398,8 @@ final class MPVPlayerViewController: UIViewController {
     var isPlayerEnded: Bool = false
     var durationMs: Int64 = 0
     var positionMs: Int64 = 0
+    private var openingAtPositionMs: Int64?
+    private var lastPlayedPositionMs: Int64 = 0
     var bufferedMs: Int64 = 0
     var currentSpeed: Float = 1.0
     var currentErrorMessage: String {
@@ -687,6 +691,15 @@ final class MPVPlayerViewController: UIViewController {
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(enterForeground),
                                                name: UIApplication.willEnterForegroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(appWillTerminate),
+                                               name: UIApplication.willTerminateNotification, object: nil)
+    }
+
+    /// Swiping the app away gives it a few seconds to shut down, and mpv kept playing through them.
+    @objc private func appWillTerminate() {
+        guard mpv != nil else { return }
+        setFlag("mute", true)
+        setFlag("pause", true)
     }
 
     @objc private func enterBackground() {
@@ -714,13 +727,14 @@ final class MPVPlayerViewController: UIViewController {
 
     // MARK: - Playback API
 
-    func loadFile(_ urlString: String, audioUrl: String? = nil, requestHeaders: [String: String] = [:], subtitles: [PluginSubtitle] = [], lavfOptions: String = "") {
+    func loadFile(_ urlString: String, audioUrl: String? = nil, requestHeaders: [String: String] = [:], subtitles: [PluginSubtitle] = [], lavfOptions: String = "", startPositionMs: Int64 = 0) {
         let request = PendingLoadRequest(
             urlString: urlString,
             audioUrl: audioUrl,
             requestHeaders: requestHeaders,
             subtitles: subtitles,
             lavfOptions: lavfOptions,
+            startPositionMs: max(startPositionMs, 0),
             queuedAtUptime: ProcessInfo.processInfo.systemUptime
         )
 
@@ -735,7 +749,21 @@ final class MPVPlayerViewController: UIViewController {
 
     private func queueLoad(_ request: PendingLoadRequest) {
         pendingLoadRequest = request
+        beginAtPosition(request.startPositionMs)
         attemptStartPendingLoad()
+    }
+
+    /// Reports `ms` as the position until mpv plays from there. mpv says 0 while it opens a file,
+    /// which would look like a jump back to the start and could be saved as the watch progress.
+    private func beginAtPosition(_ ms: Int64) {
+        openingAtPositionMs = ms > 0 ? ms : nil
+        positionMs = ms
+        lastPlayedPositionMs = ms
+    }
+
+    /// mpv applies `start` to the next `loadfile`, so set it (or clear it) before every one.
+    private func applyStartPosition(_ ms: Int64) {
+        setStringProperty("start", ms > 0 ? String(format: "%.3f", Double(ms) / 1000.0) : "none")
     }
 
     private func attemptStartPendingLoad() {
@@ -756,6 +784,7 @@ final class MPVPlayerViewController: UIViewController {
     private func startLoad(_ request: PendingLoadRequest) {
         guard mpv != nil else { return }
         layoutMetalLayer()
+        applyStartPosition(request.startPositionMs)
         clearPlaybackError()
         activeParallelProxy?.stop()
         activeParallelProxy = nil
@@ -889,12 +918,12 @@ final class MPVPlayerViewController: UIViewController {
             activeParallelProxy = nil
             applyRequestHeaders(activeRequestHeaders)
             applyBufferSettings()
-            let pos = getDouble("time-pos")
+            // time-pos is already gone when the stream failed, so use the last position played.
+            let resumeMs = lastPlayedPositionMs
             isFileLoaded = false
+            beginAtPosition(resumeMs)
+            applyStartPosition(resumeMs)
             command("loadfile", args: [path, "replace"])
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                self?.command("seek", args: [String(format: "%.3f", pos), "absolute"])
-            }
         }
     }
 
@@ -1463,7 +1492,12 @@ final class MPVPlayerViewController: UIViewController {
         isPlayerPlaying = !paused && !idle && !eofReached
         isPlayerEnded = eofReached
         durationMs = Int64(duration * 1000)
-        positionMs = Int64(max(position, 0) * 1000)
+        if let openingAt = openingAtPositionMs {
+            positionMs = openingAt
+        } else {
+            positionMs = Int64(max(position, 0) * 1000)
+            if positionMs > 0 { lastPlayedPositionMs = positionMs }
+        }
         bufferedMs = Int64(max(position + cached, 0) * 1000)
         currentSpeed = Float(speed > 0 ? speed : 1.0)
         // Asking the audio session for its latency is a call into the system audio server; it only
@@ -1743,6 +1777,7 @@ final class MPVPlayerViewController: UIViewController {
                     }
                 case MPV_EVENT_PLAYBACK_RESTART:
                     DispatchQueue.main.async {
+                        self.openingAtPositionMs = nil
                         self.updateState()
                         self.publishNowPlayingForPlaybackSession()
                         self.syncNowPlayingPlaybackState(isPlaying: self.isPlayerPlaying, force: true)

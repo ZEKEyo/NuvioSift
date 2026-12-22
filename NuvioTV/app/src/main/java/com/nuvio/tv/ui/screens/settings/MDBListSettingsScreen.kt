@@ -398,7 +398,7 @@ private fun MDBListApiKeyDialog(
     }
 }
 
-private fun maskApiKey(key: String, notSetLabel: String): String {
+internal fun maskApiKey(key: String, notSetLabel: String): String {
     val trimmed = key.trim()
     if (trimmed.isBlank()) return notSetLabel
     return if (trimmed.length <= 4) "••••" else "••••••${trimmed.takeLast(4)}"

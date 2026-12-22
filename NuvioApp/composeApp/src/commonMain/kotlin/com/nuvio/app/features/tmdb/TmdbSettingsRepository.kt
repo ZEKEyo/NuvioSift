@@ -15,6 +15,7 @@ object TmdbSettingsRepository {
 
     private var enabled = false
     private var apiKey = ""
+    private var useKeyForSearch = true
     private var language = "en"
     private var useTrailers = true
     private var useArtwork = true
@@ -43,6 +44,16 @@ object TmdbSettingsRepository {
     }
 
     fun effectiveApiKey(): String = snapshot().apiKey.ifBlank { TmdbConfig.API_KEY }
+
+    /** The key for Sift's smart search and discover. */
+    fun searchApiKey(): String = snapshot().searchApiKey(builtInKey = TmdbConfig.API_KEY)
+
+    fun setUseKeyForSearch(value: Boolean) = setBoolean(
+        current = useKeyForSearch,
+        next = value,
+        update = { useKeyForSearch = it },
+        persist = TmdbSettingsStorage::saveUseKeyForSearch,
+    )
 
     fun setEnabled(value: Boolean) {
         ensureLoaded()
@@ -167,6 +178,7 @@ object TmdbSettingsRepository {
         hasLoaded = true
         enabled = TmdbSettingsStorage.loadEnabled() ?: false
         apiKey = TmdbSettingsStorage.loadApiKey()?.trim().orEmpty()
+        useKeyForSearch = TmdbSettingsStorage.loadUseKeyForSearch() ?: true
         val storedLanguage = TmdbSettingsStorage.loadLanguage()
         language = if (storedLanguage == null) "en" else normalizeLanguage(storedLanguage)
         useTrailers = TmdbSettingsStorage.loadUseTrailers() ?: true
@@ -190,6 +202,7 @@ object TmdbSettingsRepository {
         _uiState.value = TmdbSettings(
             enabled = enabled,
             apiKey = apiKey,
+            useKeyForSearch = useKeyForSearch,
             language = language,
             useTrailers = useTrailers,
             useArtwork = useArtwork,
@@ -210,6 +223,9 @@ object TmdbSettingsRepository {
         ContinueWatchingEnrichmentCache.clearAll(ProfileRepository.activeProfileId)
     }
 }
+
+internal fun TmdbSettings.searchApiKey(builtInKey: String): String =
+    if (useKeyForSearch) apiKey.ifBlank { builtInKey } else builtInKey.ifBlank { apiKey }
 
 internal fun normalizeLanguage(value: String?): String {
     val trimmed = value?.trim()?.replace('_', '-') ?: return ""

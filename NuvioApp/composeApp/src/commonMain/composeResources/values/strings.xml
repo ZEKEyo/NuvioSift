@@ -1414,6 +1414,14 @@
     <string name="settings_playback_downmix_maintain_volume_description">When off, downmix normalization can lower the overall volume.</string>
     <string name="settings_tmdb_api_key_label">API key</string>
     <string name="settings_tmdb_api_key_override_description">Use your own TMDB API key, or leave blank to use the default.</string>
+    <string name="settings_tmdb_key_for_search">Use my key for smart search</string>
+    <string name="settings_tmdb_key_for_search_description">Smart search and Discover use your own TMDB key instead of Nuvio Sift's shared one.</string>
+    <string name="settings_tmdb_key_invalid">TMDB did not accept this key. Copy the API key (not the long read access token) from your TMDB account settings.</string>
+    <string name="settings_tmdb_key_search_prompt_confirm">Use my key</string>
+    <string name="settings_tmdb_key_search_prompt_dismiss">Keep the shared key</string>
+    <string name="settings_tmdb_key_search_prompt_message">Your TMDB key is saved. Use it for smart search and Discover too? You get your own request limit, so search is not slowed down by other people. You can change this below.</string>
+    <string name="settings_tmdb_key_search_prompt_title">Use your key for better search?</string>
+    <string name="settings_tmdb_key_unreachable">Could not reach TMDB to check this key. Try again in a moment.</string>
     <string name="settings_tmdb_personal_api_key">Personal API key</string>
     <string name="settings_tmdb_enable_enrichment">Enable TMDB Enrichment</string>
     <string name="settings_tmdb_enable_enrichment_description">Use TMDB as a metadata source to enhance addon data</string>

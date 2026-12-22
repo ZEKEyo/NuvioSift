@@ -81,6 +81,10 @@ internal class SiftAudioListener(
      */
     @Volatile
     private var heavyStream = false
+
+    /** False while this source is too heavy to listen ahead on, so waiting for coverage is pointless. */
+    val canListenAhead: Boolean
+        get() = !heavyStream
     private var lastHotNoticeAtMs = 0L
     private var pausedForHeavyStreamNoted = false
 

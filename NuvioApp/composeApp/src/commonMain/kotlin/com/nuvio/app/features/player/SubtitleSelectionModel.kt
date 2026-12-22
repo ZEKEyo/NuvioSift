@@ -114,8 +114,9 @@ internal fun buildSubtitleLanguageItems(
         counts[key] = (counts[key] ?: 0) + 1
         shownCounts[key] = (shownCounts[key] ?: 0) + 1
     }
+    val keyByLanguage = HashMap<String, String>()
     addonSubtitles.forEach { subtitle ->
-        val key = subtitleLanguageKey(subtitle.language)
+        val key = keyByLanguage.getOrPut(subtitle.language) { subtitleLanguageKey(subtitle.language) }
         counts[key] = (counts[key] ?: 0) + 1
         val isAlwaysShown = subtitle.url in alwaysShownUrls || subtitle.isSiftSubtitle()
         if (filterIncorrect && !isAlwaysShown && subtitle.isPresumedIncorrectEpisode(showTitle, season, episode)) {
@@ -164,12 +165,19 @@ internal fun buildSubtitleSelectionOptions(
         .filter { it.subtitleLanguageKey() == languageKey }
         .map { SubtitleSelectionOption.BuiltIn(it) }
     val seenAddonIds = mutableSetOf<String>()
-    val addonOptions = addonSubtitles
-        .filter { subtitleLanguageKey(it.language) == languageKey }
+    val addonOptions = addonSubtitles.groupBySubtitleLanguageKey()[languageKey].orEmpty()
         .map(SubtitleSelectionOption::Addon)
         .filter { seenAddonIds.add(it.id) }
 
     return builtInOptions + addonOptions
+}
+
+/** Works out each distinct language once: that step uses regexes, and a film can have 1,400+ subtitles. */
+internal fun List<AddonSubtitle>.groupBySubtitleLanguageKey(): Map<String, List<AddonSubtitle>> {
+    val keyByLanguage = HashMap<String, String>()
+    return groupBy { subtitle ->
+        keyByLanguage.getOrPut(subtitle.language) { subtitleLanguageKey(subtitle.language) }
+    }
 }
 
 internal fun subtitleOptionsRailEmptyContent(

@@ -148,8 +148,8 @@ fun SubtitleModal(
     val activeShowTitle = DubtitleStatus.showTitle
     val activeSeason = DubtitleStatus.season
     val activeEpisode = DubtitleStatus.episode
-    val subtitleStructureKey = subtitleTracksStructureKey(subtitleTracks)
-    val addonStructureKey = addonSubtitlesStructureKey(effectiveAddonSubtitles)
+    val subtitleStructureKey = remember(subtitleTracks) { subtitleTracksStructureKey(subtitleTracks) }
+    val addonStructureKey = remember(effectiveAddonSubtitles) { addonSubtitlesStructureKey(effectiveAddonSubtitles) }
     val alwaysShownUrls = remember(dubtitleScores, effectiveSelectedAddonSubtitle) {
         buildSet {
             dubtitleScores.forEach { (url, score) ->

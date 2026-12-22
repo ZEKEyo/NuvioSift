@@ -771,13 +771,31 @@ internal class NativePlayerController(
         }
     }
 
-    @Synchronized
+    /**
+     * Called from Sift's mute loop, off the UI thread. It must not take the controller lock: updating
+     * the controls holds that one for long enough to let the start of a swear through.
+     */
     fun setSiftMuted(muted: Boolean) {
         if (siftMuted == muted) return
         siftMuted = muted
-        val current = handle
-        if (current != 0L) {
-            NativePlayerBridge.setVolume(current, if (muted) 0f else currentVolumeLevel)
+        pushVolume()
+    }
+
+    /** Sends the volume the player should have right now, so no caller can undo a Sift mute. */
+    private fun pushVolume() = readState(Unit) { current ->
+        NativePlayerBridge.setVolume(current, if (siftMuted) 0f else currentVolumeLevel)
+    }
+
+    /**
+     * Where the audio is, in microseconds, or null when nothing plays. mpv's `audio-pts` runs
+     * continuously; the normal position only moves once per video frame (every 42 ms at 24 fps).
+     */
+    fun audioPositionUs(): Long? = readState(null) { current ->
+        val audioPts = NativePlayerBridge.stringProperty(current, "audio-pts")?.toDoubleOrNull()
+        if (audioPts != null && audioPts > 0.0) {
+            (audioPts * 1_000_000.0).toLong()
+        } else {
+            NativePlayerBridge.positionMs(current).coerceAtLeast(0L) * 1_000L
         }
     }
 
@@ -789,7 +807,7 @@ internal class NativePlayerController(
             rememberedVolumeLevel = nextLevel
             currentVolumeLevel = nextLevel
             DesktopPlayerVolumeStorage.saveVolumeLevel(nextLevel)
-            NativePlayerBridge.setVolume(current, if (siftMuted) 0f else nextLevel)
+            pushVolume()
             controlsState = controlsState.copy(volumeLevel = nextLevel)
             updateControls(controlsState)
         }
@@ -801,7 +819,7 @@ internal class NativePlayerController(
         if (current != 0L) {
             val nextLevel = level.coerceDesktopPlayerVolumeLevel()
             currentVolumeLevel = nextLevel
-            NativePlayerBridge.setVolume(current, if (siftMuted) 0f else nextLevel)
+            pushVolume()
             controlsState = controlsState.copy(volumeLevel = nextLevel)
             updateControls(controlsState)
         }
@@ -813,7 +831,7 @@ internal class NativePlayerController(
         if (current == 0L) return
         val level = rememberedVolumeLevel.coerceDesktopPlayerVolumeLevel()
         currentVolumeLevel = level
-        NativePlayerBridge.setVolume(current, level)
+        pushVolume()
         controlsState = controlsState.copy(volumeLevel = level)
         log.d { "applied remembered volume level=$level handle=$current" }
     }

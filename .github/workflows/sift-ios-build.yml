@@ -133,6 +133,14 @@ jobs:
           SIFT_COMMIT: ${{ github.sha }}
         run: ./scripts/build-ios-ipa.sh
 
+      # Before publishing, and on ci-test/* branches too: Macs are scarce, so never lose a finished build.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuvio-sift-ipa
+          path: NuvioApp/build/ios-ipa/*.ipa
+          compression-level: 0
+          if-no-files-found: error
+
       - name: Publish release and SideStore source
         if: inputs.publish
         env:

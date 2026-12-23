@@ -1,0 +1,89 @@
+name: Retry iPhone build without a Mac
+
+# GitHub sometimes has no free Mac for the iPhone job. It then cancels the job after 15 minutes:
+# no runner, no steps, and the note "The job was not acquired by Runner of type hosted".
+# This re-runs only that job, on the same Sift release run (so the build number stays the same),
+# until it gets a Mac. Real build failures and builds cancelled by hand are left alone.
+#
+# It waits in a loop because a re-run started by GITHUB_TOKEN does not trigger workflow_run again.
+# The file name is not sift-*.yml on purpose: changing it must not start a release.
+on:
+  workflow_run:
+    workflows: [Sift release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: ID of the Sift release run to keep retrying
+        required: true
+        type: string
+
+permissions:
+  actions: write
+  checks: read
+
+concurrency:
+  group: retry-mac-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Re-run the iPhone job until it gets a Mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          # GitHub allows 50 re-runs of one run; keep a few for re-running by hand.
+          MAX_ATTEMPTS: 45
+        run: |
+          api="repos/${GH_REPO}/actions"
+
+          # The first job of the run that GitHub never gave a runner, or nothing.
+          job_without_runner() {
+            local id
+            for id in $(gh api "${api}/runs/${RUN_ID}/jobs?per_page=100" \
+              --jq '.jobs[] | select(.conclusion == "cancelled" and (.runner_name // "") == "") | .id'); do
+              if gh api "repos/${GH_REPO}/check-runs/${id}/annotations" --jq '.[].message' \
+                | grep -q 'not acquired by Runner'; then
+                echo "$id"
+                return
+              fi
+            done
+          }
+
+          deadline=$(( $(date +%s) + 19200 ))
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            run="$(gh api "${api}/runs/${RUN_ID}" \
+              --jq '[.status, (.conclusion // "-"), .run_attempt, .workflow_id, .head_branch] | @tsv')" \
+              || { sleep 60; continue; }
+            IFS=$'\t' read -r status conclusion attempt workflow branch <<< "$run"
+            if [ "$status" != completed ]; then sleep 60; continue; fi
+            if [ "$conclusion" = success ]; then echo "Try ${attempt}: everything is built."; exit 0; fi
+
+            # Re-running an old run would cancel the newer one on the same branch.
+            newest="$(gh api -X GET "${api}/workflows/${workflow}/runs" -f branch="$branch" -f per_page=1 \
+              --jq '.workflow_runs[0].id')" \
+              || { sleep 60; continue; }
+            if [ "$newest" != "$RUN_ID" ]; then echo "Run ${newest} is newer; leaving this one."; exit 0; fi
+
+            job="$(job_without_runner)"
+            # The note can show up a little after the run ends.
+            if [ -z "$job" ]; then sleep 30; job="$(job_without_runner)"; fi
+            if [ -z "$job" ]; then
+              echo "Try ${attempt}: ended with '${conclusion}', but not for lack of a Mac. Not retrying."
+              exit 0
+            fi
+            if [ "$attempt" -ge "$MAX_ATTEMPTS" ]; then
+              echo "::error::Still no Mac after ${attempt} tries. Re-run the failed jobs by hand later."
+              exit 1
+            fi
+            echo "$(date -u +%H:%M) try ${attempt} got no Mac; re-running job ${job}"
+            gh api -X POST "${api}/jobs/${job}/rerun" > /dev/null || echo "::warning::The re-run was refused; trying again."
+            sleep 60
+          done
+          # One job may run for 6 hours at most, so hand over to a fresh one.
+          gh workflow run retry-mac-build.yml -f run_id="$RUN_ID"

@@ -5,7 +5,8 @@ name: Retry iPhone build without a Mac
 # This re-runs only that job, on the same Sift release run (so the build number stays the same),
 # until it gets a Mac. Real build failures and builds cancelled by hand are left alone.
 #
-# It waits in a loop because a re-run started by GITHUB_TOKEN does not trigger workflow_run again.
+# One job loops until the build is done, so the re-runs it starts itself (github-actions[bot]) are
+# skipped below. Otherwise every try would add a "cancelled" entry to the Actions list.
 # The file name is not sift-*.yml on purpose: changing it must not start a release.
 on:
   workflow_run:
@@ -22,13 +23,15 @@ permissions:
   actions: write
   checks: read
 
-concurrency:
-  group: retry-mac-${{ github.event.workflow_run.id || inputs.run_id }}
-  cancel-in-progress: false
-
 jobs:
   retry:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'success'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.triggering_actor.login != 'github-actions[bot]')
+    concurrency:
+      group: retry-mac-${{ github.event.workflow_run.id || inputs.run_id }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:

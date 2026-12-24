@@ -7,10 +7,10 @@ import java.time.ZoneId
 internal actual object WatchStatsStorage : WatchStatsStore {
     private val store = DesktopStorage.store("nuvio_watch_stats")
 
-    override fun keys(): Set<String> = store.keys()
-    override fun load(key: String): String? = store.getString(key)
-    override fun save(key: String, value: String) = store.putString(key, value)
-    override fun remove(key: String) = store.remove(key)
+    actual override fun keys(): Set<String> = store.keys()
+    actual override fun load(key: String): String? = store.getString(key)
+    actual override fun save(key: String, value: String) = store.putString(key, value)
+    actual override fun remove(key: String) = store.remove(key)
 }
 
 internal actual fun watchStatsLocalDay(epochMs: Long): WatchStatsDay {

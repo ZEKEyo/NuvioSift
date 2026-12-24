@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Cài đặt tải xuống</string>
+    <string name="dlp_settings_desc">Nơi lưu, chất lượng và Wi-Fi</string>
+    <string name="dlp_where">Nơi lưu</string>
+    <string name="dlp_quality">Chất lượng</string>
+    <string name="dlp_when">Khi nào</string>
+    <string name="dlp_backup">Sao lưu</string>
+    <string name="dlp_movies">Phim &amp; TV</string>
+    <string name="dlp_movies_desc">Tải xuống On Demand lưu ở đây; tiện ích và debrid ở lại trong ứng dụng</string>
+    <string name="dlp_videos">Video</string>
+    <string name="dlp_music">Âm nhạc</string>
+    <string name="dlp_open_music">Mở trong Âm nhạc</string>
+    <string name="dlp_filter_all">Tất cả</string>
+    <string name="dlp_storage_used_free">Đã dùng %1$s · trống %2$s</string>
+    <string name="dlp_storage_used">Đã dùng %1$s</string>
+    <string name="dlp_this_phone">Điện thoại này</string>
+    <string name="dlp_downloading">Đang tải · %1$d</string>
+    <string name="dlp_waiting">Đang chờ</string>
+    <string name="dlp_waiting_wifi">Đang chờ Wi-Fi</string>
+    <string name="dlp_paused">Đã tạm dừng</string>
+    <string name="dlp_remove">Xóa</string>
+    <string name="dlp_album_songs">%1$d bài hát</string>
+</resources>

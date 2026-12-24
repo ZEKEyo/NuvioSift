@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Смотреть канал в прямом эфире</string>
+    <string name="livetv_sports_final_tune_hint">Матч отмечен как завершенный. Выберите канал, чтобы посмотреть, что идет сейчас.</string>
+    <string name="livetv_sports_choose_another_channel">Выбрать другой канал</string>
+    <string name="livetv_sports_no_live_channels">Для этого матча прямых каналов не найдено.</string>
+</resources>

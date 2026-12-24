@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Downloadinstellingen</string>
+    <string name="dlp_settings_desc">Opslaglocatie, kwaliteit en wifi</string>
+    <string name="dlp_where">Opslaglocatie</string>
+    <string name="dlp_quality">Kwaliteit</string>
+    <string name="dlp_when">Wanneer</string>
+    <string name="dlp_backup">Back-up</string>
+    <string name="dlp_movies">Films &amp; series</string>
+    <string name="dlp_movies_desc">On Demand-downloads komen hier; add-ons en debrid blijven in de app</string>
+    <string name="dlp_videos">Video’s</string>
+    <string name="dlp_music">Muziek</string>
+    <string name="dlp_open_music">Openen in Muziek</string>
+    <string name="dlp_filter_all">Alles</string>
+    <string name="dlp_storage_used_free">%1$s gebruikt · %2$s vrij</string>
+    <string name="dlp_storage_used">%1$s gebruikt</string>
+    <string name="dlp_this_phone">Deze telefoon</string>
+    <string name="dlp_downloading">Bezig · %1$d</string>
+    <string name="dlp_waiting">Wacht</string>
+    <string name="dlp_waiting_wifi">Wacht op wifi</string>
+    <string name="dlp_paused">Gepauzeerd</string>
+    <string name="dlp_remove">Verwijderen</string>
+    <string name="dlp_album_songs">%1$d nummers</string>
+</resources>

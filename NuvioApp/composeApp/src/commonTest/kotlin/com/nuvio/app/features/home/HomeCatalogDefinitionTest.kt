@@ -1,6 +1,7 @@
 package com.nuvio.app.features.home
 
 import com.nuvio.app.features.addons.AddonCatalog
+import com.nuvio.app.features.addons.AddonExtraProperty
 import com.nuvio.app.features.addons.AddonManifest
 import com.nuvio.app.features.addons.AddonResource
 import com.nuvio.app.features.addons.ManagedAddon
@@ -8,6 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class HomeCatalogDefinitionTest {
     private val definition = HomeCatalogDefinition(
@@ -67,7 +69,45 @@ class HomeCatalogDefinitionTest {
     }
 
     @Test
-    fun `catalog cache keys ignore the addon display name and refresh state`() {
+    fun `addon refresh signature tracks showInHome extraRequired and extra defaults`() {
+        fun signatureFor(catalog: AddonCatalog): List<String> =
+            buildAddonCatalogRefreshSignature(
+                listOf(
+                    ManagedAddon(
+                        manifestUrl = "https://example.test/manifest.json",
+                        manifest = AddonManifest(
+                            id = "addon",
+                            name = "Addon",
+                            description = "",
+                            version = "1.0.0",
+                            resources = listOf(AddonResource(name = "catalog", types = listOf("movie"))),
+                            types = listOf("movie"),
+                            catalogs = listOf(catalog),
+                            transportUrl = "https://example.test/manifest.json",
+                        ),
+                    ),
+                ),
+            )
+
+        val base = AddonCatalog(
+            type = "movie",
+            id = "by-genre",
+            name = "By genre",
+            extra = listOf(AddonExtraProperty(name = "genre", isRequired = true)),
+        )
+        val signatures = listOf(
+            base,
+            base.copy(extra = listOf(AddonExtraProperty(name = "genre", isRequired = true, defaultValue = "Action"))),
+            base.copy(extraRequired = listOf("genre")),
+            base.copy(showInHome = false),
+            base.copy(showInHome = true),
+        ).map(::signatureFor)
+
+        assertEquals(signatures.size, signatures.toSet().size)
+    }
+
+    @Test
+    fun `catalog cache keys ignore the addon display name and refresh state`() = runTest {
         val localAddon = catalogAddon()
         val serverAddon = localAddon.copy(userSetName = "My addon", errorMessage = "Timed out")
 
@@ -79,7 +119,7 @@ class HomeCatalogDefinitionTest {
     }
 
     @Test
-    fun `catalog cache keys change when the manifest changes`() {
+    fun `catalog cache keys change when the manifest changes`() = runTest {
         val addon = catalogAddon()
         val updated = addon.copy(manifest = addon.manifest?.copy(version = "2.0.0"))
 

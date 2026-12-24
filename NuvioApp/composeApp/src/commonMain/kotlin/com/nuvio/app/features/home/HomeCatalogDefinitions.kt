@@ -1,13 +1,14 @@
 package com.nuvio.app.features.home
 
 import com.nuvio.app.core.i18n.localizedMediaTypeLabel
+import com.nuvio.app.core.i18n.localizedMediaTypeLabelAsync
 import com.nuvio.app.features.addons.AddonCatalog
 import com.nuvio.app.features.addons.AddonManifest
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.enabledAddons
+import com.nuvio.app.features.addons.requiredGenreDefault
 import com.nuvio.app.features.catalog.supportsPagination
 import com.nuvio.app.features.servers.ServerCatalog
-import kotlinx.coroutines.runBlocking
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.home_catalog_default_title
 import org.jetbrains.compose.resources.getString
@@ -23,6 +24,8 @@ data class HomeCatalogDefinition(
     val supportsPagination: Boolean,
     val descriptorSignature: String,
     val serverConnectionId: String? = null,
+    /** Genre sent with Home requests, from the manifest default of a required `genre` extra. */
+    val genre: String? = null,
 ) {
     val cacheKey: String
         get() = "$key|$descriptorSignature"
@@ -35,6 +38,7 @@ fun buildAddonCatalogRefreshSignature(addons: List<ManagedAddon>): List<String> 
     addons.enabledAddons().map { addon ->
         val signature = CatalogDescriptorSignature()
         signature.addAddon(addon)
+        signature.addAddonRefreshState(addon)
         addon.manifest?.let { manifest ->
             signature.addManifest(manifest)
             manifest.catalogs.forEach(signature::addCatalog)
@@ -42,23 +46,21 @@ fun buildAddonCatalogRefreshSignature(addons: List<ManagedAddon>): List<String> 
         signature.value()
     }.sorted()
 
-fun buildHomeCatalogDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDefinition> =
+suspend fun buildHomeCatalogDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDefinition> =
     addons.enabledAddons().mapNotNull { addon ->
         val manifest = addon.manifest ?: return@mapNotNull null
         addon to manifest
     }.flatMap { (addon, manifest) ->
         manifest.catalogs
-            .filter { catalog -> catalog.extra.none { it.isRequired } }
+            .filter { catalog -> catalog.shouldShowOnHome() }
             .map { catalog ->
                 HomeCatalogDefinition(
                     key = "${manifest.id}:${catalog.type}:${catalog.id}",
-                    defaultTitle = runBlocking {
-                        getString(
-                            Res.string.home_catalog_default_title,
-                            catalog.name,
-                            localizedMediaTypeLabel(catalog.type),
-                        )
-                    },
+                    defaultTitle = getString(
+                        Res.string.home_catalog_default_title,
+                        catalog.name,
+                        localizedMediaTypeLabelAsync(catalog.type),
+                    ),
                     catalogName = catalog.name,
                     addonName = addon.displayTitle,
                     manifestUrl = addon.manifestUrl,
@@ -66,6 +68,7 @@ fun buildHomeCatalogDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDef
                     catalogId = catalog.id,
                     supportsPagination = catalog.supportsPagination(),
                     descriptorSignature = buildHomeCatalogDescriptorSignature(addon, manifest, catalog),
+                    genre = catalog.requiredGenreDefault(),
                 )
             }
     }.distinctBy(HomeCatalogDefinition::key) + ServerCatalog.homeDefinitions()
@@ -104,11 +107,15 @@ private class CatalogDescriptorSignature {
     }
 
     fun addAddon(addon: ManagedAddon) {
+        // Keep cache identity tied to the catalog source, not transient manifest refresh state.
         add(addon.userSetName)
         add(addon.enabled)
+        add(addon.manifestUrl)
+    }
+
+    fun addAddonRefreshState(addon: ManagedAddon) {
         add(addon.isRefreshing)
         add(addon.errorMessage)
-        add(addon.manifestUrl)
     }
 
     fun addManifest(manifest: AddonManifest) {
@@ -141,7 +148,10 @@ private class CatalogDescriptorSignature {
             add(extra.isRequired)
             extra.options.forEach(::add)
             add(extra.optionsLimit)
+            add(extra.defaultValue)
         }
+        catalog.extraRequired.forEach(::add)
+        add(catalog.showInHome?.let { if (it) 1 else 0 })
     }
 
     fun value(): String = hash.toULong().toString(16)

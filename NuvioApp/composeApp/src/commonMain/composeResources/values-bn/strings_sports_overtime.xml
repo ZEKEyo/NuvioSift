@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">লাইভ চ্যানেল দেখুন</string>
+    <string name="livetv_sports_final_tune_hint">খেলাটি ফাইনাল হিসেবে তালিকাভুক্ত। এখন কী চলছে দেখতে একটি চ্যানেল বেছে নিন।</string>
+    <string name="livetv_sports_choose_another_channel">অন্য চ্যানেল বেছে নিন</string>
+    <string name="livetv_sports_no_live_channels">এই খেলার জন্য কোনো লাইভ চ্যানেল পাওয়া যায়নি।</string>
+</resources>

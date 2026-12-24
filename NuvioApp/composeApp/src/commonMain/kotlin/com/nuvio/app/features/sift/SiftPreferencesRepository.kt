@@ -1,6 +1,10 @@
 package com.nuvio.app.features.sift
 
+import com.nuvio.app.core.storage.ProfileScopedKey
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.profiles.MAX_PROFILES
 import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.sift.core.SiftSyncedSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -78,8 +82,9 @@ data class SiftSettingsSnapshot(
 /**
  * Sift-owned preference state.
  *
- * Persistence is installed by the platform (NSUserDefaults on iOS, SharedPreferences on Android)
- * so Sift settings stay decoupled from upstream Nuvio's PlayerSettingsStorage schema.
+ * Persistence is installed by the platform (NSUserDefaults on iOS, a settings file on Windows)
+ * so Sift settings stay decoupled from upstream Nuvio's PlayerSettingsStorage schema. Every profile
+ * has its own values: the platform gets keys that already name the profile.
  */
 object SiftPreferencesRepository {
     const val REMOVE_PROFANITY_KEY = "sift_clean_swears"
@@ -269,56 +274,136 @@ object SiftPreferencesRepository {
 
     private val memoryStrings = mutableMapOf<String, String>()
 
-    fun readString(key: String): String? = loadString?.invoke(key) ?: memoryStrings[key]
+    private fun stored(key: String): Boolean? = load?.invoke(ProfileScopedKey.of(key))
+    private fun storedText(key: String): String? = loadString?.invoke(ProfileScopedKey.of(key))
+
+    fun readString(key: String): String? = ProfileScopedKey.of(key).let { loadString?.invoke(it) ?: memoryStrings[it] }
 
     fun writeString(key: String, value: String) {
-        memoryStrings[key] = value
-        saveString?.invoke(key, value)
+        val scoped = ProfileScopedKey.of(key)
+        memoryStrings[scoped] = value
+        saveString?.invoke(scoped, value)
+    }
+
+    // ------------------------------------------------------------------ settings that follow the account
+
+    /** Where this app keeps the settings of [SiftSyncedSettings]. */
+    private val syncedKeys = mapOf(
+        "remove_profanity" to REMOVE_PROFANITY_KEY,
+        "mute_swears" to MUTE_SWEARS_KEY,
+        "expect_swears" to EXPECT_SWEARS_KEY,
+        "noisy_whole_line" to NOISY_WHOLE_LINE_KEY,
+        "no_profanity_filter_for_anime" to DISABLE_PROFANITY_FOR_ANIME_KEY,
+        "dubtitles" to DUBTITLES_KEY,
+        "dubtitles_anime_only" to DUBTITLES_ANIME_ONLY_KEY,
+        "dubtitle_auto_switch" to DUBTITLE_AUTO_SWITCH_KEY,
+        "ai_live_captions" to AI_LIVE_CAPTIONS_KEY,
+        "share_ai_captions" to SHARE_AI_DUBTITLES_KEY,
+        "ai_proofreader" to AI_PROOFREADER_KEY,
+        "prefer_dub_sources" to PREFER_DUB_SOURCES_KEY,
+        "foreign_audio_last" to SINK_FOREIGN_AUDIO_SOURCES_KEY,
+        "sift_subtitles_first" to FLOAT_SIFT_SUBTITLES_KEY,
+        "anime_arc_seasons" to ANIME_ARC_SEASONS_KEY,
+        "smart_search" to SMART_SEARCH_ENABLED_KEY,
+        "last_used" to LAST_USED_KEY,
+        "dead_link_skip" to DEAD_LINK_SKIP_KEY,
+        "show_finish_time" to SHOW_FINISH_TIME_KEY,
+        "show_rejected_subtitles" to SHOW_PRESUMED_INCORRECT_SUBS_KEY,
+        "subtitles_per_addon" to SUBTITLES_PER_ADDON_KEY,
+        "scene_skip" to SCENE_SKIP_ENABLED_KEY,
+        "scene_skip_action" to SCENE_SKIP_ACTION_KEY,
+        "scene_skip_subtitle_clues" to SCENE_SKIP_SUBTITLE_CLUES_KEY,
+        "scene_skip_community" to SCENE_SKIP_COMMUNITY_KEY,
+        "scene_skip_off_for_anime" to SCENE_SKIP_DISABLE_ON_ANIME_KEY,
+        "scene_skip_ai_summary" to SCENE_SKIP_AI_SUMMARY_KEY,
+    )
+
+    /** True for a saved setting this version has. Others are only passed on (a newer version may have them). */
+    fun ownsSynced(sharedKey: String): Boolean = SiftSyncedSettings.parse(sharedKey)?.first?.name in syncedKeys
+
+    /** What was chosen on this device, for every profile, under the names all apps share. Defaults aren't in it. */
+    fun exportSynced(): Map<String, Any> = buildMap {
+        for (profile in 1..MAX_PROFILES) for ((name, key) in syncedKeys) {
+            val setting = SiftSyncedSettings.named(name) ?: continue
+            val value = storedValue(setting, ProfileScopedKey.of(key, profile))
+            if (value != null && setting.accepts(value)) put(SiftSyncedSettings.key(name, profile), value)
+        }
+    }
+
+    /** Takes over choices made on another device. Anything this version doesn't know is skipped. */
+    fun importSynced(values: Map<String, Any>) {
+        var changed = false
+        for ((sharedKey, value) in values) {
+            val (setting, profile) = SiftSyncedSettings.parse(sharedKey) ?: continue
+            val key = ProfileScopedKey.of(syncedKeys[setting.name] ?: continue, profile)
+            if (!setting.accepts(value) || storedValue(setting, key) == value) continue
+            if (value is Boolean) save?.invoke(key, value) else saveString?.invoke(key, value.toString())
+            changed = true
+        }
+        if (!changed) return
+        loadedProfileId = null
+        ensureLoaded()
+    }
+
+    private fun storedValue(setting: SiftSyncedSettings.Setting, scopedKey: String): Any? = when (setting.kind) {
+        SiftSyncedSettings.Kind.SWITCH -> load?.invoke(scopedKey)
+        SiftSyncedSettings.Kind.NUMBER -> loadString?.invoke(scopedKey)?.toIntOrNull()
+        SiftSyncedSettings.Kind.CHOICE -> loadString?.invoke(scopedKey)
+    }
+
+    private fun keep(key: String, value: Boolean) {
+        save?.invoke(ProfileScopedKey.of(key), value)
+        if (key in syncedKeys.values) LiveTvPreferences.platformSettingsChanged()
+    }
+
+    private fun keep(key: String, value: String) {
+        saveString?.invoke(ProfileScopedKey.of(key), value)
+        if (key in syncedKeys.values) LiveTvPreferences.platformSettingsChanged()
     }
 
     fun ensureLoaded() {
         val profileId = ProfileRepository.activeProfileId
         if (loadedProfileId == profileId) return
-        _removeProfanity.value = load?.invoke(REMOVE_PROFANITY_KEY) ?: true
-        _muteSwears.value = load?.invoke(MUTE_SWEARS_KEY) ?: true
-        _listenToAudio.value = load?.invoke(LISTEN_TO_AUDIO_KEY) ?: true
-        _listenToEverything.value = load?.invoke(LISTEN_TO_EVERYTHING_KEY) ?: true
-        _expectSwears.value = load?.invoke(EXPECT_SWEARS_KEY) ?: true
-        _noisySceneWholeLine.value = load?.invoke(NOISY_WHOLE_LINE_KEY) ?: false
-        _headStart.value = load?.invoke(HEAD_START_KEY) ?: true
-        _disableProfanityForAnime.value = load?.invoke(DISABLE_PROFANITY_FOR_ANIME_KEY) ?: true
-        _dubtitles.value = load?.invoke(DUBTITLES_KEY) ?: true
-        _dubtitlesAnimeOnly.value = load?.invoke(DUBTITLES_ANIME_ONLY_KEY) ?: true
-        _dubtitleAutoSwitch.value = load?.invoke(DUBTITLE_AUTO_SWITCH_KEY) ?: true
-        _aiLiveCaptionsEnabled.value = load?.invoke(AI_LIVE_CAPTIONS_KEY) ?: true
-        _shareAiDubtitles.value = load?.invoke(SHARE_AI_DUBTITLES_KEY) ?: true
-        _aiProofreader.value = load?.invoke(AI_PROOFREADER_KEY) ?: true
-        _preferDubSources.value = load?.invoke(PREFER_DUB_SOURCES_KEY) ?: false
-        _sinkForeignAudioSources.value = load?.invoke(SINK_FOREIGN_AUDIO_SOURCES_KEY) ?: true
-        _floatSiftSubtitlesToTop.value = load?.invoke(FLOAT_SIFT_SUBTITLES_KEY) ?: true
-        _animeArcSeasons.value = load?.invoke(ANIME_ARC_SEASONS_KEY) ?: true
-        _smartSearchEnabled.value = load?.invoke(SMART_SEARCH_ENABLED_KEY) ?: true
-        _lastUsed.value = load?.invoke(LAST_USED_KEY) ?: true
-        _subtitlesPerAddon.value = loadString?.invoke(SUBTITLES_PER_ADDON_KEY)?.toIntOrNull()?.coerceIn(0, 50) ?: 0
-        _showPresumedIncorrectSubtitles.value = load?.invoke(SHOW_PRESUMED_INCORRECT_SUBS_KEY) ?: false
-        _parallelConnectionsEnabled.value = load?.invoke(PARALLEL_CONNECTIONS_ENABLED_KEY) ?: true
-        _parallelConnectionCount.value = loadString?.invoke(PARALLEL_CONNECTION_COUNT_KEY)?.toIntOrNull()?.coerceIn(2, 12) ?: 4
-        _parallelChunkSizeKb.value = loadString?.invoke(PARALLEL_CHUNK_SIZE_KB_KEY)?.toIntOrNull()?.coerceIn(512, 16384) ?: 16384
-        _mpvCacheEnabled.value = load?.invoke(MPV_CACHE_ENABLED_KEY) ?: true
-        _mpvDemuxerMaxBytesMb.value = loadString?.invoke(MPV_DEMUXER_MAX_BYTES_MB_KEY)?.toIntOrNull()?.coerceIn(32, 512) ?: 160
-        _mpvDemuxerMaxBackBytesMb.value = loadString?.invoke(MPV_DEMUXER_MAX_BACK_BYTES_MB_KEY)?.toIntOrNull()?.coerceIn(16, 256) ?: 80
-        _mpvReadaheadSecs.value = loadString?.invoke(MPV_READAHEAD_SECS_KEY)?.toIntOrNull()?.coerceIn(10, 300) ?: 80
-        _sceneSkipEnabled.value = load?.invoke(SCENE_SKIP_ENABLED_KEY) ?: true
-        _sceneSkipDisableOnAnime.value = load?.invoke(SCENE_SKIP_DISABLE_ON_ANIME_KEY) ?: true
-        _sceneSkipAction.value = loadString?.invoke(SCENE_SKIP_ACTION_KEY)
+        _removeProfanity.value = stored(REMOVE_PROFANITY_KEY) ?: true
+        _muteSwears.value = stored(MUTE_SWEARS_KEY) ?: true
+        _listenToAudio.value = stored(LISTEN_TO_AUDIO_KEY) ?: true
+        _listenToEverything.value = stored(LISTEN_TO_EVERYTHING_KEY) ?: true
+        _expectSwears.value = stored(EXPECT_SWEARS_KEY) ?: true
+        _noisySceneWholeLine.value = stored(NOISY_WHOLE_LINE_KEY) ?: false
+        _headStart.value = stored(HEAD_START_KEY) ?: true
+        _disableProfanityForAnime.value = stored(DISABLE_PROFANITY_FOR_ANIME_KEY) ?: true
+        _dubtitles.value = stored(DUBTITLES_KEY) ?: true
+        _dubtitlesAnimeOnly.value = stored(DUBTITLES_ANIME_ONLY_KEY) ?: true
+        _dubtitleAutoSwitch.value = stored(DUBTITLE_AUTO_SWITCH_KEY) ?: true
+        _aiLiveCaptionsEnabled.value = stored(AI_LIVE_CAPTIONS_KEY) ?: true
+        _shareAiDubtitles.value = stored(SHARE_AI_DUBTITLES_KEY) ?: true
+        _aiProofreader.value = stored(AI_PROOFREADER_KEY) ?: true
+        _preferDubSources.value = stored(PREFER_DUB_SOURCES_KEY) ?: false
+        _sinkForeignAudioSources.value = stored(SINK_FOREIGN_AUDIO_SOURCES_KEY) ?: true
+        _floatSiftSubtitlesToTop.value = stored(FLOAT_SIFT_SUBTITLES_KEY) ?: true
+        _animeArcSeasons.value = stored(ANIME_ARC_SEASONS_KEY) ?: true
+        _smartSearchEnabled.value = stored(SMART_SEARCH_ENABLED_KEY) ?: true
+        _lastUsed.value = stored(LAST_USED_KEY) ?: true
+        _subtitlesPerAddon.value = storedText(SUBTITLES_PER_ADDON_KEY)?.toIntOrNull()?.coerceIn(0, 50) ?: 0
+        _showPresumedIncorrectSubtitles.value = stored(SHOW_PRESUMED_INCORRECT_SUBS_KEY) ?: false
+        _parallelConnectionsEnabled.value = stored(PARALLEL_CONNECTIONS_ENABLED_KEY) ?: true
+        _parallelConnectionCount.value = storedText(PARALLEL_CONNECTION_COUNT_KEY)?.toIntOrNull()?.coerceIn(2, 12) ?: 4
+        _parallelChunkSizeKb.value = storedText(PARALLEL_CHUNK_SIZE_KB_KEY)?.toIntOrNull()?.coerceIn(512, 16384) ?: 16384
+        _mpvCacheEnabled.value = stored(MPV_CACHE_ENABLED_KEY) ?: true
+        _mpvDemuxerMaxBytesMb.value = storedText(MPV_DEMUXER_MAX_BYTES_MB_KEY)?.toIntOrNull()?.coerceIn(32, 512) ?: 160
+        _mpvDemuxerMaxBackBytesMb.value = storedText(MPV_DEMUXER_MAX_BACK_BYTES_MB_KEY)?.toIntOrNull()?.coerceIn(16, 256) ?: 80
+        _mpvReadaheadSecs.value = storedText(MPV_READAHEAD_SECS_KEY)?.toIntOrNull()?.coerceIn(10, 300) ?: 80
+        _sceneSkipEnabled.value = stored(SCENE_SKIP_ENABLED_KEY) ?: true
+        _sceneSkipDisableOnAnime.value = stored(SCENE_SKIP_DISABLE_ON_ANIME_KEY) ?: true
+        _sceneSkipAction.value = storedText(SCENE_SKIP_ACTION_KEY)
             ?.takeIf { it in setOf("prompt", "auto_skip", "hide_mute") } ?: "prompt"
-        _sceneSkipSubtitleClues.value = load?.invoke(SCENE_SKIP_SUBTITLE_CLUES_KEY) ?: false
-        _sceneSkipCommunity.value = load?.invoke(SCENE_SKIP_COMMUNITY_KEY) ?: true
-        _sceneSkipAiSummary.value = load?.invoke(SCENE_SKIP_AI_SUMMARY_KEY) ?: true
-        _sceneSkipVisualExperimental.value = load?.invoke(SCENE_SKIP_VISUAL_EXPERIMENTAL_KEY) ?: false
-        _showFinishTime.value = load?.invoke(SHOW_FINISH_TIME_KEY) ?: true
-        _deadLinkSkip.value = load?.invoke(DEAD_LINK_SKIP_KEY) ?: true
-        _seekThumbnails.value = load?.invoke(SEEK_THUMBNAILS_KEY) ?: true
+        _sceneSkipSubtitleClues.value = stored(SCENE_SKIP_SUBTITLE_CLUES_KEY) ?: false
+        _sceneSkipCommunity.value = stored(SCENE_SKIP_COMMUNITY_KEY) ?: true
+        _sceneSkipAiSummary.value = stored(SCENE_SKIP_AI_SUMMARY_KEY) ?: true
+        _sceneSkipVisualExperimental.value = stored(SCENE_SKIP_VISUAL_EXPERIMENTAL_KEY) ?: false
+        _showFinishTime.value = stored(SHOW_FINISH_TIME_KEY) ?: true
+        _deadLinkSkip.value = stored(DEAD_LINK_SKIP_KEY) ?: true
+        _seekThumbnails.value = stored(SEEK_THUMBNAILS_KEY) ?: true
         loadedProfileId = profileId
         publishSnapshot()
     }
@@ -366,7 +451,7 @@ object SiftPreferencesRepository {
         ensureLoaded()
         if (_sceneSkipAction.value == valid) return
         _sceneSkipAction.value = valid
-        saveString?.invoke(SCENE_SKIP_ACTION_KEY, valid)
+        keep(SCENE_SKIP_ACTION_KEY, valid)
         publishSnapshot()
     }
 
@@ -386,7 +471,7 @@ object SiftPreferencesRepository {
         ensureLoaded()
         if (state.value == value) return
         state.value = value
-        saveString?.invoke(key, value.toString())
+        keep(key, value.toString())
         publishSnapshot()
     }
 
@@ -432,7 +517,7 @@ object SiftPreferencesRepository {
         ensureLoaded()
         if (state.value == enabled) return
         state.value = enabled
-        save?.invoke(key, enabled)
+        keep(key, enabled)
         publishSnapshot()
     }
 

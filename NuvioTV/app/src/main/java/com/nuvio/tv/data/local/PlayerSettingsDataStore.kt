@@ -7,18 +7,21 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.player.LastPlaybackDiagnostics
+import com.nuvio.tv.core.player.SubtitleFontStore
 import com.nuvio.tv.core.player.SubtitleFonts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -32,6 +35,7 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.nuvio.tv.ui.screens.player.NuvioExoPlayerPerformanceHelper
 import com.nuvio.tv.ui.screens.settings.MemoryBudget
+import java.io.IOException
 
 /**
  * Available subtitle languages
@@ -434,6 +438,10 @@ data class PlayerSettings(
     val streamAutoPlaySelectedAddons: Set<String> = emptySet(),
     val streamAutoPlaySelectedPlugins: Set<String> = emptySet(),
     val streamAutoPlayRegex: String = "",
+    // Best quality auto-play and the source list order (Quality rules apply to every source).
+    val streamListSort: StreamListSort = StreamListSort.SOURCE_ORDER,
+    val streamQualityRules: com.nuvio.tv.domain.model.DebridStreamPreferences = com.nuvio.tv.core.player.QualityRules.DEFAULT,
+    val streamLowQualityGroups: com.nuvio.tv.core.player.LowQualityGroups = com.nuvio.tv.core.player.LowQualityGroups.PUSH_DOWN,
     val postPlayRecommendationsEnabled: Boolean = true,
     val postPlayMovieThresholdPercent: Int = DEFAULT_POST_PLAY_MOVIE_THRESHOLD_PERCENT,
     val streamAutoPlayNextEpisodeEnabled: Boolean = false,
@@ -458,6 +466,7 @@ data class PlayerSettings(
 
     // Networking
     val bufferEngineEnabled: Boolean = false,
+    val adaptiveVodBufferEnabled: Boolean = false,
     val parallelNetworkEnabled: Boolean = false,
     /** When true the device memory budget caps the buffer; when false Target Buffer Size drives it. */
     val bufferBudgetManaged: Boolean = DEFAULT_BUFFER_BUDGET_MANAGED,
@@ -561,7 +570,12 @@ data class PlayerSettings(
 }
 
 enum class StreamAutoPlayMode {
-    MANUAL, FIRST_STREAM, REGEX_MATCH
+    MANUAL, FIRST_STREAM, REGEX_MATCH, QUALITY_RANK
+}
+
+/** Source list order: as the sources send them, or best quality first (Quality rules). */
+enum class StreamListSort {
+    SOURCE_ORDER, BEST_QUALITY_FIRST
 }
 
 enum class StreamAutoPlaySource {
@@ -712,6 +726,7 @@ class PlayerSettingsDataStore @Inject constructor(
 ) {
     companion object {
         private const val FEATURE = "player_settings"
+        internal const val DIAGNOSTICS_FEATURE = "playback_diagnostics"
         private const val AUDIO_AMPLIFICATION_DB_MIN = 0
         private const val AUDIO_AMPLIFICATION_DB_MAX = 10
         private const val CENTER_MIX_LEVEL_DB_MIN = -10
@@ -720,6 +735,9 @@ class PlayerSettingsDataStore @Inject constructor(
 
     private fun store(profileId: Int = profileManager.activeProfileId.value) =
         factory.get(profileId, FEATURE)
+
+    private fun diagnosticsStore(profileId: Int = profileManager.activeProfileId.value) =
+        factory.get(profileId, DIAGNOSTICS_FEATURE)
 
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -782,6 +800,9 @@ class PlayerSettingsDataStore @Inject constructor(
     private val streamAutoPlaySelectedAddonsKey = stringSetPreferencesKey("stream_auto_play_selected_addons")
     private val streamAutoPlaySelectedPluginsKey = stringSetPreferencesKey("stream_auto_play_selected_plugins")
     private val streamAutoPlayRegexKey = stringPreferencesKey("stream_auto_play_regex")
+    private val streamListSortKey = stringPreferencesKey("stream_list_sort")
+    private val streamQualityRulesKey = stringPreferencesKey("stream_quality_rules")
+    private val streamLowQualityGroupsKey = stringPreferencesKey("stream_low_quality_groups")
     private val postPlayRecommendationsEnabledKey = booleanPreferencesKey("post_play_recommendations_enabled")
     private val postPlayMovieThresholdPercentKey = intPreferencesKey("post_play_movie_threshold_percent")
     private val streamAutoPlayNextEpisodeEnabledKey = booleanPreferencesKey("stream_auto_play_next_episode_enabled")
@@ -813,6 +834,7 @@ class PlayerSettingsDataStore @Inject constructor(
     private val vodCacheSizeMbKey = intPreferencesKey("vod_cache_size_mb")
     private val useParallelConnectionsKey = booleanPreferencesKey("use_parallel_connections")
     private val bufferEngineEnabledKey = booleanPreferencesKey("buffer_engine_enabled")
+    private val adaptiveVodBufferEnabledKey = booleanPreferencesKey("adaptive_vod_buffer_enabled")
     private val parallelNetworkEnabledKey = booleanPreferencesKey("parallel_network_enabled")
     private val allowLargeTargetBufferKey = booleanPreferencesKey("allow_large_target_buffer")
     private val bufferBudgetManagedKey = booleanPreferencesKey("buffer_budget_managed")
@@ -914,7 +936,7 @@ class PlayerSettingsDataStore @Inject constructor(
         }
     }
 
-    private suspend fun migrateProfile(profileId: Int) {
+    internal suspend fun migrateProfile(profileId: Int) {
         factory.get(profileId, FEATURE).edit { prefs ->
                 val loadControlMigrated = prefs[migrationLoadControlDefaultsAlignedDoneKey] ?: false
                 if (!loadControlMigrated) {
@@ -1227,6 +1249,13 @@ class PlayerSettingsDataStore @Inject constructor(
                 streamAutoPlaySelectedAddons = prefs[streamAutoPlaySelectedAddonsKey] ?: emptySet(),
                 streamAutoPlaySelectedPlugins = prefs[streamAutoPlaySelectedPluginsKey] ?: emptySet(),
                 streamAutoPlayRegex = prefs[streamAutoPlayRegexKey] ?: "",
+                streamListSort = prefs[streamListSortKey]?.let {
+                    runCatching { StreamListSort.valueOf(it) }.getOrNull()
+                } ?: StreamListSort.SOURCE_ORDER,
+                streamQualityRules = com.nuvio.tv.core.player.QualityRulesJson.decode(prefs[streamQualityRulesKey]),
+                streamLowQualityGroups = prefs[streamLowQualityGroupsKey]?.let {
+                    runCatching { com.nuvio.tv.core.player.LowQualityGroups.valueOf(it) }.getOrNull()
+                } ?: com.nuvio.tv.core.player.LowQualityGroups.PUSH_DOWN,
                 postPlayRecommendationsEnabled = prefs[postPlayRecommendationsEnabledKey] ?: true,
                 postPlayMovieThresholdPercent = (prefs[postPlayMovieThresholdPercentKey]
                     ?: PlayerSettings.DEFAULT_POST_PLAY_MOVIE_THRESHOLD_PERCENT).coerceIn(
@@ -1292,6 +1321,7 @@ class PlayerSettingsDataStore @Inject constructor(
                 vodCacheSizeMb = (prefs[vodCacheSizeMbKey] ?: PlayerSettings.DEFAULT_VOD_CACHE_SIZE_MB).coerceIn(PlayerSettings.MIN_VOD_CACHE_SIZE_MB, PlayerSettings.MAX_VOD_CACHE_SIZE_MB),
                 useParallelConnections = prefs[useParallelConnectionsKey] ?: PlayerSettings.DEFAULT_USE_PARALLEL_CONNECTIONS,
                 bufferEngineEnabled = prefs[bufferEngineEnabledKey] ?: false,
+                adaptiveVodBufferEnabled = prefs[adaptiveVodBufferEnabledKey] ?: false,
                 parallelNetworkEnabled = prefs[parallelNetworkEnabledKey] ?: false,
                 allowLargeTargetBuffer = prefs[allowLargeTargetBufferKey] ?: PlayerSettings.DEFAULT_ALLOW_LARGE_TARGET_BUFFER,
                 bufferBudgetManaged = prefs[bufferBudgetManagedKey] ?: PlayerSettings.DEFAULT_BUFFER_BUDGET_MANAGED,
@@ -1365,7 +1395,7 @@ class PlayerSettingsDataStore @Inject constructor(
                         hdrTextColor = prefs[subtitleHdrTextColorKey] ?: Color.White.toArgb(),
                         hdrBrightness = prefs[subtitleHdrBrightnessKey] ?: SubtitleStyleSettings.HDR_BRIGHTNESS_DEFAULT,
                         hdrDimPlayerControls = prefs[subtitleHdrDimPlayerControlsKey] ?: false,
-                        fontId = prefs[subtitleFontIdKey] ?: SubtitleFonts.DEFAULT,
+                        fontId = SubtitleFontStore.get(context).currentId(prefs[subtitleFontIdKey] ?: SubtitleFonts.DEFAULT),
                         backgroundRadius = (prefs[subtitleBackgroundRadiusKey] ?: 0)
                             .coerceIn(0, SubtitleStyleSettings.BACKGROUND_RADIUS_MAX),
                         shadowEnabled = prefs[subtitleShadowEnabledKey] ?: false,
@@ -1405,11 +1435,25 @@ class PlayerSettingsDataStore @Inject constructor(
         } ?: LibassRenderType.OVERLAY_OPEN_GL
     }
     val lastPlaybackDiagnostics: Flow<LastPlaybackDiagnostics> = profileManager.activeProfileId.flatMapLatest { pid ->
-        factory.get(pid, FEATURE).data.map { prefs ->
-            val json = prefs[lastPlaybackDiagnosticsKey]
-            if (json.isNullOrBlank()) LastPlaybackDiagnostics.EMPTY
-            else LastPlaybackDiagnostics.fromJson(json)
-        }
+        factory.get(pid, DIAGNOSTICS_FEATURE).data
+            .catch { e ->
+                if (e is IOException) {
+                    Log.w("PlayerSettingsDataStore", "Failed to read playback diagnostics, using EMPTY", e)
+                    emit(emptyPreferences())
+                } else {
+                    throw e
+                }
+            }
+            .map { prefs ->
+                val json = try {
+                    prefs[lastPlaybackDiagnosticsKey]
+                } catch (e: ClassCastException) {
+                    Log.w("PlayerSettingsDataStore", "Corrupt playback diagnostics preference value, using EMPTY", e)
+                    null
+                }
+                if (json.isNullOrBlank()) LastPlaybackDiagnostics.EMPTY
+                else LastPlaybackDiagnostics.fromJson(json)
+            }
     }
 
     // Player preference setter
@@ -1629,6 +1673,26 @@ class PlayerSettingsDataStore @Inject constructor(
     suspend fun setStreamAutoPlayMode(mode: StreamAutoPlayMode) {
         store().edit { prefs ->
             prefs[streamAutoPlayModeKey] = mode.name
+        }
+    }
+
+    suspend fun setStreamListSort(sort: StreamListSort) {
+        store().edit { prefs -> prefs[streamListSortKey] = sort.name }
+    }
+
+    suspend fun setStreamQualityRules(rules: com.nuvio.tv.domain.model.DebridStreamPreferences) {
+        store().edit { prefs -> prefs[streamQualityRulesKey] = com.nuvio.tv.core.player.QualityRulesJson.encode(rules) }
+    }
+
+    suspend fun setStreamLowQualityGroups(value: com.nuvio.tv.core.player.LowQualityGroups) {
+        store().edit { prefs -> prefs[streamLowQualityGroupsKey] = value.name }
+    }
+
+    /** Back to the recommended Quality rules. */
+    suspend fun resetStreamQualityRules() {
+        store().edit { prefs ->
+            prefs.remove(streamQualityRulesKey)
+            prefs.remove(streamLowQualityGroupsKey)
         }
     }
 
@@ -2102,7 +2166,7 @@ class PlayerSettingsDataStore @Inject constructor(
                 outlineColor = prefs[assSubtitleOutlineColorKey] ?: defaults.outlineColor,
                 outlineWidth = (prefs[assSubtitleOutlineWidthKey] ?: defaults.outlineWidth)
                     .coerceIn(SubtitleStyleSettings.OUTLINE_WIDTH_MIN, SubtitleStyleSettings.OUTLINE_WIDTH_MAX),
-                fontId = prefs[assSubtitleFontIdKey] ?: defaults.fontId,
+                fontId = SubtitleFontStore.get(context).currentId(prefs[assSubtitleFontIdKey] ?: defaults.fontId),
                 backgroundRadius = (prefs[assSubtitleBackgroundRadiusKey] ?: defaults.backgroundRadius)
                     .coerceIn(0, SubtitleStyleSettings.BACKGROUND_RADIUS_MAX),
                 shadowEnabled = prefs[assSubtitleShadowEnabledKey] ?: defaults.shadowEnabled,
@@ -2249,6 +2313,7 @@ class PlayerSettingsDataStore @Inject constructor(
 
     suspend fun resetBufferSettingsToDefaults() {
         store().edit { prefs ->
+            prefs.remove(adaptiveVodBufferEnabledKey)
             // Native exo installs its own buffer profile when it is turned on, so resetting to the
             // exo custom values here would leave the mode running on settings it never chose.
             val nativeEnabled = prefs[nuvioPerformanceModeEnabledKey] ?: false
@@ -2303,6 +2368,10 @@ class PlayerSettingsDataStore @Inject constructor(
         store().edit { it[bufferEngineEnabledKey] = enabled }
     }
 
+    suspend fun setAdaptiveVodBufferEnabled(enabled: Boolean) {
+        store().edit { it[adaptiveVodBufferEnabledKey] = enabled }
+    }
+
     suspend fun setParallelNetworkEnabled(enabled: Boolean) {
         store().edit { it[parallelNetworkEnabledKey] = enabled }
     }
@@ -2339,7 +2408,7 @@ class PlayerSettingsDataStore @Inject constructor(
         store().edit { it[bufferBudgetManagedKey] = enabled }
     }
     suspend fun setLastPlaybackDiagnostics(diagnostics: LastPlaybackDiagnostics) {
-        store().edit { it[lastPlaybackDiagnosticsKey] = diagnostics.toJson() }
+        diagnosticsStore().edit { it[lastPlaybackDiagnosticsKey] = diagnostics.toJson() }
     }
     suspend fun setParallelConnectionCount(count: Int) {
         store().edit { prefs ->

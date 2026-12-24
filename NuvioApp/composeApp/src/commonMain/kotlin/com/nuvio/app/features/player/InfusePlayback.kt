@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.appDeepLinkScheme
+import com.nuvio.app.isSupportedAppDeepLinkScheme
 import com.nuvio.app.features.watchprogress.WatchProgressPlaybackSession
 import io.ktor.http.Url
 import io.ktor.http.encodeURLParameter
@@ -19,9 +21,19 @@ internal data class InfusePlaybackSession(
     val durationMs: Long?,
     val returnedPositionMs: Long? = null,
     val failed: Boolean = false,
+    val startPositionMs: Long = 0L,
+    val contentEndSeconds: Double? = null,
 ) {
     fun playbackResult(): ExternalPlaybackResult? = returnedPositionMs?.let {
-        ExternalPlaybackResult(it, durationMs, endedByUser = true, playbackSession = playbackSession, callbackId = id)
+        ExternalPlaybackResult(
+            it,
+            durationMs,
+            endedByUser = true,
+            playbackSession = playbackSession,
+            callbackId = id,
+            startPositionMs = startPositionMs,
+            contentEndSeconds = contentEndSeconds,
+        )
     }
 }
 
@@ -44,6 +56,8 @@ internal class InfusePlaybackCallbacks(
             sourceUrl = request.sourceUrl,
             playbackSession = request.playbackSession,
             durationMs = request.durationMs?.takeIf { it > 0L },
+            startPositionMs = request.resumePositionMs.coerceAtLeast(0L),
+            contentEndSeconds = request.contentEndSeconds,
         )
         save(json.encodeToString(session))
         pending.value = null
@@ -56,7 +70,7 @@ internal class InfusePlaybackCallbacks(
 
     fun handleUrl(value: String): Boolean {
         val url = runCatching { Url(value) }.getOrNull() ?: return false
-        if (url.protocol.name != "nuvio" || url.host != "external-player") return false
+        if (!isSupportedAppDeepLinkScheme(url.protocol.name) || url.host != "external-player") return false
         val path = url.pathSegments.filter(String::isNotEmpty)
         if (path.size != 3 || path[0] != "infuse") return false
         val session = storedSession() ?: return true
@@ -104,7 +118,7 @@ internal fun buildInfusePlaybackUrl(request: ExternalPlayerPlaybackRequest, sess
         append(subtitle.url.encodeURLParameter())
     }
     append("&x-success=")
-    append("nuvio://external-player/infuse/$sessionId/success".encodeURLParameter())
+    append("$appDeepLinkScheme://external-player/infuse/$sessionId/success".encodeURLParameter())
     append("&x-error=")
-    append("nuvio://external-player/infuse/$sessionId/error".encodeURLParameter())
+    append("$appDeepLinkScheme://external-player/infuse/$sessionId/error".encodeURLParameter())
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Ajutor</string>
+    <string name="livetv_report_title">Raport de pornire</string>
+    <string name="livetv_report_description">Ce a făcut Live TV de la pornirea aplicației: încărcare, ghid, Sports, On Demand, înregistrări și probleme de redare</string>
+    <string name="livetv_report_subtitle">De la pornirea aplicației. Trimiteți-l când ceva nu funcționează, ca să fie clar ce s-a întâmplat.</string>
+    <string name="livetv_report_empty">Încă nimic: deschide mai întâi Live TV.</string>
+    <string name="livetv_report_copy_short">Copiază scurt</string>
+    <string name="livetv_report_copy_full">Copiază tot</string>
+    <string name="livetv_report_share">Partajează</string>
+    <string name="livetv_report_copied_short">Raport scurt copiat: încape într-un singur mesaj Discord</string>
+    <string name="livetv_report_copied_full">Raportul întreg a fost copiat</string>
+</resources>

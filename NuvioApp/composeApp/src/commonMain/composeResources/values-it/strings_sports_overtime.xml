@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Guarda canale in diretta</string>
+    <string name="livetv_sports_final_tune_hint">La partita è indicata come terminata. Scegli un canale per vedere cosa c'è ora.</string>
+    <string name="livetv_sports_choose_another_channel">Scegli un altro canale</string>
+    <string name="livetv_sports_no_live_channels">Nessun canale in diretta trovato per questa partita.</string>
+</resources>

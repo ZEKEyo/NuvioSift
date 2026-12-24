@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">ஸ்கோர்களைக் காட்டு</string>
+    <string name="livetv_channel_order_settings">சேனல்களை வரிசைப்படுத்து</string>
+    <string name="livetv_backup_order_groups">விருப்பக் குழுக்கள்</string>
+    <string name="livetv_backup_order_groups_hint">சேனல்களின் மூலமும் தரமும் ஒன்றாக இருந்தால் குழு வரிசையைப் பயன்படுத்து.</string>
+    <string name="livetv_backup_order_add_group">விருப்பக் குழுவைச் சேர்</string>
+    <string name="livetv_backup_order_remove_group">%1$s அகற்று</string>
+    <string name="livetv_backup_order_groups_search">குழுக்களைத் தேடு</string>
+    <string name="livetv_backup_order_groups_empty">இந்த பிளேலிஸ்டில் பொருந்தும் குழுக்கள் இல்லை</string>
+    <string name="livetv_sports_add_pane">பேன் சேர்</string>
+    <string name="livetv_sports_remove_selected_pane">தேர்ந்தெடுக்கப்பட்ட பேனை அகற்று</string>
+    <string name="livetv_sports_close_controls">விளையாட்டுக் கட்டுப்பாடுகளை மூடு</string>
+    <string name="livetv_sports_tap_game_hint">போட்டியை இயக்கத் தட்டவும் · மற்ற ஸ்ட்ரீம்களுக்கு அழுத்திப் பிடிக்கவும்</string>
+    <string name="livetv_sports_no_streams_title">இன்னும் ஸ்ட்ரீம்கள் எதுவும் கிடைக்கவில்லை</string>
+    <string name="livetv_sports_no_streams_detail">வேறு போட்டியைத் தேர்ந்தெடுக்கவும் அல்லது விளையாட்டுப் பக்கத்தில் அதன் ஒளிபரப்புகளைச் சரிபார்க்கவும்.</string>
+    <string name="livetv_sports_no_live_games_title">நேரலை போட்டிகள் எதுவும் கிடைக்கவில்லை</string>
+    <string name="livetv_sports_no_live_games_detail">போட்டிகள் நேரலையில் இருக்கும்போது அல்லது தொடங்கவிருக்கும்போது உங்கள் விளையாட்டு வரிசைகள் இங்கே தோன்றும்.</string>
+    <string name="livetv_sports_no_stream_toast">இந்தப் போட்டிக்கு இப்போது ஸ்ட்ரீம் இல்லை. அதன் ஒளிபரப்புகளைப் பார்க்க அழுத்திப் பிடிக்கவும்.</string>
+    <string name="livetv_sports_no_broadcast_toast">இந்தப் போட்டிக்கு இப்போது ஒளிபரப்பு எதுவும் கிடைக்கவில்லை.</string>
+    <string name="livetv_sports_check_broadcasts">ஒளிபரப்புகளைச் சரிபார்</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 ஸ்ட்ரீம்</item>
+        <item quantity="other">+%1$d ஸ்ட்ரீம்கள்</item>
+    </plurals>
+</resources>

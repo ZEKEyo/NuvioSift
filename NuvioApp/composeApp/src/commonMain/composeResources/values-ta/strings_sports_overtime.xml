@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">நேரலை சேனலைப் பார்க்கவும்</string>
+    <string name="livetv_sports_final_tune_hint">விளையாட்டு இறுதியாகப் பட்டியலிடப்பட்டுள்ளது. இப்போது என்ன உள்ளது என்பதைக் காண ஒரு சேனலைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="livetv_sports_choose_another_channel">வேறு சேனலைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="livetv_sports_no_live_channels">இந்த விளையாட்டுக்கு நேரலை சேனல்கள் எதுவும் கிடைக்கவில்லை.</string>
+</resources>

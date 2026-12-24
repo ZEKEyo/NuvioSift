@@ -16,6 +16,12 @@ internal data class DownloadPlatformRequest(
 
 internal interface DownloadsTaskHandle {
     fun cancel()
+
+    /** Pause a transfer without deleting its resumable platform task, when the platform supports it. */
+    fun pause() = cancel()
+
+    /** True when this task can continue while the app is suspended. */
+    val continuesInBackground: Boolean get() = false
 }
 
 internal object DownloadTorrentStatsStore {
@@ -43,7 +49,7 @@ internal expect object DownloadsPlatformDownloader {
         request: DownloadPlatformRequest,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
         onSuccess: (localFileUri: String, totalBytes: Long?) -> Unit,
-        onFailure: (message: String) -> Unit,
+        onFailure: (message: String, httpStatusCode: Int?) -> Unit,
         onPaused: () -> Unit,
     ): DownloadsTaskHandle
 
@@ -51,9 +57,9 @@ internal expect object DownloadsPlatformDownloader {
 
     fun removeFile(localFileUri: String?): Boolean
 
-    fun removePartialFile(destinationFileName: String): Boolean
+    fun removePartialFile(item: DownloadItem): Boolean
 
-    fun resolveLocalFileUri(localFileUri: String?, destinationFileName: String): String?
+    fun resolveLocalFileUri(localFileUri: String?, item: DownloadItem): String?
 
     fun openDownloadsDirectory(): Boolean
 }

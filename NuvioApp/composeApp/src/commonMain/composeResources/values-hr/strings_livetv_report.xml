@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Pomoć</string>
+    <string name="livetv_report_title">Izvješće o pokretanju</string>
+    <string name="livetv_report_description">Što je Live TV radio od pokretanja aplikacije: učitavanje, vodič, Sport, On Demand, snimke i problemi s reprodukcijom</string>
+    <string name="livetv_report_subtitle">Od pokretanja aplikacije. Pošaljite ga kada nešto ne radi kako bi bilo jasno što se dogodilo.</string>
+    <string name="livetv_report_empty">Još ništa: prvo otvori Live TV.</string>
+    <string name="livetv_report_copy_short">Kopiraj kratko</string>
+    <string name="livetv_report_copy_full">Kopirajte sve</string>
+    <string name="livetv_report_share">Podijelite</string>
+    <string name="livetv_report_copied_short">Kratko izvješće kopirano: stane u jednu Discord poruku</string>
+    <string name="livetv_report_copied_full">Cijelo izvješće kopirano</string>
+</resources>

@@ -3,6 +3,8 @@ const { cleanSubtitles } = require('./clean.js');
 const { configurePage } = require('./configure.js');
 const { homePage } = require('./home.js');
 const { getCachedDubtitle, saveCachedDubtitle, getCommunityScenes, addCommunityScene } = require('./cache.js');
+const { accountOf } = require('./account.js');
+const { getSetup, putSetup, getPreviousSetup, deleteSetup, MAX_DATA_BYTES } = require('./setup.js');
 const {
   ALLOWED_SUB_HOSTS,
   resolveMediaIds,
@@ -149,8 +151,9 @@ async function readJsonBody(req, maxBytes = 700_000) {
     req.on('data', (chunk) => {
       size += chunk.length;
       if (size > maxBytes) {
+        // The rest is read and dropped, so the sender still gets to see the answer.
+        chunks.length = 0;
         reject(Object.assign(new Error('payload too large'), { status: 413 }));
-        req.destroy();
         return;
       }
       chunks.push(chunk);
@@ -177,6 +180,30 @@ function send(res, status, body, type = 'application/json; charset=utf-8', cache
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 
+// Account sync (/v1/setup). Only for the apps, so web pages get no access to it.
+async function accountApi(req, res, path) {
+  const reply = await (async () => {
+    const userId = await accountOf(req);
+    if (path === 'setup/previous' && req.method === 'GET') return getPreviousSetup(userId);
+    if (path !== 'setup') return { status: 404, body: { error: 'not found' } };
+    if (req.method === 'GET') {
+      return getSetup(userId, { knownTag: req.headers['if-none-match'], knownRevision: req.headers['x-setup-revision'] });
+    }
+    if (req.method === 'PUT') return putSetup(userId, await readJsonBody(req, MAX_DATA_BYTES));
+    if (req.method === 'DELETE') return deleteSetup(userId);
+    return { status: 405, body: { error: 'not possible' } };
+  })().catch((e) => {
+    if (!e.status || e.status >= 500) console.error('account sync:', e.message);
+    return { status: e.status || 500, body: { error: e.status ? e.message : 'something went wrong' } };
+  });
+  res.writeHead(reply.status, {
+    'cache-control': 'private, no-store',
+    ...(reply.tag ? { etag: reply.tag } : {}),
+    ...(reply.body ? { 'content-type': 'application/json; charset=utf-8' } : {}),
+  });
+  res.end(reply.body ? JSON.stringify(reply.body) : undefined);
+}
+
 async function handler(req, res) {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, '', 'text/plain', 'no-cache');
@@ -185,6 +212,8 @@ async function handler(req, res) {
     const origin = `${proto}://${host}`;
     const path = decodeURIComponent(new URL(req.url, origin).pathname);
     let parts = path.split('/').filter(Boolean);
+
+    if (parts[0] === 'v1') return await accountApi(req, res, parts.slice(1).join('/'));
 
     // POST /dubtitle -> save/share an AI-generated dubtitle .srt into the Sift Dubtitle Cache.
     if (req.method === 'POST' && parts.length === 1 && parts[0] === 'dubtitle') {

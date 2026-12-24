@@ -241,6 +241,7 @@ fun CollectionEditorScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         NuvioScreen(
+            titleAddsStatusBar = true,
             modifier = Modifier.fillMaxSize(),
         ) {
             stickyHeader {
@@ -644,7 +645,7 @@ private fun FolderEditorPage(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        NuvioScreen(modifier = Modifier.fillMaxSize()) {
+        NuvioScreen(titleAddsStatusBar = true, modifier = Modifier.fillMaxSize()) {
             stickyHeader {
                 NuvioScreenHeader(
                     title = if (state.folders.any { it.id == folder.id }) {
@@ -948,7 +949,7 @@ private fun CatalogPickerScreen(
         onBack()
     }
 
-    NuvioScreen(modifier = Modifier.fillMaxSize()) {
+    NuvioScreen(titleAddsStatusBar = true, modifier = Modifier.fillMaxSize()) {
         stickyHeader {
             NuvioScreenHeader(
                 title = stringResource(Res.string.collections_editor_select_catalogs),
@@ -1054,7 +1055,7 @@ private fun TmdbSourcePickerScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        NuvioScreen(modifier = Modifier.fillMaxSize()) {
+        NuvioScreen(titleAddsStatusBar = true, modifier = Modifier.fillMaxSize()) {
             stickyHeader {
                 NuvioScreenHeader(
                     title = stringResource(Res.string.collections_editor_tmdb_sources),
@@ -1648,7 +1649,7 @@ private fun TraktSourcePickerScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        NuvioScreen(modifier = Modifier.fillMaxSize()) {
+        NuvioScreen(titleAddsStatusBar = true, modifier = Modifier.fillMaxSize()) {
             stickyHeader {
                 NuvioScreenHeader(
                     title = if (state.editingTraktSourceIndex != null) {

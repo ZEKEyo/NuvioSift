@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.nuvio.app.features.details.MetaDetailsUiState
 import com.nuvio.app.features.details.MetaVideo
 import com.nuvio.app.features.downloads.DownloadsRepository
+import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import com.nuvio.app.features.p2p.P2pConsentDialog
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.features.streams.StreamItem
@@ -45,12 +46,15 @@ internal fun PlayerScreenModalHosts(
     selectedAddonSubtitleId: String?,
     isLoadingAddonSubtitles: Boolean,
     subtitleStyle: SubtitleStyleState,
+    liveSubtitleAppearance: LiveSubtitleAppearance?,
+    onLiveSubtitleAppearanceChanged: ((LiveSubtitleAppearance) -> LiveSubtitleAppearance) -> Unit,
     supportsAssStyleCustomization: Boolean,
     subtitleDelayMs: Int,
     selectedAddonSubtitle: AddonSubtitle?,
     subtitleAutoSyncState: SubtitleAutoSyncUiState,
     onBuiltInSubtitleTrackSelected: (Int) -> Unit,
     onAddonSubtitleSelected: (AddonSubtitle) -> Unit,
+    onAddonSubtitleLongPress: (AddonSubtitle) -> Unit,
     onSubtitleStyleChanged: (SubtitleStyleState) -> Unit,
     onSubtitleDelayChanged: (Int) -> Unit,
     onSubtitleDelayReset: () -> Unit,
@@ -160,12 +164,15 @@ internal fun PlayerScreenModalHosts(
             preferredSubtitleLanguage = playerSettings.preferredSubtitleLanguage,
             secondaryPreferredSubtitleLanguage = playerSettings.secondaryPreferredSubtitleLanguage,
             subtitleStyle = subtitleStyle,
+            liveSubtitleAppearance = liveSubtitleAppearance,
+            onLiveSubtitleAppearanceChanged = onLiveSubtitleAppearanceChanged,
             supportsAssStyleCustomization = supportsAssStyleCustomization,
             subtitleDelayMs = subtitleDelayMs,
             selectedAddonSubtitle = selectedAddonSubtitle,
             subtitleAutoSyncState = subtitleAutoSyncState,
             onBuiltInTrackSelected = onBuiltInSubtitleTrackSelected,
             onAddonSubtitleSelected = onAddonSubtitleSelected,
+            onAddonSubtitleLongPress = onAddonSubtitleLongPress,
             onStyleChanged = onSubtitleStyleChanged,
             onSubtitleDelayChanged = onSubtitleDelayChanged,
             onSubtitleDelayReset = onSubtitleDelayReset,

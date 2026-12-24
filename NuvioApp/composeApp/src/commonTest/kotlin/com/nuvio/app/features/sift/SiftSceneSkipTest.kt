@@ -10,6 +10,26 @@ import kotlin.test.assertTrue
 class SiftSceneSkipTest {
 
     @Test
+    fun detectsDescriptiveCaptionsWithoutTreatingDialogueOrInjuriesAsScenes() {
+        fun cue(second: Long, text: String) = CleanCue(second * 1_000_000L, (second + 2) * 1_000_000L, text)
+        val cues = listOf(
+            cue(1, "This movie contains nudity. She is naked."),
+            cue(4, "[CPR]"),
+            cue(13, "[WOMAN MOANING]"),
+            cue(40, "[panting]"),
+            cue(40, "(heavy breathing)"),
+            cue(90, "[Brief full-frontal nudity]"),
+            cue(150, "(WOMAN: moaning softly)"),
+            cue(200, "[kissing]"),
+            cue(207, "(breathing heavily)"),
+        ) + (5L..12L).map { cue(it, "Hold on.") }
+        val detected = SiftSceneSkip.detectFromSubtitles(cues.reversed())
+        assertEquals(listOf("nudity", "sex", "intimate"), detected.map { it.category })
+        assertEquals(88_000L, detected.first().startMs)
+        assertEquals(212_000L, detected.last().endMs)
+    }
+
+    @Test
     fun detectsStrongSexualSdhAndIgnoresCombatPanting() {
         val cues = listOf(
             // Combat scene with [panting] -> MUST NOT trigger!
@@ -149,8 +169,13 @@ class SiftSceneSkipTest {
         assertNotNull(early.hiddenScene)
         assertEquals(660_500L, early.pendingAutoSeekMs)
         assertEquals(660_500L, SiftSceneSkip.consumePendingAutoSeek())
+        // While the seek is pending, keep hiding but don't issue it twice.
+        assertNull(SiftSceneSkip.tick(599_000L, auto, isAnime = false).pendingAutoSeekMs)
+        SiftSceneSkip.tick(660_500L, auto, isAnime = false)
+        assertEquals(660_500L, SiftSceneSkip.tick(625_000L, auto, isAnime = false).pendingAutoSeekMs)
         // Once the seek lands the scene is over.
         assertNull(SiftSceneSkip.tick(661_000L, auto, isAnime = false).hiddenScene)
+        assertNull(SiftSceneSkip.consumePendingAutoSeek())
         // Rewinding well before the scene re-arms it, so playing into it skips again.
         SiftSceneSkip.tick(500_000L, auto, isAnime = false)
         assertEquals(660_500L, SiftSceneSkip.tick(599_000L, auto, isAnime = false).pendingAutoSeekMs)

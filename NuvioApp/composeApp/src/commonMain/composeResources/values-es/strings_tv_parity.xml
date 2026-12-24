@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Volver a mostrar los canales en Live TV</string>
+    <string name="mobile_sports_only">Usar los canales en vivo solo en Sports Hub</string>
+    <string name="mobile_sports_label">Solo Sports Hub</string>
+    <string name="mobile_compact_rows">Guía compacta</string>
+    <string name="mobile_compact_rows_desc">Muestra más canales en pantalla.</string>
+    <string name="mobile_detailed_guide_rows">Filas de guía detalladas</string>
+    <string name="mobile_detailed_guide_rows_desc">Muestra más información del programa en filas más altas.</string>
+    <string name="mobile_two_line_channel_names">Nombres de canal en dos líneas</string>
+    <string name="mobile_two_line_channel_names_desc">Divide los nombres largos en la lista de canales y en la guía.</string>
+    <string name="mobile_show_episode_numbers">Números de episodio</string>
+    <string name="mobile_show_episode_numbers_desc">Incluye los números de episodio cuando estén disponibles.</string>
+    <string name="mobile_show_program_times">Horarios de programas</string>
+    <string name="mobile_show_program_times_desc">Muestra la hora de inicio y fin junto al programa actual en las listas de canales.</string>
+    <string name="mobile_show_quality_badges_desc">Muestra en la guía la última calidad reproducida o la calidad indicada en el nombre del canal o del grupo.</string>
+    <string name="mobile_show_group_counts">Número de canales</string>
+    <string name="mobile_show_group_counts_desc">Muestra cuántos canales contiene cada grupo.</string>
+    <string name="mobile_group_icons">Iconos de grupo</string>
+    <string name="mobile_group_icons_desc">Muestra iconos junto a los grupos de canales. Los grupos bloqueados siempre conservan su candado.</string>
+    <string name="mobile_show_all_channels_group">Acceso a todos los canales</string>
+    <string name="mobile_show_all_channels_group_desc">Incluye en la guía un acceso a todos los canales disponibles.</string>
+    <string name="mobile_remember_last_group">Recordar grupo de la guía</string>
+    <string name="mobile_remember_last_group_desc">Vuelve a abrir el último grupo de canales que elegiste.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Busca, reproduce y descarga vídeos.</string>
+    <string name="mobile_music_enabled">Música</string>
+    <string name="mobile_music_enabled_desc">Reproduce música de tu propia biblioteca.</string>
+    <string name="mobile_music_while_browsing">Música mientras navegas</string>
+    <string name="mobile_music_while_browsing_desc">Sigue escuchando al salir de Música.</string>
+    <string name="mobile_music_background_play">Música en segundo plano</string>
+    <string name="mobile_music_background_play_desc">Continúa la reproducción al salir de la app o apagar la pantalla.</string>
+    <string name="mobile_auto_clean">Limpieza automática de nombres de canal</string>
+    <string name="mobile_auto_clean_desc">Quita etiquetas sueltas de país e idioma. Conserva los nombres que hayas editado tú.</string>
+    <string name="mobile_clean_terms">Palabras a quitar</string>
+    <string name="mobile_clean_terms_desc">Separa las etiquetas con comas. Los prefijos y sufijos coincidentes se ocultan sin cambiar los ID de canal.</string>
+    <string name="mobile_card_design">Estilo de tarjeta de partido</string>
+    <string name="mobile_card_design_desc">Elige cómo aparecen los colores de los equipos detrás de los partidos.</string>
+    <string name="mopt_playback">Reproducción</string>
+    <string name="mopt_autoplay_next">Reproducir el siguiente automáticamente</string>
+    <string name="mopt_autoplay">Reproducción automática</string>
+    <string name="mopt_speed">Velocidad de reproducción</string>
+    <string name="mopt_seconds">%1$d s</string>
+</resources>

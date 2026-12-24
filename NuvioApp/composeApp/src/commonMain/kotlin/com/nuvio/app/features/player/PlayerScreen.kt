@@ -1,6 +1,7 @@
 package com.nuvio.app.features.player
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import com.nuvio.app.features.party.PartyMedia
 
@@ -48,9 +49,14 @@ internal fun PlayerScreen(
     launchId: Long? = null,
     sourceFilename: String? = null,
     stream: com.nuvio.app.features.streams.StreamItem? = null,
+    stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null,
     sourceFromLinkCache: Boolean = false,
     sourceAutoSelected: Boolean = false,
 ) {
+    DisposableEffect(Unit) {
+        com.nuvio.app.features.livetv.data.VideoPlaying.opened()
+        onDispose { com.nuvio.app.features.livetv.data.VideoPlaying.closed() }
+    }
     PlayerScreenContent(
         PlayerScreenArgs(
             profileId = profileId,
@@ -58,6 +64,7 @@ internal fun PlayerScreen(
             sourceUrl = sourceUrl,
             sourceAudioUrl = sourceAudioUrl,
             sourceHeaders = sourceHeaders,
+            stalkerMediaPolicy = stalkerMediaPolicy,
             sourceResponseHeaders = sourceResponseHeaders,
             externalSubtitles = externalSubtitles,
             streamType = streamType,

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">Video ini sudah menunggu di Unduhan.</string>
+    <string name="nt_download_queued">Ditambahkan ke Unduhan</string>
+    <string name="dl_waiting_wifi">Menunggu Wi-Fi</string>
+    <string name="dl_videos">Video NuTube</string>
+    <string name="dl_videos_desc">Sama dengan Film &amp; TV kecuali kamu memilih folder</string>
+    <string name="dl_same_as_movies">Sama dengan film</string>
+    <string name="dl_pick_folder">Pilih folder…</string>
+    <string name="dl_with_downloads">Bersama unduhan lainnya</string>
+    <string name="dl_inside_app">Di dalam aplikasi</string>
+    <string name="dl_video_quality">Kualitas video NuTube</string>
+    <string name="dl_video_quality_desc">\"Tanya setiap kali\" memungkinkan memilih sebelum mengunduh</string>
+    <string name="dl_ask">Tanya setiap kali</string>
+    <string name="dl_wifi">Hanya lewat Wi-Fi</string>
+    <string name="dl_wifi_desc">Menunggu Wi-Fi, lalu lanjut</string>
+    <string name="dl_keep">Tetap jalan saat aplikasi ditutup</string>
+    <string name="dl_keep_desc">Video NuTube dan lagu menampilkan notifikasi progres; film selalu lanjut</string>
+    <string name="dl_music">Musik</string>
+    <string name="dl_music_desc">Juga muncul di aplikasi musik lain</string>
+    <string name="dl_song_quality">Kualitas lagu</string>
+    <string name="dl_song_quality_desc">Lebih tinggi memakai lebih banyak ruang</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">Cadangkan lagu yang kamu unduh</string>
+    <string name="dl_move_to">Pindahkan ke…</string>
+    <string name="dl_remove_q">Hapus %1$s?</string>
+    <string name="dl_remove_body">File video dihapus dari ponsel ini.</string>
+</resources>

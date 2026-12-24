@@ -163,15 +163,18 @@ internal fun PlayerScreenRuntime.togglePlayback(revealControls: Boolean = true) 
         toggleOwnPlayback(revealControls)
         return
     }
-    if (playbackSnapshot.isPlaying) {
+    if (playbackSnapshot.isPlaying || liveEndReconnectJob?.isActive == true) {
+        cancelLiveEndReconnect()
         shouldPlay = false
         playerController?.pause()
     } else {
-        if (playbackSnapshot.isEnded) {
-            playerController?.seekTo(0L)
-        }
         shouldPlay = true
-        playerController?.play()
+        if (playbackSnapshot.isEnded && isContinuousLivePlayback) {
+            restartLiveSourceByUser()
+        } else {
+            if (playbackSnapshot.isEnded) playerController?.seekTo(0L)
+            playerController?.play()
+        }
     }
     if (revealControls) {
         controlsVisible = true
@@ -250,15 +253,21 @@ internal fun PlayerScreenRuntime.skipInterval(interval: SkipInterval) {
 }
 
 internal fun PlayerScreenRuntime.setPlaybackPlaying(playing: Boolean) {
+    if (!playing) cancelLiveEndReconnect()
     if (playing == shouldPlay) return
     if (isPartyControlLocked) {
         toggleOwnPlayback()
         return
     }
     val restart = playing && playbackSnapshot.isEnded
-    if (restart) playerController?.seekTo(0L)
     shouldPlay = playing
-    if (playing) playerController?.play() else playerController?.pause()
+    if (restart && isContinuousLivePlayback) {
+        restartLiveSourceByUser()
+    } else {
+        if (restart) playerController?.seekTo(0L)
+        if (playing) playerController?.play() else playerController?.pause()
+    }
+    // A seek issued just before may not be reflected in the playback snapshot yet.
     val positionMs = pendingSeekTarget
         ?.takeIf { (_, mark) -> mark.elapsedNow() < PendingSeekWindow }
         ?.first
@@ -372,7 +381,7 @@ internal fun PlayerScreenRuntime.cycleResizeMode() {
 internal fun PlayerScreenRuntime.cyclePlaybackSpeed() {
     if (partyBlocksControl()) return
     val speeds = listOf(1f, 1.25f, 1.5f, 2f)
-    val current = playbackSnapshot.playbackSpeed
+    val current = playerController?.userPlaybackSpeed(playbackSnapshot.playbackSpeed) ?: playbackSnapshot.playbackSpeed
     val next = speeds.firstOrNull { it > current + 0.01f } ?: speeds.first()
     applyPlaybackSpeed(next)
     showGestureMessage(formatPlaybackSpeedLabel(next))
@@ -397,7 +406,7 @@ internal fun PlayerScreenRuntime.activateHoldToSpeed() {
     if (speedBoostRestoreSpeed != null) return
 
     val targetSpeed = playerSettingsUiState.holdToSpeedValue
-    val currentSpeed = playbackSnapshot.playbackSpeed
+    val currentSpeed = controller.userPlaybackSpeed(playbackSnapshot.playbackSpeed)
     if (abs(currentSpeed - targetSpeed) < 0.01f) return
 
     isHoldToSpeedGestureActive = true

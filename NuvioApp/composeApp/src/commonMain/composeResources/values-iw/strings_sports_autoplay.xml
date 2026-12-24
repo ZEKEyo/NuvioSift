@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">ניגון אוטומטי של משחק</string>
+    <string name="livetv_sports_autoplay_hint">מה קורה כשמקישים על משחק חי.</string>
+    <string name="livetv_sports_autoplay_off">כבוי</string>
+    <string name="livetv_sports_autoplay_off_hint">פתיחת המשחק ובחירת צפייה או ערוץ.</string>
+    <string name="livetv_sports_autoplay_immediate">ניגון מיידי</string>
+    <string name="livetv_sports_autoplay_immediate_hint">הפעלת המקור המדורג ראשון.</string>
+    <string name="livetv_sports_autoplay_check">בדיקת זרמים קודם</string>
+    <string name="livetv_sports_autoplay_check_hint">הפעלת המקור התקין הטוב ביותר. אם בדיקה לא יכולה לאמת זרם, יש לבחור מערוצי המשחק.</string>
+    <string name="livetv_sports_autoplay_limit">זרמים לבדיקה</string>
+    <string name="livetv_sports_autoplay_limit_hint">מספר הזרמים המרבי שהניגון האוטומטי בודק לפני בחירת מקור.</string>
+    <string name="livetv_sports_autoplay_checking">בודק זרמים…</string>
+    <string name="livetv_sports_autoplay_pick_source">בחירת זרם מהערוצים של משחק זה.</string>
+</resources>

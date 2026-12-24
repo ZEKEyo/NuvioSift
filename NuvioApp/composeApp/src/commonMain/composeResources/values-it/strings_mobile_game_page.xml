@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Partita intera</string>
+    <string name="mgp_catchup_from">Replay di %1$s</string>
+    <string name="mgp_your_recording">La tua registrazione</string>
+    <string name="mgp_recorded_on">Registrata %1$s</string>
+    <string name="mgp_get_nuvio_sports">Ottieni Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Niente da rivedere nelle tue playlist. Il componente Nuvio Live Sports ha i replay di molte partite.</string>
+    <string name="mgp_tag_recorded">Registrato</string>
+    <string name="mgp_leagues_hold_to_move">Tieni premuto un campionato per spostarlo.</string>
+</resources>

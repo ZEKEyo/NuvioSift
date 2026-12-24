@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">רשימות אירועים</string>
+    <string name="livetv_sports_listing_schedule">אירועים מתוזמנים</string>
+    <string name="livetv_sports_listing_guide">רשימות מדריך הטלוויזיה</string>
+    <string name="livetv_sports_listing_both">שניהם</string>
+    <string name="livetv_sports_listing_help">מדריך הטלוויזיה שלך עדיין עוזר למצוא ערוצים לאירועים מתוזמנים.</string>
+</resources>

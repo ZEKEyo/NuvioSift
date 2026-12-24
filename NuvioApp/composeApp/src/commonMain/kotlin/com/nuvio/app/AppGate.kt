@@ -66,7 +66,6 @@ import com.nuvio.app.features.profiles.ProfileSelectionScreen
 import com.nuvio.app.features.profiles.profileAvatarImageUrl
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.features.settings.rememberPreloadedWordmark
-import com.nuvio.app.features.settings.wordmarkResource
 import com.nuvio.app.features.trakt.TraktAuthRepository
 import com.nuvio.app.features.trakt.TraktSettingsRepository
 import com.nuvio.app.features.watched.WatchedRepository
@@ -126,12 +125,11 @@ internal fun AppGate(
     onAppReady: ((Boolean) -> Unit)?,
     onMainContentMountChanged: ((Boolean) -> Unit)?,
     onMainContentVisibleChanged: ((Boolean) -> Unit)?,
-    onTabTitles: ((home: String, search: String, library: String, profile: String, switchProfile: String, addProfile: String) -> Unit)?,
+    onTabTitles: ((home: String, search: String, library: String, profile: String, switchProfile: String, addProfile: String, liveTv: String, sports: String, nuTube: String, music: String, showLiveTv: Boolean, showSports: Boolean, showNuTube: Boolean, showMusic: Boolean, nativeTabOrder: String) -> Unit)?,
     nativeProfileSwitcherController: NativeProfileSwitcherController?,
     appGateController: AppGateController?,
 ) {
-    val wordmark = rememberPreloadedWordmark(launchWordmarkIcon)
-    val launchIcon = LocalLaunchIcon.current
+    rememberPreloadedWordmark(launchWordmarkIcon)
     if (bypassAppGate) {
         MainAppContent(
             initialTab = initialTab,
@@ -202,6 +200,10 @@ internal fun AppGate(
     }
 
     var gateScreen by rememberSaveable { mutableStateOf(AppGateScreen.Loading.name) }
+    // True when Android restored the app after closing it in the background while the user was
+    // inside it: the saved screen comes back as Main. The profile they were using is then picked
+    // again without showing the profile picker, so they land where they left off.
+    var resumeIntoActiveProfile by remember { mutableStateOf(gateScreen == AppGateScreen.Main.name) }
     var editingProfile by remember { mutableStateOf<NuvioProfile?>(null) }
     var startupUnlockProfileIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var autoSkipProfileSelection by rememberSaveable { mutableStateOf(false) }
@@ -216,8 +218,7 @@ internal fun AppGate(
     val scope = rememberCoroutineScope()
     var introPending by rememberSaveable {
         mutableStateOf(
-            ownsAppRuntime && wordmark == launchIcon.wordmarkResource &&
-                scope.coroutineContext[MotionDurationScale]?.scaleFactor != 0f,
+            ownsAppRuntime && scope.coroutineContext[MotionDurationScale]?.scaleFactor != 0f,
         )
     }
     val externalMainContentReady = if (!renderMainContent && appGateController != null) {
@@ -355,8 +356,11 @@ internal fun AppGate(
 
     suspend fun handleRememberedStartup(profiles: List<NuvioProfile>, sync: Boolean): Boolean {
         val state = ProfileRepository.state.value
+        // Live TV fork: after Android closed the app in the background, go back into the same profile.
+        val resuming = resumeIntoActiveProfile
+        resumeIntoActiveProfile = false
         when (val startup = rememberedStartup(
-            profiles, state.rememberLastProfileEnabled, state.hasEverSelectedProfile, ProfileRepository.activeProfileId,
+            profiles, state.rememberLastProfileEnabled || resuming, state.hasEverSelectedProfile, ProfileRepository.activeProfileId,
         )) {
             RememberedStartup.None -> {
                 startupUnlockProfileIndex = null
@@ -426,6 +430,15 @@ internal fun AppGate(
                     networkStatusUiState.condition != NetworkCondition.Online ||
                         gateScreen != AppGateScreen.Auth.name
                 )
+
+        // Already in the app with a profile: a passing Loading/Unauthenticated moment (the session
+        // refreshing when the app comes back to the foreground) must not send the user back to
+        // the profile picker. Only a confirmed sign-out leaves the main screen.
+        val alreadyInApp =
+            gateScreen == AppGateScreen.Main.name &&
+                ProfileRepository.state.value.activeProfile != null
+        if (alreadyInApp && authState is AuthState.Loading) return@LaunchedEffect
+        if (alreadyInApp && authState is AuthState.Unauthenticated && allowCachedProfileAccess) return@LaunchedEffect
 
         when (authState) {
             is AuthState.Loading -> {

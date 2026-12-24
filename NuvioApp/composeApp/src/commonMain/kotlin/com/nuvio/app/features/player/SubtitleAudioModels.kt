@@ -3,6 +3,7 @@ package com.nuvio.app.features.player
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.nuvio.app.isDesktop
+import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import com.nuvio.app.isIos
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_player_track_number
@@ -140,10 +141,20 @@ data class SubtitleStyleState(
     val useForcedSubtitles: Boolean = true,
     val showOnlyPreferredLanguages: Boolean = true,
     val appearance: SubtitleAppearance = SubtitleAppearance(),
+    val liveVerticalOffsetPercent: Int = 0,
 ) {
     companion object {
         val DEFAULT = SubtitleStyleState()
     }
+}
+
+internal fun SubtitleStyleState.withLiveAppearance(appearance: LiveSubtitleAppearance?): SubtitleStyleState {
+    val live = appearance?.clamped() ?: return this
+    if (live.sizePercent == 100 && live.verticalOffsetPercent == 0) return this
+    return copy(
+        fontSizeSp = (fontSizeSp * live.sizePercent / 100f).roundToInt().coerceIn(subtitleFontSizeRangeSp),
+        liveVerticalOffsetPercent = live.verticalOffsetPercent,
+    )
 }
 
 data class SubtitleSyncCue(

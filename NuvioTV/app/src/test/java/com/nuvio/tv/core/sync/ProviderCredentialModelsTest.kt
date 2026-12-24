@@ -78,6 +78,23 @@ class ProviderCredentialModelsTest {
     }
 
     @Test
+    fun `one key can be read and replaced without touching the others`() {
+        val snapshot = ProviderCredentialSnapshot(
+            profileId = 1,
+            values = listOf(
+                ProviderCredentialValue("debrid:torbox", "api_key", "torbox"),
+                ProviderCredentialValue(ProviderCredentialIds.TMDB, "api_key", "")
+            )
+        )
+        assertEquals("", snapshot.valueOf(ProviderCredentialIds.TMDB))
+        assertEquals("", snapshot.valueOf("unknown"))
+        val changed = snapshot.with(ProviderCredentialIds.TMDB, "mine")
+        assertEquals("mine", changed.valueOf(ProviderCredentialIds.TMDB))
+        assertEquals("torbox", changed.valueOf("debrid:torbox"))
+        assertEquals("api_key", changed.values.last().field)
+    }
+
+    @Test
     fun `blank remote value is retained as a clear tombstone`() {
         val local = ProviderCredentialSnapshot(
             profileId = 1,

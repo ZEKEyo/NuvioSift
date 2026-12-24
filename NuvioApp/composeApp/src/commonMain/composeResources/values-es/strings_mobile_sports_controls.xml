@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Mostrar marcadores</string>
+    <string name="livetv_channel_order_settings">Ordenar canales</string>
+    <string name="livetv_backup_order_groups">Grupos preferidos</string>
+    <string name="livetv_backup_order_groups_hint">Usar el orden de grupos cuando los canales tienen la misma fuente y calidad.</string>
+    <string name="livetv_backup_order_add_group">Añadir grupo preferido</string>
+    <string name="livetv_backup_order_remove_group">Quitar %1$s</string>
+    <string name="livetv_backup_order_groups_search">Buscar grupos</string>
+    <string name="livetv_backup_order_groups_empty">No hay grupos que coincidan en esta lista</string>
+    <string name="livetv_sports_add_pane">Añadir panel</string>
+    <string name="livetv_sports_remove_selected_pane">Quitar panel seleccionado</string>
+    <string name="livetv_sports_close_controls">Cerrar controles de Deportes</string>
+    <string name="livetv_sports_tap_game_hint">Toca un partido para verlo · mantén pulsado para ver sus otros streams</string>
+    <string name="livetv_sports_no_streams_title">Aún no hay streams disponibles</string>
+    <string name="livetv_sports_no_streams_detail">Elige otro partido o revisa sus emisiones en la página de Deportes.</string>
+    <string name="livetv_sports_no_live_games_title">No hay partidos en directo disponibles</string>
+    <string name="livetv_sports_no_live_games_detail">Tus filas de Deportes aparecen aquí cuando hay partidos en directo o a punto de empezar.</string>
+    <string name="livetv_sports_no_stream_toast">No hay stream para este partido ahora mismo. Mantenlo pulsado para ver sus emisiones.</string>
+    <string name="livetv_sports_no_broadcast_toast">No hay ninguna emisión disponible para este partido ahora mismo.</string>
+    <string name="livetv_sports_check_broadcasts">Revisar emisiones</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 stream</item>
+        <item quantity="many">+%1$d streams</item>
+        <item quantity="other">+%1$d streams</item>
+    </plurals>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">القناة نفسها</string>
+    <string name="livetv_backups_addon_tag">إضافة</string>
+    <string name="livetv_backups_playlist_tag">قائمة تشغيل</string>
+    <string name="livetv_backups_quality_other">جودة أخرى</string>
+    <string name="livetv_backup_order_title">ترتيب القنوات</string>
+    <string name="livetv_backup_order_group_by">التجميع حسب</string>
+    <string name="livetv_backup_order_by_source">قائمة التشغيل / الإضافة</string>
+    <string name="livetv_backup_order_by_quality">الجودة</string>
+    <string name="livetv_backup_order_no_headings">بلا عناوين</string>
+    <string name="livetv_backup_order_sources">ترتيب قوائم التشغيل والإضافات</string>
+    <string name="livetv_backup_order_sources_hint">تنقل الأسهم عنصرًا؛ الجديدة تذهب إلى الأسفل</string>
+    <string name="livetv_backup_order_qualities">ترتيب الجودة</string>
+    <string name="livetv_backup_order_quality_unknown">الجودة غير مذكورة في الاسم</string>
+    <string name="livetv_backup_order_reset">العودة إلى الترتيب الافتراضي</string>
+    <string name="livetv_backup_order_no_sources">لا توجد قوائم تشغيل أو إضافات بعد</string>
+    <string name="livetv_backup_order_row_subtitle">جمّع النسخ الاحتياطية وعيّن ترتيب قوائم التشغيل والإضافات لقنوات مباريات Sports Hub</string>
+    <string name="livetv_backup_order_group_by_hint">داخل كل عنوان، تتبع القنوات الترتيب الآخر أدناه</string>
+    <string name="livetv_backup_order_qualities_hint">ضع FHD فوق 4K إذا كانت 4K تواجه صعوبة على هذا الجهاز</string>
+    <string name="livetv_game_sort_sources">ترتيب المصادر</string>
+    <string name="livetv_game_sort_sources_hint">انقل المصدر الذي تريده أولًا إلى الأعلى. حفظ هذا الترتيب يجمّع قنوات المباريات والنسخ الاحتياطية للمشغّل حسب قائمة التشغيل أو الإضافة.</string>
+    <string name="livetv_game_sort_apply">استخدم هذا الترتيب</string>
+    <string name="livetv_game_sort_reset">إعادة تعيين ترتيب المصادر</string>
+    <string name="livetv_source_move_up">نقل %1$s لأعلى</string>
+    <string name="livetv_source_move_down">نقل %1$s لأسفل</string>
+</resources>

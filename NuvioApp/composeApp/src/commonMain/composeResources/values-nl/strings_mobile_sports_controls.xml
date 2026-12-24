@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Uitslagen tonen</string>
+    <string name="livetv_channel_order_settings">Zenders sorteren</string>
+    <string name="livetv_backup_order_groups">Voorkeursgroepen</string>
+    <string name="livetv_backup_order_groups_hint">Groepsvolgorde gebruiken als zenders dezelfde bron en kwaliteit hebben.</string>
+    <string name="livetv_backup_order_add_group">Voorkeursgroep toevoegen</string>
+    <string name="livetv_backup_order_remove_group">%1$s verwijderen</string>
+    <string name="livetv_backup_order_groups_search">Groepen zoeken</string>
+    <string name="livetv_backup_order_groups_empty">Geen passende groepen in deze playlist</string>
+    <string name="livetv_sports_add_pane">Venster toevoegen</string>
+    <string name="livetv_sports_remove_selected_pane">Geselecteerd venster verwijderen</string>
+    <string name="livetv_sports_close_controls">Sportbediening sluiten</string>
+    <string name="livetv_sports_tap_game_hint">Tik op een wedstrijd om hem af te spelen · houd vast voor de andere streams</string>
+    <string name="livetv_sports_no_streams_title">Nog geen streams beschikbaar</string>
+    <string name="livetv_sports_no_streams_detail">Kies een andere wedstrijd of bekijk de uitzendingen op de sportpagina.</string>
+    <string name="livetv_sports_no_live_games_title">Geen livewedstrijden beschikbaar</string>
+    <string name="livetv_sports_no_live_games_detail">Je sportrijen verschijnen hier als wedstrijden live zijn of bijna beginnen.</string>
+    <string name="livetv_sports_no_stream_toast">Geen stream voor deze wedstrijd op dit moment. Houd hem vast om de uitzendingen te zien.</string>
+    <string name="livetv_sports_no_broadcast_toast">Geen beschikbare uitzending voor deze wedstrijd op dit moment.</string>
+    <string name="livetv_sports_check_broadcasts">Uitzendingen bekijken</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 stream</item>
+        <item quantity="other">+%1$d streams</item>
+    </plurals>
+</resources>

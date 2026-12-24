@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">在 Live TV 中重新顯示頻道</string>
+    <string name="mobile_sports_only">僅在 Sports Hub 中使用直播頻道</string>
+    <string name="mobile_sports_label">僅 Sports Hub</string>
+    <string name="mobile_compact_rows">精簡指南</string>
+    <string name="mobile_compact_rows_desc">在畫面上顯示更多頻道。</string>
+    <string name="mobile_detailed_guide_rows">詳細指南列</string>
+    <string name="mobile_detailed_guide_rows_desc">以較高的列顯示更多節目資訊。</string>
+    <string name="mobile_two_line_channel_names">頻道名稱兩行顯示</string>
+    <string name="mobile_two_line_channel_names_desc">在頻道清單和指南中讓長名稱換行。</string>
+    <string name="mobile_show_episode_numbers">集數編號</string>
+    <string name="mobile_show_episode_numbers_desc">有資料時顯示集數編號。</string>
+    <string name="mobile_show_program_times">節目時間</string>
+    <string name="mobile_show_program_times_desc">在頻道清單中目前節目旁顯示開始和結束時間。</string>
+    <string name="mobile_show_quality_badges_desc">在指南中顯示上次播放的畫質，或頻道名稱或群組名稱中標示的畫質。</string>
+    <string name="mobile_show_group_counts">頻道數量</string>
+    <string name="mobile_show_group_counts_desc">顯示每個群組包含多少個頻道。</string>
+    <string name="mobile_group_icons">群組圖示</string>
+    <string name="mobile_group_icons_desc">在頻道群組旁顯示圖示。已鎖定的群組一律保留鎖頭。</string>
+    <string name="mobile_show_all_channels_group">全部頻道捷徑</string>
+    <string name="mobile_show_all_channels_group_desc">在指南中加入通往所有可用頻道的捷徑。</string>
+    <string name="mobile_remember_last_group">記住指南群組</string>
+    <string name="mobile_remember_last_group_desc">重新開啟你上次選擇的頻道群組。</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">搜尋、播放和下載影片。</string>
+    <string name="mobile_music_enabled">音樂</string>
+    <string name="mobile_music_enabled_desc">播放你自己的音樂庫中的音樂。</string>
+    <string name="mobile_music_while_browsing">瀏覽時播放音樂</string>
+    <string name="mobile_music_while_browsing_desc">離開音樂後繼續收聽。</string>
+    <string name="mobile_music_background_play">背景音樂</string>
+    <string name="mobile_music_background_play_desc">離開應用程式或關閉螢幕後繼續播放。</string>
+    <string name="mobile_auto_clean">自動清理頻道名稱</string>
+    <string name="mobile_auto_clean_desc">移除單獨的國家和語言標籤。保留你自行編輯過的名稱。</string>
+    <string name="mobile_clean_terms">要移除的字詞</string>
+    <string name="mobile_clean_terms_desc">以逗號分隔標籤。符合的前綴和後綴會被隱藏，不會變更頻道 ID。</string>
+    <string name="mobile_card_design">比賽卡片樣式</string>
+    <string name="mobile_card_design_desc">選擇球隊顏色在比賽後方的顯示方式。</string>
+</resources>

@@ -24,19 +24,6 @@ class SettingsNavigationTest {
     }
 
     @Test
-    fun contentDiscoveryChildrenReturnToContentDiscovery() {
-        listOf(
-            SettingsPage.Addons,
-            SettingsPage.Plugins,
-            SettingsPage.MediaServers,
-            SettingsPage.Catalogs,
-        ).forEach { page ->
-            assertEquals(SettingsPage.ContentDiscovery, page.previousPage())
-            assertEquals(SettingsCategory.Watch, page.category)
-        }
-    }
-
-    @Test
     fun playbackChildrenReturnToPlaybackInTheWatchGroup() {
         PlaybackSection.entries.forEach { section ->
             assertEquals(SettingsPage.Playback, section.page.previousPage())

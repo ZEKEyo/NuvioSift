@@ -111,6 +111,10 @@ internal class NativePlayerController(
 
     @Volatile
     private var pendingSource: PendingSource? = null
+
+    /** What the current native player was made for. Not [pendingSource] while that one is still being opened. */
+    @Volatile
+    private var handleSource: PendingSource? = null
     @Volatile
     private var fallbackUserAgentHostToRemember: String? = null
     @Volatile
@@ -420,6 +424,7 @@ internal class NativePlayerController(
                     val accepted = synchronized(lifecycleLock) {
                         if (!releaseRequested && terminalReleaseFailure == null && pendingSource === pending) {
                             handle = created
+                            handleSource = pending
                             if (pending.disableAudio) {
                                 runCatching { NativePlayerBridge.selectAudioTrack(created, -1) }
                             }
@@ -852,7 +857,13 @@ internal class NativePlayerController(
         NativePlayerBridge.setSpeed(current, next)
     }
 
-    fun snapshot(): PlayerPlaybackSnapshot = readState(PlayerPlaybackSnapshot(isLoading = true)) { current ->
+    fun snapshot(): PlayerPlaybackSnapshot {
+        // While another stream is opened, the old player's position (or its end) says nothing about it.
+        if (pendingSource !== handleSource) return PlayerPlaybackSnapshot(isLoading = true)
+        return readSnapshot()
+    }
+
+    private fun readSnapshot(): PlayerPlaybackSnapshot = readState(PlayerPlaybackSnapshot(isLoading = true)) { current ->
         val isLoading = NativePlayerBridge.isLoading(current)
         val isEnded = NativePlayerBridge.isEnded(current)
         val videoSize = desktopMpvVideoSize { name -> NativePlayerBridge.stringProperty(current, name) }

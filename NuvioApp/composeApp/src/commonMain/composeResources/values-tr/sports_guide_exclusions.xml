@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">Bir başlığı hariç tut…</string>
+    <string name="livetv_sports_exclude_title_hint">TV rehberi başlıkları bu kelimeleri içerdiğinde Sports listelerini gizle.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">Hariç tutulan başlıklar</string>
+    <string name="livetv_sports_remove_excluded_title">%1$s yazı tipini kaldır</string>
+</resources>

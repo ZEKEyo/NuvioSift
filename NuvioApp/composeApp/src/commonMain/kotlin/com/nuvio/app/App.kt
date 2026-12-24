@@ -12,9 +12,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.ComponentRegistry
 import coil3.ImageLoader
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.setSingletonImageLoaderFactory
+import coil3.network.ConcurrentRequestStrategy
 import coil3.request.CachePolicy
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
@@ -24,6 +26,7 @@ import com.nuvio.app.core.poster.CustomPosterFallbackInterceptor
 import com.nuvio.app.core.ui.CardDepthStyleRepository
 import com.nuvio.app.core.ui.LocalCardDepthStyleUiState
 import com.nuvio.app.core.ui.LocalPosterCardStyleUiState
+import com.nuvio.app.core.ui.ArtworkFetchStrategy
 import com.nuvio.app.core.ui.NativeProfileSwitcherController
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.core.ui.PosterCardStyleRepository
@@ -60,7 +63,7 @@ fun App(
     onReplace: ((AppRoute) -> Unit)? = null,
     onActivate: ((AppScreenTab) -> Unit)? = null,
     onAppReady: ((Boolean) -> Unit)? = null,
-    onTabTitles: ((home: String, search: String, library: String, profile: String, switchProfile: String, addProfile: String) -> Unit)? = null,
+    onTabTitles: ((home: String, search: String, library: String, profile: String, switchProfile: String, addProfile: String, liveTv: String, sports: String, nuTube: String, music: String, showLiveTv: Boolean, showSports: Boolean, showNuTube: Boolean, showMusic: Boolean, nativeTabOrder: String) -> Unit)? = null,
     nativeProfileSwitcherController: NativeProfileSwitcherController? = null,
     appGateController: AppGateController? = null,
 ) {
@@ -88,28 +91,32 @@ fun App(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalCoilApi::class)
 @Composable
 internal fun AppEnvironment(content: @Composable () -> Unit) {
     if (!platformProvidesImageLoader) {
         setSingletonImageLoaderFactory { context ->
+            val components = ComponentRegistry.Builder().apply {
+                add(CustomPosterFallbackInterceptor())
+                add(PlexArtworkInterceptor())
+                add(SiloArtworkInterceptor())
+                addPlatformDecoders()
+                add(SvgDecoder.Factory())
+                add(
+                    coil3.network.ktor3.KtorNetworkFetcherFactory(
+                        cacheStrategy = { coil3.network.cachecontrol.CacheControlCacheStrategy() },
+                        concurrentRequestStrategy = {
+                            if (isIos) ArtworkFetchStrategy()
+                            else ConcurrentRequestStrategy.UNCOORDINATED
+                        },
+                    ),
+                )
+            }
             ImageLoader.Builder(context)
                 .crossfade(true)
                 .diskCachePolicy(CachePolicy.ENABLED)
                 .memoryCachePolicy(CachePolicy.ENABLED)
-                .components {
-                    add(CustomPosterFallbackInterceptor())
-                    add(PlexArtworkInterceptor())
-                    add(SiloArtworkInterceptor())
-                    addPlatformDecoders()
-                    add(SvgDecoder.Factory())
-                    add(
-                        coil3.network.ktor3.KtorNetworkFetcherFactory(
-                            cacheStrategy = { coil3.network.cachecontrol.CacheControlCacheStrategy() },
-                        ),
-                    )
-                }
-                .configurePlatformImageLoader()
+                .configurePlatformImageLoader(components)
                 .build()
         }
     }

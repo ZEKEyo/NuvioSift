@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Arrangementoppføringer</string>
+    <string name="livetv_sports_listing_schedule">Planlagte arrangementer</string>
+    <string name="livetv_sports_listing_guide">TV-guideoppføringer</string>
+    <string name="livetv_sports_listing_both">Begge</string>
+    <string name="livetv_sports_listing_help">TV-guiden din hjelper fortsatt til med å finne kanaler for planlagte hendelser.</string>
+</resources>

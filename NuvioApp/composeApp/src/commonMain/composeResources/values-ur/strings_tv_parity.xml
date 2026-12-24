@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Live TV میں چینلز دوبارہ دکھائیں</string>
+    <string name="mobile_sports_only">لائیو چینلز صرف Sports Hub میں استعمال کریں</string>
+    <string name="mobile_sports_label">صرف Sports Hub</string>
+    <string name="mobile_compact_rows">مختصر گائیڈ</string>
+    <string name="mobile_compact_rows_desc">اسکرین پر مزید چینلز دکھائیں۔</string>
+    <string name="mobile_detailed_guide_rows">تفصیلی گائیڈ قطاریں</string>
+    <string name="mobile_detailed_guide_rows_desc">اونچی قطاروں میں پروگرام کی مزید معلومات دکھائیں۔</string>
+    <string name="mobile_two_line_channel_names">دو سطری چینل نام</string>
+    <string name="mobile_two_line_channel_names_desc">چینل فہرست اور گائیڈ میں لمبے نام اگلی سطر میں لے جائیں۔</string>
+    <string name="mobile_show_episode_numbers">اقساط کے نمبر</string>
+    <string name="mobile_show_episode_numbers_desc">دستیاب ہونے پر اقساط کے نمبر شامل کریں۔</string>
+    <string name="mobile_show_program_times">پروگرام کے اوقات</string>
+    <string name="mobile_show_program_times_desc">چینل فہرستوں میں موجودہ پروگرام کے ساتھ شروع اور ختم ہونے کا وقت دکھائیں۔</string>
+    <string name="mobile_show_quality_badges_desc">گائیڈ میں آخری چلائی گئی کوالٹی دکھائیں، یا چینل یا گروپ کے نام میں درج کوالٹی۔</string>
+    <string name="mobile_show_group_counts">چینلز کی تعداد</string>
+    <string name="mobile_show_group_counts_desc">دکھائیں کہ ہر گروپ میں کتنے چینلز ہیں۔</string>
+    <string name="mobile_group_icons">گروپ آئیکنز</string>
+    <string name="mobile_group_icons_desc">چینل گروپس کے ساتھ آئیکن دکھائیں۔ مقفل گروپس پر ہمیشہ تالا رہتا ہے۔</string>
+    <string name="mobile_show_all_channels_group">تمام چینلز کا شارٹ کٹ</string>
+    <string name="mobile_show_all_channels_group_desc">گائیڈ میں تمام دستیاب چینلز کا شارٹ کٹ شامل کریں۔</string>
+    <string name="mobile_remember_last_group">گائیڈ گروپ یاد رکھیں</string>
+    <string name="mobile_remember_last_group_desc">آخری منتخب کردہ چینل گروپ دوبارہ کھولیں۔</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">ویڈیوز تلاش کریں، چلائیں اور ڈاؤن لوڈ کریں۔</string>
+    <string name="mobile_music_enabled">موسیقی</string>
+    <string name="mobile_music_enabled_desc">اپنی لائبریری سے موسیقی چلائیں۔</string>
+    <string name="mobile_music_while_browsing">براؤز کرتے ہوئے موسیقی چلائیں</string>
+    <string name="mobile_music_while_browsing_desc">موسیقی سے نکلنے پر بھی سنتے رہیں۔</string>
+    <string name="mobile_music_background_play">پس منظر میں موسیقی</string>
+    <string name="mobile_music_background_play_desc">ایپ سے نکلنے یا اسکرین بند کرنے پر بھی چلاتے رہیں۔</string>
+    <string name="mobile_auto_clean">چینل ناموں کی خودکار صفائی</string>
+    <string name="mobile_auto_clean_desc">الگ ملک اور زبان کے ٹیگز ہٹائیں۔ آپ کے ترمیم شدہ نام برقرار رہتے ہیں۔</string>
+    <string name="mobile_clean_terms">ہٹانے والے الفاظ</string>
+    <string name="mobile_clean_terms_desc">لیبلز کو کوما سے الگ کریں۔ ملتے جلتے سابقے اور لاحقے چینل IDs بدلے بغیر چھپا دیے جاتے ہیں۔</string>
+    <string name="mobile_card_design">میچ کارڈ کا انداز</string>
+    <string name="mobile_card_design_desc">منتخب کریں کہ میچوں کے پیچھے ٹیموں کے رنگ کیسے دکھائی دیں۔</string>
+</resources>

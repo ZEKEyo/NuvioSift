@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Налаштування завантажень</string>
+    <string name="dlp_settings_desc">Куди зберігати, якість і Wi-Fi</string>
+    <string name="dlp_where">Куди зберігати</string>
+    <string name="dlp_quality">Якість</string>
+    <string name="dlp_when">Коли</string>
+    <string name="dlp_backup">Резервна копія</string>
+    <string name="dlp_movies">Фільми й серіали</string>
+    <string name="dlp_movies_desc">Завантаження On Demand зберігаються тут; доповнення і debrid лишаються в застосунку</string>
+    <string name="dlp_videos">Відео</string>
+    <string name="dlp_music">Музика</string>
+    <string name="dlp_open_music">Відкрити в Музиці</string>
+    <string name="dlp_filter_all">Усі</string>
+    <string name="dlp_storage_used_free">Зайнято %1$s · вільно %2$s</string>
+    <string name="dlp_storage_used">Зайнято %1$s</string>
+    <string name="dlp_this_phone">Цей телефон</string>
+    <string name="dlp_downloading">Завантаження · %1$d</string>
+    <string name="dlp_waiting">У черзі</string>
+    <string name="dlp_waiting_wifi">Чекає на Wi-Fi</string>
+    <string name="dlp_paused">Призупинено</string>
+    <string name="dlp_remove">Видалити</string>
+    <string name="dlp_album_songs">Треків: %1$d</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Menu &amp; Fitur</string>
+    <string name="phone_menu_description">Halaman mana yang ada di bilah atau di Lainnya</string>
+    <string name="phone_menu_more">Lainnya</string>
+    <string name="phone_menu_bar">Bilah</string>
+    <string name="phone_menu_off">Nonaktif</string>
+    <string name="phone_menu_pages">Halaman</string>
+    <string name="phone_menu_section_app">Aplikasi</string>
+    <string name="phone_menu_edit">Edit menu</string>
+    <string name="phone_menu_reset">Atur ulang</string>
+    <string name="phone_menu_hint">Pilih tempat setiap halaman. Bilah memuat hingga %1$d halaman; sisanya ada di Lainnya. Seret untuk mengubah urutan.</string>
+    <string name="phone_menu_moved">%1$s dipindahkan ke Lainnya agar ada ruang</string>
+    <string name="phone_menu_drag">Seret untuk mengurutkan ulang</string>
+    <string name="settings_root_nutube_description">Video, langganan, dan unduhan</string>
+    <string name="settings_root_music_description">Pustaka musik dan pemutaran Anda</string>
+    <string name="settings_media_open">Buka %1$s</string>
+    <string name="settings_media_open_desc">Akun, sumber, dan lainnya ada di dalam halaman</string>
+</resources>

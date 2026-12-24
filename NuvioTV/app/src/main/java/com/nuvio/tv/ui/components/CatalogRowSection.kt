@@ -295,15 +295,19 @@ fun CatalogRowSection(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)) {
-                Text(
-                    text = catalogTitle.ifBlank { " " },
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        textDirection = catalogTitle.contentTextDirection()
-                    ),
-                    color = if (catalogTitle.isBlank()) Color.Transparent else NuvioTheme.colors.TextPrimary,
-                    maxLines = 3,
-                    overflow = TextOverflow.Clip
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = catalogTitle.ifBlank { " " },
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            textDirection = catalogTitle.contentTextDirection()
+                        ),
+                        color = if (catalogTitle.isBlank()) Color.Transparent else NuvioTheme.colors.TextPrimary,
+                        maxLines = 3,
+                        overflow = TextOverflow.Clip
+                    )
+                    // Live TV fork: "Live TV ▲" hint when this is the top row.
+                    com.nuvio.tv.livetv.home.LiveTvHomeHint()
+                }
                 if (showAddonName) {
                     val addonText = if (catalogTitle.isBlank()) " " else stringResource(R.string.catalog_from_addon, catalogRow.addonName)
                     Text(
@@ -358,6 +362,7 @@ fun CatalogRowSection(
         }
 
         CompositionLocalProvider(LocalBringIntoViewSpec provides horizontalBringIntoViewSpec) {
+        val focusIndices = rememberVisibleFocusIndices(listState)
         LazyRow(
             state = listState,
             modifier = Modifier
@@ -366,8 +371,7 @@ fun CatalogRowSection(
                 .focusRequester(resolvedRowFocusRequester)
                 .focusRestorer {
                     if (enableRowFocusRestorer) {
-                        val visibleIndices = listState.layoutInfo.visibleItemsInfo
-                            .map { it.index }
+                        val visibleIndices = focusIndices.value
                             .filter { it in catalogRow.items.indices }
                         val preferredIndex = if (lastFocusedItemIndex.intValue >= 0) {
                             lastFocusedItemIndex.intValue
@@ -395,7 +399,7 @@ fun CatalogRowSection(
                 key = { index, item ->
                     rowItemFocusKey(index, item)
                 },
-                contentType = { _, item -> item.apiType } // Group items by apiType for better recycling
+                contentType = { _, _ -> "catalog_card" } // All cards share the same composable tree for reuse
             ) { index, item ->
                 val isEntryTarget by remember(entryFocusRequester, index) {
                     derivedStateOf {
@@ -427,6 +431,21 @@ fun CatalogRowSection(
                     }
                 }
 
+                val trailerPreviewUrl = if (focusedPosterBackdropTrailerEnabled) {
+                    remember(item.id, trailerPreviewUrls) {
+                        derivedStateOf { trailerPreviewUrls[item.id] }
+                    }.value
+                } else {
+                    null
+                }
+                val trailerPreviewAudioUrl = if (focusedPosterBackdropTrailerEnabled) {
+                    remember(item.id, trailerPreviewAudioUrls) {
+                        derivedStateOf { trailerPreviewAudioUrls[item.id] }
+                    }.value
+                } else {
+                    null
+                }
+
                 ContentCard(
                     item = item,
                     posterCardStyle = posterCardStyle,
@@ -438,8 +457,8 @@ fun CatalogRowSection(
                     focusedPosterBackdropTrailerEnabled = focusedPosterBackdropTrailerEnabled,
                     focusedPosterBackdropTrailerMuted = focusedPosterBackdropTrailerMuted,
                     descriptionAutoScrollEnabled = descriptionAutoScrollEnabled,
-                    trailerPreviewUrl = trailerPreviewUrls[item.id],
-                    trailerPreviewAudioUrl = trailerPreviewAudioUrls[item.id],
+                    trailerPreviewUrl = trailerPreviewUrl,
+                    trailerPreviewAudioUrl = trailerPreviewAudioUrl,
                     onRequestTrailerPreview = latestOnRequestTrailerPreview,
                     isWatched = latestIsItemWatched(item),
                     onFocus = onFocusStable,

@@ -11,6 +11,9 @@ import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.supportsResource
 import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.downloads.DownloadsRepository
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
+import com.nuvio.app.features.livetv.ondemand.OnDemandStreams
 import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.plugins.PluginsUiState
 import com.nuvio.app.features.servers.ServerRepository
@@ -37,6 +40,7 @@ internal class PlaybackAvailability(
         hasCompatiblePlaybackSource(addons, plugins, type, videoId) ||
             MetaDetailsRepository.findEmbeddedStreams(videoId).isNotEmpty() ||
             ServerStreams.canServe(type, videoId) ||
+            (!ServerStreams.isNativeRequest(videoId) && OnDemandStreams.mayServe(type)) ||
             // Built-in sources are searched on play, so a title can play even with no addon installed.
             UsenetStreamSource.create(type, videoId, season = null, episode = null) != null
 
@@ -88,11 +92,15 @@ internal fun rememberPlaybackAvailability(): PlaybackAvailability {
         ServerRepository.ensureLoaded()
         ServerRepository.uiState
     }.collectAsStateWithLifecycle()
+    // Playlist movies and series count too, so the check updates when they finish loading or are switched.
+    val onDemandHasContent by OnDemandRepository.hasContent.collectAsStateWithLifecycle()
+    val liveTvSettings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val onDemandOn = liveTvSettings.onDemandEnabled && liveTvSettings.onDemandInStreams
     val usenet by remember {
         UsenetRepository.ensureLoaded()
         UsenetRepository.uiState
     }.collectAsStateWithLifecycle()
-    return remember(addons, plugins, downloads, servers.revision, usenet.sources.ready) {
+    return remember(addons, plugins, downloads, servers.revision, onDemandHasContent, onDemandOn, usenet.sources.ready) {
         PlaybackAvailability(addons.addons, plugins)
     }
 }

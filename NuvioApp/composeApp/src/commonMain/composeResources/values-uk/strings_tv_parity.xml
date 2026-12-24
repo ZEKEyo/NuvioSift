@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Знову показувати канали в Live TV</string>
+    <string name="mobile_sports_only">Використовувати прямі канали лише в Sports Hub</string>
+    <string name="mobile_sports_label">Лише Sports Hub</string>
+    <string name="mobile_compact_rows">Компактний телегід</string>
+    <string name="mobile_compact_rows_desc">Більше каналів на екрані.</string>
+    <string name="mobile_detailed_guide_rows">Детальні рядки телегіду</string>
+    <string name="mobile_detailed_guide_rows_desc">Більше інформації про передачі у вищих рядках.</string>
+    <string name="mobile_two_line_channel_names">Назви каналів у два рядки</string>
+    <string name="mobile_two_line_channel_names_desc">Переносити довгі назви у списку каналів і телегіді.</string>
+    <string name="mobile_show_episode_numbers">Номери епізодів</string>
+    <string name="mobile_show_episode_numbers_desc">Показувати номери епізодів, якщо вони є.</string>
+    <string name="mobile_show_program_times">Час передач</string>
+    <string name="mobile_show_program_times_desc">Показувати час початку й завершення поруч із поточною передачею у списках каналів.</string>
+    <string name="mobile_show_quality_badges_desc">Показувати в телегіді останню відтворену якість або якість із назви каналу чи групи.</string>
+    <string name="mobile_show_group_counts">Кількість каналів</string>
+    <string name="mobile_show_group_counts_desc">Показувати, скільки каналів у кожній групі.</string>
+    <string name="mobile_group_icons">Значки груп</string>
+    <string name="mobile_group_icons_desc">Показувати значки поруч із групами каналів. Заблоковані групи завжди зберігають замок.</string>
+    <string name="mobile_show_all_channels_group">Ярлик «Усі канали»</string>
+    <string name="mobile_show_all_channels_group_desc">Додати в телегід ярлик з усіма доступними каналами.</string>
+    <string name="mobile_remember_last_group">Запам’ятовувати групу телегіду</string>
+    <string name="mobile_remember_last_group_desc">Знову відкривати останню вибрану групу каналів.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Шукайте, дивіться та завантажуйте відео.</string>
+    <string name="mobile_music_enabled">Музика</string>
+    <string name="mobile_music_enabled_desc">Слухайте музику з власної бібліотеки.</string>
+    <string name="mobile_music_while_browsing">Музика під час перегляду</string>
+    <string name="mobile_music_while_browsing_desc">Продовжувати слухати після виходу з розділу «Музика».</string>
+    <string name="mobile_music_background_play">Фонова музика</string>
+    <string name="mobile_music_background_play_desc">Продовжувати відтворення після виходу з додатка або вимкнення екрана.</string>
+    <string name="mobile_auto_clean">Автоочищення назв каналів</string>
+    <string name="mobile_auto_clean_desc">Прибирати окремі мітки країн і мов. Назви, які ви змінили самі, зберігаються.</string>
+    <string name="mobile_clean_terms">Слова для видалення</string>
+    <string name="mobile_clean_terms_desc">Розділяйте мітки комами. Збіжні префікси й суфікси приховуються без зміни ID каналів.</string>
+    <string name="mobile_card_design">Стиль картки матчу</string>
+    <string name="mobile_card_design_desc">Виберіть, як кольори команд відображаються за матчами.</string>
+</resources>

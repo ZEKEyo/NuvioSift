@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Legg til Stalker-portal</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministra-portal og registrert MAC-adresse</string>
+    <string name="livetv_stalker_portal">Portal-URL</string>
+    <string name="livetv_stalker_mac">Registrert MAC-adresse</string>
+    <string name="livetv_stalker_load_guide">Last inn portalguide</string>
+    <string name="livetv_stalker_device_options">Enhetsalternativer for leverandør</string>
+    <string name="livetv_stalker_device_options_description">Skriv kun inn identitetsopplysninger du har fått fra leverandøren din.</string>
+    <string name="livetv_stalker_serial">Serienummer (valgfritt)</string>
+    <string name="livetv_stalker_device_id">Enhets-ID (valgfritt)</string>
+    <string name="livetv_stalker_device_id2">Enhets-ID 2 (valgfritt)</string>
+    <string name="livetv_stalker_signature">Signatur (valgfritt)</string>
+    <string name="livetv_stalker_timezone">Tidssone for portal (for eksempel Europe/London)</string>
+    <string name="livetv_stalker_language">Språkkode</string>
+    <string name="livetv_stalker_optional_login">Leverandørinnlogging (valgfritt)</string>
+    <string name="livetv_stalker_device_binding">Bruk en konto og MAC-adresse autorisert av leverandøren din. Noen portaler krever aktivering hos leverandøren eller ekstra enhetsopplysninger.</string>
+    <string name="livetv_stalker_playback_limits">Stalker-portaler spilles alltid av i den innebygde spilleren.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Spiel-Autoplay</string>
+    <string name="livetv_sports_autoplay_hint">Was passiert, wenn du auf ein Live-Spiel tippst.</string>
+    <string name="livetv_sports_autoplay_off">Aus</string>
+    <string name="livetv_sports_autoplay_off_hint">Öffne das Spiel und wähle Ansehen oder einen Sender.</string>
+    <string name="livetv_sports_autoplay_immediate">Sofort abspielen</string>
+    <string name="livetv_sports_autoplay_immediate_hint">Die bestplatzierte Quelle spielen.</string>
+    <string name="livetv_sports_autoplay_check">Streams zuerst prüfen</string>
+    <string name="livetv_sports_autoplay_check_hint">Die beste funktionierende Quelle spielen. Wenn eine Prüfung einen Stream nicht bestätigen kann, wähle aus den Sendern des Spiels.</string>
+    <string name="livetv_sports_autoplay_limit">Zu prüfende Streams</string>
+    <string name="livetv_sports_autoplay_limit_hint">Maximale Anzahl an Streams, die Autoplay prüft, bevor es eine Quelle wählt.</string>
+    <string name="livetv_sports_autoplay_checking">Streams werden geprüft…</string>
+    <string name="livetv_sports_autoplay_pick_source">Wähle einen Stream aus den Sendern für dieses Spiel.</string>
+</resources>

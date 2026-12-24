@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Zoznam udalostí</string>
+    <string name="livetv_sports_listing_schedule">Naplánované udalosti</string>
+    <string name="livetv_sports_listing_guide">Zoznamy v TV sprievodcovi</string>
+    <string name="livetv_sports_listing_both">Oboje</string>
+    <string name="livetv_sports_listing_help">Váš TV sprievodca stále pomáha nájsť kanály pre naplánované udalosti.</string>
+</resources>

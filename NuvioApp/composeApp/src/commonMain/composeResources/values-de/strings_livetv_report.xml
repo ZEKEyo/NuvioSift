@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Hilfe</string>
+    <string name="livetv_report_title">Startbericht</string>
+    <string name="livetv_report_description">Was Live TV seit dem App-Start getan hat: Laden, Guide, Sports, On Demand, Aufnahmen und Wiedergabeprobleme</string>
+    <string name="livetv_report_subtitle">Seit dem App-Start. Sende ihn, wenn etwas nicht funktioniert, damit klar ist, was passiert ist.</string>
+    <string name="livetv_report_empty">Noch nichts: Öffne zuerst Live-TV.</string>
+    <string name="livetv_report_copy_short">Kurz kopieren</string>
+    <string name="livetv_report_copy_full">Alles kopieren</string>
+    <string name="livetv_report_share">Teilen</string>
+    <string name="livetv_report_copied_short">Kurzbericht kopiert: Er passt in eine Discord-Nachricht</string>
+    <string name="livetv_report_copied_full">Gesamter Bericht kopiert</string>
+</resources>

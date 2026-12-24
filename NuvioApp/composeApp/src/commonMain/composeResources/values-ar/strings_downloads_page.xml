@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">إعدادات التنزيل</string>
+    <string name="dlp_settings_desc">مكان الحفظ والجودة وWi-Fi</string>
+    <string name="dlp_where">مكان الحفظ</string>
+    <string name="dlp_quality">الجودة</string>
+    <string name="dlp_when">متى</string>
+    <string name="dlp_backup">النسخ الاحتياطي</string>
+    <string name="dlp_movies">أفلام ومسلسلات</string>
+    <string name="dlp_movies_desc">تُحفظ تنزيلات On Demand هنا؛ الإضافات وdebrid تبقى داخل التطبيق</string>
+    <string name="dlp_videos">فيديوهات</string>
+    <string name="dlp_music">موسيقى</string>
+    <string name="dlp_open_music">فتح في الموسيقى</string>
+    <string name="dlp_filter_all">الكل</string>
+    <string name="dlp_storage_used_free">مستخدم %1$s · متاح %2$s</string>
+    <string name="dlp_storage_used">مستخدم %1$s</string>
+    <string name="dlp_this_phone">هذا الهاتف</string>
+    <string name="dlp_downloading">جارٍ التنزيل · %1$d</string>
+    <string name="dlp_waiting">في الانتظار</string>
+    <string name="dlp_waiting_wifi">بانتظار Wi-Fi</string>
+    <string name="dlp_paused">متوقف مؤقتًا</string>
+    <string name="dlp_remove">إزالة</string>
+    <string name="dlp_album_songs">%1$d أغنية</string>
+</resources>

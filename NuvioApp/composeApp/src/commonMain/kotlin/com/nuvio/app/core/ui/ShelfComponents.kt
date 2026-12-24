@@ -76,6 +76,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.style.TextAlign
@@ -84,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nuvio.app.controller.rememberIsControllerNavigationActive
 import com.nuvio.app.isDesktop
+import com.nuvio.app.isLowMemoryIosDevice
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.home_view_all
 import nuvio.composeapp.generated.resources.poster_logo_content_description
@@ -126,10 +128,10 @@ fun <T> NuvioShelfSection(
     state: LazyListState = rememberLazyListState(),
     itemContent: @Composable (T) -> Unit,
 ) {
-    val tokens = MaterialTheme.nuvio
-    val duplicateSafeEntries = remember(entries, key) {
-        key?.let { entries.withDuplicateSafeLazyKeys(it) }
+    val keyedEntries = remember(entries, key) {
+        key?.let { entryKey -> entries.withDuplicateSafeLazyKeys(entryKey) }
     }
+    val tokens = MaterialTheme.nuvio
     val shelfGroupKey = rememberSaveable { "shelf_${nextShelfGroupId++}" }
     val carouselResetToken = LocalHomeCarouselResetToken.current
     LaunchedEffect(carouselResetToken) {
@@ -165,9 +167,9 @@ fun <T> NuvioShelfSection(
                     contentPadding = rowContentPadding.withVerticalBar(),
                     horizontalArrangement = Arrangement.spacedBy(itemSpacing),
                 ) {
-                    if (duplicateSafeEntries != null) {
+                    if (keyedEntries != null) {
                         itemsIndexed(
-                            items = duplicateSafeEntries,
+                            items = keyedEntries,
                             key = { _, entry -> entry.lazyKey },
                             contentType = { _, _ -> "poster" },
                         ) { _, keyedEntry ->
@@ -646,6 +648,14 @@ fun NuvioPosterCard(
         shape = shape,
     )
     val shouldShowTitleBelow = showTitleBelow && !posterCardStyle.hideLabelsEnabled
+    // Lazy rows may be composed before placement and retained for reuse. Keep
+    // the card's geometry, but only attach its painters while it is on screen.
+    val visible = if (isLowMemoryIosDevice) remember { mutableStateOf(false) } else null
+    val visibility = if (visible == null) Modifier else Modifier.onVisibilityChanged(
+        minDurationMs = 75,
+        minFractionVisible = 0f,
+    ) { visible.value = it }
+    val loadArtwork = visible == null || (LocalScreenActive.current && visible.value)
 
     Column(
         modifier = Modifier
@@ -661,6 +671,7 @@ fun NuvioPosterCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(shape.aspectRatio)
+                .then(visibility)
                 // Compose focus is used on Compose-driven routes (details rails), where the spatial
                 // engine defers navigation. The border must be applied *before* the clickable so it
                 // can observe the focus target that clickable creates.
@@ -682,7 +693,7 @@ fun NuvioPosterCard(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            if (imageUrl != null) {
+            if (imageUrl != null && loadArtwork) {
                 val platformContext = coil3.compose.LocalPlatformContext.current
                 val hasFallback = !fallbackImageUrl.isNullOrBlank() && fallbackImageUrl != imageUrl
                 val imageModel = remember(imageUrl, fallbackImageUrl, platformContext) {
@@ -706,7 +717,7 @@ fun NuvioPosterCard(
                     desktopImageScaling = NuvioDesktopImageScaling.Card,
                     desktopAnimation = posterCardStyle.animatedArtworkMode.toDesktopAnimation(),
                 )
-            } else {
+            } else if (imageUrl == null) {
                 Text(
                     text = title,
                     modifier = Modifier.padding(horizontal = NuvioTokens.Space.s14),
@@ -718,7 +729,7 @@ fun NuvioPosterCard(
                 )
             }
 
-            if (!bottomLeftLogoUrl.isNullOrBlank() || !bottomLeftText.isNullOrBlank()) {
+            if (loadArtwork && (!bottomLeftLogoUrl.isNullOrBlank() || !bottomLeftText.isNullOrBlank())) {
                 // Gradient scrim for readability — matching NuvioTV Modern Home style
                 Box(
                     modifier = Modifier

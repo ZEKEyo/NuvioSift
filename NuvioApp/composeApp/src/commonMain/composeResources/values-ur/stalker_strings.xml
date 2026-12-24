@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Stalker پورٹل شامل کریں</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministra پورٹل اور رجسٹرڈ MAC ایڈریس</string>
+    <string name="livetv_stalker_portal">پورٹل URL</string>
+    <string name="livetv_stalker_mac">رجسٹرڈ MAC ایڈریس</string>
+    <string name="livetv_stalker_load_guide">پورٹل گائیڈ لوڈ کریں</string>
+    <string name="livetv_stalker_device_options">فراہم کنندہ کے ڈیوائس اختیارات</string>
+    <string name="livetv_stalker_device_options_description">صرف اپنے فراہم کنندہ کی دی گئی شناختی تفصیلات درج کریں۔</string>
+    <string name="livetv_stalker_serial">سیریل نمبر (اختیاری)</string>
+    <string name="livetv_stalker_device_id">ڈیوائس ID (اختیاری)</string>
+    <string name="livetv_stalker_device_id2">ڈیوائس ID 2 (اختیاری)</string>
+    <string name="livetv_stalker_signature">دستخط (اختیاری)</string>
+    <string name="livetv_stalker_timezone">پورٹل کا ٹائم زون (مثلاً Europe/London)</string>
+    <string name="livetv_stalker_language">زبان کا کوڈ</string>
+    <string name="livetv_stalker_optional_login">فراہم کنندہ لاگ اِن (اختیاری)</string>
+    <string name="livetv_stalker_device_binding">اپنے فراہم کنندہ سے مجاز اکاؤنٹ اور MAC ایڈریس استعمال کریں۔ کچھ پورٹلز کو فراہم کنندہ کی ایکٹیویشن یا اضافی ڈیوائس تفصیلات درکار ہوتی ہیں۔</string>
+    <string name="livetv_stalker_playback_limits">Stalker پورٹل ہمیشہ ایپ کے اپنے پلیئر میں چلتے ہیں۔</string>
+</resources>

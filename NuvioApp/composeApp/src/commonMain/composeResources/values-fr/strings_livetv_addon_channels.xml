@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_addon_add">Ajouter des chaînes depuis un add-on</string>
+    <string name="livetv_addon_add_description">Listes de chaînes de vos add-ons installés, comme Pengu Play</string>
+    <string name="livetv_addon_pick_title">Choisir une liste de chaînes</string>
+    <string name="livetv_addon_pick_loading">Examen de vos add-ons…</string>
+    <string name="livetv_addon_pick_empty">Aucun de vos add-ons installés n'a de liste de chaînes. Installez-en d'abord un (comme Pengu Play) dans Add-ons.</string>
+    <string name="livetv_addon_pick_hint">Chaque liste est ajoutée comme une playlist à part.</string>
+    <string name="livetv_addon_pick_added">Ajoutée</string>
+    <string name="livetv_addon_guide_matching_on">Correspondance du guide : Activée</string>
+    <string name="livetv_addon_guide_matching_off">Correspondance du guide : Désactivée</string>
+    <string name="livetv_addon_no_longer_offers">L’addon ne propose plus « %1$s ». Il a peut-être été modifié ou supprimé.</string>
+    <string name="livetv_addon_details_damaged">Les détails de l’addon de cette chaîne sont endommagés. Mettez à jour la playlist.</string>
+    <string name="livetv_addon_no_link">%1$s n’a pas de lien pour le moment. Réessayez plus tard ou choisissez une autre chaîne.</string>
+    <string name="livetv_addon_unreachable">Impossible de joindre l’addon de %1$s. S’il s’agit d’une appli sur cet appareil (comme CNCVerse Bridge), vérifiez qu’elle est en cours d’exécution, puis réessayez.</string>
+</resources>

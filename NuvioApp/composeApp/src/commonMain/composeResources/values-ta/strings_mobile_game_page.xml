@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">முழு ஆட்டம்</string>
+    <string name="mgp_catchup_from">%1$s கேட்ச்-அப்</string>
+    <string name="mgp_your_recording">உங்கள் பதிவு</string>
+    <string name="mgp_recorded_on">பதிவு %1$s</string>
+    <string name="mgp_get_nuvio_sports">Nuvio Live Sports பெறுக</string>
+    <string name="mgp_no_replays">உங்கள் பட்டியல்களில் மீண்டும் பார்க்க எதுவும் இல்லை. Nuvio Live Sports ஆட்-ஆனில் பல ஆட்டங்களின் மறுஒளிபரப்புகள் உள்ளன.</string>
+    <string name="mgp_tag_recorded">பதிவுசெய்யப்பட்டது</string>
+    <string name="mgp_leagues_hold_to_move">ஒரு லீக்கை நகர்த்த அதை அழுத்திப் பிடிக்கவும்.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Evenementenoverzicht</string>
+    <string name="livetv_sports_listing_schedule">Geplande evenementen</string>
+    <string name="livetv_sports_listing_guide">Tv-gidsprogramma's</string>
+    <string name="livetv_sports_listing_both">Beide</string>
+    <string name="livetv_sports_listing_help">Je tv-gids helpt nog steeds om zenders te vinden voor geplande evenementen.</string>
+</resources>

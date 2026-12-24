@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Pokaż wyniki</string>
+    <string name="livetv_channel_order_settings">Sortuj kanały</string>
+    <string name="livetv_backup_order_groups">Preferowane grupy</string>
+    <string name="livetv_backup_order_groups_hint">Używaj kolejności grup, gdy kanały mają to samo źródło i jakość.</string>
+    <string name="livetv_backup_order_add_group">Dodaj preferowaną grupę</string>
+    <string name="livetv_backup_order_remove_group">Usuń %1$s</string>
+    <string name="livetv_backup_order_groups_search">Szukaj grup</string>
+    <string name="livetv_backup_order_groups_empty">Brak pasujących grup w tej playliście</string>
+    <string name="livetv_sports_add_pane">Dodaj panel</string>
+    <string name="livetv_sports_remove_selected_pane">Usuń wybrany panel</string>
+    <string name="livetv_sports_close_controls">Zamknij sterowanie Sport</string>
+    <string name="livetv_sports_tap_game_hint">Dotknij mecz, aby go odtworzyć · przytrzymaj, aby zobaczyć inne strumienie</string>
+    <string name="livetv_sports_no_streams_title">Nie ma jeszcze dostępnych strumieni</string>
+    <string name="livetv_sports_no_streams_detail">Wybierz inny mecz lub sprawdź jego transmisje na stronie Sport.</string>
+    <string name="livetv_sports_no_live_games_title">Brak dostępnych meczów na żywo</string>
+    <string name="livetv_sports_no_live_games_detail">Twoje wiersze Sport pojawiają się tutaj, gdy mecze są na żywo lub zaraz się zaczną.</string>
+    <string name="livetv_sports_no_stream_toast">Brak strumienia dla tego meczu w tej chwili. Przytrzymaj go, aby zobaczyć jego transmisje.</string>
+    <string name="livetv_sports_no_broadcast_toast">Brak dostępnej transmisji dla tego meczu w tej chwili.</string>
+    <string name="livetv_sports_check_broadcasts">Sprawdź transmisje</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 strumień</item>
+        <item quantity="few">+%1$d strumienie</item>
+        <item quantity="many">+%1$d strumieni</item>
+        <item quantity="other">+%1$d strumienia</item>
+    </plurals>
+</resources>

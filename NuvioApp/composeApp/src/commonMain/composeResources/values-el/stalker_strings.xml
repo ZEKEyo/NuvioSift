@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Προσθήκη πύλης Stalker</string>
+    <string name="livetv_add_stalker_description">Πύλη Stalker / Ministra και καταχωρημένη διεύθυνση MAC</string>
+    <string name="livetv_stalker_portal">URL πύλης</string>
+    <string name="livetv_stalker_mac">Καταχωρημένη διεύθυνση MAC</string>
+    <string name="livetv_stalker_load_guide">Φόρτωση οδηγού πύλης</string>
+    <string name="livetv_stalker_device_options">Επιλογές συσκευής παρόχου</string>
+    <string name="livetv_stalker_device_options_description">Εισαγάγετε μόνο στοιχεία ταυτότητας που σας έχει δώσει ο πάροχός σας.</string>
+    <string name="livetv_stalker_serial">Σειριακός αριθμός (προαιρετικό)</string>
+    <string name="livetv_stalker_device_id">Αναγνωριστικό συσκευής (προαιρετικό)</string>
+    <string name="livetv_stalker_device_id2">Αναγνωριστικό συσκευής 2 (προαιρετικό)</string>
+    <string name="livetv_stalker_signature">Υπογραφή (προαιρετικό)</string>
+    <string name="livetv_stalker_timezone">Ζώνη ώρας πύλης (για παράδειγμα, Europe/London)</string>
+    <string name="livetv_stalker_language">Κωδικός γλώσσας</string>
+    <string name="livetv_stalker_optional_login">Σύνδεση παρόχου (προαιρετικό)</string>
+    <string name="livetv_stalker_device_binding">Χρησιμοποιήστε λογαριασμό και διεύθυνση MAC που έχει εγκρίνει ο πάροχός σας. Ορισμένες πύλες απαιτούν ενεργοποίηση από τον πάροχο ή πρόσθετα στοιχεία συσκευής.</string>
+    <string name="livetv_stalker_playback_limits">Οι πύλες Stalker αναπαράγονται πάντα στον ενσωματωμένο player.</string>
+</resources>

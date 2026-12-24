@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Menu &amp; Features</string>
+    <string name="phone_menu_description">Which pages are in the bar or under More</string>
+    <string name="phone_menu_more">More</string>
+    <string name="phone_menu_bar">Bar</string>
+    <string name="phone_menu_off">Off</string>
+    <string name="phone_menu_pages">Pages</string>
+    <string name="phone_menu_section_app">App</string>
+    <string name="phone_menu_edit">Edit menu</string>
+    <string name="phone_menu_reset">Reset</string>
+    <string name="phone_menu_hint">Choose where each page goes. Up to %1$d pages fit in the bar; the rest are under More. Drag to change the order.</string>
+    <string name="phone_menu_moved">%1$s moved to More to make room</string>
+    <string name="phone_menu_drag">Drag to reorder</string>
+    <string name="settings_root_nutube_description">Videos, subscriptions and downloads</string>
+    <string name="settings_root_music_description">Your music library and playback</string>
+    <string name="settings_media_open">Open %1$s</string>
+    <string name="settings_media_open_desc">Account, sources and more are inside the page</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Popis događaja</string>
+    <string name="livetv_sports_listing_schedule">Zakazani događaji</string>
+    <string name="livetv_sports_listing_guide">Popisi u TV vodiču</string>
+    <string name="livetv_sports_listing_both">Oboje</string>
+    <string name="livetv_sports_listing_help">Vaš TV vodič i dalje pomaže pronaći kanale za zakazane događaje.</string>
+</resources>

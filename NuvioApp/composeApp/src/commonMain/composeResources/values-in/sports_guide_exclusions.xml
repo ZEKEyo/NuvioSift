@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">Kecualikan judul…</string>
+    <string name="livetv_sports_exclude_title_hint">Sembunyikan daftar Sports saat judul panduan TV-nya berisi kata-kata ini.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">Judul yang dikecualikan</string>
+    <string name="livetv_sports_remove_excluded_title">Hapus %1$s</string>
+</resources>

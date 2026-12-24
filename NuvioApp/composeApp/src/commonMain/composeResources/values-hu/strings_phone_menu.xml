@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Menü és funkciók</string>
+    <string name="phone_menu_description">Mely oldalak vannak a sávon, és melyek a Továbbiak alatt</string>
+    <string name="phone_menu_more">Továbbiak</string>
+    <string name="phone_menu_bar">Sáv</string>
+    <string name="phone_menu_off">Ki</string>
+    <string name="phone_menu_pages">Oldalak</string>
+    <string name="phone_menu_section_app">Alkalmazás</string>
+    <string name="phone_menu_edit">Menü szerkesztése</string>
+    <string name="phone_menu_reset">Visszaállítás</string>
+    <string name="phone_menu_hint">Válaszd ki, hová kerüljön minden oldal. A sávon legfeljebb %1$d oldal fér el; a többi a Továbbiak alatt van. Húzással módosíthatod a sorrendet.</string>
+    <string name="phone_menu_moved">%1$s a Továbbiak alá került, hogy legyen hely</string>
+    <string name="phone_menu_drag">Húzd az átrendezéshez</string>
+    <string name="settings_root_nutube_description">Videók, feliratkozások és letöltések</string>
+    <string name="settings_root_music_description">A zenei könyvtárad és a lejátszás</string>
+    <string name="settings_media_open">%1$s megnyitása</string>
+    <string name="settings_media_open_desc">A fiók, a források és a többi az oldalon belül található</string>
+</resources>

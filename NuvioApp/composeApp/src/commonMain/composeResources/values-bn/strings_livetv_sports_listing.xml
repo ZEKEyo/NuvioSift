@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">ইভেন্ট লিস্টিং</string>
+    <string name="livetv_sports_listing_schedule">শিডিউল করা ইভেন্ট</string>
+    <string name="livetv_sports_listing_guide">টিভি গাইড লিস্টিং</string>
+    <string name="livetv_sports_listing_both">উভয়</string>
+    <string name="livetv_sports_listing_help">আপনার টিভি গাইড এখনো শিডিউল করা ইভেন্টের জন্য চ্যানেল খুঁজতে সাহায্য করে।</string>
+</resources>

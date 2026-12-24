@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">التشغيل التلقائي للمباراة</string>
+    <string name="livetv_sports_autoplay_hint">ما يحدث عندما تنقر على مباراة مباشرة.</string>
+    <string name="livetv_sports_autoplay_off">معطّل</string>
+    <string name="livetv_sports_autoplay_off_hint">افتح المباراة واختر «المشاهدة» أو قناة.</string>
+    <string name="livetv_sports_autoplay_immediate">التشغيل فورًا</string>
+    <string name="livetv_sports_autoplay_immediate_hint">تشغيل المصدر الأعلى ترتيبًا.</string>
+    <string name="livetv_sports_autoplay_check">فحص البثوث أولًا</string>
+    <string name="livetv_sports_autoplay_check_hint">تشغيل أفضل مصدر يعمل. إذا تعذّر على فحص تأكيد مصدر بث، فاختر من قنوات المباراة.</string>
+    <string name="livetv_sports_autoplay_limit">بثوث للفحص</string>
+    <string name="livetv_sports_autoplay_limit_hint">أقصى عدد للبثوث التي يفحصها التشغيل التلقائي قبل اختيار مصدر.</string>
+    <string name="livetv_sports_autoplay_checking">جارٍ التحقق من مصادر البث…</string>
+    <string name="livetv_sports_autoplay_pick_source">اختر بثًّا من قنوات هذه المباراة.</string>
+</resources>

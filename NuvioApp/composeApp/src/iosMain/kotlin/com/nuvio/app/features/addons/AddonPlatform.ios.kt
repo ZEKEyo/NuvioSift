@@ -1,6 +1,6 @@
 package com.nuvio.app.features.addons
 
-import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.core.build.appUserAgent
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.darwin.Darwin
@@ -84,7 +84,7 @@ private val addonHttpClient = HttpClient(Darwin) {
     defaultRequest {
         // Ktor otherwise sends its own `ktor-client` User-Agent; add-ons use
         // the Nuvio identity to decide which stream variants a client can play.
-        header(HttpHeaders.UserAgent, "Nuvio/${AppVersionConfig.VERSION_NAME.ifBlank { "dev" }}")
+        header(HttpHeaders.UserAgent, appUserAgent)
     }
 }
 
@@ -168,6 +168,12 @@ actual suspend fun httpPostJsonWithHeaders(
             }
             payload
         }
+
+internal actual suspend fun httpGetRawForPlaylistRefresh(
+    url: String,
+    headers: Map<String, String>,
+    maxResponseBodyBytes: Int,
+): RawHttpResponse = httpRequestRaw("GET", url, headers, "", maxResponseBodyBytes = maxResponseBodyBytes)
 
 actual suspend fun httpRequestRaw(
     method: String,

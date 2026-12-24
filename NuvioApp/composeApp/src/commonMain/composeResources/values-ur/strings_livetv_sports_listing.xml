@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">ایونٹ فہرستیں</string>
+    <string name="livetv_sports_listing_schedule">مقررہ ایونٹس</string>
+    <string name="livetv_sports_listing_guide">ٹی وی گائیڈ فہرستیں</string>
+    <string name="livetv_sports_listing_both">دونوں</string>
+    <string name="livetv_sports_listing_help">آپ کی ٹی وی گائیڈ اب بھی مقررہ ایونٹس کے لیے چینلز تلاش کرنے میں مدد کرتی ہے۔</string>
+</resources>

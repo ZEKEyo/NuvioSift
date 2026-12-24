@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Stalker portál hozzáadása</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministra portál és regisztrált MAC-cím</string>
+    <string name="livetv_stalker_portal">Portál URL-je</string>
+    <string name="livetv_stalker_mac">Regisztrált MAC-cím</string>
+    <string name="livetv_stalker_load_guide">Portálműsor betöltése</string>
+    <string name="livetv_stalker_device_options">Szolgáltatói eszközbeállítások</string>
+    <string name="livetv_stalker_device_options_description">Csak a szolgáltatódtól kapott azonosító adatokat add meg.</string>
+    <string name="livetv_stalker_serial">Sorozatszám (opcionális)</string>
+    <string name="livetv_stalker_device_id">Eszközazonosító (opcionális)</string>
+    <string name="livetv_stalker_device_id2">Eszközazonosító 2 (opcionális)</string>
+    <string name="livetv_stalker_signature">Aláírás (opcionális)</string>
+    <string name="livetv_stalker_timezone">Portál időzónája (például Europe/London)</string>
+    <string name="livetv_stalker_language">Nyelvkód</string>
+    <string name="livetv_stalker_optional_login">Szolgáltatói bejelentkezés (opcionális)</string>
+    <string name="livetv_stalker_device_binding">Használj a szolgáltatód által engedélyezett fiókot és MAC-címet. Egyes portálok szolgáltatói aktiválást vagy további eszközadatokat igényelnek.</string>
+    <string name="livetv_stalker_playback_limits">A Stalker portálok mindig a beépített lejátszóban játszódnak le.</string>
+</resources>

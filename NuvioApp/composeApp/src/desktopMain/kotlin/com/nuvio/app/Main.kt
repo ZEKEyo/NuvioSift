@@ -1,10 +1,12 @@
 package com.nuvio.app
 
+import co.touchlab.kermit.Logger
 import com.nuvio.app.features.autosync.AutoSyncPreferencesDesktop
 import com.nuvio.app.features.sift.SiftPreferencesDesktop
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.SwingWindow
 import androidx.compose.ui.configureSwingGlobalsForCompose
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,10 +15,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import com.nuvio.app.core.window.DesktopNotifications
+import com.nuvio.app.core.window.DesktopSingleInstance
+import com.nuvio.app.core.window.DesktopSystemTrayIcon
+import com.nuvio.app.core.window.shouldHideWindowToTray
+import com.nuvio.app.features.livetv.LiveTvPreferencesDesktop
+import com.nuvio.app.features.livetv.LiveTvStartup
+import com.nuvio.app.features.livetv.record.LiveTvRecorder
+import com.nuvio.app.features.livetv.record.LiveTvRecordingScheduler
+import com.nuvio.app.features.sharing.SharingPlatform
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
@@ -47,6 +61,7 @@ import com.nuvio.app.features.player.desktop.registerDesktopAppFullscreenToggle
 import com.nuvio.app.features.player.desktop.trackMaximizedBoundsForCurrentScreen
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.settings.AppIconRepository
+import com.nuvio.app.features.settings.DesktopTraySettings
 import com.nuvio.app.features.settings.LocalAppIconPreview
 import com.nuvio.app.features.settings.WindowsAppShortcutIconUpdater
 import com.nuvio.app.features.settings.applyDesktopRendererPreference
@@ -54,11 +69,21 @@ import com.nuvio.app.features.settings.transparentPreviewResource
 import com.nuvio.app.features.settings.windowIcons
 import com.nuvio.app.features.settings.windowsIconPreview
 import java.awt.Desktop
+import java.awt.Image
+import java.io.IOException
+import javax.imageio.ImageIO
 import java.awt.Color as AwtColor
 import javax.swing.JComponent
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.desktop_tray_open
+import nuvio.composeapp.generated.resources.desktop_tray_quit
+import nuvio.composeapp.generated.resources.desktop_tray_recordings_text
+import nuvio.composeapp.generated.resources.desktop_tray_recordings_title
+import kotlin.system.exitProcess
 
 private val NuvioDesktopNativeBackground = AwtColor(0x0D, 0x0D, 0x0D)
 private const val MacosDarkAquaAppearance = "NSAppearanceNameDarkAqua"
+private val log = Logger.withTag("DesktopMain")
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
@@ -68,8 +93,16 @@ fun main(args: Array<String>) {
         runCatching { NativePlayerBridge.initGtkEarly() }
     }
     applyDesktopRendererPreference()
-    SentryInitializer.start()
     DesktopJnaBootstrap.configure()
+    if (desktopSmokePlayerUrl() == null) {
+        val links = args.map(String::trim).filter(::isDesktopAppUrl)
+        val onlyCopy = DesktopSingleInstance.app.claim(links) { opened ->
+            opened.filter(::isDesktopAppUrl).forEach(::handleAppUrl)
+            DesktopNotifications.bringToFront()
+        }
+        if (!onlyCopy) exitProcess(0)
+    }
+    SentryInitializer.start()
     configureDesktopQuickJsLibrary()
     configureDesktopChrome()
     configureLinuxSwingGlobalsBeforeAwt()
@@ -80,17 +113,31 @@ fun main(args: Array<String>) {
     // on the very first Compose frame (matching Android's SharedPreferences behavior).
     ProfileRepository.loadCachedProfiles()
     AppIconRepository.ensureLoaded()
+    SharingPlatform.initialize()
     AutoSyncPreferencesDesktop.initialize()
     SiftPreferencesDesktop.initialize()
+    LiveTvPreferencesDesktop.initialize()
+    // On Demand, sync, reminders, recordings and background updates start with the app.
+    LiveTvStartup.start()
     DiscordPresenceManager.start()
 
     application {
         val appIconState by AppIconRepository.state.collectAsState()
-        val smokePlayerUrl = (
-            System.getProperty("nuvio.desktop.smokePlayerUrl")
-                ?: System.getenv("NUVIO_DESKTOP_SMOKE_PLAYER_URL")
-            )
-            ?.takeIf { it.isNotBlank() }
+        val closeToTrayEnabled by DesktopTraySettings.closeToTray.collectAsState()
+        val trayController = remember { mutableStateOf<DesktopSystemTrayIcon?>(null) }
+        val mainWindow = remember { mutableStateOf<ComposeWindow?>(null) }
+        val trayOpenLabel = stringResource(Res.string.desktop_tray_open)
+        val trayQuitLabel = stringResource(Res.string.desktop_tray_quit)
+        val stillRunningTitle = stringResource(Res.string.desktop_tray_recordings_title)
+        val stillRunningText = stringResource(Res.string.desktop_tray_recordings_text)
+        // Recordings need the app: while one runs or is planned, closing the window keeps it by the clock.
+        val activeRecordings by LiveTvRecorder.writerCount.collectAsState()
+        val plannedRecordings by LiveTvRecordingScheduler.schedules.collectAsState()
+        val neededForRecordings = DesktopTraySettings.isSupported &&
+            (activeRecordings > 0 || plannedRecordings.isNotEmpty())
+        val hiddenForRecordings = remember { mutableStateOf(false) }
+        val showTrayIcon = closeToTrayEnabled || neededForRecordings || hiddenForRecordings.value
+        val smokePlayerUrl = remember { desktopSmokePlayerUrl() }
         val wasFullscreenOnLastExit = remember { DesktopWindowModeStorage.loadWasFullscreen() }
         val wasMaximizedOnLastExit = remember { DesktopWindowModeStorage.loadWasMaximized() }
         val savedGeometry = remember { DesktopWindowModeStorage.loadWindowedGeometry() }
@@ -115,11 +162,35 @@ fun main(args: Array<String>) {
             placement = initialPlacement,
         )
         val fullscreenController = remember { DesktopAppFullscreenController(windowedPlacement) }
-        val closeApplication = {
+        val quitApplication = {
             P2pStreamingEngine.shutdown()
             DiscordPresenceManager.shutdown()
             SentryInitializer.close()
             exitApplication()
+        }
+        val closeApplication = {
+            val window = mainWindow.value
+            if (
+                window != null &&
+                shouldHideWindowToTray(
+                    closeToTrayEnabled = closeToTrayEnabled || neededForRecordings,
+                    trayIconInstalled = trayController.value?.isInstalled == true,
+                )
+            ) {
+                window.isVisible = false
+                if (!closeToTrayEnabled) {
+                    hiddenForRecordings.value = true
+                    DesktopNotifications.show(stillRunningTitle, stillRunningText)
+                }
+            } else {
+                quitApplication()
+            }
+        }
+        LaunchedEffect(neededForRecordings, closeToTrayEnabled, hiddenForRecordings.value) {
+            if (neededForRecordings || closeToTrayEnabled || !hiddenForRecordings.value) return@LaunchedEffect
+            // The last recording is done. A moment for it to be finished off, or for the next one to start.
+            delay(RECORDING_QUIT_DELAY_MS)
+            if (mainWindow.value?.isVisible != true) quitApplication() else hiddenForRecordings.value = false
         }
 
         SwingWindow(
@@ -135,6 +206,7 @@ fun main(args: Array<String>) {
                 onMinimizeRequest = { windowState.isMinimized = true },
             )
             SideEffect {
+                mainWindow.value = window
                 window.background = NuvioDesktopNativeBackground
                 window.rootPane.background = NuvioDesktopNativeBackground
                 window.contentPane.background = NuvioDesktopNativeBackground
@@ -153,6 +225,51 @@ fun main(args: Array<String>) {
                 // Windows fullscreen is emulated natively and isn't reflected by
                 // WindowPlacement, so it must be re-applied once the window peer exists.
                 fullscreenController.applyRestoredFullscreenState(window, windowState, wasFullscreenOnLastExit)
+            }
+            DisposableEffect(
+                window,
+                appIconState.selected,
+                showTrayIcon,
+                trayOpenLabel,
+                trayQuitLabel,
+            ) {
+                if (!showTrayIcon || !DesktopTraySettings.isSupported) {
+                    onDispose {}
+                } else {
+                    val image = loadDesktopTrayImage(appIconState.selected.key)
+                    if (image == null) {
+                        DesktopTraySettings.setCloseToTray(false)
+                        onDispose {}
+                    } else {
+                        val controller = DesktopSystemTrayIcon(
+                            image = image,
+                            openLabel = trayOpenLabel,
+                            quitLabel = trayQuitLabel,
+                        )
+                        if (
+                            controller.install(
+                                onOpen = {
+                                    hiddenForRecordings.value = false
+                                    windowState.isMinimized = false
+                                    window.isVisible = true
+                                    window.toFront()
+                                    window.requestFocus()
+                                },
+                                onQuit = quitApplication,
+                            )
+                        ) {
+                            trayController.value = controller
+                        } else {
+                            DesktopTraySettings.setCloseToTray(false)
+                        }
+                        onDispose {
+                            controller.remove()
+                            if (trayController.value === controller) {
+                                trayController.value = null
+                            }
+                        }
+                    }
+                }
             }
             LaunchedEffect(windowState) {
                 // Covers OS-driven placement changes too (e.g. the native macOS
@@ -245,6 +362,36 @@ fun main(args: Array<String>) {
                 }
             }
         }
+    }
+}
+
+private const val RECORDING_QUIT_DELAY_MS = 60_000L
+
+private fun desktopSmokePlayerUrl(): String? = (
+    System.getProperty("nuvio.desktop.smokePlayerUrl")
+        ?: System.getenv("NUVIO_DESKTOP_SMOKE_PLAYER_URL")
+    )
+    ?.takeIf { it.isNotBlank() }
+
+private fun loadDesktopTrayImage(iconKey: String): Image? {
+    val path = "icons/app-icon-$iconKey-transparent.png"
+    val stream = Thread.currentThread().contextClassLoader.getResourceAsStream(path)
+    if (stream == null) {
+        log.e { "Missing tray icon resource: $path" }
+        return null
+    }
+
+    return try {
+        val image = stream.use(ImageIO::read)
+        if (image == null || image.width <= 0 || image.height <= 0) {
+            log.e { "Invalid tray icon image: $path" }
+            null
+        } else {
+            image
+        }
+    } catch (error: IOException) {
+        log.e(error) { "Failed to read tray icon resource: $path" }
+        null
     }
 }
 

@@ -16,6 +16,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.build.AppVersionConfig
 import com.nuvio.app.core.build.AppVersionPolicy
+import com.nuvio.app.features.updater.AppUpdaterPlatform
+import com.nuvio.app.isIos
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.about_licenses_attributions_subtitle
 import nuvio.composeapp.generated.resources.about_supporters_contributors_subtitle
@@ -29,6 +31,7 @@ import nuvio.composeapp.generated.resources.compose_settings_root_about_section
 import nuvio.composeapp.generated.resources.compose_settings_root_check_updates_description
 import nuvio.composeapp.generated.resources.compose_settings_root_check_updates_title
 import nuvio.composeapp.generated.resources.compose_settings_root_privacy_policy_description
+import nuvio.composeapp.generated.resources.ios_availability_intro
 import nuvio.composeapp.generated.resources.updates_debug_test_description
 import nuvio.composeapp.generated.resources.updates_debug_test_title
 import org.jetbrains.compose.resources.stringResource
@@ -39,6 +42,7 @@ internal fun LazyListScope.aboutSettingsContent(
     isTablet: Boolean,
     onSupportersContributorsClick: () -> Unit,
     onLicensesAttributionsClick: () -> Unit,
+    onIosAvailabilityClick: () -> Unit,
     onCheckForUpdatesClick: (() -> Unit)?,
     onTestUpdateBannerClick: (() -> Unit)?,
     showSupportersContributorsPage: Boolean,
@@ -75,10 +79,22 @@ internal fun LazyListScope.aboutSettingsContent(
                     isTablet = isTablet,
                     onClick = onLicensesAttributionsClick,
                 )
+                if (isIos) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsNavigationRow(
+                        title = stringResource(SettingsPage.IosAvailability.titleRes),
+                        description = stringResource(Res.string.ios_availability_intro),
+                        icon = SettingsPage.IosAvailability.icon,
+                        isTablet = isTablet,
+                        onClick = onIosAvailabilityClick,
+                    )
+                }
                 if (onCheckForUpdatesClick != null) {
                     SettingsGroupDivider(isTablet = isTablet)
-                    UpdateChannelSettingsRow(isTablet = isTablet)
-                    SettingsGroupDivider(isTablet = isTablet)
+                    if (!AppUpdaterPlatform.hasSingleUpdateChannel) {
+                        UpdateChannelSettingsRow(isTablet = isTablet)
+                        SettingsGroupDivider(isTablet = isTablet)
+                    }
                     SettingsNavigationRow(
                         title = stringResource(Res.string.compose_settings_root_check_updates_title),
                         description = stringResource(Res.string.compose_settings_root_check_updates_description),

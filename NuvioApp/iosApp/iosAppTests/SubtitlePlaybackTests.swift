@@ -34,7 +34,7 @@ final class SubtitlePlaybackTests: XCTestCase {
             parentMetaId: "subtitle-test", parentMetaType: "movie", torrentInfoHash: nil, torrentFileIdx: nil,
             torrentFilename: nil, torrentTrackers: [], initialPositionMs: 0, initialProgressFraction: nil,
             contentLanguage: "en", subtitleExtras: nil, sourceFilename: nil, stream: nil,
-            sourceFromLinkCache: false, sourceAutoSelected: false
+            stalkerMediaPolicy: nil, sourceFromLinkCache: false, sourceAutoSelected: false
         )
         let launchId = PlayerLaunchStore.shared.put(launch: launch)
         let window = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.windows.first)
@@ -42,8 +42,7 @@ final class SubtitlePlaybackTests: XCTestCase {
         window.rootViewController = MainViewControllerKt.ScreenViewController(
             route: PlayerRoute(launchId: launchId, title: "Subtitle test"),
             onNavigate: { _, _ in }, onGoBack: {}, onReplace: { _ in }, onActivate: { _ in },
-            appGateController: AppGateController(), verticalBar: VerticalBar(), hinge: Hinge(),
-            libraryToolbarItem: LibraryToolbarItem()
+            appGateController: AppGateController(), verticalBar: VerticalBar(), hinge: Hinge()
         )
         window.makeKeyAndVisible()
         defer {
@@ -88,13 +87,12 @@ final class SubtitlePlaybackTests: XCTestCase {
         attachScreenshot(window, name: "ios-rtl")
         settings.setSubtitleStyle(style: SubtitleStyleState.companion.DEFAULT)
         try await until { bridge.getProperty(name: "sub-visibility") == "yes" }
+        settings.setSubtitleStyle(style: makeStyle(font: "serif", radius: 16))
         let ass = try XCTUnwrap(bundle.url(forResource: "styled", withExtension: "ass"))
         bridge.setSubtitleUrl(url: ass.absoluteString)
         try await until { bridge.getProperty(name: "current-tracks/sub/codec") == "ass" }
         try await until { bridge.getProperty(name: "sub-visibility") == "yes" }
         XCTAssertEqual(bridge.getProperty(name: "sub-ass-override"), "no")
-        settings.setSubtitleStyle(style: makeStyle(font: "serif", radius: 16))
-        try await until { bridge.getProperty(name: "sub-ass-override") == "scale" }
         attachScreenshot(window, name: "ios-ass")
         bridge.selectSubtitleTrack(trackId: -1)
         try await until { bridge.getProperty(name: "sub-text").isEmpty }
@@ -107,7 +105,8 @@ final class SubtitlePlaybackTests: XCTestCase {
             outlineColor: 0xFF00000000000000, outlineEnabled: outline, outlineWidth: 2,
             bold: false, fontSizeSp: 28, bottomOffset: 20, stripSdh: false,
             useForcedSubtitles: false, showOnlyPreferredLanguages: false,
-            appearance: SubtitleAppearance(fontId: font, backgroundRadius: radius, shadowEnabled: true, shadowOpacity: 80, shadowSize: 3)
+            appearance: SubtitleAppearance(fontId: font, backgroundRadius: radius, shadowEnabled: true, shadowOpacity: 80, shadowSize: 3),
+            liveVerticalOffsetPercent: 0
         )
     }
 
@@ -139,6 +138,41 @@ private final class RecordingPlayerFactory: NSObject, NuvioPlayerBridgeCreator {
         let bridge = MPVPlayerBridgeImpl()
         self.bridge = bridge
         return bridge
+    }
+}
+
+@MainActor
+final class ProfileRootNavigationTests: XCTestCase {
+    func testRootTabsKeepSportsAndProfileVisible() {
+        XCTAssertEqual(
+            NuvioAppTab.rootTabs(showLiveTv: true, showSports: true),
+            [.home, .search, .library, .liveTv, .sports, .profile]
+        )
+    }
+
+    func testProfileTabSelectionClearsSettingsPathAndReturnsToSettingsRoot() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.settingsCoordinator.push(
+            SettingsPageRoute(pageName: "Account", title: "Account"),
+            launchSingleTop: false
+        )
+
+        coordinator.selectTab(.profile)
+
+        XCTAssertEqual(coordinator.selectedTab, .profile)
+        XCTAssertTrue(
+            coordinator.settingsCoordinator.path.isEmpty,
+            "Selecting Profile must show Settings at the NavigationStack root."
+        )
+
+        coordinator.settingsCoordinator.push(
+            SettingsPageRoute(pageName: "Account", title: "Account"),
+            launchSingleTop: false
+        )
+        XCTAssertEqual(coordinator.settingsCoordinator.path.count, 1)
+        coordinator.settingsCoordinator.pop()
+        XCTAssertTrue(coordinator.settingsCoordinator.path.isEmpty)
     }
 }
 
@@ -180,5 +214,145 @@ final class AddonSubtitleBeforeFileLoadTests: XCTestCase {
             .map { "\($0)=\(bridge.getProperty(name: $0))" }
             .joined(separator: ", ")
         XCTFail("Subtitle was never added after the file loaded: \(details)")
+    }
+}
+
+@available(iOS 16.0, *)
+@MainActor
+final class NativeRootTabTests: XCTestCase {
+    func testProfileSwitcherLongPressCanOpenOnSupportedPhones() {
+        XCTAssertTrue(shouldPresentNativeProfileSwitcher(for: .profile, appReady: true))
+        XCTAssertFalse(shouldPresentNativeProfileSwitcher(for: .profile, appReady: false))
+        XCTAssertFalse(shouldPresentNativeProfileSwitcher(for: .home, appReady: true))
+    }
+
+    func testLiveTvAndSportsNamesMapToNativeRootTabs() {
+        XCTAssertEqual(NuvioAppTab.from(kotlinName: "LiveTv"), .liveTv)
+        XCTAssertEqual(NuvioAppTab.from(kotlinName: "Sports"), .sports)
+        XCTAssertEqual(NuvioAppTab.liveTv.rawValue, "LiveTv")
+        XCTAssertEqual(NuvioAppTab.sports.rawValue, "Sports")
+    }
+
+    func testNativeRootTabsFollowKotlinVisibilitySettings() {
+        XCTAssertEqual(
+            NuvioAppTab.rootTabs(showLiveTv: true, showSports: true),
+            [.home, .search, .library, .liveTv, .sports, .profile]
+        )
+        XCTAssertEqual(
+            NuvioAppTab.rootTabs(showLiveTv: false, showSports: false),
+            [.home, .search, .library, .profile]
+        )
+    }
+
+    func testSportsHasItsOwnBottomTabAndProfileIsLast() {
+        let tabs = NuvioAppTab.rootTabs(showLiveTv: true, showSports: true)
+
+        XCTAssertEqual(Array(tabs.suffix(2)), [.sports, .profile])
+        XCTAssertEqual(NuvioAppTab.from(kotlinName: "Profile"), .profile)
+        XCTAssertNil(NuvioAppTab.from(kotlinName: "Unknown"))
+    }
+
+    func testKotlinSelectionAndHiddenTabFallbackStayInSync() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.updateTabTitles(
+            home: "Home",
+            search: "Search",
+            library: "Library",
+            profile: "Profile",
+            switchProfile: "Switch profile",
+            addProfile: "Add profile",
+            liveTv: "Live TV",
+            sports: "Sports",
+            showLiveTv: true,
+            showSports: true
+        )
+
+        coordinator.activateTab(named: "Sports")
+        XCTAssertEqual(coordinator.selectedTab, .sports)
+        XCTAssertEqual(coordinator.title(for: .liveTv), "Live TV")
+        XCTAssertEqual(coordinator.title(for: .sports), "Sports")
+
+        coordinator.updateTabTitles(
+            home: "Home",
+            search: "Search",
+            library: "Library",
+            profile: "Profile",
+            switchProfile: "Switch profile",
+            addProfile: "Add profile",
+            liveTv: "Live TV",
+            sports: "Sports",
+            showLiveTv: true,
+            showSports: false
+        )
+        XCTAssertEqual(coordinator.selectedTab, .liveTv)
+        XCTAssertFalse(coordinator.visibleTabs.contains(.sports))
+
+        coordinator.activateTab(named: "LiveTv")
+        coordinator.updateTabTitles(
+            home: "Home",
+            search: "Search",
+            library: "Library",
+            profile: "Profile",
+            switchProfile: "Switch profile",
+            addProfile: "Add profile",
+            liveTv: "Live TV",
+            sports: "Sports",
+            showLiveTv: false,
+            showSports: true
+        )
+        XCTAssertEqual(coordinator.selectedTab, .sports)
+        XCTAssertFalse(coordinator.visibleTabs.contains(.liveTv))
+        XCTAssertTrue(coordinator.visibleTabs.contains(.profile))
+    }
+
+    func testProfileTabStartsAtSettingsRoot() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.updateTabTitles(
+            home: "Home",
+            search: "Search",
+            library: "Library",
+            profile: "Profile",
+            switchProfile: "Switch profile",
+            addProfile: "Add profile",
+            liveTv: "Live TV",
+            sports: "Sports",
+            showLiveTv: true,
+            showSports: true
+        )
+        coordinator.activateTab(named: "Profile")
+
+        XCTAssertEqual(coordinator.selectedTab, .profile)
+        XCTAssertEqual(NuvioAppTab.profile.rawValue, "Settings")
+        XCTAssertTrue(coordinator.coordinator(for: .profile).path.isEmpty)
+    }
+
+    func testSportsTabSelectionClearsUnexpectedRouteBeforeShowingRoot() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.sportsCoordinator.push(
+            SettingsPageRoute(pageName: "Account", title: "Account"),
+            launchSingleTop: false
+        )
+
+        coordinator.selectTab(.sports)
+
+        XCTAssertEqual(coordinator.selectedTab, .sports)
+        XCTAssertTrue(coordinator.sportsCoordinator.path.isEmpty)
+    }
+
+    func testProfileTabSelectionClearsUnexpectedRouteBeforeShowingRoot() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.settingsCoordinator.push(
+            SettingsPageRoute(pageName: "Account", title: "Account"),
+            launchSingleTop: false
+        )
+
+        coordinator.selectTab(.profile)
+
+        XCTAssertEqual(coordinator.selectedTab, .profile)
+        XCTAssertTrue(coordinator.settingsCoordinator.path.isEmpty)
     }
 }

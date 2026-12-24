@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Meccs automatikus lejátszása</string>
+    <string name="livetv_sports_autoplay_hint">Mi történjen, amikor élő mérkőzésre koppintasz.</string>
+    <string name="livetv_sports_autoplay_off">Ki</string>
+    <string name="livetv_sports_autoplay_off_hint">Nyisd meg a meccset, és válaszd a Nézés vagy egy csatorna lehetőséget.</string>
+    <string name="livetv_sports_autoplay_immediate">Azonnali lejátszás</string>
+    <string name="livetv_sports_autoplay_immediate_hint">A legjobban rangsorolt forrás lejátszása.</string>
+    <string name="livetv_sports_autoplay_check">Streamek ellenőrzése előbb</string>
+    <string name="livetv_sports_autoplay_check_hint">A legjobban működő forrás lejátszása. Ha egy ellenőrzés nem tudja megerősíteni a streamet, válassz a mérkőzés csatornái közül.</string>
+    <string name="livetv_sports_autoplay_limit">Ellenőrizendő streamek</string>
+    <string name="livetv_sports_autoplay_limit_hint">Az automatikus lejátszás által egy forrás kiválasztása előtt ellenőrzött streamek maximális száma.</string>
+    <string name="livetv_sports_autoplay_checking">Streamek ellenőrzése…</string>
+    <string name="livetv_sports_autoplay_pick_source">Válassz streamet ehhez a meccshez tartozó csatornák közül.</string>
+</resources>

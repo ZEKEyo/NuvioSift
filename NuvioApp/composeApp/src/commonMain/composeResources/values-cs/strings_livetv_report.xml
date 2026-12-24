@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Nápověda</string>
+    <string name="livetv_report_title">Zpráva o spuštění</string>
+    <string name="livetv_report_description">Co Live TV dělala od spuštění aplikace: načítání, průvodce, Sport, On Demand, nahrávky a problémy s přehráváním</string>
+    <string name="livetv_report_subtitle">Od spuštění aplikace. Odešlete ji, když něco nefunguje, aby bylo jasné, co se stalo.</string>
+    <string name="livetv_report_empty">Zatím nic: nejprve otevřete Live TV.</string>
+    <string name="livetv_report_copy_short">Kopírovat zkrácené</string>
+    <string name="livetv_report_copy_full">Kopírovat vše</string>
+    <string name="livetv_report_share">Sdílet</string>
+    <string name="livetv_report_copied_short">Krátká zpráva zkopírována: vejde se do jedné zprávy na Discordu</string>
+    <string name="livetv_report_copied_full">Celá zpráva zkopírována</string>
+</resources>

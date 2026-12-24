@@ -16,9 +16,12 @@ import com.nuvio.tv.domain.repository.AddonRepository
 import com.nuvio.tv.domain.repository.CatalogRepository
 import com.nuvio.tv.domain.repository.WatchProgressRepository
 import com.nuvio.tv.ui.components.posteroptions.PosterOptionsController
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.coVerify
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,10 +51,14 @@ class SearchViewModelConcurrencyTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(mainDispatcher)
+        // Smart search asks TMDB; these tests are about the add-on searches only.
+        mockkObject(SiftTvSmartSearch)
+        coEvery { SiftTvSmartSearch.fetchSmartRows(any()) } returns emptyList()
     }
 
     @After
     fun tearDown() {
+        unmockkObject(SiftTvSmartSearch)
         Dispatchers.resetMain()
     }
 
@@ -107,6 +114,23 @@ class SearchViewModelConcurrencyTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { history.saveRecentSearch("Deep Cover", 8) }
+    }
+
+    @Test
+    fun `suggestions and live results use one first page request`() = runTest {
+        val addon = searchableAddon()
+        val repository = ImmediateCatalogRepository(addon)
+        val viewModel = newViewModel(GatedAddonRepository(addon, CompletableDeferred(Unit)), repository)
+
+        viewModel.onEvent(SearchEvent.QueryChanged("Deep Cover"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("Deep Cover"), repository.queries)
+        assertEquals(listOf("Deep Cover"), viewModel.uiState.value.suggestions)
+        // Sift's own "Best match" row comes first, then the add-on's row.
+        val rows = viewModel.uiState.value.catalogRows
+        assertEquals(listOf("sift_best_match", "top"), rows.map { it.catalogId })
+        rows.forEach { assertEquals("Deep Cover", it.items.single().name) }
     }
 
     private fun newViewModel(

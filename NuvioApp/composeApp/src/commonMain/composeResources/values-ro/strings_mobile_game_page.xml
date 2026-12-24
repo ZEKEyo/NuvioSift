@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Meci întreg</string>
+    <string name="mgp_catchup_from">Reluare de pe %1$s</string>
+    <string name="mgp_your_recording">Înregistrarea ta</string>
+    <string name="mgp_recorded_on">Înregistrat %1$s</string>
+    <string name="mgp_get_nuvio_sports">Obține Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Nimic de revăzut în listele tale. Suplimentul Nuvio Live Sports are reluări pentru multe meciuri.</string>
+    <string name="mgp_tag_recorded">Înregistrat</string>
+    <string name="mgp_leagues_hold_to_move">Ține apăsat pe o ligă pentru a o muta.</string>
+</resources>

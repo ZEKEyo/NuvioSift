@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Tonton saluran langsung</string>
+    <string name="livetv_sports_final_tune_hint">Pertandingan tercantum sebagai final. Pilih saluran untuk melihat apa yang sedang tayang sekarang.</string>
+    <string name="livetv_sports_choose_another_channel">Pilih saluran lain</string>
+    <string name="livetv_sports_no_live_channels">Tidak ada saluran langsung yang ditemukan untuk pertandingan ini.</string>
+</resources>

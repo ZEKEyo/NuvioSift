@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">タイトルを除外…</string>
+    <string name="livetv_sports_exclude_title_hint">番組表のタイトルにこれらの語句が含まれるスポーツ番組を非表示にします。</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">除外されたタイトル</string>
+    <string name="livetv_sports_remove_excluded_title">%1$sを削除</string>
+</resources>

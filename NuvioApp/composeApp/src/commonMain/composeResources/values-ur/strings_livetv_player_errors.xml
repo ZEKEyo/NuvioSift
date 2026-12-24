@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_error_title_unplayable">یہ عنوان چلایا نہیں جا سکا۔</string>
+    <string name="livetv_error_renew">فراہم کنندہ اس اسٹریم کی تجدید نہیں کر سکا۔ ذریعہ اور VPN ترتیبات دیکھیں۔</string>
+    <string name="livetv_error_open_channel">فراہم کنندہ یہ چینل نہیں کھول سکا۔ ذریعہ اور VPN ترتیبات دیکھیں۔</string>
+    <string name="livetv_error_connection_lost">اس لائیو چینل سے کنکشن ٹوٹ گیا۔ چلائیں منتخب کریں یا دوسرا چینل چنیں۔</string>
+    <string name="livetv_error_catchup">یہ پروگرام دوبارہ نہیں چل سکا۔ شاید فراہم کنندہ کے کیچ اپ میں یہ موجود نہیں</string>
+    <string name="livetv_error_catchup_code">یہ پروگرام دوبارہ نہیں چل سکا۔ شاید فراہم کنندہ کے کیچ اپ میں یہ موجود نہیں (HTTP %1$d)</string>
+    <string name="livetv_error_refused">فراہم کنندہ نے اسٹریم سے انکار کیا (HTTP %1$d): اکاؤنٹ کی حد، ختم شدہ، یا بلاک شدہ</string>
+    <string name="livetv_error_not_found">اسٹریم نہیں ملی (HTTP 404)۔ پلے لسٹ کی ترتیبات میں دوسرا اسٹریم فارمیٹ آزمائیں</string>
+    <string name="livetv_error_too_many">اس اکاؤنٹ پر بہت زیادہ کنکشنز ہیں (HTTP %1$d)</string>
+    <string name="livetv_error_server">فراہم کنندہ کے سرور کی خرابی (HTTP %1$d)</string>
+    <string name="livetv_error_bad_stream">فراہم کنندہ ابھی یہ چینل ٹھیک سے نہیں بھیج رہا</string>
+    <string name="livetv_error_unreachable">ابھی فراہم کنندہ تک رسائی نہیں ہو رہی</string>
+    <string name="livetv_error_decoder">یہ فون اس چینل کی تصویر یا آواز نہیں چلا سکا</string>
+    <string name="livetv_error_drm">یہ چینل محفوظ ہے اور کھل نہیں سکا</string>
+    <string name="livetv_error_not_playing">یہ چینل ابھی نہیں چل رہا</string>
+    <string name="livetv_playback_zone_unknown">"%1$s" نے اپنا ٹائم زون نہیں بتایا، اس لیے دوبارہ نشر غلط وقت پر شروع ہو سکتے ہیں۔ Live TV کی ترتیبات میں پلے لسٹ کے مینیو میں Catch-up time zone کے تحت اسے چنیں</string>
+</resources>

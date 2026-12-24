@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">תפריט ותכונות</string>
+    <string name="phone_menu_description">אילו עמודים בסרגל ואילו תחת עוד</string>
+    <string name="phone_menu_more">עוד</string>
+    <string name="phone_menu_bar">סרגל</string>
+    <string name="phone_menu_off">כבוי</string>
+    <string name="phone_menu_pages">עמודים</string>
+    <string name="phone_menu_section_app">אפליקציה</string>
+    <string name="phone_menu_edit">עריכת התפריט</string>
+    <string name="phone_menu_reset">איפוס</string>
+    <string name="phone_menu_hint">בחרו לאן הולך כל עמוד. בסרגל נכנסים עד %1$d עמודים; השאר תחת עוד. גררו כדי לשנות את הסדר.</string>
+    <string name="phone_menu_moved">%1$s הועבר אל עוד כדי לפנות מקום</string>
+    <string name="phone_menu_drag">גררו כדי לסדר מחדש</string>
+    <string name="settings_root_nutube_description">סרטונים, מינויים והורדות</string>
+    <string name="settings_root_music_description">ספריית המוזיקה שלך וההשמעה</string>
+    <string name="settings_media_open">פתיחת %1$s</string>
+    <string name="settings_media_open_desc">חשבון, מקורות ועוד נמצאים בתוך העמוד</string>
+</resources>

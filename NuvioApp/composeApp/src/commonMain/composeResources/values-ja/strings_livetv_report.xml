@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">ヘルプ</string>
+    <string name="livetv_report_title">起動レポート</string>
+    <string name="livetv_report_description">アプリ起動後にLive TVが行ったこと：読み込み、番組表、Sports、On Demand、録画、再生の問題</string>
+    <string name="livetv_report_subtitle">アプリ起動時からの内容です。何か動作していないときに送信してください。何が起きたか分かりやすくなります。</string>
+    <string name="livetv_report_empty">まだありません: 先に Live TV を開いてください。</string>
+    <string name="livetv_report_copy_short">短縮版をコピー</string>
+    <string name="livetv_report_copy_full">すべてコピー</string>
+    <string name="livetv_report_share">共有</string>
+    <string name="livetv_report_copied_short">短縮レポートをコピーしました：Discordの1メッセージに収まります</string>
+    <string name="livetv_report_copied_full">レポート全体をコピーしました</string>
+</resources>

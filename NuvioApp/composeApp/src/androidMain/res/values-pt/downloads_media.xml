@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">Este vídeo já está à espera em Downloads.</string>
+    <string name="nt_download_queued">Adicionado aos downloads</string>
+    <string name="dl_waiting_wifi">À espera de Wi-Fi</string>
+    <string name="dl_videos">Vídeos do NuTube</string>
+    <string name="dl_videos_desc">Igual a Filmes e séries, a menos que escolha uma pasta</string>
+    <string name="dl_same_as_movies">Igual aos filmes</string>
+    <string name="dl_pick_folder">Escolher uma pasta…</string>
+    <string name="dl_with_downloads">Com os outros downloads</string>
+    <string name="dl_inside_app">Dentro da app</string>
+    <string name="dl_video_quality">Qualidade de vídeo do NuTube</string>
+    <string name="dl_video_quality_desc">«Perguntar sempre» deixa escolher antes do download</string>
+    <string name="dl_ask">Perguntar sempre</string>
+    <string name="dl_wifi">Só com Wi-Fi</string>
+    <string name="dl_wifi_desc">Espera pelo Wi-Fi e depois continua</string>
+    <string name="dl_keep">Continuar com a app fechada</string>
+    <string name="dl_keep_desc">Vídeos do NuTube e músicas mostram uma notificação de progresso; os filmes continuam sempre</string>
+    <string name="dl_music">Música</string>
+    <string name="dl_music_desc">Aparece também noutras apps de música</string>
+    <string name="dl_song_quality">Qualidade das músicas</string>
+    <string name="dl_song_quality_desc">Mais alta ocupa mais espaço</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">Faça backup das músicas transferidas</string>
+    <string name="dl_move_to">Mover para…</string>
+    <string name="dl_remove_q">Remover %1$s?</string>
+    <string name="dl_remove_body">O ficheiro de vídeo é apagado deste telefone.</string>
+</resources>

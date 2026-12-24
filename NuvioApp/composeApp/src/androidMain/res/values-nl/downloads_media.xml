@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">Deze video wacht al in Downloads.</string>
+    <string name="nt_download_queued">Toegevoegd aan Downloads</string>
+    <string name="dl_waiting_wifi">Wacht op wifi</string>
+    <string name="dl_videos">NuTube-video’s</string>
+    <string name="dl_videos_desc">Zelfde als Films &amp; series, tenzij je een map kiest</string>
+    <string name="dl_same_as_movies">Zelfde als films</string>
+    <string name="dl_pick_folder">Kies een map…</string>
+    <string name="dl_with_downloads">Bij je andere downloads</string>
+    <string name="dl_inside_app">In de app</string>
+    <string name="dl_video_quality">NuTube-videokwaliteit</string>
+    <string name="dl_video_quality_desc">Bij ‘Elke keer vragen’ kies je vóór het downloaden</string>
+    <string name="dl_ask">Elke keer vragen</string>
+    <string name="dl_wifi">Alleen via wifi</string>
+    <string name="dl_wifi_desc">Wacht op wifi en gaat dan verder</string>
+    <string name="dl_keep">Doorgaan als de app dicht is</string>
+    <string name="dl_keep_desc">NuTube-video’s en nummers tonen een voortgangsmelding; films gaan altijd door</string>
+    <string name="dl_music">Muziek</string>
+    <string name="dl_music_desc">Ook zichtbaar in andere muziekapps</string>
+    <string name="dl_song_quality">Kwaliteit nummers</string>
+    <string name="dl_song_quality_desc">Hoger gebruikt meer ruimte</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">Maak een back-up van je gedownloade nummers</string>
+    <string name="dl_move_to">Verplaatsen naar…</string>
+    <string name="dl_remove_q">%1$s verwijderen?</string>
+    <string name="dl_remove_body">Het videobestand wordt van deze telefoon verwijderd.</string>
+</resources>

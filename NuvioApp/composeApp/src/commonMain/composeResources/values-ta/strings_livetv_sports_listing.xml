@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">நிகழ்வு பட்டியல்கள்</string>
+    <string name="livetv_sports_listing_schedule">திட்டமிடப்பட்ட நிகழ்வுகள்</string>
+    <string name="livetv_sports_listing_guide">TV வழிகாட்டிப் பட்டியல்கள்</string>
+    <string name="livetv_sports_listing_both">இரண்டும்</string>
+    <string name="livetv_sports_listing_help">உங்கள் TV வழிகாட்டி இன்னும் திட்டமிட்ட நிகழ்ச்சிகளுக்கான சேனல்களைக் கண்டறிய உதவும்.</string>
+</resources>

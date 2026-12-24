@@ -4,6 +4,7 @@ import ComposeApp
 
 private let lockPlayerToLandscapeNotification = Notification.Name("NuvioPlayerLockLandscape")
 private let unlockPlayerOrientationNotification = Notification.Name("NuvioPlayerUnlockOrientation")
+private let sportsLiveNotificationIdentifier = "sports-live-score"
 
 final class OrientationLockAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(
@@ -12,6 +13,7 @@ final class OrientationLockAppDelegate: NSObject, UIApplicationDelegate, UNUserN
     ) -> Bool {
         OrientationLockCoordinator.shared.start()
         DownloadsLiveActivityManager.shared.start()
+        DownloadsPlatformDownloader_iosKt.prepareDownloadsForAppLaunch()
         UNUserNotificationCenter.current().delegate = self
         return true
     }
@@ -47,6 +49,10 @@ final class OrientationLockAppDelegate: NSObject, UIApplicationDelegate, UNUserN
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
+        if notification.request.identifier == sportsLiveNotificationIdentifier {
+            completionHandler([.list])
+            return
+        }
         completionHandler([.banner, .list, .sound])
     }
 

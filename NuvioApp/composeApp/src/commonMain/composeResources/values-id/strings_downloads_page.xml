@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Setelan unduhan</string>
+    <string name="dlp_settings_desc">Lokasi simpan, kualitas, dan Wi-Fi</string>
+    <string name="dlp_where">Lokasi simpan</string>
+    <string name="dlp_quality">Kualitas</string>
+    <string name="dlp_when">Kapan</string>
+    <string name="dlp_backup">Cadangan</string>
+    <string name="dlp_movies">Film &amp; TV</string>
+    <string name="dlp_movies_desc">Unduhan On Demand disimpan di sini; add-on dan debrid tetap di aplikasi</string>
+    <string name="dlp_videos">Video</string>
+    <string name="dlp_music">Musik</string>
+    <string name="dlp_open_music">Buka di Musik</string>
+    <string name="dlp_filter_all">Semua</string>
+    <string name="dlp_storage_used_free">%1$s terpakai · %2$s kosong</string>
+    <string name="dlp_storage_used">%1$s terpakai</string>
+    <string name="dlp_this_phone">Ponsel ini</string>
+    <string name="dlp_downloading">Mengunduh · %1$d</string>
+    <string name="dlp_waiting">Menunggu</string>
+    <string name="dlp_waiting_wifi">Menunggu Wi-Fi</string>
+    <string name="dlp_paused">Dijeda</string>
+    <string name="dlp_remove">Hapus</string>
+    <string name="dlp_album_songs">%1$d lagu</string>
+</resources>

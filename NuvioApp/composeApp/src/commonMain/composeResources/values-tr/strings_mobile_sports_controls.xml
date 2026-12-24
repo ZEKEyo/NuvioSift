@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Skorları göster</string>
+    <string name="livetv_channel_order_settings">Kanalları sırala</string>
+    <string name="livetv_backup_order_groups">Tercih edilen gruplar</string>
+    <string name="livetv_backup_order_groups_hint">Kanalların kaynağı ve kalitesi aynıysa grup sırasını kullan.</string>
+    <string name="livetv_backup_order_add_group">Tercih edilen grup ekle</string>
+    <string name="livetv_backup_order_remove_group">%1$s kaldır</string>
+    <string name="livetv_backup_order_groups_search">Grup ara</string>
+    <string name="livetv_backup_order_groups_empty">Bu listede eşleşen grup yok</string>
+    <string name="livetv_sports_add_pane">Bölme ekle</string>
+    <string name="livetv_sports_remove_selected_pane">Seçili bölmeyi kaldır</string>
+    <string name="livetv_sports_close_controls">Sports kontrollerini kapat</string>
+    <string name="livetv_sports_tap_game_hint">Oynatmak için bir maça dokun · diğer yayınları için basılı tut</string>
+    <string name="livetv_sports_no_streams_title">Henüz kullanılabilir yayın yok</string>
+    <string name="livetv_sports_no_streams_detail">Başka bir maç seç veya Sports sayfasında yayınlarını kontrol et.</string>
+    <string name="livetv_sports_no_live_games_title">Kullanılabilir canlı maç yok</string>
+    <string name="livetv_sports_no_live_games_detail">Sports satırların, maçlar canlıyken veya başlamak üzereyken burada görünür.</string>
+    <string name="livetv_sports_no_stream_toast">Şu an bu maç için yayın yok. Yayınlarını görmek için basılı tut.</string>
+    <string name="livetv_sports_no_broadcast_toast">Şu an bu maç için kullanılabilir yayın yok.</string>
+    <string name="livetv_sports_check_broadcasts">Yayınları kontrol et</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 akış</item>
+        <item quantity="other">+%1$d akış</item>
+    </plurals>
+</resources>

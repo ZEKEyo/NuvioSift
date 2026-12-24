@@ -29,6 +29,9 @@ import com.nuvio.tv.ui.screens.player.updateMpvAvailableTracks
 import com.nuvio.tv.ui.screens.player.autosync.AutomaticSubtitleSync
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncState
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncSyncedSubtitle
+import com.nuvio.tv.ui.screens.player.autosync.AutoSyncDetails
+import com.nuvio.tv.ui.screens.player.autosync.AutoSyncSegment
+import com.nuvio.tv.ui.screens.player.autosync.AutoSyncVia
 import com.nuvio.tv.ui.screens.player.commitPreparedSidecarSubtitle
 import com.nuvio.tv.ui.screens.player.currentSidecarGenerationFor
 import com.nuvio.tv.ui.screens.player.parseSidecarTimedCuesRobust
@@ -130,8 +133,12 @@ internal class AudioSyncFallback private constructor(
         if (isMpv) controller.spotOnlyAudioLanguage = mpvAudioLanguage()
         controller.enabled = AudioSyncSettings.fallbackEnabled.value || DubtitleStatus.enabled
         controller.samplingMode = AudioSyncSettings.samplingMode.value
-        controller.onSourceChanged(sourceUrl)
-        controller.setSpotSource(
+        controller.onSourceChanged(
+            newSourceKey = sourceUrl,
+            newPersistenceKey = stablePersistenceKey(runtime.currentVideoId, runtime.currentFilename, sourceUrl),
+        )
+        // Listening at spots further on needs a connection of its own.
+        if (!runtime.usesSingleConnection) controller.setSpotSource(
             forSourceKey = sourceUrl,
             url = sourceUrl,
             dataSourceFactory = PlayerPlaybackNetworking.createDataSourceFactory(appContext, runtime.currentHeaders),
@@ -298,7 +305,7 @@ internal class AudioSyncFallback private constructor(
         dubtitleJob?.cancel()
         dubtitleOnly = false
         controller.dubtitleOnlyMode = false
-        statusRun = AutoSyncSyncedSubtitle.start(url)
+        statusRun = AutoSyncSyncedSubtitle.start(url, AutoSyncVia.AUDIO)
         if (isMpv) {
             takeOverJob = scope.launch { takeOverMpv(url) }
             return true
@@ -434,6 +441,17 @@ internal class AudioSyncFallback private constructor(
                 val model = controller.currentModel()
                 if (current != null && model !== appliedModel && mayApply(current)) {
                     appliedModel = model
+                    AutoSyncSyncedSubtitle.publish(
+                        model?.let {
+                            AutoSyncDetails(
+                                url = current.url,
+                                via = AutoSyncVia.AUDIO,
+                                segments = it.segments.map { segment ->
+                                    AutoSyncSegment(segment.fromMediaMs, segment.scale, segment.shiftMs)
+                                },
+                            )
+                        }
+                    )
                     apply(current, model)
                 }
                 // Dubtitles with no shown subtitle to follow: start over when another one is picked.
@@ -448,7 +466,7 @@ internal class AudioSyncFallback private constructor(
                         is AudioSyncStatus.Synced, is AudioSyncStatus.Adjusted -> {
                             if (appliedModel != null && appliedModel === controller.currentModel()) {
                                 lockConfirmed = true
-                                AutoSyncSyncedSubtitle.mark(current.url)
+                                AutoSyncSyncedSubtitle.mark(current.url, via = AutoSyncVia.AUDIO)
                             } else if (controller.currentModel() != null) {
                                 pendingStatus = status
                             }
@@ -456,14 +474,14 @@ internal class AudioSyncFallback private constructor(
                         AudioSyncStatus.Withdrawn -> {
                             if (controller.currentModel() == null && lockConfirmed) {
                                 lockConfirmed = false
-                                statusRun = AutoSyncSyncedSubtitle.start(current.url)
+                                statusRun = AutoSyncSyncedSubtitle.start(current.url, AutoSyncVia.AUDIO)
                                 unmatchedPlayedMs = 0L
                                 unmatchedReported = false
                             }
                         }
                         AudioSyncStatus.Failed -> {
                             if (controller.currentModel() == null) {
-                                AutoSyncSyncedSubtitle.mark(current.url, AutoSyncState.FAILED)
+                                AutoSyncSyncedSubtitle.mark(current.url, AutoSyncState.FAILED, AutoSyncVia.AUDIO)
                             }
                         }
                         else -> Unit
@@ -578,7 +596,7 @@ internal class AudioSyncFallback private constructor(
             if (cues.isEmpty() || target.get() !== current) return@launch
             if (isMpv) {
                 if (!isMpvShowing(current.url)) return@launch
-                statusRun = AutoSyncSyncedSubtitle.start(url)
+                statusRun = AutoSyncSyncedSubtitle.start(url, AutoSyncVia.AUDIO)
                 // The previous copy is replaced as soon as the handed-over mapping is applied.
                 target.set(Target(url, cues, generation = 0L, mpvTrackId = current.mpvTrackId))
                 appliedModel = null
@@ -596,7 +614,7 @@ internal class AudioSyncFallback private constructor(
             )
             val generation = runtime.currentSidecarGenerationFor(url)
             if (!committed || generation == null) return@launch
-            statusRun = AutoSyncSyncedSubtitle.start(url)
+            statusRun = AutoSyncSyncedSubtitle.start(url, AutoSyncVia.AUDIO)
             target.set(Target(url, cues, generation))
             appliedModel = null
             runtime._uiState.update { it.copy(selectedAddonSubtitle = subtitle, selectedSubtitleTrackIndex = -1) }
@@ -622,7 +640,13 @@ internal class AudioSyncFallback private constructor(
         private const val TICK_MS = 250L
         private const val CUES_WAIT_MS = 5_000L
         private const val CUES_POLL_MS = 50L
-        private const val UNMATCHED_REPORT_MS = 5 * 60_000L
+        private const val UNMATCHED_REPORT_MS = 90_000L
+
+        internal fun stablePersistenceKey(videoId: String?, filename: String?, sourceUrl: String): String {
+            val video = videoId?.trim().orEmpty()
+            val file = filename?.trim().orEmpty()
+            return if (video.isNotEmpty() && file.isNotEmpty()) "$video|$file" else sourceUrl
+        }
         private val initialized = AtomicBoolean(false)
         private val fallbacks = WeakHashMap<PlayerRuntimeController, AudioSyncFallback>()
         private val allSubtitles = WeakHashMap<PlayerRuntimeController, Pair<String?, List<Subtitle>>>()

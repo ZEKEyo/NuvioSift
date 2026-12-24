@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">菜单与功能</string>
+    <string name="phone_menu_description">哪些页面在底栏，哪些在“更多”中</string>
+    <string name="phone_menu_more">更多</string>
+    <string name="phone_menu_bar">底栏</string>
+    <string name="phone_menu_off">关闭</string>
+    <string name="phone_menu_pages">页面</string>
+    <string name="phone_menu_section_app">应用</string>
+    <string name="phone_menu_edit">编辑菜单</string>
+    <string name="phone_menu_reset">重置</string>
+    <string name="phone_menu_hint">选择每个页面的位置。底栏最多可放 %1$d 个页面，其余放在“更多”中。拖动可更改顺序。</string>
+    <string name="phone_menu_moved">为腾出空间，已将%1$s移至“更多”</string>
+    <string name="phone_menu_drag">拖动以重新排序</string>
+    <string name="settings_root_nutube_description">视频、订阅和下载</string>
+    <string name="settings_root_music_description">你的音乐库和播放</string>
+    <string name="settings_media_open">打开%1$s</string>
+    <string name="settings_media_open_desc">账户、来源等设置在页面内</string>
+</resources>

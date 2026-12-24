@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">ライブチャンネルを見る</string>
+    <string name="livetv_sports_final_tune_hint">このゲームは終了と表示されています。チャンネルを選んで現在の放送をご覧ください。</string>
+    <string name="livetv_sports_choose_another_channel">別のチャンネルを選択</string>
+    <string name="livetv_sports_no_live_channels">このゲームのライブチャンネルが見つかりませんでした。</string>
+</resources>

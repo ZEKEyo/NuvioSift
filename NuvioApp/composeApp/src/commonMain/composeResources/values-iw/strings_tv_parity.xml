@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">להציג שוב ערוצים ב-Live TV</string>
+    <string name="mobile_sports_only">להשתמש בערוצים חיים רק ב-Sports Hub</string>
+    <string name="mobile_sports_label">Sports Hub בלבד</string>
+    <string name="mobile_compact_rows">מדריך דחוס</string>
+    <string name="mobile_compact_rows_desc">להציג יותר ערוצים על המסך.</string>
+    <string name="mobile_detailed_guide_rows">שורות מדריך מפורטות</string>
+    <string name="mobile_detailed_guide_rows_desc">להציג יותר מידע על התוכניות בשורות גבוהות יותר.</string>
+    <string name="mobile_two_line_channel_names">שמות ערוצים בשתי שורות</string>
+    <string name="mobile_two_line_channel_names_desc">לשבור שמות ארוכים ברשימת הערוצים ובמדריך.</string>
+    <string name="mobile_show_episode_numbers">מספרי פרקים</string>
+    <string name="mobile_show_episode_numbers_desc">לכלול מספרי פרקים כשהם זמינים.</string>
+    <string name="mobile_show_program_times">שעות תוכניות</string>
+    <string name="mobile_show_program_times_desc">להציג שעת התחלה וסיום ליד התוכנית הנוכחית ברשימות הערוצים.</string>
+    <string name="mobile_show_quality_badges_desc">להציג במדריך את האיכות האחרונה שהופעלה, או את האיכות שמופיעה בשם הערוץ או הקבוצה.</string>
+    <string name="mobile_show_group_counts">מספר ערוצים</string>
+    <string name="mobile_show_group_counts_desc">להציג כמה ערוצים יש בכל קבוצה.</string>
+    <string name="mobile_group_icons">סמלי קבוצות</string>
+    <string name="mobile_group_icons_desc">להציג סמלים ליד קבוצות ערוצים. קבוצות נעולות תמיד שומרות על המנעול.</string>
+    <string name="mobile_show_all_channels_group">קיצור דרך לכל הערוצים</string>
+    <string name="mobile_show_all_channels_group_desc">לכלול במדריך קיצור דרך לכל הערוצים הזמינים.</string>
+    <string name="mobile_remember_last_group">לזכור את קבוצת המדריך</string>
+    <string name="mobile_remember_last_group_desc">לפתוח שוב את קבוצת הערוצים האחרונה שבחרתם.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">חיפוש, הפעלה והורדה של סרטונים.</string>
+    <string name="mobile_music_enabled">מוזיקה</string>
+    <string name="mobile_music_enabled_desc">השמעת מוזיקה מהספרייה שלך.</string>
+    <string name="mobile_music_while_browsing">מוזיקה בזמן גלישה</string>
+    <string name="mobile_music_while_browsing_desc">להמשיך להאזין כשיוצאים ממוזיקה.</string>
+    <string name="mobile_music_background_play">מוזיקה ברקע</string>
+    <string name="mobile_music_background_play_desc">להמשיך לנגן כשיוצאים מהאפליקציה או מכבים את המסך.</string>
+    <string name="mobile_auto_clean">ניקוי אוטומטי של שמות ערוצים</string>
+    <string name="mobile_auto_clean_desc">להסיר תגיות בודדות של מדינה ושפה. שמות שערכתם בעצמכם נשמרים.</string>
+    <string name="mobile_clean_terms">מילים להסרה</string>
+    <string name="mobile_clean_terms_desc">הפרידו תוויות בפסיקים. קידומות וסיומות תואמות מוסתרות בלי לשנות את מזהי הערוצים.</string>
+    <string name="mobile_card_design">סגנון כרטיס משחק</string>
+    <string name="mobile_card_design_desc">בחרו איך צבעי הקבוצות מופיעים מאחורי המשחקים.</string>
+</resources>

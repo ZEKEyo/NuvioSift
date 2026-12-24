@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Добави Stalker портал</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministra портал и регистриран MAC адрес</string>
+    <string name="livetv_stalker_portal">URL на портала</string>
+    <string name="livetv_stalker_mac">Регистриран MAC адрес</string>
+    <string name="livetv_stalker_load_guide">Зареди програмния водач на портала</string>
+    <string name="livetv_stalker_device_options">Опции за устройството на доставчика</string>
+    <string name="livetv_stalker_device_options_description">Въвеждайте само данните за самоличност, предоставени от Вашия доставчик.</string>
+    <string name="livetv_stalker_serial">Сериен номер (по избор)</string>
+    <string name="livetv_stalker_device_id">ID на устройството (по избор)</string>
+    <string name="livetv_stalker_device_id2">ID на устройство 2 (по избор)</string>
+    <string name="livetv_stalker_signature">Подпис (по избор)</string>
+    <string name="livetv_stalker_timezone">Часова зона на портала (например Europe/London)</string>
+    <string name="livetv_stalker_language">Езиков код</string>
+    <string name="livetv_stalker_optional_login">Вход на доставчика (по избор)</string>
+    <string name="livetv_stalker_device_binding">Използвайте акаунт и MAC адрес, оторизирани от Вашия доставчик. Някои портали изискват активиране от доставчика или допълнителни данни за устройството.</string>
+    <string name="livetv_stalker_playback_limits">Порталите Stalker винаги се възпроизвеждат във вградения плейър.</string>
+</resources>

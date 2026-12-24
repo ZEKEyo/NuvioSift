@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Meniu și funcții</string>
+    <string name="phone_menu_description">Ce pagini sunt în bară sau la Mai mult</string>
+    <string name="phone_menu_more">Mai mult</string>
+    <string name="phone_menu_bar">Bară</string>
+    <string name="phone_menu_off">Oprit</string>
+    <string name="phone_menu_pages">Pagini</string>
+    <string name="phone_menu_section_app">Aplicație</string>
+    <string name="phone_menu_edit">Editează meniul</string>
+    <string name="phone_menu_reset">Resetează</string>
+    <string name="phone_menu_hint">Alege unde merge fiecare pagină. În bară încap până la %1$d pagini; restul sunt la Mai mult. Trage pentru a schimba ordinea.</string>
+    <string name="phone_menu_moved">%1$s a fost mutat la Mai mult pentru a face loc</string>
+    <string name="phone_menu_drag">Trage pentru a reordona</string>
+    <string name="settings_root_nutube_description">Videoclipuri, abonamente și descărcări</string>
+    <string name="settings_root_music_description">Biblioteca ta muzicală și redarea</string>
+    <string name="settings_media_open">Deschide %1$s</string>
+    <string name="settings_media_open_desc">Contul, sursele și altele sunt în pagina respectivă</string>
+</resources>

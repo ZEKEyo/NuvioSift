@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Stalker portalı ekle</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministra portalı ve kayıtlı MAC adresi</string>
+    <string name="livetv_stalker_portal">Portal URL\'si</string>
+    <string name="livetv_stalker_mac">Kayıtlı MAC adresi</string>
+    <string name="livetv_stalker_load_guide">Portal rehberini yükle</string>
+    <string name="livetv_stalker_device_options">Sağlayıcı cihaz seçenekleri</string>
+    <string name="livetv_stalker_device_options_description">Yalnızca sağlayıcının verdiği kimlik bilgilerini gir.</string>
+    <string name="livetv_stalker_serial">Seri numarası (isteğe bağlı)</string>
+    <string name="livetv_stalker_device_id">Cihaz kimliği (isteğe bağlı)</string>
+    <string name="livetv_stalker_device_id2">Cihaz kimliği 2 (isteğe bağlı)</string>
+    <string name="livetv_stalker_signature">İmza (isteğe bağlı)</string>
+    <string name="livetv_stalker_timezone">Portal saat dilimi (örneğin, Europe/London)</string>
+    <string name="livetv_stalker_language">Dil kodu</string>
+    <string name="livetv_stalker_optional_login">Sağlayıcı girişi (isteğe bağlı)</string>
+    <string name="livetv_stalker_device_binding">Sağlayıcın tarafından yetkilendirilmiş bir hesap ve MAC adresi kullan. Bazı portallar sağlayıcı aktivasyonu veya ek cihaz bilgileri gerektirir.</string>
+    <string name="livetv_stalker_playback_limits">Stalker portalları her zaman yerleşik oynatıcıda oynatılır.</string>
+</resources>

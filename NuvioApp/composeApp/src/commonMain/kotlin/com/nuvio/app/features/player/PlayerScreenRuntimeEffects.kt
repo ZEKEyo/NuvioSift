@@ -6,6 +6,9 @@ import com.nuvio.app.core.network.NetworkStatusRepository
 import com.nuvio.app.core.ui.LocalFold
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.party.PartyRepository
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.shuffle.EpisodeShuffleRepository
 import com.nuvio.app.features.shuffle.ShuffleSurface
@@ -28,6 +31,7 @@ import com.nuvio.app.features.p2p.P2pStreamingState
 import com.nuvio.app.features.player.skip.AutoSkipSegmentType
 import com.nuvio.app.features.player.skip.NextEpisodeInfo
 import com.nuvio.app.features.player.skip.PlayerNextEpisodeRules
+import com.nuvio.app.features.player.skip.SkipInterval
 import com.nuvio.app.features.player.skip.SkipIntroRepository
 import com.nuvio.app.features.player.skip.SkipIntervalLookup
 import com.nuvio.app.features.player.skip.autoSkipKey
@@ -37,6 +41,10 @@ import com.nuvio.app.features.player.skip.segmentCategory
 import com.nuvio.app.features.player.skip.shouldAutoSkip
 import com.nuvio.app.features.player.skip.internalSkipAction
 import com.nuvio.app.features.player.skip.intervalsAtSeekPositions
+import com.nuvio.app.features.livetv.player.LiveTvPlayback
+import com.nuvio.app.features.livetv.player.LiveFallback
+import com.nuvio.app.features.livetv.record.LiveTvRecorder
+import com.nuvio.app.features.livetv.sports.sportsFeedFailures
 import com.nuvio.app.features.servers.ServerPlayback
 import com.nuvio.app.features.servers.ServerStreams
 import com.nuvio.app.features.streams.BingeGroupCacheRepository
@@ -87,6 +95,8 @@ private fun rememberNetworkCondition(): NetworkCondition {
 
 @Composable
 internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
+    RememberRecordingCommercials()
+    BindPlayerWatchStats()
     val networkCondition = rememberNetworkCondition()
     val currentFeedback = liveGestureFeedback ?: gestureFeedback
     LaunchedEffect(currentFeedback) {
@@ -122,6 +132,7 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
     }
 
     LaunchedEffect(activePlaybackKey, activeSourceUrl, activeSourceAudioUrl, activeSourceHeaders, activeSourceResponseHeaders) {
+        cancelLiveEndReconnect(resetAttempts = true)
         errorMessage = null
         playerController = null
         playerControllerSourceUrl = null
@@ -133,6 +144,8 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         liveGestureFeedback = null
         renderedGestureFeedback = null
         lockedOverlayVisible = false
+        adaptiveBackupJob?.cancel()
+        adaptiveBackupJob = null
         credentialRefreshJob?.cancel()
         credentialRefreshJob = null
         sourceFallbackJob?.cancel()
@@ -221,6 +234,7 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
             if (activeTorrentInfoHash == infoHash && activeTorrentFileIdx == requestedFileIdx) {
                 activeSourceAudioUrl = null
                 activeSourceHeaders = emptyMap()
+                activeStalkerMediaPolicy = null
                 activeSourceResponseHeaders = emptyMap()
                 p2pResolvedSourceUrl = localUrl
             }
@@ -457,6 +471,8 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         initialSeekApplied = true
     }
 
+    RememberPlayingChannelQuality()
+    RememberRecordingCommercials()
     BindPlayerUiVisibilityEffects()
     BindPlayerMetadataAndSkipEffects()
     BindPartyEffects()
@@ -488,6 +504,7 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
     DisposableEffect(Unit) {
         PlayerStreamsRepository.pauseSearchForPlayback()
         onDispose {
+            cancelLiveEndReconnect(resetAttempts = true)
             args.launchId?.let { launchId ->
                 PlayerLaunchStore.update(launchId) { currentLaunch(it) }
                 // The player is gone: release the launch payload once the restore window has
@@ -506,6 +523,13 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
 @Composable
 private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
     val folded = LocalFold.current != null
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (!playbackSnapshot.isPlaying && !playbackSnapshot.isLoading) {
+            emitBackgroundStopScrobble()
+        }
+    }
 
     // The engine publishes a playback snapshot every 250ms. Reading the raw snapshot here
     // would restart these effects four times per second, so the state flags and the position
@@ -589,8 +613,11 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
             isLoading = playbackSnapshot.isLoading,
             isEnded = playbackSnapshot.isEnded,
         )
+        if (playbackSnapshot.isPlaying && playbackSnapshotKey == activePlaybackKey &&
+            playerControllerSourceUrl == activeSourceUrl
+        ) LiveTvPlayback.onPlaying(activeSourceUrl)
         if (playbackSnapshot.isEnded) {
-            flushWatchProgress(TrackingScrobbleAction.STOP)
+            flushWatchProgress(TrackingScrobbleAction.STOP, completionPercent = 100f)
             previousIsPlaying = false
             pendingSeekScrobbleRestart = false
             return@LaunchedEffect
@@ -599,6 +626,9 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
         if (previousIsPlaying && !playbackSnapshot.isPlaying && !playbackSnapshot.isLoading) {
             pendingSeekScrobbleRestart = false
             flushWatchProgress(TrackingScrobbleAction.PAUSE)
+            if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                emitBackgroundStopScrobble()
+            }
         }
 
         if (!previousIsPlaying && playbackSnapshot.isPlaying) {
@@ -682,6 +712,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         networkCondition,
     ) {
         skipIntervals = emptyList()
+        contentEndIntervals = emptyList()
         apiSkipIntervals = emptyList()
         clearChapterSkipState()
         autoSkippedIntervals.clear()
@@ -694,52 +725,13 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         nextEpisodeCardDismissed = false
         cancelNextEpisodeAutoPlay()
 
-        if (!playerSettingsUiState.skipIntroEnabled) return@LaunchedEffect
-
-        if ((contentType ?: parentMetaType).equals("movie", ignoreCase = true)) {
-            val api = SkipIntroRepository.getMovieSkipIntervals(parentMetaId, activeVideoId)
-            apiSkipIntervals = api
-            recomputeMergedSkipIntervals()
-            return@LaunchedEffect
-        }
-
-        val lookup = resolveSkipIntervalLookup(
-            videoId = activeVideoId,
-            season = activeSeasonNumber,
-            episode = activeEpisodeNumber,
-        ) ?: return@LaunchedEffect
         if (isNetworkOffline()) return@LaunchedEffect
-
-        launch {
-            val intervals = withTimeoutOrNull(SKIP_INTERVAL_RESOLVE_TIMEOUT_MS) {
-                val imdbFromContent = parentMetaId.takeIf { it.startsWith("tt") }
-                    ?: (metaUiState.meta ?: playerMeta)
-                        ?.takeIf { it.id == parentMetaId }
-                        ?.imdbId
-                        ?.takeIf { it.startsWith("tt") }
-                when (lookup) {
-                    is SkipIntervalLookup.Imdb -> SkipIntroRepository.getSkipIntervals(
-                        imdbId = lookup.imdbId,
-                        season = lookup.season,
-                        episode = lookup.episode,
-                    )
-                    is SkipIntervalLookup.Mal -> SkipIntroRepository.getSkipIntervalsForMal(
-                        malId = lookup.malId,
-                        episode = lookup.episode,
-                        imdbId = imdbFromContent,
-                        imdbSeason = activeSeasonNumber,
-                        imdbEpisode = activeEpisodeNumber ?: lookup.episode,
-                    )
-                    is SkipIntervalLookup.Kitsu -> SkipIntroRepository.getSkipIntervalsForKitsu(
-                        kitsuId = lookup.kitsuId,
-                        episode = lookup.episode,
-                        imdbId = imdbFromContent,
-                        imdbSeason = activeSeasonNumber,
-                        imdbEpisode = activeEpisodeNumber ?: lookup.episode,
-                    )
-                }
-            }
-            apiSkipIntervals = intervals ?: return@launch
+        val intervals = withTimeoutOrNull(SKIP_INTERVAL_RESOLVE_TIMEOUT_MS) {
+            resolvePlaybackIntervals()
+        } ?: return@LaunchedEffect
+        contentEndIntervals = intervals
+        if (playerSettingsUiState.skipIntroEnabled) {
+            apiSkipIntervals = intervals
             recomputeMergedSkipIntervals()
         }
     }
@@ -917,6 +909,13 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         } else null
     }
 
+    // A highlight from Sports that played to its end: back to the game page.
+    LaunchedEffect(playbackSnapshot.isEnded) {
+        if (playbackSnapshot.isEnded && isLiveTv && LiveTvPlayback.isSportsClip(activeSourceUrl)) {
+            requestBack()
+        }
+    }
+
     LaunchedEffect(playbackSnapshot.isEnded) {
         if (playbackSnapshot.isEnded && nextEpisodeCardDismissed &&
             playerSettingsUiState.streamAutoPlayNextEpisodeEnabled &&
@@ -971,6 +970,50 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
 
     LaunchedEffect(stillWatchingCountdown != null, playbackSnapshot.isPlaying) {
         onStillWatchingPlaybackChanged(playbackSnapshot.isPlaying)
+    }
+}
+
+private suspend fun PlayerScreenRuntime.resolvePlaybackIntervals(): List<SkipInterval> {
+    if ((contentType ?: parentMetaType).equals("movie", ignoreCase = true)) {
+        return SkipIntroRepository.getMovieSkipIntervals(
+            contentId = parentMetaId,
+            videoId = activeVideoId,
+            requireSkipIntroEnabled = false,
+        )
+    }
+    val lookup = resolveSkipIntervalLookup(
+        videoId = activeVideoId,
+        season = activeSeasonNumber,
+        episode = activeEpisodeNumber,
+    ) ?: return emptyList()
+    val imdbFromContent = parentMetaId.takeIf { it.startsWith("tt") }
+        ?: (metaUiState.meta ?: playerMeta)
+            ?.takeIf { it.id == parentMetaId }
+            ?.imdbId
+            ?.takeIf { it.startsWith("tt") }
+    return when (lookup) {
+        is SkipIntervalLookup.Imdb -> SkipIntroRepository.getSkipIntervals(
+            imdbId = lookup.imdbId,
+            season = lookup.season,
+            episode = lookup.episode,
+            requireSkipIntroEnabled = false,
+        )
+        is SkipIntervalLookup.Mal -> SkipIntroRepository.getSkipIntervalsForMal(
+            malId = lookup.malId,
+            episode = lookup.episode,
+            requireSkipIntroEnabled = false,
+            imdbId = imdbFromContent,
+            imdbSeason = activeSeasonNumber,
+            imdbEpisode = activeEpisodeNumber ?: lookup.episode,
+        )
+        is SkipIntervalLookup.Kitsu -> SkipIntroRepository.getSkipIntervalsForKitsu(
+            kitsuId = lookup.kitsuId,
+            episode = lookup.episode,
+            requireSkipIntroEnabled = false,
+            imdbId = imdbFromContent,
+            imdbSeason = activeSeasonNumber,
+            imdbEpisode = activeEpisodeNumber ?: lookup.episode,
+        )
     }
 }
 
@@ -1033,7 +1076,16 @@ internal fun PlayerScreenRuntime.removeFailedStreamFromCache() {
  */
 internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String?): Boolean {
     if (sourceReplacementInProgress) return true
+    val restriction = com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.restrictionRes(message)
+    if (restriction != null) {
+        errorMessage = LiveTvRecorder.text(message.orEmpty()) { getString(restriction) }
+        controlsVisible = !playerControlsLocked
+        return true
+    }
     if (ServerStreams.isServerSourceId(activeProviderAddonId)) return retryServerSourceAfterError(message)
+    if (LiveTvPlayback.owns(activeProviderAddonId)) return retryLiveTvSourceAfterError(message)
+    if (activeProviderAddonId == com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.PROVIDER_ID)
+        return retryOnDemandPortalAfterError(message)
     val failedUrl = activeSourceUrl
     if (failedUrl.isBlank()) return false
     val fromLinkCache = failedUrl == linkCacheSourceUrl
@@ -1119,6 +1171,153 @@ internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String
     return true
 }
 
+/**
+ * A live channel that won't play: its TS link, then a backup channel with the same name (see
+ * [LiveTvPlayback.fallbackFor]). Each link is tried once; when nothing is left the error shows,
+ * in plain words.
+ */
+private fun PlayerScreenRuntime.retryOnDemandPortalAfterError(message: String?): Boolean {
+    if (credentialRefreshJob?.isActive == true) return true
+    val failedUrl = activeSourceUrl
+    val position = playbackSnapshot.positionMs.coerceAtLeast(0)
+    credentialRefreshJob = scope.launch {
+        try {
+            val request = com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.fallbackFor(failedUrl)
+            if (request == null) {
+                errorMessage = getString(Res.string.livetv_error_title_unplayable)
+                controlsVisible = !playerControlsLocked
+                return@launch
+            }
+            activeSourceUrl = request.url
+            activeSourceHeaders = sanitizePlaybackHeaders(request.headers)
+            activeStalkerMediaPolicy = request.mediaPolicy
+            activeStreamType = request.streamType
+            activeStreamFilename = sourceFilenameFromUrl(request.url)
+            activeInitialPositionMs = position
+            activeInitialProgressFraction = null
+            errorMessage = null
+        } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: Exception) { errorMessage = getString(Res.string.livetv_error_renew) }
+    }
+    return true
+}
+
+private fun PlayerScreenRuntime.retryLiveTvSourceAfterError(message: String?): Boolean {
+    adaptiveBackupJob?.cancel()
+    if (credentialRefreshJob?.isActive == true) return true
+    val failedUrl = activeSourceUrl
+    val resumePosition = if (LiveTvPlayback.isPortalReplay(failedUrl)) playbackSnapshot.positionMs.coerceAtLeast(0) else 0L
+    credentialRefreshJob = scope.launch {
+        try {
+            val fallback = LiveTvPlayback.fallbackFor(failedUrl)
+            if (fallback == null) {
+                errorMessage = LiveTvPlayback.describeError(message, failedUrl)
+                controlsVisible = !playerControlsLocked
+                return@launch
+            }
+            applyLiveFallback(fallback, resumePosition)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: Exception) {
+            errorMessage = getString(Res.string.livetv_error_renew)
+            controlsVisible = !playerControlsLocked
+        }
+    }
+    return true
+}
+
+/** Exhausting backups while the current feed is still playing must leave the viewer on that feed. */
+internal fun PlayerScreenRuntime.tryAdaptiveLiveBackup(stillNeeded: () -> Boolean) {
+    if (adaptiveBackupJob?.isActive == true) return
+    val fromUrl = activeSourceUrl
+    val fromKey = activeVideoId ?: return
+    fun current() = activeSourceUrl == fromUrl && activeVideoId == fromKey && shouldPlay && errorMessage == null &&
+        isContinuousLivePlayback && credentialRefreshJob?.isActive != true && stillNeeded()
+    if (!current()) return
+    adaptiveBackupJob = scope.launch {
+        val fallback = LiveTvPlayback.backupForStalledChannel(fromUrl, fromKey, ::current) ?: return@launch
+        applyLiveFallback(fallback, 0L)
+    }
+}
+
+/**
+ * A channel that froze twice within 3 minutes (as on the TV): try a backup feed for the same
+ * station; with none left, [onNone] reloads the channel as before.
+ */
+internal fun PlayerScreenRuntime.tryFreezeBackup(onNone: () -> Unit) {
+    if (adaptiveBackupJob?.isActive == true) return
+    val fromUrl = activeSourceUrl
+    val fromKey = activeVideoId ?: return
+    fun current() = activeSourceUrl == fromUrl && activeVideoId == fromKey && shouldPlay && errorMessage == null &&
+        isContinuousLivePlayback && credentialRefreshJob?.isActive != true
+    adaptiveBackupJob = scope.launch {
+        val fallback = try {
+            LiveTvPlayback.backupForStalledChannel(fromUrl, fromKey, ::current, needsAdaptiveBuffer = false)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: Exception) { null }
+        if (fallback == null) {
+            if (current()) onNone()
+            return@launch
+        }
+        com.nuvio.app.features.livetv.model.LiveTvLoadReport.add(
+            "Live TV: ${fallback.switchedFrom?.name ?: "channel"} kept freezing; switched to ${fallback.channel.name}")
+        applyLiveFallback(fallback, 0L)
+    }
+}
+
+/** Play on a stopped live channel asks its add-on for a fresh URL before reopening the owner. */
+internal fun PlayerScreenRuntime.restartLiveSourceByUser() {
+    cancelLiveEndReconnect(resetAttempts = true)
+    val url = activeSourceUrl
+    val channel = LiveTvPlayback.addonChannelForRestart(url, activeVideoId)
+    if (channel == null) {
+        reopenLiveSource()
+        return
+    }
+    if (credentialRefreshJob?.isActive == true) return
+    val key = activePlaybackKey
+    val generation = livePlaybackGeneration
+    fun stillCurrent() = shouldPlay && activePlaybackKey == key && livePlaybackGeneration == generation &&
+        activeSourceUrl == url
+    credentialRefreshJob = scope.launch {
+        try {
+            val refreshed = LiveTvPlayback.resolveAddonRestart(channel, url, ::stillCurrent) ?: return@launch
+            if (!stillCurrent()) return@launch
+            applyLiveFallback(refreshed, 0L)
+            reopenLiveSource()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            if (stillCurrent()) {
+                shouldPlay = false
+                errorMessage = getString(Res.string.livetv_error_renew)
+                controlsVisible = !playerControlsLocked
+            }
+        }
+    }
+}
+
+private suspend fun PlayerScreenRuntime.applyLiveFallback(fallback: LiveFallback, resumePosition: Long) {
+    errorMessage = null
+    activeSourceUrl = fallback.request.url
+    activeSourceAudioUrl = null
+    activeSourceHeaders = sanitizePlaybackHeaders(fallback.request.headers)
+    activeStalkerMediaPolicy = fallback.request.mediaPolicy
+    activeStreamType = fallback.request.streamType
+    activeStreamFilename = sourceFilenameFromUrl(fallback.request.url)
+    activeInitialPositionMs = resumePosition
+    activeInitialProgressFraction = null
+    if (fallback.switchedFrom != null) {
+        activeStreamTitle = fallback.channel.name
+        activeProviderName = fallback.channel.sourceName
+        activeVideoId = fallback.channel.key
+    }
+    controlsVisible = true
+    fallback.switchedFrom?.let { from ->
+        sportsFeedFailures.switchedToBackup(profileId, from.key)
+        NuvioToastController.show(getString(Res.string.livetv_switched_to_backup, from.name, fallback.channel.name))
+    }
+}
+
 private fun PlayerScreenRuntime.retryServerSourceAfterError(message: String?): Boolean {
     val failedUrl = activeSourceUrl
     if (credentialRefreshAttemptedSourceUrl == failedUrl) return false
@@ -1135,6 +1334,7 @@ private fun PlayerScreenRuntime.retryServerSourceAfterError(message: String?): B
         externalSubtitles = playback.subtitles
         activeSourceUrl = playback.url
         activeSourceHeaders = playback.headers
+        activeStalkerMediaPolicy = null
         activeInitialPositionMs = savedPositionMs
         activeInitialProgressFraction = null
     }

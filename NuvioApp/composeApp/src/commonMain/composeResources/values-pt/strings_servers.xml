@@ -45,7 +45,7 @@
     <string name="servers_failure_not_found">Este item já não está disponível no servidor.</string>
     <string name="search_empty_no_sources_message">Adiciona uma extensão ou liga um servidor multimédia para pesquisar.</string>
     <string name="servers_playback_failed">Não foi possível iniciar a reprodução a partir do servidor.</string>
-    <string name="library_server_title_unsupported">Os títulos do teu servidor multimédia não podem ser adicionados a esta biblioteca. Ativa a opção \"Utilizar metadados de extensões\" para o servidor para os guardar aqui.</string>
+    <string name="library_server_title_unsupported">Os títulos do teu servidor multimédia não podem ser adicionados a esta biblioteca. Ativa a opção "Utilizar metadados de extensões" para o servidor para os guardar aqui.</string>
     <string name="library_source_servers">Servidores</string>
     <string name="library_servers_empty_title">Nenhuma biblioteca selecionada</string>
     <string name="library_servers_empty_message">Escolhe quais as bibliotecas a mostrar nas Definições, em Conteúdo e Descoberta, e depois em Servidores multimédia.</string>

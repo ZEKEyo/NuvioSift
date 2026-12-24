@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Показване на резултатите</string>
+    <string name="livetv_channel_order_settings">Подреждане на каналите</string>
+    <string name="livetv_backup_order_groups">Предпочитани групи</string>
+    <string name="livetv_backup_order_groups_hint">Ползва реда на групите, когато каналите имат еднакъв източник и качество.</string>
+    <string name="livetv_backup_order_add_group">Добавяне на предпочитана група</string>
+    <string name="livetv_backup_order_remove_group">Премахване на %1$s</string>
+    <string name="livetv_backup_order_groups_search">Търсене на групи</string>
+    <string name="livetv_backup_order_groups_empty">Няма подходящи групи в този плейлист</string>
+    <string name="livetv_sports_add_pane">Добавяне на панел</string>
+    <string name="livetv_sports_remove_selected_pane">Премахване на избрания панел</string>
+    <string name="livetv_sports_close_controls">Затваряне на контролите за Спортове</string>
+    <string name="livetv_sports_tap_game_hint">Докоснете мач, за да го пуснете · задръжте за другите му потоци</string>
+    <string name="livetv_sports_no_streams_title">Все още няма налични потоци</string>
+    <string name="livetv_sports_no_streams_detail">Изберете друг мач или проверете излъчванията му на страницата „Спортове“.</string>
+    <string name="livetv_sports_no_live_games_title">Няма мачове на живо</string>
+    <string name="livetv_sports_no_live_games_detail">Вашите редове за Спортове се показват тук, когато има мачове на живо или предстои да започнат.</string>
+    <string name="livetv_sports_no_stream_toast">В момента няма поток за този мач. Задръжте го, за да видите излъчванията му.</string>
+    <string name="livetv_sports_no_broadcast_toast">В момента няма налично излъчване за този мач.</string>
+    <string name="livetv_sports_check_broadcasts">Проверка на излъчванията</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 поток</item>
+        <item quantity="other">+%1$d потока</item>
+    </plurals>
+</resources>

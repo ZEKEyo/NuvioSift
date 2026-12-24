@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Etkinlik listeleri</string>
+    <string name="livetv_sports_listing_schedule">Zamanlanmış etkinlikler</string>
+    <string name="livetv_sports_listing_guide">TV rehberi listeleri</string>
+    <string name="livetv_sports_listing_both">İkisi de</string>
+    <string name="livetv_sports_listing_help">TV rehberin, zamanlanmış etkinlikler için kanallar bulmaya hâlâ yardımcı olur.</string>
+</resources>

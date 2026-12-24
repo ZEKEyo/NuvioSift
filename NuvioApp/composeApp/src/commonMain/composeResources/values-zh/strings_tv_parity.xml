@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">在 Live TV 中重新显示频道</string>
+    <string name="mobile_sports_only">仅在 Sports Hub 中使用直播频道</string>
+    <string name="mobile_sports_label">仅 Sports Hub</string>
+    <string name="mobile_compact_rows">紧凑指南</string>
+    <string name="mobile_compact_rows_desc">在屏幕上显示更多频道。</string>
+    <string name="mobile_detailed_guide_rows">详细指南行</string>
+    <string name="mobile_detailed_guide_rows_desc">以更高的行显示更多节目信息。</string>
+    <string name="mobile_two_line_channel_names">频道名称两行显示</string>
+    <string name="mobile_two_line_channel_names_desc">在频道列表和指南中让长名称换行。</string>
+    <string name="mobile_show_episode_numbers">剧集编号</string>
+    <string name="mobile_show_episode_numbers_desc">有可用信息时显示剧集编号。</string>
+    <string name="mobile_show_program_times">节目时间</string>
+    <string name="mobile_show_program_times_desc">在频道列表中当前节目旁显示开始和结束时间。</string>
+    <string name="mobile_show_quality_badges_desc">在指南中显示上次播放的画质，或频道名称或分组名称中标注的画质。</string>
+    <string name="mobile_show_group_counts">频道数量</string>
+    <string name="mobile_show_group_counts_desc">显示每个分组包含多少个频道。</string>
+    <string name="mobile_group_icons">分组图标</string>
+    <string name="mobile_group_icons_desc">在频道分组旁显示图标。已锁定的分组始终显示锁。</string>
+    <string name="mobile_show_all_channels_group">全部频道快捷方式</string>
+    <string name="mobile_show_all_channels_group_desc">在指南中加入通往所有可用频道的快捷方式。</string>
+    <string name="mobile_remember_last_group">记住指南分组</string>
+    <string name="mobile_remember_last_group_desc">重新打开你上次选择的频道分组。</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">搜索、播放和下载视频。</string>
+    <string name="mobile_music_enabled">音乐</string>
+    <string name="mobile_music_enabled_desc">播放你自己的音乐库中的音乐。</string>
+    <string name="mobile_music_while_browsing">浏览时播放音乐</string>
+    <string name="mobile_music_while_browsing_desc">离开音乐后继续收听。</string>
+    <string name="mobile_music_background_play">后台音乐</string>
+    <string name="mobile_music_background_play_desc">离开应用或关闭屏幕后继续播放。</string>
+    <string name="mobile_auto_clean">自动清理频道名称</string>
+    <string name="mobile_auto_clean_desc">移除单独的国家和语言标签。保留你自己编辑过的名称。</string>
+    <string name="mobile_clean_terms">要移除的词</string>
+    <string name="mobile_clean_terms_desc">用逗号分隔标签。匹配的前缀和后缀会被隐藏，不会改变频道 ID。</string>
+    <string name="mobile_card_design">比赛卡片样式</string>
+    <string name="mobile_card_design_desc">选择球队颜色在比赛后方的显示方式。</string>
+</resources>

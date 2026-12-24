@@ -6,6 +6,7 @@ import com.nuvio.app.features.downloads.DownloadsScreen
 import com.nuvio.app.navigation.DetailRoute
 import com.nuvio.app.navigation.DownloadShowRoute
 import com.nuvio.app.navigation.DownloadsRoute
+import com.nuvio.app.navigation.DownloadsSettingsRoute
 import com.nuvio.app.navigation.NuvioNavigator
 
 @Composable
@@ -20,6 +21,7 @@ internal fun DownloadsDestination(
         onBack = onBack,
         onOpenDownload = onOpenDownload,
         onOpenDetails = navController::openDownloadDetails,
+        onOpenSettings = { navController.navigate(DownloadsSettingsRoute()) },
         onNavigateToShow = if (useNativeNavigation) {
             { showId, title -> navController.navigate(DownloadShowRoute(showId, title)) }
         } else {

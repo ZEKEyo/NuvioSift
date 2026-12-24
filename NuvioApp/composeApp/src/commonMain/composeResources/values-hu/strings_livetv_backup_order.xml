@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">Ugyanaz a csatorna</string>
+    <string name="livetv_backups_addon_tag">Kiegészítő</string>
+    <string name="livetv_backups_playlist_tag">Lejátszási lista</string>
+    <string name="livetv_backups_quality_other">Egyéb minőség</string>
+    <string name="livetv_backup_order_title">Csatornasorrend</string>
+    <string name="livetv_backup_order_group_by">Csoportosítás</string>
+    <string name="livetv_backup_order_by_source">Lista / kiegészítő</string>
+    <string name="livetv_backup_order_by_quality">Minőség</string>
+    <string name="livetv_backup_order_no_headings">Nincs címsor</string>
+    <string name="livetv_backup_order_sources">Listák és kiegészítők sorrendje</string>
+    <string name="livetv_backup_order_sources_hint">a nyilak mozgatnak egyet; az újak a végére kerülnek</string>
+    <string name="livetv_backup_order_qualities">Minőségi sorrend</string>
+    <string name="livetv_backup_order_quality_unknown">A minőség nincs a névben</string>
+    <string name="livetv_backup_order_reset">Vissza az alapértelmezett sorrendhez</string>
+    <string name="livetv_backup_order_no_sources">Még nincs lista vagy kiegészítő</string>
+    <string name="livetv_backup_order_row_subtitle">Csoportosítsd a tartalékokat, és állítsd be a lejátszási lista és kiegészítő sorrendjét a Sports Hub meccscsatornáihoz</string>
+    <string name="livetv_backup_order_group_by_hint">Minden címsoron belül a csatornák az alábbi másik sorrendet követik</string>
+    <string name="livetv_backup_order_qualities_hint">tedd az FHD-t a 4K fölé, ha a 4K akadozik ezen az eszközön</string>
+    <string name="livetv_game_sort_sources">Források rendezése</string>
+    <string name="livetv_game_sort_sources_hint">Mozgasd a kívánt forrást a tetejére. Ennek a sorrendnek a mentése a meccscsatornákat és a lejátszó tartalékait lejátszási lista vagy kiegészítő szerint csoportosítja.</string>
+    <string name="livetv_game_sort_apply">Használd ezt a sorrendet</string>
+    <string name="livetv_game_sort_reset">Forrássorrend visszaállítása</string>
+    <string name="livetv_source_move_up">%1$s feljebb</string>
+    <string name="livetv_source_move_down">%1$s lejjebb</string>
+</resources>

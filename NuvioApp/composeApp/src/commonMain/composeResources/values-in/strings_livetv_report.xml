@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Bantuan</string>
+    <string name="livetv_report_title">Laporan Startup</string>
+    <string name="livetv_report_description">Apa yang dilakukan Live TV sejak aplikasi dimulai: pemuatan, panduan, Sports, On Demand, rekaman, dan masalah pemutaran</string>
+    <string name="livetv_report_subtitle">Sejak aplikasi dimulai. Kirimkan saat ada yang tidak berfungsi agar jelas apa yang terjadi.</string>
+    <string name="livetv_report_empty">Belum ada: buka Live TV dulu.</string>
+    <string name="livetv_report_copy_short">Salin singkat</string>
+    <string name="livetv_report_copy_full">Salin semua</string>
+    <string name="livetv_report_share">Bagikan</string>
+    <string name="livetv_report_copied_short">Laporan singkat disalin: muat dalam satu pesan Discord</string>
+    <string name="livetv_report_copied_full">Seluruh laporan disalin</string>
+</resources>

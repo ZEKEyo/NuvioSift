@@ -112,6 +112,13 @@ jobs:
             Write-Host "OK: $entry"
           }
 
+      # Installs older versions, updates and removes them: files the installer didn't put there must survive.
+      - name: Test updating and uninstalling
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem "composeApp\build\compose\release-msis" -Filter *.msi | Select-Object -First 1
+          & .\composeApp\src\desktopMain\native\windows\installer\test-upgrade.ps1 -Msi $msi.FullName
+
       - name: Publish release
         if: inputs.publish
         shell: bash

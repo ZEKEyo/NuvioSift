@@ -1,14 +1,17 @@
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.Sync
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.jvm.tasks.Jar
 import org.gradle.language.jvm.tasks.ProcessResources
@@ -23,12 +26,48 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.OutputStream
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.security.DigestOutputStream
 import java.security.MessageDigest
 import java.util.Properties
 import javax.inject.Inject
+
+// Fails the build when one language defines the same text name in two files (e.g. Nuvio's strings.xml
+// and our strings_livetv_*.xml). Compose resources don't catch this at build time; the app crashes when
+// the screen that uses the text opens.
+abstract class CheckDuplicateStringsTask : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val resourcesDir: DirectoryProperty
+
+    @TaskAction
+    fun check() {
+        val namePattern = Regex("""<(?:string|plurals|string-array)\s+name="([^"]+)"""")
+        val problems = mutableListOf<String>()
+        resourcesDir.get().asFile.listFiles { file -> file.isDirectory && file.name.startsWith("values") }
+            ?.sortedBy { it.name }
+            ?.forEach { valuesDir ->
+                val seen = linkedMapOf<String, MutableList<String>>()
+                valuesDir.listFiles { file -> file.extension == "xml" }?.sortedBy { it.name }?.forEach { file ->
+                    namePattern.findAll(file.readText()).forEach { match ->
+                        seen.getOrPut(match.groupValues[1]) { mutableListOf() }.add(file.name)
+                    }
+                }
+                seen.filterValues { it.size > 1 }.forEach { (name, files) ->
+                    problems += "${valuesDir.name}: \"$name\" in ${files.joinToString(", ")}"
+                }
+            }
+        if (problems.isNotEmpty()) {
+            throw GradleException(
+                "Duplicate text names (each must be in only one file per language):\n" +
+                    problems.joinToString("\n")
+            )
+        }
+    }
+}
 
 abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:OutputDirectory
@@ -41,6 +80,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:Input
     abstract val appVersionName: Property<String>
 
+    @get:Optional
     @get:Input
     abstract val appVersionCode: Property<Int>
 
@@ -76,6 +116,15 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
 
     @get:Input
     abstract val tmdbApiKey: Property<String>
+
+    @get:Input
+    abstract val traktClientId: Property<String>
+
+    @get:Input
+    abstract val simklClientId: Property<String>
+
+    @get:Input
+    abstract val mdblistClientId: Property<String>
 
     @TaskAction
     fun generate() {
@@ -133,7 +182,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |package com.nuvio.app.features.trakt
                 |
                 |object TraktConfig {
-                |    const val CLIENT_ID = "${props.getProperty("TRAKT_CLIENT_ID", "")}" 
+                |    const val CLIENT_ID = "${traktClientId.get()}"
                 |    const val CLIENT_SECRET = "${props.getProperty("TRAKT_CLIENT_SECRET", "")}" 
                 |    const val REDIRECT_URI = "${props.getProperty("TRAKT_REDIRECT_URI", "nuvio://auth/trakt")}" 
                 |}
@@ -148,7 +197,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |package com.nuvio.app.features.simkl
                 |
                 |object SimklConfig {
-                |    const val CLIENT_ID = "${props.getProperty("SIMKL_CLIENT_ID", "")}"
+                |    const val CLIENT_ID = "${simklClientId.get()}"
                 |    const val REDIRECT_URI = "${props.getProperty("SIMKL_REDIRECT_URI", "nuvio://auth/simkl")}"
                 |    const val APP_NAME = "${props.getProperty("SIMKL_APP_NAME", "nuvio")}"
                 |}
@@ -176,7 +225,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |package com.nuvio.app.features.mdblist
                 |
                 |object MdbListConfig {
-                |    const val CLIENT_ID = "${props.getProperty("MDBLIST_CLIENT_ID", "")}" 
+                |    const val CLIENT_ID = "${mdblistClientId.get()}"
                 |}
                 """.trimMargin()
             )
@@ -203,6 +252,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |
                 |object ImdbEpisodeRatingsConfig {
                 |    const val IMDB_RATINGS_API_BASE_URL = "${props.getProperty("IMDB_RATINGS_API_BASE_URL", "")}" 
+                |    const val IMDB_TAPFRAME_API_BASE_URL = "${props.getProperty("IMDB_TAPFRAME_API_BASE_URL", "")}" 
                 |}
                 """.trimMargin()
             )
@@ -221,21 +271,41 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
             )
         }
 
+        outDir.resolve("com/nuvio/app/features/livetv/sync").apply {
+            mkdirs()
+            resolve("LiveTvDriveConfig.kt").writeText(
+                """
+                |package com.nuvio.app.features.livetv.sync
+                |
+                |object LiveTvDriveConfig {
+                |    const val CLIENT_ID = "${props.getProperty("GOOGLE_DRIVE_CLIENT_ID", "")}"
+                |    const val CLIENT_SECRET = "${props.getProperty("GOOGLE_DRIVE_CLIENT_SECRET", "")}"
+                |}
+                """.trimMargin()
+            )
+        }
+
         outDir.resolve("com/nuvio/app/core/build").apply {
             mkdirs()
+            // Xcode assigns the build number when it links the app. Keep that
+            // number out of the Kotlin inputs so a Swift-only IPA can reuse them.
+            val code = appVersionCode.orNull
+            val versionCode = if (code == null) "val VERSION_CODE: Int get() = ipaVersionCode()"
+                else "const val VERSION_CODE = $code"
+            val declaration = if (code == null) "\n\ninternal expect fun ipaVersionCode(): Int" else ""
             resolve("AppVersionConfig.kt").writeText(
                 """
                 |package com.nuvio.app.core.build
                 |
                 |object AppVersionConfig {
                 |    const val VERSION_NAME = "${appVersionName.get()}"
-                |    const val VERSION_CODE = ${appVersionCode.get()}
+                |    $versionCode
                 |    const val DESKTOP_VERSION_NAME = "${desktopAppVersionName.get()}"
                 |    const val DESKTOP_VERSION_CODE = ${desktopAppVersionCode.get()}
                 |    const val SIFT_BUILD = "${siftBuild.get()}"
                 |    const val SIFT_COMMIT = "${siftCommit.get()}"
                 |}
-                """.trimMargin()
+                """.trimMargin() + declaration
             )
         }
 
@@ -580,11 +650,15 @@ fun runtimeConfigBoolean(key: String, default: Boolean): Boolean =
         else -> default
     }
 
+val useIpaBuildNumber = providers.gradleProperty("nuvio.ios.bundleBuildNumber").orNull == "true"
 val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generateRuntimeConfigs") {
     outputDir.set(generatedRuntimeConfigDir)
-    localPropertiesFile.set(rootProject.layout.projectDirectory.file("local.properties"))
+    val localProperties = rootProject.layout.projectDirectory.file("local.properties").asFile
+    if (localProperties.isFile) {
+        localPropertiesFile.set(localProperties)
+    }
     appVersionName.set(releaseAppVersionName)
-    appVersionCode.set(releaseAppVersionCode)
+    if (!useIpaBuildNumber) appVersionCode.set(releaseAppVersionCode)
     desktopAppVersionName.set(desktopReleaseVersionName)
     desktopAppVersionCode.set(desktopReleaseVersionCode)
     siftBuild.set(runtimeConfigValue("SIFT_BUILD", "local"))
@@ -595,6 +669,9 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     sentryDsn.set(runtimeConfigValue("SENTRY_DSN"))
     sentryDesktopDsn.set(runtimeConfigValue("SENTRY_DESKTOP_DSN"))
     tmdbApiKey.set(runtimeConfigValue("TMDB_API_KEY"))
+    traktClientId.set(runtimeConfigValue("TRAKT_CLIENT_ID"))
+    simklClientId.set(runtimeConfigValue("SIMKL_CLIENT_ID"))
+    mdblistClientId.set(runtimeConfigValue("MDBLIST_CLIENT_ID"))
     sentryEnvironment.set(
         when {
             requestedGradleTasks.any { "benchmark" in it } -> "benchmark"
@@ -602,6 +679,10 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
             else -> "production"
         }
     )
+}
+
+val checkDuplicateStrings = tasks.register<CheckDuplicateStringsTask>("checkDuplicateStrings") {
+    resourcesDir.set(layout.projectDirectory.dir("src/commonMain/composeResources"))
 }
 
 val isMacHost = System.getProperty("os.name").contains("mac", ignoreCase = true)
@@ -872,6 +953,10 @@ val windowsPlayerBridgeCommand = if (missingWindowsPlayerBridgeInputs.isNotEmpty
         "Shell32.lib",
         "D3d11.lib",
     ).joinToString(" ")
+    windowsCompilerCommand(compileCommand, windowsPlayerBridgeScript.get().asFile)
+}
+
+fun windowsCompilerCommand(compileCommand: String, script: File): List<String> {
     val powershellCompileCommand = compileCommand.replace("\"", "__DQ__")
     val powershellCommand = """
         ${'$'}ErrorActionPreference = 'Stop'
@@ -888,7 +973,7 @@ val windowsPlayerBridgeCommand = if (missingWindowsPlayerBridgeInputs.isNotEmpty
           exit 1
         }
         ${'$'}vcvars = ([string]${'$'}vcvars).Trim()
-        ${'$'}bat = ${psSingleQuote(windowsPlayerBridgeScript.get().asFile.absolutePath)}
+        ${'$'}bat = ${psSingleQuote(script.absolutePath)}
         ${'$'}compile = ${psSingleQuote(powershellCompileCommand)}.Replace('__DQ__', ${'$'}dq)
         ${'$'}lines = @(
           '@echo off',
@@ -903,7 +988,7 @@ val windowsPlayerBridgeCommand = if (missingWindowsPlayerBridgeInputs.isNotEmpty
         ${'$'}code = ${'$'}LASTEXITCODE
         if (${'$'}code -ne 0) { exit ${'$'}code }
     """.trimIndent()
-    listOf(
+    return listOf(
         "powershell",
         "-NoProfile",
         "-ExecutionPolicy",
@@ -1144,6 +1229,42 @@ if (isWindowsHost) {
 
 tasks.withType<KotlinCompilationTask<*>>().configureEach {
     dependsOn(generateRuntimeConfigs)
+    dependsOn(checkDuplicateStrings)
+}
+
+// Kotlin disables Gradle's output cache for Apple frameworks to preserve symlinks.
+// The CI archive key covers the build scripts, compiler options, engine and Xcode.
+// Verify the actual link inputs too, including compiled Kotlin and resolved libraries.
+if (providers.gradleProperty("nuvio.ios.frameworkCache").orNull == "true") {
+    val output = layout.buildDirectory.get().asFile
+    val framework = output.resolve("bin/iosArm64/releaseFramework/ComposeApp.framework")
+    val signature = output.resolve("ios-link-inputs.sha256")
+    val runtimeConfig = generatedRuntimeConfigDir.get().asFile
+    val compiled = output.resolve("classes/kotlin/iosArm64/main/klib")
+    val marker = output.resolve("ios-framework-reused")
+    tasks.matching { it.name == "linkReleaseFrameworkIosArm64" }.configureEach {
+        onlyIf("the encrypted framework is missing or link inputs changed") { task ->
+            marker.delete()
+            val digest = MessageDigest.getInstance("SHA-256")
+            val files = (task.inputs.files.files + runtimeConfig + compiled).asSequence()
+                .flatMap { it.walkTopDown().asSequence() }
+                .filter { it.isFile }
+                .sortedBy { it.absolutePath }
+            DigestOutputStream(OutputStream.nullOutputStream(), digest).use { stream ->
+                for (file in files) {
+                    stream.write("${file.absolutePath}\u0000${file.length()}\u0000".toByteArray())
+                    file.inputStream().use { it.copyTo(stream) }
+                }
+            }
+            val current = digest.digest().joinToString("") { "%02x".format(it) }
+            val reuse = compiled.isDirectory && runtimeConfig.isDirectory &&
+                framework.resolve("ComposeApp").isFile &&
+                framework.resolve("Headers/ComposeApp.h").isFile &&
+                signature.isFile && signature.readText() == current
+            if (reuse) marker.createNewFile() else signature.writeText(current)
+            !reuse
+        }
+    }
 }
 
 abstract class DownloadAudioSyncRuntimeTask : DefaultTask() {
@@ -1246,6 +1367,7 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().matching { it.name == "deskt
         val profile = Files.createTempDirectory(temporaryDir.toPath(), "profile-").toFile()
         systemProperty("user.home", profile.absolutePath)
         environment("HOME", profile.absolutePath)
+        environment("USERPROFILE", profile.absolutePath)
         environment("XDG_CONFIG_HOME", profile.resolve("config").absolutePath)
         environment("XDG_CACHE_HOME", profile.resolve("cache").absolutePath)
         environment("APPDATA", profile.resolve("Roaming").absolutePath)
@@ -1297,6 +1419,10 @@ kotlin {
         val nuvioUsenetSliceDirectory = nuvioUsenetAppleFramework.resolve(nuvioEngineSlice)
         iosTarget.compilations.getByName("main") {
             cinterops {
+                create("sqlite3") {
+                    defFile(project.file("src/nativeInterop/cinterop/sqlite3.def"))
+                    compilerOpts("-I${project.projectDir}/src/nativeInterop/cinterop")
+                }
                 create("commoncrypto") {
                     defFile(project.file("src/nativeInterop/cinterop/commoncrypto.def"))
                     compilerOpts("-I${project.projectDir}/src/nativeInterop/cinterop")
@@ -1332,8 +1458,10 @@ kotlin {
                 defaultSourceSet.kotlin.srcDir(fullCommonSourceDir)
             }
             defaultSourceSet.kotlin.srcDir(project.file(iosDistributionSourceDir))
+            if (useIpaBuildNumber) defaultSourceSet.kotlin.srcDir(project.file("src/iosIpa/kotlin"))
             defaultSourceSet.dependencies {
                 implementation(libs.ktor.client.darwin)
+                implementation("com.sorrowblue.kmcifs:kmcifs-client:0.2.0")
                 if (iosDistribution == "full") {
                     implementation(libs.quickjs.kt)
                     implementation(libs.ksoup)
@@ -1382,6 +1510,8 @@ kotlin {
             }
 
             dependencies {
+                // Live TV: watching the TVs' recordings on a network folder (NAS / shared folder on a computer)
+                implementation(libs.smbj)
                 implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))
                 implementation(libs.compose.uiToolingPreview)
                 implementation(libs.androidx.appcompat)
@@ -1412,6 +1542,7 @@ kotlin {
                 implementation("com.google.guava:guava:33.3.1-android")
                 implementation("androidx.media3:media3-database:1.8.0")
                 implementation("androidx.media3:media3-effect:1.8.0")
+                implementation("androidx.media3:media3-transformer:1.8.0")
                 implementation("androidx.annotation:annotation-experimental:1.3.1")
                 implementation(libs.mpv.android.lib)
                 implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("lib-*.aar"))))
@@ -1443,6 +1574,8 @@ kotlin {
                 implementation("com.google.re2j:re2j:1.8")
                 implementation("com.squareup.okhttp3:okhttp:4.12.0")
                 implementation("com.microsoft.onnxruntime:onnxruntime:1.21.0")
+                implementation("androidx.sqlite:sqlite-bundled:2.7.1")
+                implementation("com.google.code.gson:gson:2.11.0")
                 implementation(libs.quickjs.kt)
                 implementation(libs.ksoup)
                 implementation(libs.sentry.jvm)
@@ -1458,6 +1591,7 @@ kotlin {
         }
         val androidHostTest by getting {
             dependencies {
+                implementation("io.mockk:mockk:1.13.12")
                 implementation("org.robolectric:robolectric:4.16")
                 implementation("androidx.compose.ui:ui-test-junit4:${libs.versions.composeMultiplatform.get()}")
                 implementation("androidx.compose.ui:ui-test-manifest:${libs.versions.composeMultiplatform.get()}")
@@ -1512,6 +1646,7 @@ kotlin {
             implementation(libs.reorderable)
         }
         val desktopTest by getting {
+            if (isWindowsHost) kotlin.srcDir("src/windowsDesktopTest/kotlin")
             dependencies {
                 implementation(compose.desktop.uiTestJUnit4)
             }
@@ -1701,6 +1836,25 @@ fun publishMacosDmgArtifact(dmg: File) {
     logger.lifecycle("Published macOS DMG artifact: ${publishedDmg.absolutePath}")
 }
 
+val windowsInstallerDir = layout.projectDirectory.dir("src/desktopMain/native/windows/installer")
+val windowsUpgradeDll = layout.buildDirectory.file("native/windows/installer/upgrade.dll")
+val buildWindowsUpgradeAction = tasks.register<Exec>("buildWindowsUpgradeAction") {
+    enabled = isWindowsHost
+    val source = windowsInstallerDir.file("upgrade.cpp").asFile
+    val dll = windowsUpgradeDll.get().asFile
+    inputs.file(source)
+    outputs.file(dll)
+    workingDir(dll.parentFile)
+    doFirst { dll.parentFile.mkdirs() }
+    commandLine(
+        windowsCompilerCommand(
+            "cl /nologo /LD /MT /O2 /EHsc /W4 /WX /std:c++17 /DUNICODE /D_UNICODE " +
+                "${cmdQuote(source.absolutePath)} /Feupgrade.dll /link /INCREMENTAL:NO Msi.lib Advapi32.lib",
+            dll.parentFile.resolve("build.bat"),
+        )
+    )
+}
+
 fun publishWindowsMsiOutput(release: Boolean) {
     if (!isWindowsHost) return
 
@@ -1708,12 +1862,21 @@ fun publishWindowsMsiOutput(release: Boolean) {
     val outputDir = layout.buildDirectory.dir("compose/binaries/$distributionName/msi").get().asFile
     val finalMsi = outputDir.resolve("$desktopArtifactPrefix-Windows-$windowsPlayerBridgeArch-$desktopReleaseVersionName.msi")
     val defaultMsi = outputDir.resolve("$desktopPackageName-$desktopReleasePackageVersion.msi")
-    val sourceMsi = defaultMsi.takeIf { it.exists() }
-        ?: finalMsi.takeIf { it.exists() }
-        ?: error("Expected Windows MSI output in ${outputDir.absolutePath}")
+    check(defaultMsi.isFile) { "Missing Windows MSI: $defaultMsi" }
 
-    if (sourceMsi.canonicalFile != finalMsi.canonicalFile) {
-        sourceMsi.copyTo(finalMsi, overwrite = true)
+    try {
+        val process = ProcessBuilder(
+            "powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+            "-File", windowsInstallerDir.file("prepare-msi.ps1").asFile.absolutePath,
+            "-Msi", defaultMsi.absolutePath,
+            "-UpgradeDll", windowsUpgradeDll.get().asFile.absolutePath,
+        ).redirectErrorStream(true).start()
+        process.inputStream.bufferedReader().useLines { lines -> lines.forEach { logger.lifecycle(it) } }
+        val exitCode = process.waitFor()
+        check(exitCode == 0) { "Windows installer safety checks failed with exit code $exitCode" }
+        Files.move(defaultMsi.toPath(), finalMsi.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        Files.deleteIfExists(defaultMsi.toPath())
     }
 
     logger.lifecycle("Windows MSI artifact: ${finalMsi.absolutePath}")
@@ -1777,17 +1940,13 @@ tasks.matching { it.name == "notarizeReleaseDmg" }.configureEach {
     }
 }
 
-tasks.matching { it.name == "packageMsi" }.configureEach {
+tasks.matching { it.name == "packageMsi" || it.name == "packageReleaseMsi" }.configureEach {
     notCompatibleWithConfigurationCache("Windows MSI artifact publication uses script file operations.")
+    inputs.file(windowsInstallerDir.file("prepare-msi.ps1"))
+    dependsOn(buildWindowsUpgradeAction)
+    inputs.file(windowsUpgradeDll)
     doLast {
-        publishWindowsMsiOutput(release = false)
-    }
-}
-
-tasks.matching { it.name == "packageReleaseMsi" }.configureEach {
-    notCompatibleWithConfigurationCache("Windows MSI artifact publication uses script file operations.")
-    doLast {
-        publishWindowsMsiOutput(release = true)
+        publishWindowsMsiOutput(release = name == "packageReleaseMsi")
     }
 }
 
@@ -1995,6 +2154,7 @@ tasks.withType<KotlinNativeSimulatorTest>().configureEach {
 
 configurations.matching { it.name == "iosMainImplementation" }.configureEach {
     project.dependencies.add(name, libs.ktor.client.darwin)
+    project.dependencies.add(name, "io.ktor:ktor-server-cio:" + libs.versions.ktor.get())
 }
 
 configurations.all {

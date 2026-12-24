@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">活动列表</string>
+    <string name="livetv_sports_listing_schedule">已安排的活动</string>
+    <string name="livetv_sports_listing_guide">电视节目单列表</string>
+    <string name="livetv_sports_listing_both">两者</string>
+    <string name="livetv_sports_listing_help">你的电视节目单仍可帮助为已安排的活动查找频道。</string>
+</resources>

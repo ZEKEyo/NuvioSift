@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">הגדרות הורדה</string>
+    <string name="dlp_settings_desc">מיקום שמירה, איכות ו-Wi-Fi</string>
+    <string name="dlp_where">מיקום שמירה</string>
+    <string name="dlp_quality">איכות</string>
+    <string name="dlp_when">מתי</string>
+    <string name="dlp_backup">גיבוי</string>
+    <string name="dlp_movies">סרטים וסדרות</string>
+    <string name="dlp_movies_desc">הורדות On Demand נשמרות כאן; תוספים ו-debrid נשארים באפליקציה</string>
+    <string name="dlp_videos">סרטונים</string>
+    <string name="dlp_music">מוזיקה</string>
+    <string name="dlp_open_music">פתח במוזיקה</string>
+    <string name="dlp_filter_all">הכול</string>
+    <string name="dlp_storage_used_free">בשימוש %1$s · פנוי %2$s</string>
+    <string name="dlp_storage_used">בשימוש %1$s</string>
+    <string name="dlp_this_phone">הטלפון הזה</string>
+    <string name="dlp_downloading">מוריד · %1$d</string>
+    <string name="dlp_waiting">ממתין</string>
+    <string name="dlp_waiting_wifi">ממתין ל-Wi-Fi</string>
+    <string name="dlp_paused">מושהה</string>
+    <string name="dlp_remove">הסר</string>
+    <string name="dlp_album_songs">%1$d שירים</string>
+</resources>

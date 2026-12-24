@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Izbornik i značajke</string>
+    <string name="phone_menu_description">Koje su stranice na traci, a koje pod Više</string>
+    <string name="phone_menu_more">Više</string>
+    <string name="phone_menu_bar">Traka</string>
+    <string name="phone_menu_off">Isključeno</string>
+    <string name="phone_menu_pages">Stranice</string>
+    <string name="phone_menu_section_app">Aplikacija</string>
+    <string name="phone_menu_edit">Uredi izbornik</string>
+    <string name="phone_menu_reset">Vrati zadano</string>
+    <string name="phone_menu_hint">Odaberite gdje ide svaka stranica. Na traku stane do %1$d stranica; ostale su pod Više. Povucite za promjenu redoslijeda.</string>
+    <string name="phone_menu_moved">%1$s premješteno pod Više kako bi se oslobodilo mjesto</string>
+    <string name="phone_menu_drag">Povucite za promjenu redoslijeda</string>
+    <string name="settings_root_nutube_description">Videozapisi, pretplate i preuzimanja</string>
+    <string name="settings_root_music_description">Vaša glazbena biblioteka i reprodukcija</string>
+    <string name="settings_media_open">Otvori %1$s</string>
+    <string name="settings_media_open_desc">Račun, izvori i ostalo nalaze se na samoj stranici</string>
+</resources>

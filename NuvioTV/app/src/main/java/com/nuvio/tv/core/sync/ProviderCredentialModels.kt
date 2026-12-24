@@ -9,6 +9,7 @@ import kotlinx.serialization.json.put
 internal object ProviderCredentialIds {
     const val MDBLIST = "mdblist"
     const val ANIMESKIP = "animeskip"
+    const val TMDB = "tmdb"
 
     fun debrid(providerId: String): String = "debrid:$providerId"
 }
@@ -30,6 +31,11 @@ internal data class ProviderCredentialSnapshot(
     init {
         require(values.map(ProviderCredentialValue::provider).distinct().size == values.size)
     }
+
+    fun valueOf(provider: String): String = values.firstOrNull { it.provider == provider }?.value.orEmpty()
+
+    fun with(provider: String, value: String): ProviderCredentialSnapshot =
+        copy(values = values.map { if (it.provider == provider) it.copy(value = value) else it })
 
     fun mergeRemote(rows: List<SupabaseProviderCredential>): ProviderCredentialSnapshot {
         val remoteByProvider = rows.associateBy { it.provider.lowercase() }

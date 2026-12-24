@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Дивитися канал наживо</string>
+    <string name="livetv_sports_final_tune_hint">Гра позначена як завершена. Виберіть канал, щоб побачити, що зараз у ефірі.</string>
+    <string name="livetv_sports_choose_another_channel">Виберіть інший канал</string>
+    <string name="livetv_sports_no_live_channels">Для цієї гри не знайдено каналів наживо.</string>
+</resources>

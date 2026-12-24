@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
@@ -19,7 +20,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,12 +35,15 @@ import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.cloud.CloudLibraryContentType
 import com.nuvio.app.features.cloud.cloudLibraryDisplayArtworkUrl
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
+import com.nuvio.app.features.watching.domain.isSeriesLikeWatchingContentType
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.cw_action_go_to_details
 import nuvio.composeapp.generated.resources.cw_action_remove
 import nuvio.composeapp.generated.resources.cw_action_start_from_beginning
 import nuvio.composeapp.generated.resources.hero_mark_watched
+import nuvio.composeapp.generated.resources.home_download_episode
+import nuvio.composeapp.generated.resources.home_download_movie
 import nuvio.composeapp.generated.resources.play_manually
 import org.jetbrains.compose.resources.stringResource
 
@@ -51,11 +59,13 @@ fun NuvioContinueWatchingActionSheet(
     onPlayManually: (() -> Unit)? = null,
     onMarkWatched: (() -> Unit)? = null,
     onRemove: () -> Unit,
+    onDownload: (() -> Unit)? = null,
 ) {
     if (item == null) return
     val tokens = MaterialTheme.nuvio
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
+    var openingDownload by remember(item) { mutableStateOf(false) }
 
     fun dismissAfter(action: () -> Unit) {
         action()
@@ -84,6 +94,28 @@ fun NuvioContinueWatchingActionSheet(
                     icon = Icons.Default.Info,
                     title = stringResource(Res.string.cw_action_go_to_details),
                     onClick = { dismissAfter(onOpenDetails) },
+                )
+            }
+            if (onDownload != null) {
+                val label = if (item.parentMetaType.isSeriesLikeWatchingContentType()) {
+                    Res.string.home_download_episode
+                } else {
+                    Res.string.home_download_movie
+                }
+                NuvioBottomSheetActionRow(
+                    icon = Icons.Default.Download,
+                    title = stringResource(label),
+                    onClick = {
+                        if (!openingDownload) {
+                            openingDownload = true
+                            coroutineScope.launch {
+                                dismissNuvioBottomSheet(sheetState = sheetState) {
+                                    onDismiss()
+                                    onDownload()
+                                }
+                            }
+                        }
+                    },
                 )
             }
             if (showManualPlayOption && onPlayManually != null) {

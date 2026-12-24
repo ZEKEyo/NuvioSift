@@ -36,6 +36,7 @@ internal val navigationSavedStateConfiguration = SavedStateConfiguration {
             subclass(MetaScreenSettingsRoute::class, MetaScreenSettingsRoute.serializer())
             subclass(ContinueWatchingSettingsRoute::class, ContinueWatchingSettingsRoute.serializer())
             subclass(DownloadsRoute::class, DownloadsRoute.serializer())
+            subclass(DownloadsSettingsRoute::class, DownloadsSettingsRoute.serializer())
             subclass(CalendarRoute::class, CalendarRoute.serializer())
             subclass(PartyRoute::class, PartyRoute.serializer())
             subclass(DownloadShowRoute::class, DownloadShowRoute.serializer())
@@ -51,6 +52,19 @@ internal val navigationSavedStateConfiguration = SavedStateConfiguration {
             subclass(StreamRoute::class, StreamRoute.serializer())
             subclass(CatalogRoute::class, CatalogRoute.serializer())
             subclass(PlayerRoute::class, PlayerRoute.serializer())
+            // Live TV screens: without these, leaving the app from one of them closed it in the
+            // background (the open screens couldn't be saved), and it reopened at the profile screen.
+            subclass(LiveTvGuideRoute::class, LiveTvGuideRoute.serializer())
+            subclass(LiveTvOnDemandRoute::class, LiveTvOnDemandRoute.serializer())
+            subclass(LiveTvOnDemandSeeAllRoute::class, LiveTvOnDemandSeeAllRoute.serializer())
+            subclass(LiveTvRecordingsRoute::class, LiveTvRecordingsRoute.serializer())
+            subclass(LiveTvRecordingSettingsRoute::class, LiveTvRecordingSettingsRoute.serializer())
+            subclass(LiveTvCalendarRoute::class, LiveTvCalendarRoute.serializer())
+            subclass(LiveTvManageRoute::class, LiveTvManageRoute.serializer())
+            subclass(LiveTvSportsRoute::class, LiveTvSportsRoute.serializer())
+            subclass(LiveTvMultiviewRoute::class, LiveTvMultiviewRoute.serializer())
+            subclass(LiveTvSportsGameRoute::class, LiveTvSportsGameRoute.serializer())
+            subclass(LiveTvSportsLeagueRoute::class, LiveTvSportsLeagueRoute.serializer())
         }
     }
 }
@@ -89,6 +103,7 @@ internal data class PosterActionTarget(
     val preview: MetaPreview,
     val libraryItem: LibraryItem? = null,
     val libraryListKey: String? = null,
+    val fromHome: Boolean = false,
 )
 
 internal fun PlayerLaunch.toExternalPlayerPlaybackRequest(): ExternalPlayerPlaybackRequest =

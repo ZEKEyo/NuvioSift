@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Sledovat živý kanál</string>
+    <string name="livetv_sports_final_tune_hint">Zápas je uveden jako skončený. Vyberte kanál a podívejte se, co právě běží.</string>
+    <string name="livetv_sports_choose_another_channel">Vyberte jiný kanál</string>
+    <string name="livetv_sports_no_live_channels">Pro tento zápas nebyly nalezeny žádné živé kanály.</string>
+</resources>

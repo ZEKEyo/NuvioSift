@@ -49,7 +49,7 @@ internal actual suspend fun <T> autoSyncHttpGet(
         AutoSyncHttpClientKind.CONTAINER_INDEX -> containerIndexHttpClient
         AutoSyncHttpClientKind.SUBTITLE -> AddonHttpClientProvider.get()
     }
-    val call = client.newCall(requestBuilder.build())
+    val call = com.nuvio.vpn.android.VpnHttpClient.wrap(client).newCall(requestBuilder.build())
     if (timeoutMs != null) call.timeout().timeout(timeoutMs, TimeUnit.MILLISECONDS)
 
     // OkHttp's async API lets coroutine cancellation interrupt DNS/connect/headers immediately

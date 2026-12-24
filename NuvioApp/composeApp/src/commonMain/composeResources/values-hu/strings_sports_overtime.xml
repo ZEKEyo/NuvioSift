@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Élő csatorna nézése</string>
+    <string name="livetv_sports_final_tune_hint">A mérkőzés befejezettként szerepel. Válassz egy csatornát, hogy lásd, mi megy most.</string>
+    <string name="livetv_sports_choose_another_channel">Válassz másik csatornát</string>
+    <string name="livetv_sports_no_live_channels">Ehhez a mérkőzéshez nem található élő csatorna.</string>
+</resources>

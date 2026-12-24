@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_addon_add">Legg til kanaler fra et tillegg</string>
+    <string name="livetv_addon_add_description">Kanallister fra installerte tillegg, som Pengu Play</string>
+    <string name="livetv_addon_pick_title">Velg en kanalliste</string>
+    <string name="livetv_addon_pick_loading">Ser på tilleggene dine…</string>
+    <string name="livetv_addon_pick_empty">Ingen av de installerte tilleggene har en kanalliste. Installer først ett (som Pengu Play) under Tillegg.</string>
+    <string name="livetv_addon_pick_hint">Hver liste legges til som en egen spilleliste.</string>
+    <string name="livetv_addon_pick_added">Lagt til</string>
+    <string name="livetv_addon_guide_matching_on">Guidematching: På</string>
+    <string name="livetv_addon_guide_matching_off">Guidematching: Av</string>
+    <string name="livetv_addon_no_longer_offers">Tillegget tilbyr ikke lenger "%1$s". Det kan ha blitt endret eller fjernet.</string>
+    <string name="livetv_addon_details_damaged">Detaljene for kanalens tillegg er skadet. Oppdater spillelisten.</string>
+    <string name="livetv_addon_no_link">%1$s har ingen lenke for øyeblikket. Prøv igjen senere eller velg en annen kanal.</string>
+    <string name="livetv_addon_unreachable">Kunne ikke nå tillegget for %1$s. Hvis det er en app på denne enheten (som CNCVerse Bridge), må du sørge for at den kjører, og prøv igjen.</string>
+</resources>

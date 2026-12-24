@@ -130,7 +130,8 @@ class ContinueWatchingAiringRulesTest {
 
         val ms = meta.earliestUpcomingEpisodeMs(now)
         assertNotNull(ms)
-        val expected = tomorrow.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        // A date without a time starts at midnight where the viewer is.
+        val expected = tomorrow.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         assertEquals(expected, ms)
 
         // Revalidation should prefer the nearer mid-season episode over S2 premiere window.

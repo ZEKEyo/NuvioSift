@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Cijela utakmica</string>
+    <string name="mgp_catchup_from">%1$s unatrag</string>
+    <string name="mgp_your_recording">Tvoja snimka</string>
+    <string name="mgp_recorded_on">Snimljeno %1$s</string>
+    <string name="mgp_get_nuvio_sports">Nabavi Nuvio Live Sports</string>
+    <string name="mgp_no_replays">U tvojim listama nema ništa za ponovno gledanje. Dodatak Nuvio Live Sports ima snimke mnogih utakmica.</string>
+    <string name="mgp_tag_recorded">Snimljeno</string>
+    <string name="mgp_leagues_hold_to_move">Pritisni i drži ligu da je pomakneš.</string>
+</resources>

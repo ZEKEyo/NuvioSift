@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Automatické prehrávanie zápasu</string>
+    <string name="livetv_sports_autoplay_hint">Čo sa stane, keď ťuknete na živý zápas.</string>
+    <string name="livetv_sports_autoplay_off">Vypnuté</string>
+    <string name="livetv_sports_autoplay_off_hint">Otvorte zápas a vyberte Sledovať alebo kanál.</string>
+    <string name="livetv_sports_autoplay_immediate">Prehrať okamžite</string>
+    <string name="livetv_sports_autoplay_immediate_hint">Prehrať najlepšie hodnotený zdroj.</string>
+    <string name="livetv_sports_autoplay_check">Najprv skontrolovať streamy</string>
+    <string name="livetv_sports_autoplay_check_hint">Prehrať najlepší funkčný zdroj. Ak kontrola nedokáže potvrdiť stream, vyberte z kanálov zápasu.</string>
+    <string name="livetv_sports_autoplay_limit">Streamy na kontrolu</string>
+    <string name="livetv_sports_autoplay_limit_hint">Maximálny počet streamov, ktoré automatické prehrávanie skontroluje pred výberom zdroja.</string>
+    <string name="livetv_sports_autoplay_checking">Kontrolujú sa streamy…</string>
+    <string name="livetv_sports_autoplay_pick_source">Vyberte stream z kanálov pre tento zápas.</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.nuvio.app.features.settings
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -8,6 +9,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Extension
@@ -19,6 +21,11 @@ import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
@@ -88,6 +95,7 @@ internal enum class SettingsPage(
         category = SettingsCategory.Look,
         parentPage = null,
     ),
+    Sharing(Res.string.settings_sharing_title, SettingsCategory.You, Root),
     Layout(
         titleRes = Res.string.compose_settings_page_layout,
         category = SettingsCategory.Look,
@@ -97,6 +105,11 @@ internal enum class SettingsPage(
         titleRes = Res.string.compose_settings_category_about,
         category = SettingsCategory.System,
         parentPage = Root,
+    ),
+    IosAvailability(
+        titleRes = Res.string.ios_availability_page_title,
+        category = SettingsCategory.System,
+        parentPage = About,
     ),
     Account(
         titleRes = Res.string.compose_settings_page_account,
@@ -293,6 +306,31 @@ internal enum class SettingsPage(
         category = SettingsCategory.Services,
         parentPage = Root,
     ),
+    LiveTv(
+        titleRes = Res.string.compose_settings_page_livetv,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    NuTube(
+        titleRes = Res.string.mobile_videos_enabled,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    Music(
+        titleRes = Res.string.mobile_music_enabled,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    Downloads(
+        titleRes = Res.string.compose_settings_root_downloads_title,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    PhoneMenu(
+        titleRes = Res.string.phone_menu_title,
+        category = SettingsCategory.Look,
+        parentPage = Root,
+    ),
 }
 
 internal val SettingsPage.opensInlineOnTablet: Boolean
@@ -303,16 +341,18 @@ internal fun SettingsPage.previousPage(): SettingsPage? = parentPage
 internal fun settingsCategoryForName(name: String): SettingsCategory = when (name) {
     "Account" -> SettingsCategory.You
     "General" -> SettingsCategory.Look
-    "About", "Advanced" -> SettingsCategory.System
+    "About", "IosAvailability", "Advanced" -> SettingsCategory.System
     else -> SettingsCategory.entries.firstOrNull { it.name == name } ?: SettingsCategory.Look
 }
 
 internal val SettingsPage.icon: ImageVector
     get() = when (this) {
+        SettingsPage.Sharing -> Icons.Default.People
         SettingsPage.Root -> Icons.Rounded.Settings
         SettingsPage.Account -> Icons.Default.Person
         SettingsPage.SupportersContributors -> Icons.Default.Favorite
         SettingsPage.LicensesAttributions -> Icons.Default.Info
+        SettingsPage.IosAvailability -> Icons.Default.NetworkCheck
         SettingsPage.Playback -> Icons.Rounded.PlayArrow
         SettingsPage.NuvioSift -> Icons.Default.Tune
         SettingsPage.Appearance -> Icons.Default.Palette
@@ -351,4 +391,9 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.PlaybackVideo -> Icons.Default.VideoSettings
         SettingsPage.PlaybackBuffer -> Icons.Default.NetworkCheck
         SettingsPage.PlaybackP2p -> Icons.Default.Hub
+        SettingsPage.LiveTv -> Icons.Default.LiveTv
+        SettingsPage.NuTube -> Icons.Default.OndemandVideo
+        SettingsPage.Music -> Icons.Default.MusicNote
+        SettingsPage.Downloads -> Icons.Default.Download
+        SettingsPage.PhoneMenu -> Icons.Default.Edit
     }

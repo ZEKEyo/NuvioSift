@@ -15,3 +15,7 @@ actual fun formatLocalTime(epochMs: Long): String = NSDateFormatter().apply {
     dateStyle = NSDateFormatterNoStyle
     timeStyle = NSDateFormatterShortStyle
 }.stringFromDate(NSDate.dateWithTimeIntervalSince1970(epochMs / 1_000.0))
+
+actual fun formatLocalTime12h(epochMs: Long): String = NSDateFormatter().apply {
+    dateFormat = "h:mm a"
+}.stringFromDate(NSDate.dateWithTimeIntervalSince1970(epochMs / 1_000.0))

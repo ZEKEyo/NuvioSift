@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Live TV-இல் சேனல்களை மீண்டும் காட்டு</string>
+    <string name="mobile_sports_only">நேரலை சேனல்களை Sports Hub-இல் மட்டும் பயன்படுத்து</string>
+    <string name="mobile_sports_label">Sports Hub மட்டும்</string>
+    <string name="mobile_compact_rows">சுருக்கமான வழிகாட்டி</string>
+    <string name="mobile_compact_rows_desc">திரையில் அதிக சேனல்களைக் காட்டு.</string>
+    <string name="mobile_detailed_guide_rows">விரிவான வழிகாட்டி வரிசைகள்</string>
+    <string name="mobile_detailed_guide_rows_desc">உயரமான வரிசைகளில் கூடுதல் நிகழ்ச்சித் தகவலைக் காட்டு.</string>
+    <string name="mobile_two_line_channel_names">இரண்டு வரி சேனல் பெயர்கள்</string>
+    <string name="mobile_two_line_channel_names_desc">சேனல் பட்டியலிலும் வழிகாட்டியிலும் நீண்ட பெயர்களை மடித்துக் காட்டு.</string>
+    <string name="mobile_show_episode_numbers">எபிசோட் எண்கள்</string>
+    <string name="mobile_show_episode_numbers_desc">கிடைக்கும்போது எபிசோட் எண்களைச் சேர்.</string>
+    <string name="mobile_show_program_times">நிகழ்ச்சி நேரங்கள்</string>
+    <string name="mobile_show_program_times_desc">சேனல் பட்டியல்களில் தற்போதைய நிகழ்ச்சியின் அருகே தொடக்க, முடிவு நேரங்களைக் காட்டு.</string>
+    <string name="mobile_show_quality_badges_desc">வழிகாட்டியில் கடைசியாக இயக்கிய தரத்தை, அல்லது சேனல் அல்லது குழுப் பெயரில் உள்ள தரத்தைக் காட்டு.</string>
+    <string name="mobile_show_group_counts">சேனல் எண்ணிக்கை</string>
+    <string name="mobile_show_group_counts_desc">ஒவ்வொரு குழுவிலும் எத்தனை சேனல்கள் உள்ளன என்பதைக் காட்டு.</string>
+    <string name="mobile_group_icons">குழு ஐகான்கள்</string>
+    <string name="mobile_group_icons_desc">சேனல் குழுக்களின் அருகே ஐகான்களைக் காட்டு. பூட்டிய குழுக்கள் எப்போதும் பூட்டைக் காட்டும்.</string>
+    <string name="mobile_show_all_channels_group">அனைத்து சேனல்களுக்கான குறுக்குவழி</string>
+    <string name="mobile_show_all_channels_group_desc">வழிகாட்டியில் கிடைக்கும் அனைத்து சேனல்களுக்கும் ஒரு குறுக்குவழியைச் சேர்.</string>
+    <string name="mobile_remember_last_group">வழிகாட்டிக் குழுவை நினைவில் கொள்</string>
+    <string name="mobile_remember_last_group_desc">நீங்கள் கடைசியாகத் தேர்ந்தெடுத்த சேனல் குழுவை மீண்டும் திற.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">வீடியோக்களைத் தேடி, இயக்கி, பதிவிறக்கவும்.</string>
+    <string name="mobile_music_enabled">இசை</string>
+    <string name="mobile_music_enabled_desc">உங்கள் சொந்த நூலகத்திலிருந்து இசையை இயக்கவும்.</string>
+    <string name="mobile_music_while_browsing">உலாவும்போது இசையை இயக்கு</string>
+    <string name="mobile_music_while_browsing_desc">இசையை விட்டு வெளியேறிய பிறகும் கேட்டுக்கொண்டே இரு.</string>
+    <string name="mobile_music_background_play">பின்னணி இசை</string>
+    <string name="mobile_music_background_play_desc">செயலியை விட்டு வெளியேறினாலும் திரையை அணைத்தாலும் இயக்கத்தைத் தொடர்.</string>
+    <string name="mobile_auto_clean">சேனல் பெயர்களைத் தானாகச் சுத்தம் செய்</string>
+    <string name="mobile_auto_clean_desc">தனித்த நாடு மற்றும் மொழிக் குறிச்சொற்களை நீக்கு. நீங்களே திருத்திய பெயர்கள் அப்படியே இருக்கும்.</string>
+    <string name="mobile_clean_terms">நீக்க வேண்டிய சொற்கள்</string>
+    <string name="mobile_clean_terms_desc">லேபிள்களைக் காற்புள்ளிகளால் பிரிக்கவும். பொருந்தும் முன்னொட்டுகளும் பின்னொட்டுகளும் சேனல் ID-களை மாற்றாமல் மறைக்கப்படும்.</string>
+    <string name="mobile_card_design">போட்டி அட்டை பாணி</string>
+    <string name="mobile_card_design_desc">போட்டிகளின் பின்னால் அணி நிறங்கள் எப்படித் தோன்ற வேண்டும் என்பதைத் தேர்வுசெய்.</string>
+</resources>

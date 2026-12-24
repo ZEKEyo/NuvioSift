@@ -112,7 +112,12 @@ private fun AccountSettingsBody(
             }
         }
 
+        if (authState is AuthState.Authenticated) {
+            WatchStatsSettingsRow(isTablet = isTablet)
+        }
+
         NuvioPrimaryButton(
+            modifier = Modifier.settingsSearchRow(stringResource(Res.string.settings_account_sign_out)),
             text = stringResource(Res.string.settings_account_sign_out),
             onClick = { showSignOutConfirm = true },
         )
@@ -205,6 +210,7 @@ private fun DeleteAccountCard(
         Button(
             onClick = onDeleteClick,
             modifier = Modifier
+                .settingsSearchRow(stringResource(Res.string.settings_account_delete_account))
                 .fillMaxWidth()
                 .height(NuvioTokens.Space.s48 + NuvioTokens.Space.s4),
             shape = tokens.shapes.button,
@@ -229,7 +235,7 @@ private fun AccountInfoRow(
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.settingsSearchRow(label).fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

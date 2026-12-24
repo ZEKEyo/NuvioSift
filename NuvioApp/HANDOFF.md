@@ -23,6 +23,6 @@ Only the **Windows** build is released (`desktop-sift-N`, pre-release, `NuvioSif
 From the repo root in PowerShell: `scripts\run-desktop.ps1`. It downloads the runtime DLLs from the `desktop-runtime` release (SHA-256 checked) and runs `gradlew.bat :composeApp:run --no-configuration-cache` with `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true` (needed on the owner's PC). Gradle provisions Java 25.
 
 ## Tests
-`./gradlew :composeApp:desktopTest --no-daemon --no-configuration-cache`. On Windows, 6 upstream tests always fail (`DesktopCacheTest` ×2, `HomePrefetchTest` ×1, `LinuxUpdateInstallTest` ×3); they fail on clean upstream too.
+`./gradlew :composeApp:desktopTest --no-daemon --no-configuration-cache`. On the owner's PC, 5 upstream tests fail: `LinuxUpdateInstallTest` ×3 (Linux paths) and `UpdateFilesTest` ×2 (no permission to create symbolic links). `DesktopCacheTest` and `HomePrefetchTest` were fixed on 2026-12-24.
 
 The Android target does not compile in this folder (`:composeApp:compileAndroidMain` fails on upstream's desktop-only pointer code such as `PointerButton`), so `testAndroidHostTest` cannot run here. Shared logic is covered by `commonTest`, which runs as part of `desktopTest`.

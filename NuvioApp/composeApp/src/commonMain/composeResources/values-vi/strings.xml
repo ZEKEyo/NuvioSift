@@ -126,7 +126,7 @@
     <string name="collections_editor_shape_square">Vuông</string>
     <string name="collections_editor_shape_wide">Ngang</string>
     <string name="collections_editor_show_all_tab_desc">Gộp tất cả danh mục vào một thẻ</string>
-    <string name="collections_editor_show_all_tab">Hiển thị thẻ &quot;Tất cả&quot;</string>
+    <string name="collections_editor_show_all_tab">Hiển thị thẻ "Tất cả"</string>
     <string name="collections_editor_show_gif_when_configured_desc">Phát ảnh động GIF đã thiết lập thay cho ảnh bìa tĩnh khi có sẵn.</string>
     <string name="collections_editor_show_gif_when_configured">Hiển thị GIF đã thiết lập</string>
     <string name="collections_editor_source_count">%1$d nguồn · %2$s</string>
@@ -649,6 +649,7 @@
     <string name="downloads_status_downloading">Đang tải • %1$s</string>
     <string name="downloads_status_failed">Thất bại</string>
     <string name="downloads_status_paused">Đã tạm dừng • %1$s</string>
+    <string name="downloads_torrent_waiting">Đang chờ tải xuống khác từ torrent này</string>
     <string name="downloads_watched_count">%1$d đã xem</string>
     <plurals name="downloads_episodes">
         <item quantity="one">%1$d tập</item>
@@ -668,6 +669,12 @@
     <string name="hero_mark_unwatched">Đánh dấu chưa xem</string>
     <string name="hero_mark_watched">Đánh dấu đã xem</string>
     <string name="hero_remove_from_library">Xóa khỏi thư viện</string>
+    <string name="library_added_toast">Đã thêm vào thư viện</string>
+    <string name="library_added_to_status">Đã thêm vào %1$s</string>
+    <string name="library_removed_toast">Đã xóa khỏi thư viện</string>
+    <string name="rewatch_prompt_title">Bạn đã xem xong nội dung này.</string>
+    <string name="rewatch_prompt_confirm">Có</string>
+    <string name="rewatch_prompt_dismiss">Không</string>
     <string name="home_view_all">Xem tất cả</string>
     <string name="play_manually">Chọn nguồn phát</string>
     <string name="poster_logo_content_description">Logo %1$s</string>
@@ -817,7 +824,6 @@
     <string name="settings_poster_width_dense">Dày đặc</string>
     <string name="settings_poster_width_large">Lớn</string>
     <string name="settings_poster_width_standard">Tiêu chuẩn</string>
-    <!-- Custom Poster URL -->
     <string name="settings_custom_poster_title">NGUỒN POSTER TÙY CHỈNH</string>
     <string name="settings_custom_poster_description">Cung cấp mẫu URL poster từ một dịch vụ bên ngoài. Nếu một biến giữ chỗ không có giá trị cho tiêu đề cụ thể, poster gốc sẽ được sử dụng thay thế.</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -825,7 +831,6 @@
     <string name="settings_custom_poster_none">Chưa thiết lập mẫu</string>
     <string name="settings_custom_poster_save">Lưu</string>
     <string name="settings_custom_poster_clear">Xóa</string>
-    <!-- Custom Poster URL - Screen Toggles -->
     <string name="settings_custom_poster_apply_to">Áp dụng poster tùy chỉnh cho</string>
     <string name="settings_custom_poster_screen_home">Trang chủ</string>
     <string name="settings_custom_poster_screen_continue_watching">Tiếp tục xem</string>
@@ -935,6 +940,11 @@
     <string name="settings_debrid_name_template_description">Tùy chỉnh tên hiển thị. Bỏ trống nếu dùng tên gốc</string>
     <string name="settings_debrid_description_template">Mẫu tên</string>
     <string name="settings_debrid_description_template_description">Điều chỉnh cách hiển thị tên kết quả. Để trống nếu muốn dùng tên kết quả gốc.</string>
+    <string name="settings_debrid_formatter_detailed_title">Mẫu chi tiết</string>
+    <string name="settings_debrid_formatter_detailed_subtitle">Điền vào cả hai mẫu với một dòng cho mỗi loại chi tiết: tiêu đề, nguồn, âm thanh và ngôn ngữ, dung lượng, dịch vụ, trình chỉ mục và nhóm.</string>
+    <string name="settings_debrid_formatter_detailed_action">Áp dụng</string>
+    <string name="settings_debrid_format_server_results">Sử dụng cho máy chủ đa phương tiện</string>
+    <string name="settings_debrid_format_server_results_description">Hiển thị kết quả từ máy chủ đa phương tiện theo các mẫu này thay vì chi tiết thông thường.</string>
     <string name="settings_debrid_formatter_reset_title">Đặt lại định dạng</string>
     <string name="settings_debrid_formatter_reset_subtitle">Khôi phục định dạng mặc định</string>
     <string name="settings_stream_badges_section">KIỂU FUSION</string>
@@ -1142,6 +1152,8 @@
     <string name="settings_playback_hold_to_speed_description">Nhấn giữ bất kỳ đâu trên trình phát để tạm thời tăng tốc độ phát lại</string>
     <string name="settings_playback_touch_gestures">Cử chỉ chạm</string>
     <string name="settings_playback_touch_gestures_description">Cho phép vuốt và chạm hai lần để tua, chỉnh độ sáng hoặc chỉnh âm lượng</string>
+    <string name="settings_playback_remember_brightness">Ghi nhớ Độ sáng</string>
+    <string name="settings_playback_remember_brightness_description">Khi tắt, phát lại sẽ bắt đầu với độ sáng hiện tại của thiết bị.</string>
     <string name="settings_playback_invalid_regex_pattern">Mẫu biểu thức chính quy không hợp lệ</string>
     <string name="settings_playback_last_link_cache_duration">Thời gian lưu bộ nhớ đệm liên kết cuối</string>
     <string name="settings_playback_map_dv7_to_hevc">DV7 → HEVC</string>
@@ -1371,6 +1383,7 @@
     <string name="settings_trakt_connected_as">Đã kết nối với %1$s</string>
     <string name="settings_trakt_default_user">Người dùng Trakt</string>
     <string name="settings_trakt_disconnect">Ngắt kết nối</string>
+    <string name="settings_trakt_sync_now">Đồng bộ ngay</string>
     <string name="settings_trakt_failed_open_browser">Không thể mở trình duyệt</string>
     <string name="settings_trakt_features">TÍNH NĂNG</string>
     <string name="settings_trakt_finish_sign_in">Hoàn tất phê duyệt kết nối</string>
@@ -1419,6 +1432,23 @@
     <string name="settings_mdblist_library_lists_description">Chọn danh sách MDBList nào xuất hiện trong Thư viện và trong quản lý danh sách. Danh sách Theo dõi luôn được hiển thị.</string>
     <string name="settings_mdblist_library_lists_summary">%1$d trong số %2$d được hiển</string>
     <string name="settings_mdblist_library_lists_empty">Không tìm thấy danh sách nào trong tài khoản MDBList của bạn. Đồng bộ để tải chúng.</string>
+    <string name="settings_tracking_rewatch_title">Theo dõi xem lại</string>
+    <string name="settings_tracking_rewatch_subtitle">Ghi nhận các lần xem lại nội dung đã xong hơn 2 ngày trước thành các phiên xem lại riêng biệt trên Simkl, và theo dõi các lần xem đang diễn ra trong Tiếp tục xem.</string>
+    <string name="settings_tracking_rewatch_dialog_title">Theo dõi xem lại</string>
+    <string name="settings_tracking_rewatch_dialog_subtitle">Phiên xem lại yêu cầu Simkl PRO hoặc VIP và chỉ được tạo cho các nội dung bạn đã xem xong.</string>
+    <string name="settings_tracking_rewatch_off">Tắt</string>
+    <string name="settings_tracking_rewatch_off_description">Không ghi nhận các lần xem lại vào Simkl hoặc hiển thị các phiên xem lại đang diễn ra trong Tiếp tục xem.</string>
+    <string name="settings_tracking_rewatch_semi_automatic">Bán tự động</string>
+    <string name="settings_tracking_rewatch_semi_automatic_description">Hỏi một lần trước khi bắt đầu một phiên xem lại mới. Khi phiên đã hoạt động, các tập còn lại trong lần xem đó sẽ được ghi nhận tự động.</string>
+    <string name="settings_tracking_rewatch_automatic">Tự động</string>
+    <string name="settings_tracking_rewatch_automatic_description">Tự động bắt đầu một phiên xem lại và ghi nhận các lần xem lại mỗi khi bạn phát lại một nội dung đã xem xong.</string>
+    <string name="settings_tracking_completion_title">Ngưỡng đã xem</string>
+    <string name="settings_tracking_completion_subtitle">Phần trăm phát lại cần thiết để đánh dấu đã xem một nội dung. Ưu tiên mốc đánh dấu danh đề kết thúc khi có sẵn.</string>
+    <string name="settings_tracking_completion_value">%1$s%</string>
+    <string name="settings_tracking_rewatch_pro_title">Theo dõi xem lại yêu cầu Simkl PRO hoặc VIP</string>
+    <string name="settings_tracking_rewatch_pro_description">Simkl chỉ ghi nhận các lần xem lại cho tài khoản Pro hoặc VIP. Các phiên đã có trên tài khoản Simkl vẫn được giữ lại nếu gói dịch vụ của bạn thay đổi.</string>
+    <string name="settings_tracking_rewatch_pro_upgrade">Nâng cấp</string>
+    <string name="settings_tracking_rewatch_pro_not_now">Không phải bây giờ</string>
     <string name="settings_simkl_connect">Kết nối Simkl</string>
     <string name="settings_simkl_connected_as">Đã kết nối với %1$s</string>
     <string name="settings_simkl_default_user">Người dùng Simkl</string>
@@ -1729,6 +1759,9 @@
     <string name="profile_remove_pin_for">Xóa mã PIN của %1$s</string>
     <string name="profile_remove_pin_lock">Xóa mã PIN</string>
     <string name="profile_saving">Đang lưu…</string>
+    <string name="profile_create_failed">Không thể tạo hồ sơ. Vui lòng thử lại.</string>
+    <string name="profile_create_limit_reached">Tất cả hồ sơ đều đang được sử dụng. Vui lòng xóa một hồ sơ trước khi tạo hồ sơ khác.</string>
+    <string name="profile_create_sign_in_required">Đăng nhập để tạo hồ sơ.</string>
     <string name="profile_security">Bảo mật</string>
     <string name="profile_security_pin_disabled">Thêm mã PIN nếu bạn muốn khóa hồ sơ này trước khi chuyển vào nó.</string>
     <string name="profile_security_pin_enabled">Hồ sơ này đang được bảo vệ bằng mã PIN</string>
@@ -1738,7 +1771,7 @@
     <string name="profile_use_primary_addons">Sử dụng tiện ích chính</string>
     <string name="profile_use_primary_addons_description">Dùng chung thiết lập tiện ích của hồ sơ chính thay vì quản lý một danh sách riêng.</string>
     <string name="profile_who_is_watching">Ai đang xem?</string>
-    <string name="profile_already_active">Bạn đang trong hồ sơ &quot;%1$s&quot;</string>
+    <string name="profile_already_active">Bạn đang trong hồ sơ "%1$s"</string>
     <string name="provider_downloaded">Đã tải xuống</string>
     <string name="resume_prompt_action">Xem tiếp</string>
     <string name="streams_active_scrapers">Trình thu thập dữ liệu đang hoạt động</string>
@@ -1900,7 +1933,6 @@
     <string name="trakt_sign_in_complete_failed">Không thể hoàn tất đăng nhập Trakt</string>
     <string name="trakt_user_fallback">Người dùng Trakt</string>
     <string name="trakt_watchlist">Danh sách theo dõi</string>
-    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">Quyền truy cập Trakt đã hết hạn</string>
     <string name="trakt_error_list_not_found">Không tìm thấy danh sách Trakt</string>
     <string name="trakt_error_list_limit_reached">Đã đạt giới hạn danh sách Trakt</string>
@@ -1934,6 +1966,8 @@
     <string name="generic_addon">Tiện ích</string>
     <string name="action_saved">Đã lưu</string>
     <string name="action_play_episode">Phát %1$s</string>
+    <string name="action_watch_again">Xem lại</string>
+    <string name="action_watch_again_episode">Xem lại %1$s</string>
     <string name="action_resume_episode">Xem tiếp %1$s</string>
     <string name="collections_import_error_empty_json">JSON trống</string>
     <string name="collections_import_error_collection_blank_id">Bộ sưu tập %1$d không có ID</string>
@@ -1992,6 +2026,7 @@
     <string name="details_videos">Video</string>
     <string name="details_episode_badge_file">TỆP</string>
     <string name="downloads_enqueue_missing_url">Không có sẵn liên kết phát trực tiếp</string>
+    <string name="downloads_enqueue_p2p_disabled">Bật phát trực tuyến P2P trong cài đặt để tải xuống torrent</string>
     <string name="downloads_enqueue_replaced">Đã thay thế lượt tải trước</string>
     <string name="downloads_enqueue_started">Đã bắt đầu tải xuống</string>
     <string name="downloads_enqueue_unsupported_format">Định dạng luồng không hỗ trợ tải xuống</string>
@@ -2105,12 +2140,9 @@
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
-    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">Gửi mốc Giới thiệu</string>
     <string name="player_action_video_settings">Cài đặt video</string>
-    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">Thư viện đám mây không có sẵn cho %1$s</string>
-    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">Video</string>
     <string name="player_video_settings_reset_tuning">Đặt lại tinh chỉnh</string>
     <string name="player_video_settings_output_preset">Mẫu đầu ra</string>
@@ -2125,7 +2157,6 @@
     <string name="player_video_settings_contrast">Độ tương phản</string>
     <string name="player_video_settings_saturation">Độ bão hòa</string>
     <string name="player_video_settings_gamma">Gamma</string>
-    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">EDR gốc</string>
     <string name="player_ios_preset_native_edr_desc">Tốt nhất cho iPhone và iPad có hỗ trợ HDR</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">Ánh xạ tông màu sang SDR</string>
@@ -2135,7 +2166,6 @@
     <string name="player_ios_preset_custom_label">Tuỳ chỉnh</string>
     <string name="player_ios_preset_custom_desc">Sử dụng các giá trị nâng cao bên dưới</string>
     <string name="player_ios_hardware_decoder_off">Tắt</string>
-    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">ĐẦU RA VIDEO TRÊN iOS</string>
     <string name="settings_playback_ios_hardware_decoder">Bộ giải mã phần cứng</string>
     <string name="settings_playback_ios_extended_dynamic_range">Dải tương phản động mở rộng</string>
@@ -2144,13 +2174,11 @@
     <string name="settings_playback_ios_display_color_hint_desc">Để mpv tự động hướng tới không gian màu của màn hình đang hoạt động theo mặc định</string>
     <string name="settings_playback_ios_target_primaries">Không gian màu mục tiêu</string>
     <string name="settings_playback_ios_target_transfer">Hàm truyền mục tiêu</string>
-    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">ĐẦU RA ÂM THANH TRÊN iOS</string>
     <string name="settings_playback_ios_audio_output">Đầu ra âm thanh</string>
     <string name="settings_playback_ios_audio_output_auto_desc">Dùng AudioUnit khi đầu ra AVFoundation tạm thời bị tắt.</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">Hỗ trợ thử nghiệm cho Âm thanh Không gian và đầu ra đa kênh.</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">Dùng đầu ra AudioUnit cũ</string>
-    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">QUẢN LÝ KẾT QUẢ</string>
     <string name="settings_debrid_max_results">Số kết quả tối đa</string>
     <string name="settings_debrid_max_results_desc">Giới hạn số kết quả hiển thị.</string>
@@ -2162,83 +2190,69 @@
     <string name="settings_debrid_per_quality_limit_desc">Giới hạn các kết quả BluRay, WEB-DL và REMUX bị trùng lặp sau khi sắp xếp</string>
     <string name="settings_debrid_size_range">Khoảng dung lượng</string>
     <string name="settings_debrid_size_range_desc">Lọc kết quả theo dung lượng tệp</string>
-    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">Tìm hiểu thêm</string>
     <string name="settings_debrid_template_default_format">Định dạng mặc định</string>
     <string name="settings_debrid_template_original_format">Định dạng gốc</string>
     <string name="settings_debrid_release_groups_hint">Nhập mỗi nhóm trên một dòng</string>
-    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">Thứ tự gốc</string>
     <string name="settings_debrid_sort_best_quality">Chất lượng cao nhất trước</string>
     <string name="settings_debrid_sort_largest">Lớn nhất trước</string>
     <string name="settings_debrid_sort_smallest">Nhỏ nhất trước</string>
     <string name="settings_debrid_sort_best_audio">Âm thanh tốt nhất trước</string>
     <string name="settings_debrid_sort_language">Ngôn ngữ trước</string>
-    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">Tất cả</string>
     <string name="settings_debrid_selection_count">Đã chọn %1$d</string>
-    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">Tất cả kết quả</string>
     <string name="settings_debrid_results_count">%1$d kết quả</string>
-    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">Lên đến %1$dGB</string>
     <string name="settings_debrid_size_min">Từ %1$dGB trở lên</string>
     <string name="settings_debrid_size_range_value">%1$d–%2$dGB</string>
-    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">Độ phân giải ưu tiên</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">Ưu tiên sắp xếp các độ phân giải đã chọn theo thứ tự mặc định</string>
     <string name="settings_debrid_rule_required_resolutions">Độ phân giải bắt buộc</string>
     <string name="settings_debrid_rule_required_resolutions_desc">Chỉ hiển thị các độ phân giải đã chọn</string>
     <string name="settings_debrid_rule_excluded_resolutions">Độ phân giải loại trừ</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">Ẩn các độ phân giải đã chọn</string>
-    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">Chất lượng ưu tiên</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">Ưu tiên sắp xếp các chất lượng đã chọn theo thứ tự mặc định</string>
     <string name="settings_debrid_rule_required_qualities">Chất lượng bắt buộc</string>
     <string name="settings_debrid_rule_required_qualities_desc">Chỉ hiển thị các chất lượng đã chọn</string>
     <string name="settings_debrid_rule_excluded_qualities">Chất lượng loại trừ</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">Ẩn các chất lượng đã chọn</string>
-    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">Nhãn hình ảnh ưu tiên</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">Ưu tiên sắp xếp các thẻ như Dolby Vision, HDR, 10-bit, IMAX và các thẻ tương tự</string>
     <string name="settings_debrid_rule_required_visual_tags">Nhãn hình ảnh bắt buộc</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">Chỉ hiển thị kết quả có các thẻ như Dolby Vision, HDR, 10-bit, IMAX, SDR và các thẻ tương tự</string>
     <string name="settings_debrid_rule_excluded_visual_tags">Nhãn hình ảnh loại trừ</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">Ẩn các kết quả có thẻ như Dolby Vision, HDR, 10-bit, 3D và các thẻ tương tự</string>
-    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">Nhãn âm thanh ưu tiên</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Ưu tiên sắp xếp các thẻ như Atmos, TrueHD, DTS, AAC và các thẻ tương tự</string>
     <string name="settings_debrid_rule_required_audio_tags">Nhãn âm thanh bắt buộc</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Chỉ hiển thị kết quả có các thẻ như Atmos, TrueHD, DTS và AAC và các thẻ tương tự</string>
     <string name="settings_debrid_rule_excluded_audio_tags">Nhãn âm thanh loại trừ</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">Ẩn các kết quả có thẻ âm thanh đã chọn</string>
-    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">Kênh ưu tiên</string>
     <string name="settings_debrid_rule_preferred_channels_desc">Ưu tiên sắp xếp các kênh âm thanh đã chọn</string>
     <string name="settings_debrid_rule_required_channels">Kênh bắt buộc</string>
     <string name="settings_debrid_rule_required_channels_desc">Chỉ hiển thị các kênh âm thanh đã chọn</string>
     <string name="settings_debrid_rule_excluded_channels">Kênh loại trừ</string>
     <string name="settings_debrid_rule_excluded_channels_desc">Ẩn các kênh âm thanh đã chọn</string>
-    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">Bản mã hóa ưu tiên</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">Ưu tiên sắp xếp các bản mã hóa như AV1, HEVC, AVC và các bản mã hóa tương tự</string>
     <string name="settings_debrid_rule_required_encodes">Bản mã hóa bắt buộc</string>
     <string name="settings_debrid_rule_required_encodes_desc">Chỉ hiển thị kết quả có bản mã hóa như AV1, HEVC và AVC và các bản mã hóa tương tự</string>
     <string name="settings_debrid_rule_excluded_encodes">Bản mã hóa loại trừ</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">Ẩn các bản mã hóa đã chọn</string>
-    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">Ngôn ngữ ưu tiên</string>
     <string name="settings_debrid_rule_preferred_languages_desc">Ưu tiên sắp xếp các ngôn ngữ âm thanh đã chọn</string>
     <string name="settings_debrid_rule_required_languages">Ngôn ngữ bắt buộc</string>
     <string name="settings_debrid_rule_required_languages_desc">Chỉ hiển thị kết quả có các ngôn ngữ đã chọn</string>
     <string name="settings_debrid_rule_excluded_languages">Ngôn ngữ loại trừ</string>
     <string name="settings_debrid_rule_excluded_languages_desc">Ẩn các kết quả nếu tất cả ngôn ngữ đều thuộc danh sách loại trừ</string>
-    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">Nhóm phát hành bắt buộc</string>
     <string name="settings_debrid_rule_required_release_groups_desc">Chỉ hiển thị các nhóm phát hành đã chọn</string>
     <string name="settings_debrid_rule_excluded_release_groups">Nhóm phát hành loại trừ</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">Ẩn các nhóm phát hành đã chọn</string>
-    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">Gửi mốc thời gian</string>
     <string name="submit_intro_segment_type">LOẠI PHÂN ĐOẠN</string>
     <string name="submit_intro_segment_intro">Giới thiệu</string>
@@ -2248,33 +2262,26 @@
     <string name="submit_intro_end_time">THỜI ĐIỂM KẾT THÚC (MM:SS)</string>
     <string name="submit_intro_submit">Gửi</string>
     <string name="submit_intro_capture">Đánh dấu</string>
-    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">Bộ giải mã phần cứng</string>
     <string name="settings_playback_ios_audio_output_dialog">Đầu ra âm thanh</string>
     <string name="settings_playback_ios_target_primaries_dialog">Không gian màu mục tiêu</string>
     <string name="settings_playback_ios_target_transfer_dialog">Hàm truyền mục tiêu</string>
-    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">Danh sách Trakt đã xác thực</string>
     <string name="collections_editor_tmdb_discover">Khám phá TMDB</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
-    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">Nhập tên, URL hoặc ID danh sách Trakt</string>
     <string name="collections_editor_tmdb_invalid_id_error">Nhập ID hoặc URL TMDB hợp lệ</string>
     <string name="collections_editor_tmdb_load_error">Không thể tải nguồn TMDB</string>
     <string name="collections_editor_trakt_id_url_required">Nhập ID hoặc URL danh sách Trakt</string>
     <string name="collections_editor_trakt_load_error">Không thể tải danh sách Trakt</string>
-    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">Canada</string>
     <string name="collections_editor_tmdb_country_au">Úc</string>
     <string name="collections_editor_tmdb_country_de">Đức</string>
-    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">Phim</string>
     <string name="collections_editor_media_series_suffix">Loạt phim</string>
-    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">Thư viện đám mây đang tắt</string>
-    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">Mã khóa API không hợp lệ hoặc không thể kết nối</string>
-    <string name="addons_manifest_missing_field">Tệp kê khai thiếu \"%1$s\"</string>
+    <string name="addons_manifest_missing_field">Tệp kê khai thiếu "%1$s"</string>
     <string name="collections_editor_tmdb_collection_title_format">Bộ sưu tập TMDB %1$s</string>
     <string name="collections_editor_tmdb_director_title_format">Đạo diễn TMDB %1$s</string>
     <string name="collections_editor_tmdb_discover_title">Khám phá TMDB</string>
@@ -2396,7 +2403,6 @@
     <string name="updates_channel_beta_description">Các bản cập nhật sớm có thể chứa lỗi, làm hỏng một số tính năng hoặc hoạt động không như mong đợi.</string>
     <string name="updates_waiting_for_stable">Bạn sẽ nhận được bản phát hành ổn định tiếp theo khi có sẵn</string>
     <string name="updates_release_missing_title">Bản phát hành không có tên hoặc thẻ</string>
-    <!-- Continue Watching air date display -->
     <string name="cw_airs_date">Phát sóng %1$s</string>
     <string name="cw_airs_today">Phát sóng hôm nay</string>
     <string name="cw_airs_tomorrow">Phát sóng ngày mai</string>
@@ -2421,7 +2427,6 @@
         <item quantity="one">Ra mắt sau %1$d ngày</item>
         <item quantity="other">Ra mắt sau %1$d ngày</item>
     </plurals>
-    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">Danh sách Trakt %1$s</string>
     <string name="external_player_android_system">Trình phát mặc định của Android</string>
     <string name="p2p_consent_title">Phát luồng P2P</string>
@@ -2458,7 +2463,7 @@
     <string name="player_torrent_peer_info">%1$d seed · %2$d peer</string>
     <string name="player_torrent_buffered_status">Đã đệm %1$s · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
-    <string name="player_torrent_stats">%1$d peer · %2$d seed · %3$d%%</string>
+    <string name="player_torrent_stats">%1$d peer · %2$d seed · %3$d%</string>
     <string name="player_torrent_connecting_peers">Đang kết nối tới các người dùng ngang hàng…</string>
     <string name="player_torrent_starting_engine">Đang khởi động lõi P2P…</string>
     <string name="player_torrent_fetching_metadata">Đang lấy siêu dữ liệu torrent…</string>
@@ -2467,7 +2472,6 @@
     <string name="player_torrent_loading_status">%1$s đã tải xuống · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">Không thể khởi động torrent: %1$s</string>
     <string name="player_error_torrent">Lỗi torrent: %1$s</string>
-    <!-- Person & TMDB entity detail (pass7) -->
     <string name="person_detail_born">Ngày sinh</string>
     <string name="person_detail_place_of_birth">Nơi sinh</string>
     <string name="person_detail_credits">Danh đề</string>
@@ -2479,8 +2483,8 @@
     <string name="player_external_loading_subtitles">Đang tải xuống phụ đề từ tiện ích...</string>
     <string name="player_external_downloading_subtitles">Đang tải xuống phụ đề...</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d tiêu đề</item>
-        <item quantity="other">%d tiêu đề</item>
+        <item quantity="one">%1$d tiêu đề</item>
+        <item quantity="other">%1$d tiêu đề</item>
     </plurals>
     <string name="entity_browse_title_count_one">%1$d tiêu đề</string>
     <string name="entity_browse_title_count_other">%1$d tiêu đề</string>
@@ -2630,6 +2634,15 @@
     <string name="subtitle_shadow_size">Kích thước bóng</string>
     <string name="subtitle_outline_width">Độ rộng viền</string>
     <string name="subtitle_reset_appearance">Đặt lại giao diện</string>
+    <string name="rewatch_prompt_subtitle">Bắt đầu phiên xem lại trên Simkl?</string>
+    <string name="episode_mark_rewatched">Đánh dấu đã xem lại</string>
+    <string name="episode_mark_not_rewatched">Đánh dấu chưa xem lại</string>
+    <string name="episode_cd_rewatched">Đã xem lại</string>
+    <string name="detail_episode_marked_rewatched">Đã đánh dấu tập phim đã xem lại</string>
+    <string name="detail_episode_marked_not_rewatched">Đã đánh dấu tập phim chưa xem lại</string>
+    <string name="detail_rewatch_too_soon">Simkl không ghi nhận lần xem lại này: tập phim đã được xem cách đây chưa đến 48 giờ.</string>
+    <string name="detail_rewatch_not_recorded">Simkl không ghi nhận lần xem lại này.</string>
+    <string name="detail_rewatch_update_failed">Không thể cập nhật xem lại trên Simkl.</string>
     <string name="calendar_title">Lịch</string>
     <string name="calendar_today">Hôm nay</string>
     <string name="calendar_tomorrow">Ngày mai</string>
@@ -2652,4 +2665,222 @@
     </plurals>
     <string name="player_android_libmpv_output_gpu_next_desc">Trình kết xuất libmpv hiện đại với xử lý chất lượng cao hơn.</string>
     <string name="player_android_libmpv_output_gpu_desc">Trình kết xuất tương thích cho thiết bị gặp sự cố với GPU next.</string>
+    <string name="settings_notifications_disabled_in_app">Thông báo hiện đang bị tắt trên Nuvio</string>
+    <string name="settings_notifications_scheduled_count">%1$d thông báo phát hành đang được lên lịch trên thiết bị này</string>
+    <string name="settings_notifications_section_test">KIỂM TRA</string>
+    <string name="settings_notifications_send_test">Gửi thông báo kiểm tra</string>
+    <string name="settings_notifications_sending_test">Đang gửi thông báo kiểm tra…</string>
+    <string name="settings_notifications_test_for_title">Gửi thông báo kiểm tra cho %1$s</string>
+    <string name="settings_notifications_test_requires_saved_show">Vui lòng lưu chương trình vào thư viện trước để kiểm tra thông báo</string>
+    <string name="settings_notifications_test_title">Thông báo kiểm tra</string>
+    <string name="notifications_test_preview_body">Xem trước thông báo phát hành tập mới.</string>
+    <string name="notifications_test_send_failed">Không thể gửi thông báo kiểm tra</string>
+    <string name="notifications_test_sent_for">Đã gửi thông báo kiểm tra cho %1$s</string>
+    <string name="settings_playback_buffer_adaptive_vod">Bộ đệm thích ứng cho phim và tập (thử nghiệm)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer dùng ít bộ nhớ hơn với phim và tập. Tua lại có thể phải tải lại video.</string>
+    <string name="livetv_sports_used_backup">Đã dùng kênh dự phòng</string>
+    <string name="livetv_guide_event_schedule">Theo lịch sự kiện</string>
+    <string name="livetv_guide_event_estimated_end">Theo lịch sự kiện · Giờ kết thúc ước tính</string>
+    <string name="livetv_guide_filters">Bộ lọc kênh</string>
+    <string name="livetv_guide_filtered">Đã lọc</string>
+    <string name="livetv_guide_filter_language">Ngôn ngữ kênh</string>
+    <string name="livetv_guide_filter_all_languages">Tất cả ngôn ngữ</string>
+    <string name="livetv_guide_filter_include_unknown">Bao gồm kênh không rõ ngôn ngữ</string>
+    <string name="livetv_guide_filter_coverage">Lịch phát của nhà cung cấp trong 24 giờ tới</string>
+    <string name="livetv_guide_filter_all_listings">Mọi mức độ có lịch phát</string>
+    <string name="livetv_guide_filter_has_listings">Có lịch phát</string>
+    <string name="livetv_guide_filter_no_listings">Không có lịch phát</string>
+    <string name="livetv_guide_filter_placeholder">Chỉ tên kênh hoặc chương trình tạm</string>
+    <string name="livetv_guide_filter_loading_languages">Đang kiểm tra ngôn ngữ…</string>
+    <string name="livetv_guide_filter_loading_guide">Đang kiểm tra lịch phát…</string>
+    <string name="livetv_guide_filter_guide_unavailable">Không có thông tin lịch phát.</string>
+    <string name="livetv_guide_filter_empty">Không có kênh nào khớp với các bộ lọc này.</string>
+    <string name="livetv_catchup_format">Định dạng xem lại</string>
+    <string name="livetv_catchup_format_always">Luôn dùng %1$s</string>
+    <string name="livetv_rec_optimization">Tối ưu bản ghi</string>
+    <string name="livetv_rec_optimization_description">Trên thiết bị này, nén sang HEVC các bản ghi mới hoàn tất và bản tải xem lại. Có thể mất một phần chi tiết hình ảnh. Chạy khi ứng dụng đang mở và không phát video hay ghi hình. Màn hình luôn bật trong khi chuyển đổi. Cần bộ mã hóa phần cứng và dung lượng trống tạm thời. Bản gốc được giữ đến khi bản nhỏ hơn được kiểm tra.</string>
+    <string name="livetv_rec_optimization_off">Tắt</string>
+    <string name="livetv_rec_optimization_progress">Đang chuyển sang HEVC · %1$d%</string>
+    <string name="livetv_rec_optimization_cancel">Hủy chuyển đổi</string>
+    <string name="livetv_rec_optimization_retry">Thử lại chuyển đổi HEVC</string>
+    <string name="livetv_rec_keep_forever">Giữ vĩnh viễn</string>
+    <string name="livetv_rec_kept_forever">Đã giữ vĩnh viễn</string>
+    <string name="livetv_rec_keep_error">Không thể thay đổi bản ghi này. Bản gốc không đổi.</string>
+    <string name="livetv_rec_delete_after">Xóa bản ghi sau</string>
+    <string name="livetv_rec_delete_after_description">Chỉ trên điện thoại này, sau khi bạn chọn giới hạn. Giữ bản ghi được bảo vệ, chưa xong và đang xem dở; bản ghi dùng chung không bao giờ bị xóa.</string>
+    <string name="livetv_rec_delete_never">Không bao giờ</string>
+    <string name="livetv_rec_delete_days">%1$d ngày</string>
+    <string name="livetv_rec_storage_device">Thiết bị này</string>
+    <string name="livetv_rec_storage_external">Bộ nhớ ngoài</string>
+    <string name="livetv_rec_storage_network">Thư mục mạng</string>
+    <string name="livetv_rec_storage_missing">Ổ đĩa không khả dụng — bản ghi mới dùng thiết bị này</string>
+    <string name="livetv_rec_storage_title">Lưu bản ghi mới vào</string>
+    <string name="livetv_rec_move_stop">Dừng di chuyển</string>
+    <string name="livetv_rec_move_action">Di chuyển đến vị trí khác</string>
+    <string name="livetv_rec_move_title">Di chuyển bản ghi đến</string>
+    <string name="livetv_rec_move_empty">Không có bộ nhớ được quản lý nào khác.</string>
+    <string name="livetv_guide_check_action">Kiểm tra luồng thay thế</string>
+    <string name="livetv_guide_check_intro">Việc kiểm tra dùng kết nối nhà cung cấp trong chốc lát.</string>
+    <string name="livetv_guide_check_limit">Tối đa %1$d luồng, theo thứ tự kênh của bạn.</string>
+    <string name="livetv_guide_check_deferred">Việc kiểm tra chờ đến khi phát và ghi hình rảnh.</string>
+    <string name="livetv_guide_check_no_alternatives">Đài này cần ít nhất hai luồng hiển thị.</string>
+    <string name="livetv_guide_check_working">Hoạt động</string>
+    <string name="livetv_guide_check_checking">Đang kiểm tra…</string>
+    <string name="livetv_guide_check_unchecked">Chưa kiểm tra</string>
+    <string name="livetv_pause_rewind">Tạm dừng và tua lại TV trực tiếp</string>
+    <string name="livetv_pause_rewind_description">Lưu TV trực tiếp vào điện thoại này khi tạm dừng. Chỉ trình phát Android tích hợp; luồng được hỗ trợ cần dung lượng trống.</string>
+    <string name="livetv_rewind_anytime">Tua lại từ lúc bắt đầu xem</string>
+    <string name="livetv_rewind_anytime_description">Giữ một bản sao cục bộ liên tục khi xem để bạn có thể tua lại mà không cần tạm dừng trước.</string>
+    <string name="livetv_rewind_minutes">Thời gian lưu giữ</string>
+    <string name="livetv_rewind_minutes_description">Thời gian tua lại khả dụng còn phụ thuộc vào dung lượng trống và kích thước luồng.</string>
+    <string name="livetv_catchup_cache_local">Lưu đệm xem lại trên điện thoại này</string>
+    <string name="livetv_catchup_cache_local_description">Giữ bản sao cục bộ tạm thời khi phát xem lại được hỗ trợ bằng trình phát Android tích hợp.</string>
+    <string name="livetv_player_go_live">Về trực tiếp</string>
+    <string name="livetv_player_buffer_starting">Đang chuẩn bị bộ đệm trực tiếp…</string>
+    <string name="livetv_recording_skip_commercial">Bỏ qua quảng cáo</string>
+    <string name="livetv_recording_commercial_find">Tìm quảng cáo</string>
+    <string name="livetv_recording_commercial_cancel">Hủy kiểm tra quảng cáo</string>
+    <string name="livetv_recording_commercial_progress">Đang tìm quảng cáo: %1$d%</string>
+    <string name="livetv_recording_commercial_waiting">Đang chờ ứng dụng mở, đang sạc, mát và rảnh</string>
+    <string name="livetv_recording_commercial_show_title">Hiện «Bỏ qua quảng cáo» (BETA)</string>
+    <string name="livetv_recording_commercial_show_description">Hiện «Bỏ qua quảng cáo» cho các mốc quảng cáo đã lưu.</string>
+    <string name="livetv_recording_commercial_auto_title">Tự động bỏ qua quảng cáo (BETA)</string>
+    <string name="livetv_recording_commercial_auto_description">Bỏ qua mỗi đoạn quảng cáo đã đánh dấu một lần mỗi lượt xem. Tua lại để xem.</string>
+    <string name="livetv_recording_commercial_detect_title">Tìm quảng cáo trong bản ghi mới (BETA)</string>
+    <string name="livetv_recording_commercial_detect_description">Cho bản ghi bắt đầu trên thiết bị này. Chạy khi ứng dụng mở, đang sạc, mát và rảnh. Video đã lưu không bị thay đổi.</string>
+    <string name="livetv_recording_open_failed">Không thể mở bản ghi này. Hãy kiểm tra nơi lưu và thử lại.</string>
+    <string name="livetv_rec_document_choose">Chọn thư mục</string>
+    <string name="livetv_rec_document_reconnect">Kết nối lại thư mục này</string>
+    <string name="livetv_rec_document_preparing">Đang kiểm tra thư mục này…</string>
+    <string name="livetv_rec_document_picker_unavailable">Thiết bị này không có trình chọn thư mục.</string>
+    <string name="livetv_rec_document_folder_unsupported">Chọn thư mục cục bộ có thể ghi, hỗ trợ ghi hình và tua.</string>
+    <string name="livetv_rec_document_folder_failed">Không thể dùng thư mục này. Bản ghi hiện có của bạn vẫn được giữ.</string>
+    <string name="livetv_rec_document_missing">Thư mục tùy chỉnh cần được kết nối lại. Hiện bản ghi mới dùng thiết bị này.</string>
+    <string name="livetv_search_from_guide">Tìm kiếm từ lịch TV</string>
+    <string name="livetv_search_move_down">Chuyển %1$s xuống</string>
+    <string name="livetv_search_move_up">Chuyển %1$s lên</string>
+    <string name="livetv_search_options">Tùy chọn tìm kiếm</string>
+    <string name="livetv_search_options_description">Chọn nguồn tìm kiếm của lịch TV và thứ tự kết quả. Nếu tắt tất cả nguồn, tìm kiếm dùng các nguồn sẵn có.</string>
+    <string name="livetv_search_result_order">Thứ tự kết quả tìm kiếm</string>
+    <string name="livetv_vod_options">Tùy chọn Theo yêu cầu</string>
+    <string name="livetv_vod_play_direct">Phát trực tiếp từ nhà cung cấp của tôi</string>
+    <string name="livetv_vod_play_direct_description">Tắt: chọn từ các nguồn sẵn có khi bấm Phát.</string>
+    <string name="livetv_vod_search_catalog">Tiện ích đã cài và máy chủ đa phương tiện</string>
+    <string name="livetv_vod_search_disabled">Chọn nơi tìm kiếm trong tùy chọn Theo yêu cầu.</string>
+    <string name="livetv_vod_search_live">Kênh TV trực tiếp và lịch TV</string>
+    <string name="livetv_vod_search_providers">Phim và phim bộ của nhà cung cấp của tôi</string>
+    <string name="livetv_vod_search_sources">Chọn nơi tìm kiếm</string>
+    <string name="livetv_vod_tidy">Chế độ xem gọn gàng</string>
+    <string name="livetv_vod_tidy_cached">Đang hiển thị danh sách đã lưu.</string>
+    <string name="livetv_vod_tidy_description">Duyệt các tựa phim theo độ phổ biến, thể loại và đạo diễn.</string>
+    <string name="livetv_vod_tidy_directors">Đạo diễn</string>
+    <string name="livetv_vod_tidy_empty">Chưa có kết quả khớp.</string>
+    <string name="livetv_vod_tidy_turn_off">Tắt Chế độ xem gọn gàng</string>
+    <string name="livetv_vod_tidy_genre_action">Hành động &amp; Phiêu lưu</string>
+    <string name="livetv_vod_tidy_genre_animation">Hoạt hình</string>
+    <string name="livetv_vod_tidy_genre_comedy">Hài</string>
+    <string name="livetv_vod_tidy_genre_crime">Hình sự</string>
+    <string name="livetv_vod_tidy_genre_documentary">Tài liệu</string>
+    <string name="livetv_vod_tidy_genre_drama">Chính kịch</string>
+    <string name="livetv_vod_tidy_genre_family">Gia đình</string>
+    <string name="livetv_vod_tidy_genre_fantasy">Giả tưởng</string>
+    <string name="livetv_vod_tidy_genre_history">Lịch sử</string>
+    <string name="livetv_vod_tidy_genre_horror">Kinh dị</string>
+    <string name="livetv_vod_tidy_genre_music">Âm nhạc</string>
+    <string name="livetv_vod_tidy_genre_mystery">Bí ẩn</string>
+    <string name="livetv_vod_tidy_genre_reality">Truyền hình thực tế</string>
+    <string name="livetv_vod_tidy_genre_romance">Lãng mạn</string>
+    <string name="livetv_vod_tidy_genre_scifi">Khoa học viễn tưởng</string>
+    <string name="livetv_vod_tidy_genre_thriller">Ly kỳ</string>
+    <string name="livetv_vod_tidy_genre_western">Miền Tây</string>
+    <string name="livetv_vod_tidy_genres">Thể loại</string>
+    <string name="livetv_vod_tidy_loading">Đang tìm tựa phim ở các nhà cung cấp…</string>
+    <string name="livetv_vod_tidy_other">Khác</string>
+    <string name="livetv_vod_tidy_adult">Người lớn</string>
+    <string name="livetv_vod_tidy_popular">Phổ biến</string>
+    <string name="livetv_vod_tidy_provider_groups">Nhóm nhà cung cấp</string>
+    <string name="livetv_vod_tidy_restore_folders">Hiện thư mục đã ẩn</string>
+    <string name="livetv_vod_tidy_show_parts">Hiện trong chế độ xem gọn gàng</string>
+    <string name="livetv_vod_tidy_top_rated">Đánh giá cao nhất</string>
+    <string name="livetv_vod_tidy_trending">Thịnh hành</string>
+    <string name="livetv_vod_artwork_addons">Tiện ích của tôi</string>
+    <string name="livetv_vod_artwork_addons_description">Hình ảnh từ các tiện ích đã bật cho các tựa đang hiển thị. Nếu không có, dùng kết quả khớp đã lưu hoặc hình của nhà cung cấp.</string>
+    <string name="livetv_vod_artwork_provider">Nhà cung cấp</string>
+    <string name="livetv_vod_artwork_provider_description">Hình của nhà cung cấp. Không yêu cầu siêu dữ liệu hình ảnh.</string>
+    <string name="livetv_vod_artwork_title">Hình ảnh</string>
+    <string name="livetv_vod_artwork_tmdb">TMDB</string>
+    <string name="livetv_vod_artwork_tmdb_description">Dùng tính năng khớp hình TMDB sẵn có của ứng dụng.</string>
+    <string name="livetv_action_renumber">Đổi số kênh</string>
+    <string name="livetv_channel_number_hint">Số (để trống để khôi phục số của nhà cung cấp)</string>
+    <string name="livetv_action_copy_to_group">Sao chép sang nhóm khác</string>
+    <string name="livetv_action_remove_copy">Xóa bản sao khỏi nhóm này</string>
+    <string name="livetv_copy_group_empty">Không có nhóm danh sách phát nào khác đang hiển thị và không bị khóa.</string>
+    <string name="livetv_reconnect_automatically">Tự động kết nối lại</string>
+    <string name="livetv_reconnect_automatically_description">Thử lại luồng nếu bị ngắt hoặc dừng bất ngờ.</string>
+    <string name="livetv_logos_prefer_epg">Logo: ưu tiên lịch TV</string>
+    <string name="livetv_logos_prefer_playlist">Logo: ưu tiên danh sách phát</string>
+    <string name="livetv_mv_two_stacked">2 · Xếp chồng</string>
+    <string name="livetv_mv_three_top">3 · Lớn ở trên</string>
+    <string name="livetv_mv_three_left">3 · Lớn bên trái</string>
+    <string name="livetv_mv_four_top">4 · Lớn ở trên</string>
+    <string name="livetv_mv_expand_pane">Phóng to khung này</string>
+    <string name="livetv_mv_show_all_panes">Hiện tất cả khung</string>
+    <string name="livetv_sports_preferred_groups">Nhóm kênh ưu tiên</string>
+    <string name="livetv_sports_preferred_groups_channels">Kênh: %1$d</string>
+    <string name="livetv_sports_preferred_groups_description">Đưa kênh khớp từ các nhóm này lên đầu. Các nhóm khác vẫn khả dụng.</string>
+    <string name="livetv_sports_preferred_groups_empty">Không tìm thấy nhóm kênh.</string>
+    <string name="livetv_sports_preferred_groups_search">Tìm nhóm</string>
+    <string name="livetv_sports_preferred_groups_summary">Đã chọn %1$d. Kênh khớp từ các nhóm này xuất hiện trước.</string>
+    <string name="livetv_sports_preferred_groups_unavailable">Không có trong danh sách kênh hiện tại. Lựa chọn đã lưu này vẫn được giữ.</string>
+    <string name="sports_roster_age">Tuổi %1$d</string>
+    <string name="sports_roster_height">Chiều cao %1$s</string>
+    <string name="sports_roster_other_players">Cầu thủ đáng chú ý khác</string>
+    <string name="sports_roster_others">Cầu thủ khác</string>
+    <string name="sports_roster_players">Cầu thủ</string>
+    <string name="sports_roster_profile">Hồ sơ cầu thủ</string>
+    <string name="sports_roster_this_game">Trận này</string>
+    <string name="sports_roster_top_performer">Chơi hay nhất</string>
+    <string name="sports_roster_top_players">Cầu thủ xuất sắc</string>
+    <string name="sports_roster_unavailable">Hiện chưa có đội hình cho đội này.</string>
+    <string name="sports_roster_weight">Cân nặng %1$s</string>
+    <string name="livetv_calendar_bell_added">Đã thêm vào lịch</string>
+    <string name="livetv_calendar_bell_follow">Theo dõi trên lịch</string>
+    <string name="livetv_calendar_bell_following">Đang theo dõi trên lịch</string>
+    <string name="livetv_calendar_bell_movie_add">Đưa lần phát này vào lịch</string>
+    <string name="livetv_calendar_bell_movie_remove">Gỡ lần phát này</string>
+    <string name="livetv_calendar_bell_removed">Đã gỡ khỏi lịch</string>
+    <string name="livetv_calendar_bell_unavailable">Chương trình này không còn nữa</string>
+    <string name="livetv_calendar_country">Quốc gia của bạn</string>
+    <string name="livetv_calendar_country_description">Dùng cho «Phát hôm nay» và ngày ra mắt phim.</string>
+    <string name="livetv_calendar_phone_plans_cancelling">Đang dừng kế hoạch này</string>
+    <string name="livetv_calendar_phone_plans_description">Khi lịch hoặc hàng của nó trên Trang chủ đang hiển thị, các kế hoạch này được đối chiếu với lịch TV hiện tại. Khôi phục cài đặt không tạo công việc.</string>
+    <string name="livetv_calendar_phone_plans_failed">Không thể lưu thay đổi này. Hãy thử lại.</string>
+    <string name="livetv_calendar_phone_plans_limit">Đã đạt giới hạn lên lịch; kế hoạch được giữ</string>
+    <string name="livetv_calendar_phone_plans_past">Chương trình đã bắt đầu; kế hoạch được giữ</string>
+    <string name="livetv_calendar_phone_plans_permission">Đang chờ quyền báo thức hoặc thông báo</string>
+    <string name="livetv_calendar_phone_plans_reminder_note">Gỡ kế hoạch nhắc nhở đã hoàn tất vẫn giữ lời nhắc. Hãy hủy lời nhắc từ chương trình trong lịch TV.</string>
+    <string name="livetv_calendar_phone_plans_remove">Gỡ kế hoạch này</string>
+    <string name="livetv_calendar_phone_plans_scheduled">Đã lên lịch</string>
+    <string name="livetv_calendar_phone_plans_series">Ghi tập mới</string>
+    <string name="livetv_calendar_phone_plans_stale">Lịch TV đã thay đổi; đang chờ kết quả khớp</string>
+    <string name="livetv_calendar_phone_plans_title">Kế hoạch trên điện thoại này</string>
+    <string name="livetv_calendar_phone_plans_unavailable">Không thể lên lịch; kế hoạch được giữ</string>
+    <string name="livetv_calendar_phone_plans_wait_record">Ghi khi có trong lịch</string>
+    <string name="livetv_calendar_phone_plans_wait_remind">Nhắc khi có trong lịch</string>
+    <string name="livetv_calendar_phone_plans_waiting">Đang chờ lịch TV</string>
+    <string name="livetv_calendar_phone_plans_write_failed">Không thể lưu công việc; kế hoạch được giữ</string>
+    <string name="livetv_playlist_rename_error">Không thể đổi tên danh sách phát này. Hãy thử lại.</string>
+    <string name="streams_notice_addons_retrying">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị On Demand. Đang thử lại…</string>
+    <string name="streams_notice_addons_failed">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị On Demand. Nhấn Làm mới để thử lại.</string>
+    <string name="addons_move_down">Chuyển tiện ích xuống</string>
+    <string name="addons_move_up">Chuyển tiện ích lên</string>
+    <string name="compose_player_fetch_subtitles">Tải phụ đề</string>
+    <string name="livetv_xtream_backup_hosts">Máy chủ dự phòng (tùy chọn, phân cách bằng dấu phẩy)</string>
+    <string name="livetv_xtream_backup_hosts_error">Nhập tối đa năm địa chỉ máy chủ HTTP hoặc HTTPS, không kèm thông tin đăng nhập hay tham số truy vấn.</string>
+    <string name="livetv_xtream_lineup_title">Danh sách kênh</string>
+    <string name="livetv_xtream_lineup_provider">Danh sách kênh · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Danh sách kênh · M3U</string>
+    <string name="livetv_xtream_lineup_url">URL danh sách phát M3U (tùy chọn)</string>
+    <string name="livetv_xtream_lineup_description">Dùng tên kênh, nhóm và thứ tự từ M3U trong khi phát qua đăng nhập Xtream này. Các mục không khớp sẽ bị bỏ qua. Để trống để dùng danh sách Xtream. Thêm liên kết XMLTV riêng trong Hướng dẫn.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Nhập URL danh sách phát HTTP hoặc HTTPS hợp lệ.</string>
 </resources>

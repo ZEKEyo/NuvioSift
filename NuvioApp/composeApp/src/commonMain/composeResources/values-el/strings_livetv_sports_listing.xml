@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Καταχωρίσεις εκδηλώσεων</string>
+    <string name="livetv_sports_listing_schedule">Προγραμματισμένες εκδηλώσεις</string>
+    <string name="livetv_sports_listing_guide">Καταχωρίσεις οδηγού TV</string>
+    <string name="livetv_sports_listing_both">Και τα δύο</string>
+    <string name="livetv_sports_listing_help">Ο οδηγός TV σας εξακολουθεί να βοηθά στην εύρεση καναλιών για προγραμματισμένες εκδηλώσεις.</string>
+</resources>

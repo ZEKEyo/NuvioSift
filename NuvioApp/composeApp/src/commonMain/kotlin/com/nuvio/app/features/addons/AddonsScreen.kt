@@ -81,6 +81,7 @@ fun AddonsScreen(
 ) {
     val rows = rememberAddonListRows()
     NuvioScreen(
+        titleAddsStatusBar = true,
         modifier = modifier,
         onReorder = ::moveAddonListRow,
     ) {

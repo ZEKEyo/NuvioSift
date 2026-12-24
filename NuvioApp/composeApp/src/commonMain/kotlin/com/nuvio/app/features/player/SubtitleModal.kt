@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.withDuplicateSafeLazyKeys
+import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.addon_title
 import nuvio.composeapp.generated.resources.compose_player_built_in
@@ -64,6 +65,7 @@ import nuvio.composeapp.generated.resources.compose_player_languages
 import nuvio.composeapp.generated.resources.compose_player_none
 import nuvio.composeapp.generated.resources.compose_player_style
 import nuvio.composeapp.generated.resources.compose_player_subtitles
+import nuvio.composeapp.generated.resources.livetv_subtitle_appearance
 import nuvio.composeapp.generated.resources.settings_playback_option_forced
 import nuvio.composeapp.generated.resources.subtitle_language_unknown
 import org.jetbrains.compose.resources.stringResource
@@ -84,6 +86,7 @@ fun SubtitleModal(
     subtitleAutoSyncState: SubtitleAutoSyncUiState,
     onBuiltInTrackSelected: (Int) -> Unit,
     onAddonSubtitleSelected: (AddonSubtitle) -> Unit,
+    onAddonSubtitleLongPress: (AddonSubtitle) -> Unit,
     onStyleChanged: (SubtitleStyleState) -> Unit,
     onSubtitleDelayChanged: (Int) -> Unit,
     onSubtitleDelayReset: () -> Unit,
@@ -92,6 +95,8 @@ fun SubtitleModal(
     onAutoSyncReload: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    liveSubtitleAppearance: LiveSubtitleAppearance? = null,
+    onLiveSubtitleAppearanceChanged: ((LiveSubtitleAppearance) -> LiveSubtitleAppearance) -> Unit = {},
     supportsAssStyleCustomization: Boolean = false,
 ) {
     val dubtitleScores by DubtitleStatus.scores.collectAsStateWithLifecycle()
@@ -418,9 +423,11 @@ fun SubtitleModal(
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(Color.White.copy(alpha = 0.08f))
-                                    .clickableIncludingFlingStop {
-                                        SiftPreferencesRepository.setShowPresumedIncorrectSubtitles(!showPresumedIncorrect)
-                                    }
+                                    .clickableIncludingFlingStop(
+                                        onClick = {
+                                            SiftPreferencesRepository.setShowPresumedIncorrectSubtitles(!showPresumedIncorrect)
+                                        },
+                                    )
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
@@ -490,6 +497,9 @@ fun SubtitleModal(
                                             dubtitleScore = if (isAnimeContent) dubtitleScore else null,
                                             isBestDubtitle = isAnimeContent && isBestDubtitle,
                                             isLastUsed = option.id == lastUsedOptionId,
+                                            onLongClick = (option as? SubtitleSelectionOption.Addon)
+                                                ?.takeIf { option.id == selectedOptionId }
+                                                ?.let { addon -> { onAddonSubtitleLongPress(addon.subtitle) } },
                                             onClick = {
                                                 pendingOptionId = option.id
                                                 DubtitleStatus.onUserManualPick?.invoke()
@@ -518,34 +528,44 @@ fun SubtitleModal(
                     }
 
                     AnimatedVisibility(
-                        visible = styleVisible,
+                        visible = styleVisible || liveSubtitleAppearance != null,
                         enter = fadeIn(),
                         exit = fadeOut(),
                     ) {
                         SubtitleRail(
-                            title = stringResource(Res.string.compose_player_style),
+                            title = stringResource(
+                                if (liveSubtitleAppearance != null) Res.string.livetv_subtitle_appearance
+                                else Res.string.compose_player_style,
+                            ),
                             width = 280.dp,
                         ) {
                             Column(
                                 modifier = Modifier
                                     .heightIn(max = railMaxHeight)
                                     .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                SubtitleStylePanel(
-                                    style = subtitleStyle,
-                                    subtitleDelayMs = subtitleDelayMs,
-                                    selectedAddonSubtitle = effectiveSelectedAddonSubtitle,
-                                    subtitleAutoSyncState = subtitleAutoSyncState,
-                                    isCompact = railMaxHeight < 420.dp,
-                                    showHeader = false,
-                                    supportsAssStyleCustomization = supportsAssStyleCustomization,
-                                    onStyleChanged = onStyleChanged,
-                                    onSubtitleDelayChanged = onSubtitleDelayChanged,
-                                    onSubtitleDelayReset = onSubtitleDelayReset,
-                                    onAutoSyncCapture = onAutoSyncCapture,
-                                    onAutoSyncCueSelected = onAutoSyncCueSelected,
-                                    onAutoSyncReload = onAutoSyncReload,
-                                )
+                                if (liveSubtitleAppearance != null) {
+                                    LiveSubtitlePlacementControls(liveSubtitleAppearance, onLiveSubtitleAppearanceChanged)
+                                }
+                                if (styleVisible) {
+                                    SubtitleStylePanel(
+                                        style = subtitleStyle,
+                                        subtitleDelayMs = subtitleDelayMs,
+                                        selectedAddonSubtitle = effectiveSelectedAddonSubtitle,
+                                        subtitleAutoSyncState = subtitleAutoSyncState,
+                                        isCompact = railMaxHeight < 420.dp,
+                                        showHeader = false,
+                                        supportsAssStyleCustomization = supportsAssStyleCustomization,
+                                        onStyleChanged = onStyleChanged,
+                                        onSubtitleDelayChanged = onSubtitleDelayChanged,
+                                        onSubtitleDelayReset = onSubtitleDelayReset,
+                                        onAutoSyncCapture = onAutoSyncCapture,
+                                        onAutoSyncCueSelected = onAutoSyncCueSelected,
+                                        onAutoSyncReload = onAutoSyncReload,
+                                        showPlacement = liveSubtitleAppearance == null,
+                                    )
+                                }
                             }
                         }
                     }
@@ -642,6 +662,7 @@ private fun SubtitleOptionRow(
     isBestDubtitle: Boolean = false,
     isLastUsed: Boolean = false,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     val sourceLabel: String
@@ -682,7 +703,7 @@ private fun SubtitleOptionRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(if (selected) tokens.colors.accent else Color.Transparent)
-            .clickableIncludingFlingStop(onClick = onClick)
+            .clickableIncludingFlingStop(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 12.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,

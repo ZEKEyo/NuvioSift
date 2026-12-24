@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Hiện lại kênh trong Live TV</string>
+    <string name="mobile_sports_only">Chỉ dùng kênh trực tiếp trong Sports Hub</string>
+    <string name="mobile_sports_label">Chỉ Sports Hub</string>
+    <string name="mobile_compact_rows">Lịch phát sóng thu gọn</string>
+    <string name="mobile_compact_rows_desc">Hiển thị nhiều kênh hơn trên màn hình.</string>
+    <string name="mobile_detailed_guide_rows">Hàng lịch chi tiết</string>
+    <string name="mobile_detailed_guide_rows_desc">Hiện thêm thông tin chương trình trong các hàng cao hơn.</string>
+    <string name="mobile_two_line_channel_names">Tên kênh hai dòng</string>
+    <string name="mobile_two_line_channel_names_desc">Xuống dòng tên dài trong danh sách kênh và lịch phát sóng.</string>
+    <string name="mobile_show_episode_numbers">Số tập</string>
+    <string name="mobile_show_episode_numbers_desc">Hiện số tập khi có.</string>
+    <string name="mobile_show_program_times">Giờ chương trình</string>
+    <string name="mobile_show_program_times_desc">Hiện giờ bắt đầu và kết thúc cạnh chương trình hiện tại trong danh sách kênh.</string>
+    <string name="mobile_show_quality_badges_desc">Hiện chất lượng phát gần nhất trong lịch, hoặc chất lượng ghi trong tên kênh hay nhóm.</string>
+    <string name="mobile_show_group_counts">Số lượng kênh</string>
+    <string name="mobile_show_group_counts_desc">Hiện số kênh trong mỗi nhóm.</string>
+    <string name="mobile_group_icons">Biểu tượng nhóm</string>
+    <string name="mobile_group_icons_desc">Hiện biểu tượng cạnh các nhóm kênh. Nhóm bị khóa luôn giữ biểu tượng khóa.</string>
+    <string name="mobile_show_all_channels_group">Lối tắt Tất cả kênh</string>
+    <string name="mobile_show_all_channels_group_desc">Thêm lối tắt đến tất cả kênh khả dụng trong lịch phát sóng.</string>
+    <string name="mobile_remember_last_group">Nhớ nhóm lịch phát sóng</string>
+    <string name="mobile_remember_last_group_desc">Mở lại nhóm kênh bạn chọn gần nhất.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Tìm, phát và tải video.</string>
+    <string name="mobile_music_enabled">Nhạc</string>
+    <string name="mobile_music_enabled_desc">Phát nhạc từ thư viện của riêng bạn.</string>
+    <string name="mobile_music_while_browsing">Phát nhạc khi duyệt</string>
+    <string name="mobile_music_while_browsing_desc">Tiếp tục nghe khi rời khỏi Nhạc.</string>
+    <string name="mobile_music_background_play">Nhạc nền</string>
+    <string name="mobile_music_background_play_desc">Tiếp tục phát khi bạn rời ứng dụng hoặc tắt màn hình.</string>
+    <string name="mobile_auto_clean">Tự động dọn tên kênh</string>
+    <string name="mobile_auto_clean_desc">Bỏ các thẻ quốc gia và ngôn ngữ đứng riêng. Giữ nguyên tên bạn đã tự sửa.</string>
+    <string name="mobile_clean_terms">Từ cần bỏ</string>
+    <string name="mobile_clean_terms_desc">Phân cách nhãn bằng dấu phẩy. Tiền tố và hậu tố khớp sẽ bị ẩn mà không đổi ID kênh.</string>
+    <string name="mobile_card_design">Kiểu thẻ trận đấu</string>
+    <string name="mobile_card_design_desc">Chọn cách màu đội hiển thị phía sau các trận đấu.</string>
+</resources>

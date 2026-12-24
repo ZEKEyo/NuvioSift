@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Oglądaj kanał na żywo</string>
+    <string name="livetv_sports_final_tune_hint">Mecz jest oznaczony jako zakończony. Wybierz kanał, aby zobaczyć, co leci teraz.</string>
+    <string name="livetv_sports_choose_another_channel">Wybierz inny kanał</string>
+    <string name="livetv_sports_no_live_channels">Nie znaleziono kanałów na żywo dla tego meczu.</string>
+</resources>

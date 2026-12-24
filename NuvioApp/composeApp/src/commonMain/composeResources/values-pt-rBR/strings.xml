@@ -123,7 +123,7 @@
     <string name="collections_editor_shape_square">Quadrado</string>
     <string name="collections_editor_shape_wide">Largo</string>
     <string name="collections_editor_show_all_tab_desc">Combinar todos os catálogos em uma única aba</string>
-    <string name="collections_editor_show_all_tab">Mostrar aba \"Todos\"</string>
+    <string name="collections_editor_show_all_tab">Mostrar aba "Todos"</string>
     <string name="collections_editor_show_gif_when_configured_desc">Reproduzir o GIF configurado em vez da capa estática quando disponível.</string>
     <string name="collections_editor_show_gif_when_configured">Mostrar GIF quando configurado</string>
     <string name="collections_editor_source_count">%1$d fonte(s) · %2$s</string>
@@ -559,7 +559,7 @@
     <string name="settings_advanced_section_diagnostics">DIAGNÓSTICOS</string>
     <string name="settings_advanced_section_cache">CACHE</string>
     <string name="settings_advanced_remember_last_profile">Lembrar último perfil</string>
-    <string name="settings_advanced_remember_last_profile_description">Abrir o último perfil selecionado ao iniciar. Um perfil bloqueado ainda pede o PIN.</string>
+    <string name="settings_advanced_remember_last_profile_description">Abre o último perfil selecionado ao iniciar. Um perfil bloqueado ainda pede o PIN.</string>
     <string name="settings_advanced_sentry_reports">Relatórios de falhas do Sentry</string>
     <string name="settings_advanced_sentry_reports_subtitle">Envie relatórios de falhas e ANR com contexto seguro. Ativado por padrão.</string>
     <string name="sentry_enable_dialog_title">Ativar relatórios de falhas?</string>
@@ -647,6 +647,7 @@
     <string name="downloads_status_downloading">Baixando • %1$s</string>
     <string name="downloads_status_failed">Falhou</string>
     <string name="downloads_status_paused">Pausado • %1$s</string>
+    <string name="downloads_torrent_waiting">Aguardando outro download deste torrent</string>
     <string name="downloads_watched_count">%1$d assistidos</string>
     <plurals name="downloads_episodes">
         <item quantity="one">%1$d episódio</item>
@@ -666,6 +667,12 @@
     <string name="hero_mark_unwatched">Marcar como não assistido</string>
     <string name="hero_mark_watched">Marcar como assistido</string>
     <string name="hero_remove_from_library">Remover da biblioteca</string>
+    <string name="library_added_to_status">Adicionado a %1$s</string>
+    <string name="library_added_toast">Adicionado à biblioteca</string>
+    <string name="library_removed_toast">Removido da biblioteca</string>
+    <string name="rewatch_prompt_confirm">Sim</string>
+    <string name="rewatch_prompt_dismiss">Não</string>
+    <string name="rewatch_prompt_title">Você já terminou este título.</string>
     <string name="home_view_all">Ver todos</string>
     <string name="play_manually">Reproduzir manualmente</string>
     <string name="poster_logo_content_description">Logo de %1$s</string>
@@ -797,7 +804,7 @@
     <string name="settings_poster_description">Ajuste largura do card e raio dos cantos.</string>
     <string name="settings_poster_hide_labels">Ocultar rótulos</string>
     <string name="settings_poster_always_show_landscape_clearlogo">Sempre usar imagem de fundo com logo para pôsteres em paisagem</string>
-    <string name="settings_poster_show_library_badge">Mostrar selo \"Na biblioteca\"</string>
+    <string name="settings_poster_show_library_badge">Mostrar selo "Na biblioteca"</string>
     <string name="settings_poster_landscape_mode">Pôsteres em paisagem</string>
     <string name="settings_poster_live_preview">Pré-visualização ao vivo</string>
     <string name="settings_poster_option_with_value">%1$s (%2$s)</string>
@@ -815,7 +822,6 @@
     <string name="settings_poster_width_dense">Denso</string>
     <string name="settings_poster_width_large">Grande</string>
     <string name="settings_poster_width_standard">Padrão</string>
-    <!-- Custom Poster URL -->
     <string name="settings_custom_poster_title">FONTE DE PÔSTER PERSONALIZADA</string>
     <string name="settings_custom_poster_description">Forneça um padrão de URL de pôster de um serviço externo. Se um espaço reservado não tiver valor para um título específico, o pôster original será usado em seu lugar.</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -823,7 +829,6 @@
     <string name="settings_custom_poster_none">Nenhum padrão configurado</string>
     <string name="settings_custom_poster_save">Salvar</string>
     <string name="settings_custom_poster_clear">Limpar</string>
-    <!-- Custom Poster URL - Screen Toggles -->
     <string name="settings_custom_poster_apply_to">Aplicar pôsteres personalizados a</string>
     <string name="settings_custom_poster_screen_home">Início</string>
     <string name="settings_custom_poster_screen_continue_watching">Continuar assistindo</string>
@@ -933,6 +938,11 @@
     <string name="settings_debrid_name_template_description">Controla como os nomes dos resultados aparecem. Deixe em branco para usar o nome original do resultado.</string>
     <string name="settings_debrid_description_template">Modelo de descrição</string>
     <string name="settings_debrid_description_template_description">Controla os metadados exibidos abaixo de cada resultado. Deixe em branco para usar os detalhes originais do resultado.</string>
+    <string name="settings_debrid_format_server_results">Usar para servidores de mídia</string>
+    <string name="settings_debrid_format_server_results_description">Mostrar resultados de servidores de mídia com estes modelos em vez dos detalhes habituais.</string>
+    <string name="settings_debrid_formatter_detailed_action">Aplicar</string>
+    <string name="settings_debrid_formatter_detailed_subtitle">Preencha os dois modelos com uma linha para cada tipo de detalhe: título, fonte, áudio e idiomas, tamanho, serviço, indexador e grupo.</string>
+    <string name="settings_debrid_formatter_detailed_title">Predefinição detalhada</string>
     <string name="settings_debrid_formatter_reset_title">Redefinir formatação</string>
     <string name="settings_debrid_formatter_reset_subtitle">Restaurar formatação padrão de fontes.</string>
     <string name="settings_stream_badges_section">ESTILO FUSION</string>
@@ -1140,6 +1150,8 @@
     <string name="settings_playback_hold_to_speed_description">Pressione e segure em qualquer lugar na superfície do player para aumentar temporariamente a velocidade de reprodução.</string>
     <string name="settings_playback_touch_gestures">Gestos táteis</string>
     <string name="settings_playback_touch_gestures_description">Permite deslizar e tocar duas vezes na área do player para avançar/retroceder, ajustar o brilho ou ajustar o volume.</string>
+    <string name="settings_playback_remember_brightness">Lembrar brilho</string>
+    <string name="settings_playback_remember_brightness_description">Quando desativado, a reprodução começa com o brilho atual do dispositivo.</string>
     <string name="settings_playback_invalid_regex_pattern">Padrão regex inválido</string>
     <string name="settings_playback_last_link_cache_duration">Duração do cache do último link</string>
     <string name="settings_playback_map_dv7_to_hevc">DV7 - alternativa em HEVC</string>
@@ -1269,7 +1281,6 @@
     <string name="settings_playback_fallback_startup_timeout">Tempo para uma fonte iniciar</string>
     <string name="settings_playback_fallback_next_source_blocked_by_engine_switch">Desative a troca automática de motor em erro de reprodução para usar esta opção.</string>
     <string name="player_error_source_startup_timeout">A fonte não iniciou dentro de %1$d segundos.</string>
-    <!-- Espelho de settings_playback_minutes_before_end: o EN repete "Threshold Minutes" e a chave não tem consumidor; manter igual ao EN, não divergir. -->
     <string name="settings_playback_threshold_minutes">Minutos antes do fim</string>
     <string name="settings_playback_threshold_mode">Critério para próximo episódio</string>
     <string name="settings_playback_threshold_mode_minutes_before_end">Minutos antes do fim</string>
@@ -1367,6 +1378,7 @@
     <string name="settings_trakt_connected_as">Conectado como %1$s</string>
     <string name="settings_trakt_default_user">Usuário do Trakt</string>
     <string name="settings_trakt_disconnect">Desconectar</string>
+    <string name="settings_trakt_sync_now">Sincronizar agora</string>
     <string name="settings_trakt_failed_open_browser">Falha ao abrir navegador</string>
     <string name="settings_trakt_features">RECURSOS</string>
     <string name="settings_trakt_finish_sign_in">Concluir aprovação da conexão</string>
@@ -1415,6 +1427,23 @@
     <string name="settings_mdblist_library_lists_description">Escolha quais listas do MDBList aparecem na Biblioteca e em Gerenciar listas. Sua lista sempre aparece.</string>
     <string name="settings_mdblist_library_lists_summary">%1$d de %2$d visíveis</string>
     <string name="settings_mdblist_library_lists_empty">Nenhuma lista encontrada na sua conta MDBList ainda. Sincronize para carregá-las.</string>
+    <string name="settings_tracking_completion_subtitle">Porcentagem de reprodução necessária para marcar um título como assistido. Marcadores de créditos finais têm prioridade quando disponíveis.</string>
+    <string name="settings_tracking_completion_title">Limite de assistido</string>
+    <string name="settings_tracking_completion_value">%1$s%</string>
+    <string name="settings_tracking_rewatch_automatic">Automático</string>
+    <string name="settings_tracking_rewatch_automatic_description">Iniciar automaticamente uma sessão de revisão e registrar visualizações repetidas sempre que você reproduzir um título concluído.</string>
+    <string name="settings_tracking_rewatch_dialog_subtitle">Sessões de revisão exigem Simkl PRO ou VIP e só são criadas para títulos que você já terminou.</string>
+    <string name="settings_tracking_rewatch_dialog_title">Acompanhar revisões</string>
+    <string name="settings_tracking_rewatch_off">Desativado</string>
+    <string name="settings_tracking_rewatch_off_description">Não registrar visualizações repetidas no Simkl nem exibir sessões de revisão ativas em Continuar assistindo.</string>
+    <string name="settings_tracking_rewatch_pro_description">O Simkl registra revisões apenas para contas Pro ou VIP. Sessões já existentes na sua conta Simkl permanecem lá se o seu plano mudar.</string>
+    <string name="settings_tracking_rewatch_pro_not_now">Agora não</string>
+    <string name="settings_tracking_rewatch_pro_title">O acompanhamento de revisões exige Simkl PRO ou VIP.</string>
+    <string name="settings_tracking_rewatch_pro_upgrade">Fazer upgrade</string>
+    <string name="settings_tracking_rewatch_semi_automatic">Semiautomático</string>
+    <string name="settings_tracking_rewatch_semi_automatic_description">Perguntar uma vez antes de iniciar uma nova sessão de revisão. Depois de ativa, os episódios restantes da sequência são registrados automaticamente.</string>
+    <string name="settings_tracking_rewatch_subtitle">Registrar visualizações repetidas de títulos terminados há mais de 2 dias como sessões de revisão separadas no Simkl e acompanhar sequências ativas em Continuar assistindo.</string>
+    <string name="settings_tracking_rewatch_title">Acompanhar revisões</string>
     <string name="settings_simkl_connect">Conectar ao Simkl</string>
     <string name="settings_simkl_connected_as">Conectado como %1$s</string>
     <string name="settings_simkl_default_user">Usuário do Simkl</string>
@@ -1725,6 +1754,9 @@
     <string name="profile_remove_pin_for">Remover PIN para %1$s</string>
     <string name="profile_remove_pin_lock">Remover bloqueio por PIN</string>
     <string name="profile_saving">Salvando…</string>
+    <string name="profile_create_failed">Não foi possível criar o perfil. Tente novamente.</string>
+    <string name="profile_create_limit_reached">Todos os espaços de perfil estão em uso. Remova um perfil antes de criar outro.</string>
+    <string name="profile_create_sign_in_required">Entre para criar um perfil.</string>
     <string name="profile_security">Segurança</string>
     <string name="profile_security_pin_disabled">Adicione um PIN se quiser que este perfil seja bloqueado antes de alternar para ele.</string>
     <string name="profile_security_pin_enabled">Este perfil está protegido com um PIN.</string>
@@ -1896,7 +1928,6 @@
     <string name="trakt_sign_in_complete_failed">Falha ao concluir login do Trakt</string>
     <string name="trakt_user_fallback">Usuário do Trakt</string>
     <string name="trakt_watchlist">Minha lista</string>
-    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">Autorização do Trakt expirada</string>
     <string name="trakt_error_list_not_found">Lista do Trakt não encontrada</string>
     <string name="trakt_error_list_limit_reached">Limite de listas do Trakt atingido</string>
@@ -1930,6 +1961,8 @@
     <string name="generic_addon">Addon</string>
     <string name="action_saved">Salvo</string>
     <string name="action_play_episode">Reproduzir %1$s</string>
+    <string name="action_watch_again">Assistir novamente</string>
+    <string name="action_watch_again_episode">Assistir novamente %1$s</string>
     <string name="action_resume_episode">Retomar %1$s</string>
     <string name="collections_import_error_empty_json">JSON está vazio.</string>
     <string name="collections_import_error_collection_blank_id">Coleção %1$d tem id em branco.</string>
@@ -1988,6 +2021,7 @@
     <string name="details_videos">Vídeos</string>
     <string name="details_episode_badge_file">ARQUIVO</string>
     <string name="downloads_enqueue_missing_url">Nenhum link direto de stream disponível</string>
+    <string name="downloads_enqueue_p2p_disabled">Ative o streaming P2P nas configurações para baixar torrents</string>
     <string name="downloads_enqueue_replaced">Download anterior substituído</string>
     <string name="downloads_enqueue_started">Download iniciado</string>
     <string name="downloads_enqueue_unsupported_format">Formato de stream incompatível com downloads.</string>
@@ -2094,12 +2128,9 @@
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
-    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">Enviar introdução</string>
     <string name="player_action_video_settings">Configurações de vídeo</string>
-    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">A biblioteca na nuvem não está disponível para %1$s.</string>
-    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">Vídeo</string>
     <string name="player_video_settings_reset_tuning">Redefinir ajustes</string>
     <string name="player_video_settings_output_preset">Predefinição de saída</string>
@@ -2114,7 +2145,6 @@
     <string name="player_video_settings_contrast">Contraste</string>
     <string name="player_video_settings_saturation">Saturação</string>
     <string name="player_video_settings_gamma">Gama</string>
-    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">EDR nativo</string>
     <string name="player_ios_preset_native_edr_desc">Melhor para iPhones e iPads compatíveis com HDR.</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR com mapeamento de tons</string>
@@ -2124,7 +2154,6 @@
     <string name="player_ios_preset_custom_label">Personalizado</string>
     <string name="player_ios_preset_custom_desc">Usa os valores avançados abaixo.</string>
     <string name="player_ios_hardware_decoder_off">Desativado</string>
-    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">SAÍDA DE VÍDEO DO iOS</string>
     <string name="settings_playback_ios_hardware_decoder">Decodificador de hardware</string>
     <string name="settings_playback_ios_extended_dynamic_range">Alcance dinâmico estendido (EDR)</string>
@@ -2133,13 +2162,11 @@
     <string name="settings_playback_ios_display_color_hint_desc">Permite que o mpv use por padrão o espaço de cores da tela ativa.</string>
     <string name="settings_playback_ios_target_primaries">Primárias de destino</string>
     <string name="settings_playback_ios_target_transfer">Curva de transferência de destino</string>
-    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">SAÍDA DE ÁUDIO DO iOS</string>
     <string name="settings_playback_ios_audio_output">Saída de áudio</string>
     <string name="settings_playback_ios_audio_output_auto_desc">Use AudioUnit enquanto a saída AVFoundation estiver temporariamente desativada.</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">Suporte experimental para Áudio Espacial e saída multicanal.</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">Usa a saída AudioUnit legada.</string>
-    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">GERENCIAMENTO DE RESULTADOS</string>
     <string name="settings_debrid_max_results">Máximo de resultados</string>
     <string name="settings_debrid_max_results_desc">Limita quantos resultados aparecem.</string>
@@ -2151,83 +2178,69 @@
     <string name="settings_debrid_per_quality_limit_desc">Limita resultados repetidos em Blu-ray, WEB-DL, REMUX e outras qualidades depois da ordenação.</string>
     <string name="settings_debrid_size_range">Intervalo de tamanho</string>
     <string name="settings_debrid_size_range_desc">Filtra os resultados pelo tamanho do arquivo.</string>
-    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">Saiba mais</string>
     <string name="settings_debrid_template_default_format">Formato padrão</string>
     <string name="settings_debrid_template_original_format">Formato original</string>
     <string name="settings_debrid_release_groups_hint">Insira um grupo por linha.</string>
-    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">Ordem original</string>
     <string name="settings_debrid_sort_best_quality">Melhor qualidade primeiro</string>
     <string name="settings_debrid_sort_largest">Maior primeiro</string>
     <string name="settings_debrid_sort_smallest">Menor primeiro</string>
     <string name="settings_debrid_sort_best_audio">Melhor áudio primeiro</string>
     <string name="settings_debrid_sort_language">Idioma primeiro</string>
-    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">Qualquer</string>
     <string name="settings_debrid_selection_count">%1$d selecionados</string>
-    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">Todos os resultados</string>
     <string name="settings_debrid_results_count">%1$d resultados</string>
-    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">Até %1$d GB</string>
     <string name="settings_debrid_size_min">%1$d GB+</string>
     <string name="settings_debrid_size_range_value">%1$d-%2$d GB</string>
-    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">Resoluções preferidas</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">Ordena primeiro as resoluções selecionadas, na ordem padrão.</string>
     <string name="settings_debrid_rule_required_resolutions">Resoluções obrigatórias</string>
     <string name="settings_debrid_rule_required_resolutions_desc">Mostra apenas as resoluções selecionadas.</string>
     <string name="settings_debrid_rule_excluded_resolutions">Resoluções excluídas</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">Oculta as resoluções selecionadas.</string>
-    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">Qualidades preferidas</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">Ordena primeiro as qualidades selecionadas, na ordem padrão.</string>
     <string name="settings_debrid_rule_required_qualities">Qualidades obrigatórias</string>
     <string name="settings_debrid_rule_required_qualities_desc">Mostra apenas as qualidades selecionadas.</string>
     <string name="settings_debrid_rule_excluded_qualities">Qualidades excluídas</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">Oculta as qualidades selecionadas.</string>
-    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">Etiquetas visuais preferidas</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">Ordena etiquetas como DV, HDR, 10bit, IMAX e semelhantes.</string>
     <string name="settings_debrid_rule_required_visual_tags">Etiquetas visuais obrigatórias</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">Exige etiquetas como DV, HDR, 10bit, IMAX, SDR e semelhantes.</string>
     <string name="settings_debrid_rule_excluded_visual_tags">Etiquetas visuais excluídas</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">Oculta etiquetas como DV, HDR, 10bit, 3D e semelhantes.</string>
-    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">Etiquetas de áudio preferidas</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Ordena etiquetas como Atmos, TrueHD, DTS, AAC e semelhantes.</string>
     <string name="settings_debrid_rule_required_audio_tags">Etiquetas de áudio obrigatórias</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Exige etiquetas como Atmos, TrueHD, DTS, AAC e semelhantes.</string>
     <string name="settings_debrid_rule_excluded_audio_tags">Etiquetas de áudio excluídas</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">Oculta as etiquetas de áudio selecionadas.</string>
-    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">Canais preferidos</string>
     <string name="settings_debrid_rule_preferred_channels_desc">Ordena primeiro as configurações de canais preferidas.</string>
     <string name="settings_debrid_rule_required_channels">Canais obrigatórios</string>
     <string name="settings_debrid_rule_required_channels_desc">Mostra apenas as configurações de canais selecionadas.</string>
     <string name="settings_debrid_rule_excluded_channels">Canais excluídos</string>
     <string name="settings_debrid_rule_excluded_channels_desc">Oculta as configurações de canais selecionadas.</string>
-    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">Codificações preferidas</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">Ordena AV1, HEVC, AVC e codificações semelhantes.</string>
     <string name="settings_debrid_rule_required_encodes">Codificações obrigatórias</string>
     <string name="settings_debrid_rule_required_encodes_desc">Exige AV1, HEVC, AVC e codificações semelhantes.</string>
     <string name="settings_debrid_rule_excluded_encodes">Codificações excluídas</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">Oculta as codificações selecionadas.</string>
-    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">Idiomas preferidos</string>
     <string name="settings_debrid_rule_preferred_languages_desc">Ordena primeiro os idiomas de áudio preferidos.</string>
     <string name="settings_debrid_rule_required_languages">Idiomas obrigatórios</string>
     <string name="settings_debrid_rule_required_languages_desc">Mostra apenas resultados com os idiomas selecionados.</string>
     <string name="settings_debrid_rule_excluded_languages">Idiomas excluídos</string>
     <string name="settings_debrid_rule_excluded_languages_desc">Oculta resultados quando todos os idiomas estiverem excluídos.</string>
-    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">Grupos de release obrigatórios</string>
     <string name="settings_debrid_rule_required_release_groups_desc">Mostra apenas os grupos de release selecionados.</string>
     <string name="settings_debrid_rule_excluded_release_groups">Grupos de release excluídos</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">Oculta os grupos de release selecionados.</string>
-    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">Enviar tempos</string>
     <string name="submit_intro_segment_type">TIPO DE SEGMENTO</string>
     <string name="submit_intro_segment_intro">Introdução</string>
@@ -2237,33 +2250,26 @@
     <string name="submit_intro_end_time">TEMPO FINAL (MM:SS)</string>
     <string name="submit_intro_submit">Enviar</string>
     <string name="submit_intro_capture">Capturar</string>
-    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">Decodificador de hardware</string>
     <string name="settings_playback_ios_audio_output_dialog">Saída de áudio</string>
     <string name="settings_playback_ios_target_primaries_dialog">Primárias de destino</string>
     <string name="settings_playback_ios_target_transfer_dialog">Curva de transferência de destino</string>
-    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">Lista do Trakt resolvida</string>
     <string name="collections_editor_tmdb_discover">Explorar TMDB</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
-    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">Insira o nome, URL ou ID de uma lista do Trakt</string>
     <string name="collections_editor_tmdb_invalid_id_error">Insira um ID ou URL válido do TMDB.</string>
     <string name="collections_editor_tmdb_load_error">Não foi possível carregar a fonte TMDB</string>
     <string name="collections_editor_trakt_id_url_required">Insira o ID ou URL de uma lista do Trakt</string>
     <string name="collections_editor_trakt_load_error">Não foi possível carregar a lista do Trakt</string>
-    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">Canadá</string>
     <string name="collections_editor_tmdb_country_au">Austrália</string>
     <string name="collections_editor_tmdb_country_de">Alemanha</string>
-    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">Filmes</string>
     <string name="collections_editor_media_series_suffix">Séries</string>
-    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">A biblioteca na nuvem está desativada.</string>
-    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">Chave de API inválida ou falha na conexão</string>
-    <string name="addons_manifest_missing_field">Campo ausente no manifesto: \"%1$s\"</string>
+    <string name="addons_manifest_missing_field">Campo ausente no manifesto: "%1$s"</string>
     <string name="collections_editor_tmdb_collection_title_format">Coleção TMDB %1$s</string>
     <string name="collections_editor_tmdb_director_title_format">Diretor do TMDB %1$s</string>
     <string name="collections_editor_tmdb_discover_title">Explorar TMDB</string>
@@ -2385,7 +2391,6 @@
     <string name="updates_channel_beta_description">Atualizações antecipadas que podem conter bugs, quebrar recursos ou se comportar de forma inesperada.</string>
     <string name="updates_waiting_for_stable">Você receberá a próxima versão estável assim que estiver disponível</string>
     <string name="updates_release_missing_title">Versão sem tag ou nome</string>
-    <!-- Continue Watching air date display -->
     <string name="cw_airs_date">Vai ao ar em %1$s</string>
     <string name="cw_airs_today">Estreia hoje</string>
     <string name="cw_airs_tomorrow">Estreia amanhã</string>
@@ -2447,7 +2452,7 @@
     <string name="player_torrent_peer_info">%1$d seeds · %2$d peers</string>
     <string name="player_torrent_buffered_status">%1$s em buffer · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
-    <string name="player_torrent_stats">%1$d peers · %2$d seeds · %3$d%%</string>
+    <string name="player_torrent_stats">%1$d peers · %2$d seeds · %3$d%</string>
     <string name="player_torrent_connecting_peers">Conectando aos peers…</string>
     <string name="player_torrent_starting_engine">Iniciando mecanismo P2P…</string>
     <string name="player_torrent_fetching_metadata">Obtendo metadados do torrent…</string>
@@ -2456,7 +2461,6 @@
     <string name="player_torrent_loading_status">%1$s baixado · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">Falha ao iniciar o torrent: %1$s</string>
     <string name="player_error_torrent">Erro de torrent: %1$s</string>
-    <!-- Person & TMDB entity detail (pass7) -->
     <string name="person_detail_born">Nascimento</string>
     <string name="person_detail_place_of_birth">Local de nascimento</string>
     <string name="person_detail_credits">Créditos</string>
@@ -2468,8 +2472,8 @@
     <string name="player_external_loading_subtitles">Carregando legendas dos addons…</string>
     <string name="player_external_downloading_subtitles">Baixando legendas…</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d título</item>
-        <item quantity="other">%d títulos</item>
+        <item quantity="one">%1$d título</item>
+        <item quantity="other">%1$d títulos</item>
     </plurals>
     <string name="entity_browse_title_count_one">%1$d título</string>
     <string name="entity_browse_title_count_other">%1$d títulos</string>
@@ -2652,6 +2656,231 @@
     <string name="calendar_yesterday">Ontem</string>
     <string name="calendar_tomorrow">Amanhã</string>
     <string name="calendar_today">Hoje</string>
+    <string name="detail_episode_marked_not_rewatched">Episódio marcado como não revisto</string>
+    <string name="detail_episode_marked_rewatched">Episódio marcado como revisto</string>
+    <string name="detail_rewatch_not_recorded">O Simkl não registrou esta revisão.</string>
+    <string name="detail_rewatch_too_soon">O Simkl não registrou esta revisão: o episódio foi assistido há menos de 48 horas.</string>
+    <string name="detail_rewatch_update_failed">Não foi possível atualizar a revisão no Simkl.</string>
+    <string name="episode_cd_rewatched">Revisto</string>
+    <string name="episode_mark_not_rewatched">Marcar como não revisto</string>
+    <string name="episode_mark_rewatched">Marcar como revisto</string>
+    <string name="rewatch_prompt_subtitle">Iniciar uma sessão de revisão no Simkl?</string>
     <string name="calendar_title">Calendário</string>
     <string name="player_android_libmpv_output_gpu_desc">Renderizador de compatibilidade para dispositivos com problemas no GPU next.</string>
+    <string name="settings_playback_buffer_adaptive_vod">Buffer adaptativo de filmes e episódios (experimental)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">O ExoPlayer usa menos memória com filmes e episódios. Voltar pode recarregar o vídeo.</string>
+    <string name="livetv_sports_used_backup">Reserva usada</string>
+    <string name="livetv_guide_event_schedule">Pela programação do evento</string>
+    <string name="livetv_guide_event_estimated_end">Pela programação do evento · Horário de término estimado</string>
+    <string name="livetv_guide_filters">Filtros de canais</string>
+    <string name="livetv_guide_filtered">Filtrado</string>
+    <string name="livetv_guide_filter_language">Idioma do canal</string>
+    <string name="livetv_guide_filter_all_languages">Todos os idiomas</string>
+    <string name="livetv_guide_filter_include_unknown">Incluir canais com idioma desconhecido</string>
+    <string name="livetv_guide_filter_coverage">Programação do provedor nas próximas 24 horas</string>
+    <string name="livetv_guide_filter_all_listings">Qualquer cobertura do guia</string>
+    <string name="livetv_guide_filter_has_listings">Com programação</string>
+    <string name="livetv_guide_filter_no_listings">Sem programação</string>
+    <string name="livetv_guide_filter_placeholder">Só nome do canal ou marcador</string>
+    <string name="livetv_guide_filter_loading_languages">Verificando idiomas…</string>
+    <string name="livetv_guide_filter_loading_guide">Verificando a cobertura do guia…</string>
+    <string name="livetv_guide_filter_guide_unavailable">A cobertura do guia não está disponível.</string>
+    <string name="livetv_guide_filter_empty">Nenhum canal corresponde a estes filtros.</string>
+    <string name="livetv_catchup_format">Formato do catch-up</string>
+    <string name="livetv_catchup_format_always">Sempre %1$s</string>
+    <string name="livetv_rec_optimization">Otimização de gravações</string>
+    <string name="livetv_rec_optimization_description">Neste dispositivo, comprime em HEVC as novas gravações concluídas e os downloads de catch-up. Pode haver perda de detalhe da imagem. Funciona com o app aberto e sem vídeo ou gravação em andamento. A tela fica ligada durante a conversão. Requer um codificador de hardware e espaço livre temporário. O original é mantido até a cópia menor ser verificada.</string>
+    <string name="livetv_rec_optimization_off">Desligado</string>
+    <string name="livetv_rec_optimization_progress">Convertendo para HEVC · %1$d%</string>
+    <string name="livetv_rec_optimization_cancel">Cancelar conversão</string>
+    <string name="livetv_rec_optimization_retry">Tentar a conversão HEVC de novo</string>
+    <string name="livetv_rec_keep_forever">Manter para sempre</string>
+    <string name="livetv_rec_kept_forever">Mantida para sempre</string>
+    <string name="livetv_rec_keep_error">Não foi possível alterar esta gravação. O original não mudou.</string>
+    <string name="livetv_rec_delete_after">Apagar gravações após</string>
+    <string name="livetv_rec_delete_after_description">Só neste telefone, depois de escolher um limite. Mantém gravações protegidas, inacabadas e começadas; gravações compartilhadas nunca são removidas.</string>
+    <string name="livetv_rec_delete_never">Nunca</string>
+    <string name="livetv_rec_delete_days">%1$d dias</string>
+    <string name="livetv_rec_storage_device">Este dispositivo</string>
+    <string name="livetv_rec_storage_external">Armazenamento externo</string>
+    <string name="livetv_rec_storage_network">Pasta de rede</string>
+    <string name="livetv_rec_storage_missing">Unidade indisponível — novas gravações usam este dispositivo</string>
+    <string name="livetv_rec_storage_title">Salvar novas gravações em</string>
+    <string name="livetv_rec_move_stop">Parar de mover</string>
+    <string name="livetv_rec_move_action">Mover para outro local</string>
+    <string name="livetv_rec_move_title">Mover gravações para</string>
+    <string name="livetv_rec_move_empty">Nenhum outro armazenamento gerenciado disponível.</string>
+    <string name="livetv_guide_check_action">Verificar alternativas</string>
+    <string name="livetv_guide_check_intro">As verificações usam brevemente sua conexão com o provedor.</string>
+    <string name="livetv_guide_check_limit">Até %1$d sinais, na ordem dos seus canais.</string>
+    <string name="livetv_guide_check_deferred">As verificações esperam a reprodução e a gravação ficarem ociosas.</string>
+    <string name="livetv_guide_check_no_alternatives">Esta emissora precisa de pelo menos dois sinais visíveis.</string>
+    <string name="livetv_guide_check_working">Funcionando</string>
+    <string name="livetv_guide_check_checking">Verificando…</string>
+    <string name="livetv_guide_check_unchecked">Não verificado</string>
+    <string name="livetv_pause_rewind">Pausar e voltar a TV ao vivo</string>
+    <string name="livetv_pause_rewind_description">Salva a TV ao vivo neste telefone ao pausar. Só player integrado do Android; sinais compatíveis precisam de espaço livre.</string>
+    <string name="livetv_rewind_anytime">Voltar desde que comecei a assistir</string>
+    <string name="livetv_rewind_anytime_description">Mantém uma cópia local contínua enquanto você assiste, para voltar sem pausar antes.</string>
+    <string name="livetv_rewind_minutes">Tempo a manter</string>
+    <string name="livetv_rewind_minutes_description">O tempo disponível para voltar também depende do espaço livre e do tamanho do sinal.</string>
+    <string name="livetv_catchup_cache_local">Guardar catch-up neste telefone</string>
+    <string name="livetv_catchup_cache_local_description">Mantém uma cópia local temporária ao reproduzir catch-up compatível no player integrado do Android.</string>
+    <string name="livetv_player_go_live">Ir para o ao vivo</string>
+    <string name="livetv_player_buffer_starting">Preparando o buffer ao vivo…</string>
+    <string name="livetv_recording_skip_commercial">Pular comercial</string>
+    <string name="livetv_recording_commercial_find">Encontrar comerciais</string>
+    <string name="livetv_recording_commercial_cancel">Cancelar busca de comerciais</string>
+    <string name="livetv_recording_commercial_progress">Encontrando comerciais: %1$d%</string>
+    <string name="livetv_recording_commercial_waiting">Aguardando o app estar aberto, carregando, frio e ocioso</string>
+    <string name="livetv_recording_commercial_show_title">Mostrar «Pular comercial» (BETA)</string>
+    <string name="livetv_recording_commercial_show_description">Mostra «Pular comercial» nos comerciais marcados.</string>
+    <string name="livetv_recording_commercial_auto_title">Pular comerciais automaticamente (BETA)</string>
+    <string name="livetv_recording_commercial_auto_description">Pula cada intervalo marcado uma vez por exibição. Volte para assistir.</string>
+    <string name="livetv_recording_commercial_detect_title">Encontrar comerciais em novas gravações (BETA)</string>
+    <string name="livetv_recording_commercial_detect_description">Para gravações iniciadas neste dispositivo. Funciona com o app aberto, carregando, frio e ocioso. O vídeo salvo não é alterado.</string>
+    <string name="livetv_recording_open_failed">Não foi possível abrir esta gravação. Verifique o armazenamento e tente de novo.</string>
+    <string name="livetv_rec_document_choose">Escolher uma pasta</string>
+    <string name="livetv_rec_document_reconnect">Reconectar esta pasta</string>
+    <string name="livetv_rec_document_preparing">Verificando esta pasta…</string>
+    <string name="livetv_rec_document_picker_unavailable">O seletor de pastas não está disponível neste dispositivo.</string>
+    <string name="livetv_rec_document_folder_unsupported">Escolha uma pasta local gravável que permita gravar e avançar.</string>
+    <string name="livetv_rec_document_folder_failed">Não foi possível usar esta pasta. Suas gravações foram mantidas.</string>
+    <string name="livetv_rec_document_missing">A pasta personalizada precisa ser reconectada. Por enquanto, novas gravações usam este dispositivo.</string>
+    <string name="livetv_search_from_guide">Buscando no guia de TV</string>
+    <string name="livetv_search_move_down">Mover %1$s para baixo</string>
+    <string name="livetv_search_move_up">Mover %1$s para cima</string>
+    <string name="livetv_search_options">Opções de busca</string>
+    <string name="livetv_search_options_description">Escolha as fontes de busca do guia e a ordem dos resultados. Se todas estiverem desligadas, a busca usa as disponíveis.</string>
+    <string name="livetv_search_result_order">Ordem dos resultados na busca</string>
+    <string name="livetv_vod_options">Opções de On Demand</string>
+    <string name="livetv_vod_play_direct">Reproduzir direto do meu provedor</string>
+    <string name="livetv_vod_play_direct_description">Desligado: escolha entre as fontes disponíveis ao tocar em Reproduzir.</string>
+    <string name="livetv_vod_search_catalog">Add-ons instalados e servidores de mídia</string>
+    <string name="livetv_vod_search_disabled">Escolha onde buscar nas opções de On Demand.</string>
+    <string name="livetv_vod_search_live">Canais de TV ao vivo e guia</string>
+    <string name="livetv_vod_search_providers">Filmes e séries do meu provedor</string>
+    <string name="livetv_vod_search_sources">Escolher onde buscar</string>
+    <string name="livetv_vod_tidy">Visão organizada</string>
+    <string name="livetv_vod_tidy_cached">Mostrando listas salvas.</string>
+    <string name="livetv_vod_tidy_description">Navegue pelos seus títulos por popularidade, gênero e diretor.</string>
+    <string name="livetv_vod_tidy_directors">Diretores</string>
+    <string name="livetv_vod_tidy_empty">Ainda sem correspondências.</string>
+    <string name="livetv_vod_tidy_turn_off">Desativar Visão organizada</string>
+    <string name="livetv_vod_tidy_genre_action">Ação e aventura</string>
+    <string name="livetv_vod_tidy_genre_animation">Animação</string>
+    <string name="livetv_vod_tidy_genre_comedy">Comédia</string>
+    <string name="livetv_vod_tidy_genre_crime">Crime</string>
+    <string name="livetv_vod_tidy_genre_documentary">Documentário</string>
+    <string name="livetv_vod_tidy_genre_drama">Drama</string>
+    <string name="livetv_vod_tidy_genre_family">Família</string>
+    <string name="livetv_vod_tidy_genre_fantasy">Fantasia</string>
+    <string name="livetv_vod_tidy_genre_history">História</string>
+    <string name="livetv_vod_tidy_genre_horror">Terror</string>
+    <string name="livetv_vod_tidy_genre_music">Música</string>
+    <string name="livetv_vod_tidy_genre_mystery">Mistério</string>
+    <string name="livetv_vod_tidy_genre_reality">Reality</string>
+    <string name="livetv_vod_tidy_genre_romance">Romance</string>
+    <string name="livetv_vod_tidy_genre_scifi">Ficção científica</string>
+    <string name="livetv_vod_tidy_genre_thriller">Suspense</string>
+    <string name="livetv_vod_tidy_genre_western">Faroeste</string>
+    <string name="livetv_vod_tidy_genres">Gêneros</string>
+    <string name="livetv_vod_tidy_loading">Procurando títulos nos seus provedores…</string>
+    <string name="livetv_vod_tidy_other">Outros</string>
+    <string name="livetv_vod_tidy_adult">Adulto</string>
+    <string name="livetv_vod_tidy_popular">Populares</string>
+    <string name="livetv_vod_tidy_provider_groups">Grupos do provedor</string>
+    <string name="livetv_vod_tidy_restore_folders">Mostrar pastas ocultas</string>
+    <string name="livetv_vod_tidy_show_parts">Mostrar na visão organizada</string>
+    <string name="livetv_vod_tidy_top_rated">Mais bem avaliados</string>
+    <string name="livetv_vod_tidy_trending">Em alta</string>
+    <string name="livetv_vod_artwork_addons">Meus add-ons</string>
+    <string name="livetv_vod_artwork_addons_description">Imagens dos seus add-ons ativos para os títulos visíveis. Senão, correspondências salvas ou imagens do provedor.</string>
+    <string name="livetv_vod_artwork_provider">Provedor</string>
+    <string name="livetv_vod_artwork_provider_description">Imagens do provedor. Sem pedidos de metadados de imagens.</string>
+    <string name="livetv_vod_artwork_title">Imagens</string>
+    <string name="livetv_vod_artwork_tmdb">TMDB</string>
+    <string name="livetv_vod_artwork_tmdb_description">Usar a correspondência de imagens do TMDB que o app já tem.</string>
+    <string name="livetv_action_renumber">Mudar número do canal</string>
+    <string name="livetv_channel_number_hint">Número (deixe vazio para voltar ao número do provedor)</string>
+    <string name="livetv_action_copy_to_group">Copiar para outro grupo</string>
+    <string name="livetv_action_remove_copy">Remover a cópia deste grupo</string>
+    <string name="livetv_copy_group_empty">Nenhum outro grupo de playlist visível e desbloqueado disponível.</string>
+    <string name="livetv_reconnect_automatically">Reconectar automaticamente</string>
+    <string name="livetv_reconnect_automatically_description">Tenta o sinal de novo se ele desconectar ou parar inesperadamente.</string>
+    <string name="livetv_logos_prefer_epg">Logos: preferir o guia</string>
+    <string name="livetv_logos_prefer_playlist">Logos: preferir a playlist</string>
+    <string name="livetv_mv_two_stacked">2 · Empilhados</string>
+    <string name="livetv_mv_three_top">3 · Grande em cima</string>
+    <string name="livetv_mv_three_left">3 · Grande à esquerda</string>
+    <string name="livetv_mv_four_top">4 · Grande em cima</string>
+    <string name="livetv_mv_expand_pane">Ampliar este painel</string>
+    <string name="livetv_mv_show_all_panes">Mostrar todos os painéis</string>
+    <string name="livetv_sports_preferred_groups">Grupos de canais preferidos</string>
+    <string name="livetv_sports_preferred_groups_channels">Canais: %1$d</string>
+    <string name="livetv_sports_preferred_groups_description">Coloca no topo os canais correspondentes destes grupos. Os outros grupos continuam disponíveis.</string>
+    <string name="livetv_sports_preferred_groups_empty">Nenhum grupo de canais encontrado.</string>
+    <string name="livetv_sports_preferred_groups_search">Buscar grupos</string>
+    <string name="livetv_sports_preferred_groups_summary">%1$d selecionados. Os canais correspondentes destes grupos aparecem primeiro.</string>
+    <string name="livetv_sports_preferred_groups_unavailable">Não está na sua lista de canais atual. Esta preferência salva é mantida.</string>
+    <string name="sports_roster_age">Idade %1$d</string>
+    <string name="sports_roster_height">Altura %1$s</string>
+    <string name="sports_roster_other_players">Outros jogadores de destaque</string>
+    <string name="sports_roster_others">Outros jogadores</string>
+    <string name="sports_roster_players">Jogadores</string>
+    <string name="sports_roster_profile">Perfil do jogador</string>
+    <string name="sports_roster_this_game">Este jogo</string>
+    <string name="sports_roster_top_performer">Destaque</string>
+    <string name="sports_roster_top_players">Principais jogadores</string>
+    <string name="sports_roster_unavailable">Nenhum elenco disponível para este time no momento.</string>
+    <string name="sports_roster_weight">Peso %1$s</string>
+    <string name="livetv_calendar_bell_added">Adicionado à agenda</string>
+    <string name="livetv_calendar_bell_follow">Seguir na agenda</string>
+    <string name="livetv_calendar_bell_following">Seguindo na agenda</string>
+    <string name="livetv_calendar_bell_movie_add">Colocar esta exibição na agenda</string>
+    <string name="livetv_calendar_bell_movie_remove">Remover esta exibição</string>
+    <string name="livetv_calendar_bell_removed">Removido da agenda</string>
+    <string name="livetv_calendar_bell_unavailable">Esta programação não está mais disponível</string>
+    <string name="livetv_calendar_country">Seu país</string>
+    <string name="livetv_calendar_country_description">Para «No ar hoje» e datas de lançamento de filmes.</string>
+    <string name="livetv_calendar_phone_plans_cancelling">Parando este plano</string>
+    <string name="livetv_calendar_phone_plans_description">Enquanto a agenda ou sua linha na tela inicial estiver visível, estes planos são comparados com seu guia atual. Restaurar configurações não cria tarefas.</string>
+    <string name="livetv_calendar_phone_plans_failed">Não foi possível salvar esta alteração. Tente de novo.</string>
+    <string name="livetv_calendar_phone_plans_limit">Limite de agendamento atingido; plano mantido</string>
+    <string name="livetv_calendar_phone_plans_past">A exibição já começou; plano mantido</string>
+    <string name="livetv_calendar_phone_plans_permission">Aguardando permissão de alarme ou notificação</string>
+    <string name="livetv_calendar_phone_plans_reminder_note">Remover um plano de lembrete concluído mantém o lembrete. Cancele-o pela programação no guia.</string>
+    <string name="livetv_calendar_phone_plans_remove">Remover este plano</string>
+    <string name="livetv_calendar_phone_plans_scheduled">Agendado</string>
+    <string name="livetv_calendar_phone_plans_series">Gravar novos episódios</string>
+    <string name="livetv_calendar_phone_plans_stale">O guia mudou; aguardando uma correspondência atual</string>
+    <string name="livetv_calendar_phone_plans_title">Planos neste telefone</string>
+    <string name="livetv_calendar_phone_plans_unavailable">Agendamento indisponível; plano mantido</string>
+    <string name="livetv_calendar_phone_plans_wait_record">Gravar quando aparecer</string>
+    <string name="livetv_calendar_phone_plans_wait_remind">Lembrar quando aparecer</string>
+    <string name="livetv_calendar_phone_plans_waiting">Aguardando o guia</string>
+    <string name="livetv_calendar_phone_plans_write_failed">Não foi possível salvar a tarefa; plano mantido</string>
+    <string name="livetv_playlist_rename_error">Não foi possível renomear esta playlist. Tente de novo.</string>
+    <string name="streams_notice_addons_retrying">Os add-ons não responderam, então só On Demand está aparecendo. Tentando de novo…</string>
+    <string name="streams_notice_addons_failed">Os add-ons não responderam, então só On Demand está aparecendo. Aperte Atualizar para tentar de novo.</string>
+    <string name="addons_move_down">Mover addon para baixo</string>
+    <string name="addons_move_up">Mover addon para cima</string>
+    <string name="compose_player_fetch_subtitles">Toque para buscar legendas</string>
+    <string name="downloads_empty_episodes">Nenhum episódio concluído</string>
+    <string name="downloads_episode_count">%1$d episódio(s) baixado(s)</string>
+    <string name="downloads_section_movies">Filmes</string>
+    <string name="downloads_section_shows">Séries</string>
+    <string name="downloads_status_completed">Concluído • %1$s</string>
+    <string name="livetv_xtream_backup_hosts">Servidores de backup (opcional, separados por vírgulas)</string>
+    <string name="livetv_xtream_backup_hosts_error">Digite até cinco endereços de servidor HTTP ou HTTPS sem login nem parâmetros de consulta.</string>
+    <string name="livetv_xtream_lineup_title">Lista de canais</string>
+    <string name="livetv_xtream_lineup_provider">Lista de canais · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Lista de canais · M3U</string>
+    <string name="livetv_xtream_lineup_url">URL da playlist M3U (opcional)</string>
+    <string name="livetv_xtream_lineup_description">Usa os nomes, grupos e ordem dos canais da M3U enquanto a reprodução passa por este login Xtream. Entradas sem correspondência são ignoradas. Deixe em branco para usar a lista do Xtream. Adicione o link XMLTV separadamente em Guias.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Digite uma URL de playlist HTTP ou HTTPS válida.</string>
+    <string name="music_dl_all">Baixar tudo</string>
+    <string name="music_dl_downloaded_songs">Músicas baixadas</string>
+    <string name="music_dl_collection_queued">As músicas foram adicionadas à fila de downloads.</string>
+    <string name="music_dl_collection_error">Não foi possível colocar todas as faixas na fila. Tente novamente.</string>
 </resources>

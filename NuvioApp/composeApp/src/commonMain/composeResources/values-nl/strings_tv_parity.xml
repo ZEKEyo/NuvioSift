@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Kanalen weer tonen in Live TV</string>
+    <string name="mobile_sports_only">Livekanalen alleen in Sports Hub gebruiken</string>
+    <string name="mobile_sports_label">Alleen Sports Hub</string>
+    <string name="mobile_compact_rows">Compacte gids</string>
+    <string name="mobile_compact_rows_desc">Meer kanalen op het scherm.</string>
+    <string name="mobile_detailed_guide_rows">Gedetailleerde gidsrijen</string>
+    <string name="mobile_detailed_guide_rows_desc">Meer programma-informatie tonen in hogere rijen.</string>
+    <string name="mobile_two_line_channel_names">Kanaalnamen op twee regels</string>
+    <string name="mobile_two_line_channel_names_desc">Lange namen afbreken in de kanaallijst en de gids.</string>
+    <string name="mobile_show_episode_numbers">Afleveringsnummers</string>
+    <string name="mobile_show_episode_numbers_desc">Afleveringsnummers tonen wanneer beschikbaar.</string>
+    <string name="mobile_show_program_times">Programmatijden</string>
+    <string name="mobile_show_program_times_desc">Begin- en eindtijd naast het huidige programma tonen in kanaallijsten.</string>
+    <string name="mobile_show_quality_badges_desc">De laatst afgespeelde kwaliteit in de gids tonen, of de kwaliteit uit de kanaal- of groepsnaam.</string>
+    <string name="mobile_show_group_counts">Aantal kanalen</string>
+    <string name="mobile_show_group_counts_desc">Tonen hoeveel kanalen elke groep bevat.</string>
+    <string name="mobile_group_icons">Groepspictogrammen</string>
+    <string name="mobile_group_icons_desc">Pictogrammen naast kanaalgroepen tonen. Vergrendelde groepen houden altijd hun slot.</string>
+    <string name="mobile_show_all_channels_group">Snelkoppeling Alle kanalen</string>
+    <string name="mobile_show_all_channels_group_desc">Een snelkoppeling naar alle beschikbare kanalen in de gids opnemen.</string>
+    <string name="mobile_remember_last_group">Gidsgroep onthouden</string>
+    <string name="mobile_remember_last_group_desc">De laatst gekozen kanaalgroep opnieuw openen.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Video's zoeken, afspelen en downloaden.</string>
+    <string name="mobile_music_enabled">Muziek</string>
+    <string name="mobile_music_enabled_desc">Muziek uit je eigen bibliotheek afspelen.</string>
+    <string name="mobile_music_while_browsing">Muziek tijdens bladeren</string>
+    <string name="mobile_music_while_browsing_desc">Blijven luisteren als je Muziek verlaat.</string>
+    <string name="mobile_music_background_play">Achtergrondmuziek</string>
+    <string name="mobile_music_background_play_desc">Afspelen voortzetten als je de app verlaat of het scherm uitzet.</string>
+    <string name="mobile_auto_clean">Kanaalnamen automatisch opschonen</string>
+    <string name="mobile_auto_clean_desc">Losse land- en taaltags verwijderen. Namen die je zelf hebt bewerkt blijven behouden.</string>
+    <string name="mobile_clean_terms">Woorden om te verwijderen</string>
+    <string name="mobile_clean_terms_desc">Scheid labels met komma’s. Overeenkomende voor- en achtervoegsels worden verborgen zonder kanaal-ID’s te wijzigen.</string>
+    <string name="mobile_card_design">Stijl van wedstrijdkaart</string>
+    <string name="mobile_card_design_desc">Kies hoe teamkleuren achter wedstrijden verschijnen.</string>
+    <string name="mopt_playback">Afspelen</string>
+    <string name="mopt_autoplay_next">Volgende automatisch afspelen</string>
+    <string name="mopt_autoplay">Automatisch afspelen</string>
+    <string name="mopt_speed">Afspeelsnelheid</string>
+    <string name="mopt_seconds">%1$d s</string>
+</resources>

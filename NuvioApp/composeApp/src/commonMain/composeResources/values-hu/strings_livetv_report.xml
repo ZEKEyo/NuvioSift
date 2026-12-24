@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Súgó</string>
+    <string name="livetv_report_title">Indítási jelentés</string>
+    <string name="livetv_report_description">Amit a Live TV tett az alkalmazás indítása óta: betöltés, műsor, Sports, On Demand, felvételek és lejátszási problémák</string>
+    <string name="livetv_report_subtitle">Az alkalmazás indítása óta. Küldd el, ha valami nem működik, hogy világos legyen, mi történt.</string>
+    <string name="livetv_report_empty">Még semmi: előbb nyisd meg a Live TV-t.</string>
+    <string name="livetv_report_copy_short">Rövid másolása</string>
+    <string name="livetv_report_copy_full">Összes másolása</string>
+    <string name="livetv_report_share">Megosztás</string>
+    <string name="livetv_report_copied_short">Rövid jelentés másolva: belefér egy Discord-üzenetbe</string>
+    <string name="livetv_report_copied_full">Teljes jelentés másolva</string>
+</resources>

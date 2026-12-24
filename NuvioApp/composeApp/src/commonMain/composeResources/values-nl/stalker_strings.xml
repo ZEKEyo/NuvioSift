@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Stalker-portaal toevoegen</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministra-portaal en geregistreerd MAC-adres</string>
+    <string name="livetv_stalker_portal">Portaal-URL</string>
+    <string name="livetv_stalker_mac">Geregistreerd MAC-adres</string>
+    <string name="livetv_stalker_load_guide">Portaal-gids laden</string>
+    <string name="livetv_stalker_device_options">Apparaatopties van provider</string>
+    <string name="livetv_stalker_device_options_description">Voer alleen identiteitsgegevens in die je provider heeft verstrekt.</string>
+    <string name="livetv_stalker_serial">Serienummer (optioneel)</string>
+    <string name="livetv_stalker_device_id">Apparaat-ID (optioneel)</string>
+    <string name="livetv_stalker_device_id2">Apparaat-ID 2 (optioneel)</string>
+    <string name="livetv_stalker_signature">Handtekening (optioneel)</string>
+    <string name="livetv_stalker_timezone">Tijdzone van portaal (bijvoorbeeld Europe/London)</string>
+    <string name="livetv_stalker_language">Taalcode</string>
+    <string name="livetv_stalker_optional_login">Provider-login (optioneel)</string>
+    <string name="livetv_stalker_device_binding">Gebruik een account en MAC-adres die door je provider zijn gemachtigd. Sommige portalen vereisen activatie door de provider of extra apparaatgegevens.</string>
+    <string name="livetv_stalker_playback_limits">Stalker-portals worden altijd in de ingebouwde speler afgespeeld.</string>
+</resources>

@@ -32,17 +32,28 @@ internal fun parseEpisodeReleaseLocalDate(
 }
 
 /**
- * Zoned timestamps use their exact instant. Date only values use midnight UTC, while timestamps
- * without a zone are interpreted in the viewer's timezone.
+ * Zoned timestamps use their exact instant. Plain dates start at local midnight, and local
+ * timestamps use the viewer's timezone.
  */
 internal fun parseEpisodeReleaseEpochMs(raw: String?): Long? {
     val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-    return parseZonedIsoDateTimeToEpochMs(value)
-        ?: parseLocalIsoDateTimeToEpochMs(value)
-        ?: parseIsoCalendarDate(value)?.let(::isoDateAtUtcMidnightEpochMs)
-        ?: EmbeddedIsoDateRegex.find(value)?.value
-            ?.let(::parseIsoCalendarDate)
-            ?.let(::isoDateAtUtcMidnightEpochMs)
+    parseZonedIsoDateTimeToEpochMs(value)?.let { return it }
+    parseLocalIsoDateTimeToEpochMs(value)?.let { return it }
+    val date = parseIsoCalendarDate(value)
+        ?: EmbeddedIsoDateRegex.find(value)?.value?.let(::parseIsoCalendarDate)
+        ?: return null
+    return EpisodeReleaseDatePlatform.localDateTimeToEpochMs("${date}T00:00:00.000")
+}
+
+/**
+ * When an episode aired, for telling two services' episode lists apart. Plain dates use midnight UTC
+ * here, so the same date gives the same moment in every timezone.
+ */
+internal fun parseEpisodeAiredAtMs(raw: String?): Long? {
+    val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    parseZonedIsoDateTimeToEpochMs(value)?.let { return it }
+    val date = EmbeddedIsoDateRegex.find(value)?.value?.let(::parseIsoCalendarDate) ?: return null
+    return parseZonedIsoDateTimeToEpochMs("${date}T00:00:00Z")
 }
 
 internal fun isEpisodeReleaseAired(
@@ -140,8 +151,6 @@ private fun parseOffsetMs(value: String): Long? {
     val minutes = digits.drop(2).toIntOrNull()?.takeIf { it in 0..59 } ?: return null
     return sign * (hours * MillisPerHour + minutes * MillisPerMinute)
 }
-
-private fun isoDateAtUtcMidnightEpochMs(date: String): Long = isoEpochDay(date) * MillisPerDay
 
 internal fun isoEpochDay(date: String): Long = isoEpochDay(
     year = date.substring(0, 4).toInt(),

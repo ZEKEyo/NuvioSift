@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">பதிவிறக்க அமைப்புகள்</string>
+    <string name="dlp_settings_desc">சேமிக்கும் இடம், தரம், Wi-Fi</string>
+    <string name="dlp_where">சேமிக்கும் இடம்</string>
+    <string name="dlp_quality">தரம்</string>
+    <string name="dlp_when">எப்போது</string>
+    <string name="dlp_backup">காப்புப்பிரதி</string>
+    <string name="dlp_movies">திரைப்படங்கள் &amp; டிவி</string>
+    <string name="dlp_movies_desc">On Demand பதிவிறக்கங்கள் இங்கே சேமிக்கப்படும்; ஆட்-ஆன்கள், debrid ஆப்பிலேயே இருக்கும்</string>
+    <string name="dlp_videos">வீடியோக்கள்</string>
+    <string name="dlp_music">இசை</string>
+    <string name="dlp_open_music">இசையில் திற</string>
+    <string name="dlp_filter_all">அனைத்தும்</string>
+    <string name="dlp_storage_used_free">%1$s பயன்பாட்டில் · %2$s காலி</string>
+    <string name="dlp_storage_used">%1$s பயன்பாட்டில்</string>
+    <string name="dlp_this_phone">இந்த போன்</string>
+    <string name="dlp_downloading">பதிவிறக்குகிறது · %1$d</string>
+    <string name="dlp_waiting">காத்திருக்கிறது</string>
+    <string name="dlp_waiting_wifi">Wi-Fi-க்கு காத்திருக்கிறது</string>
+    <string name="dlp_paused">இடைநிறுத்தப்பட்டது</string>
+    <string name="dlp_remove">அகற்று</string>
+    <string name="dlp_album_songs">%1$d பாடல்கள்</string>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Снова показывать каналы в Live TV</string>
+    <string name="mobile_sports_only">Использовать прямые каналы только в Sports Hub</string>
+    <string name="mobile_sports_label">Только Sports Hub</string>
+    <string name="mobile_compact_rows">Компактный телегид</string>
+    <string name="mobile_compact_rows_desc">Больше каналов на экране.</string>
+    <string name="mobile_detailed_guide_rows">Подробные строки телегида</string>
+    <string name="mobile_detailed_guide_rows_desc">Больше информации о передачах в более высоких строках.</string>
+    <string name="mobile_two_line_channel_names">Названия каналов в две строки</string>
+    <string name="mobile_two_line_channel_names_desc">Переносить длинные названия в списке каналов и телегиде.</string>
+    <string name="mobile_show_episode_numbers">Номера эпизодов</string>
+    <string name="mobile_show_episode_numbers_desc">Показывать номера эпизодов, если они есть.</string>
+    <string name="mobile_show_program_times">Время передач</string>
+    <string name="mobile_show_program_times_desc">Показывать время начала и окончания рядом с текущей передачей в списках каналов.</string>
+    <string name="mobile_show_quality_badges_desc">Показывать в телегиде последнее воспроизведённое качество или качество из названия канала или группы.</string>
+    <string name="mobile_show_group_counts">Число каналов</string>
+    <string name="mobile_show_group_counts_desc">Показывать, сколько каналов в каждой группе.</string>
+    <string name="mobile_group_icons">Значки групп</string>
+    <string name="mobile_group_icons_desc">Показывать значки рядом с группами каналов. У заблокированных групп всегда остаётся замок.</string>
+    <string name="mobile_show_all_channels_group">Ярлык «Все каналы»</string>
+    <string name="mobile_show_all_channels_group_desc">Добавить в телегид ярлык со всеми доступными каналами.</string>
+    <string name="mobile_remember_last_group">Запоминать группу телегида</string>
+    <string name="mobile_remember_last_group_desc">Снова открывать последнюю выбранную группу каналов.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Ищите, смотрите и скачивайте видео.</string>
+    <string name="mobile_music_enabled">Музыка</string>
+    <string name="mobile_music_enabled_desc">Слушайте музыку из своей библиотеки.</string>
+    <string name="mobile_music_while_browsing">Музыка во время просмотра</string>
+    <string name="mobile_music_while_browsing_desc">Продолжать слушать после выхода из раздела «Музыка».</string>
+    <string name="mobile_music_background_play">Фоновая музыка</string>
+    <string name="mobile_music_background_play_desc">Продолжать воспроизведение после выхода из приложения или выключения экрана.</string>
+    <string name="mobile_auto_clean">Автоочистка названий каналов</string>
+    <string name="mobile_auto_clean_desc">Убирать отдельные метки стран и языков. Названия, которые вы изменили сами, сохраняются.</string>
+    <string name="mobile_clean_terms">Слова для удаления</string>
+    <string name="mobile_clean_terms_desc">Разделяйте метки запятыми. Совпадающие приставки и окончания скрываются без изменения ID каналов.</string>
+    <string name="mobile_card_design">Стиль карточки матча</string>
+    <string name="mobile_card_design_desc">Выберите, как цвета команд отображаются за матчами.</string>
+    <string name="mopt_playback">Воспроизведение</string>
+    <string name="mopt_autoplay_next">Автовоспроизведение следующего</string>
+    <string name="mopt_autoplay">Автовоспроизведение</string>
+    <string name="mopt_speed">Скорость воспроизведения</string>
+    <string name="mopt_seconds">%1$d с</string>
+</resources>

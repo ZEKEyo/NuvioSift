@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Trợ giúp</string>
+    <string name="livetv_report_title">Báo cáo khởi động</string>
+    <string name="livetv_report_description">Những gì Live TV đã làm kể từ khi ứng dụng khởi động: tải, lịch phát sóng, Thể thao, On Demand, bản ghi và các sự cố phát lại</string>
+    <string name="livetv_report_subtitle">Kể từ khi ứng dụng khởi động. Hãy gửi báo cáo này khi có sự cố để rõ chuyện gì đã xảy ra.</string>
+    <string name="livetv_report_empty">Chưa có gì: hãy mở Live TV trước.</string>
+    <string name="livetv_report_copy_short">Sao chép bản ngắn</string>
+    <string name="livetv_report_copy_full">Sao chép tất cả</string>
+    <string name="livetv_report_share">Chia sẻ</string>
+    <string name="livetv_report_copied_short">Đã sao chép báo cáo ngắn: vừa trong một tin nhắn Discord</string>
+    <string name="livetv_report_copied_full">Đã sao chép toàn bộ báo cáo</string>
+</resources>

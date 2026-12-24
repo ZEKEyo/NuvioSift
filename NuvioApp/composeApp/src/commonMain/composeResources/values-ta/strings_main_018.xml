@@ -15,7 +15,7 @@
     <string name="streams_no_direct_link">நேரடி ஸ்ட்ரீம் இணைப்பு இல்லை</string>
     <string name="streams_no_metadata">மெட்டாடேட்டா இல்லை</string>
     <string name="streams_refresh">ஸ்ட்ரீம்களைப் புதுப்பி</string>
-    <string name="streams_resume_from_percent">%1$d%%-இலிருந்து தொடரவும்</string>
+    <string name="streams_resume_from_percent">%1$d%-இலிருந்து தொடரவும்</string>
     <string name="streams_resume_from_time">%1$s-இலிருந்து தொடரவும்</string>
     <string name="streams_size">அளவு %1$s</string>
     <string name="streams_torrent_not_supported">இந்த ஸ்ட்ரீம் வகை ஆதரிக்கப்படவில்லை</string>
@@ -42,7 +42,7 @@
     <string name="updates_download_failed">பதிவிறக்கம் தோல்வியடைந்தது</string>
     <string name="updates_download_empty_body">பதிவிறக்கப்பட்ட உள்ளடக்கம் காலியாக உள்ளது</string>
     <string name="updates_download_file_missing">பதிவிறக்கிய புதுப்பிப்பு கோப்பு இல்லை.</string>
-    <string name="updates_downloading_progress">%1$d%% பதிவிறக்குகிறது</string>
+    <string name="updates_downloading_progress">%1$d% பதிவிறக்குகிறது</string>
     <string name="updates_debug_test_complete">பேனர் சோதனை முடிந்தது</string>
     <string name="updates_debug_test_description">பேனரையும் உருவகப்படுத்தப்பட்ட பதிவிறக்க முன்னேற்றத்தையும் முன்னோட்டமிடவும்.</string>
     <string name="updates_debug_test_title">புதுப்பிப்பு பேனரைச் சோதிக்கவும்</string>

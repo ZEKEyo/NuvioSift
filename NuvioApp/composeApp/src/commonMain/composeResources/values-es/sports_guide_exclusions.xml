@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">Excluir un título…</string>
+    <string name="livetv_sports_exclude_title_hint">Oculta los listados de deportes cuando su título en la guía de TV contenga estas palabras.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">Títulos excluidos</string>
+    <string name="livetv_sports_remove_excluded_title">Eliminar %1$s</string>
+</resources>

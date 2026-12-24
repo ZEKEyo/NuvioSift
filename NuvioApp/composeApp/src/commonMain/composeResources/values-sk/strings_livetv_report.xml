@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Pomocník</string>
+    <string name="livetv_report_title">Správa o spustení</string>
+    <string name="livetv_report_description">Čo Live TV urobilo od spustenia aplikácie: načítavanie, sprievodca, Sports, On Demand, nahrávky a problémy s prehrávaním</string>
+    <string name="livetv_report_subtitle">Od spustenia aplikácie. Pošlite ju, keď niečo nefunguje, aby bolo jasné, čo sa stalo.</string>
+    <string name="livetv_report_empty">Zatiaľ nič: najprv otvorte Live TV.</string>
+    <string name="livetv_report_copy_short">Kopírovať skrátenú</string>
+    <string name="livetv_report_copy_full">Kopírovať všetko</string>
+    <string name="livetv_report_share">Zdieľať</string>
+    <string name="livetv_report_copied_short">Skrátená správa skopírovaná: vojde sa do jednej správy Discord</string>
+    <string name="livetv_report_copied_full">Celá správa skopírovaná</string>
+</resources>

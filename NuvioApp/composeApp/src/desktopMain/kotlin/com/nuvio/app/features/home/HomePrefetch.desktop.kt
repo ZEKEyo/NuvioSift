@@ -19,6 +19,16 @@ import kotlinx.coroutines.yield
 
 private const val PrefetchBudgetNanos = 4_000_000L
 private const val MaxDeferredFrames = 24
+private const val PatientFrames = 8
+private const val MaxBudgetDoublings = 4
+
+/**
+ * Compose skips a step whose average cost is over the budget, and the average only updates when the step runs.
+ * One slow first row could therefore be skipped until it was dropped, so a waiting row gets more time (up to 64 ms).
+ */
+private fun prefetchBudgetNanos(deferrals: Int): Long =
+    PrefetchBudgetNanos shl (deferrals - PatientFrames + 1).coerceIn(0, MaxBudgetDoublings)
+
 private val HomeCacheWindow = LazyLayoutCacheWindow(ahead = 360.dp, behind = 100.dp, isNonScrollCachingEnabled = true)
 
 @OptIn(InternalComposeUiApi::class)
@@ -60,7 +70,8 @@ private class RowPrefetchScheduler(private val scope: CoroutineScope) : Platform
             while (pending.isNotEmpty()) {
                 withFrameNanos { }
                 yield()
-                deadline = System.nanoTime() + PrefetchBudgetNanos
+                val waited = if (pending.firstOrNull() === deferred) deferrals else 0
+                deadline = System.nanoTime() + prefetchBudgetNanos(waited)
                 while (pending.isNotEmpty() && availableTimeNanos() > 0) {
                     val request = pending.removeFirst()
                     if (with(request) { this@RowPrefetchScheduler.execute() }) {
@@ -69,6 +80,8 @@ private class RowPrefetchScheduler(private val scope: CoroutineScope) : Platform
                         if (deferrals < MaxDeferredFrames) pending.addFirst(request)
                         break
                     }
+                    // The extra time is only for the row that waited.
+                    if (waited >= PatientFrames) break
                 }
             }
             running = false

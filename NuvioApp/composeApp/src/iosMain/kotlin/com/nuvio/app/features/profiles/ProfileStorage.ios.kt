@@ -5,6 +5,11 @@ import platform.Foundation.NSUserDefaults
 actual object ProfileStorage {
     private const val payloadKey = "profile_payload"
 
+    actual fun onActiveProfileChanged(id: Int) = Unit
+    actual fun onProfileRemoved(id: Int) {
+        com.nuvio.app.features.sharing.SharingPlatform.forgetProfile(id)
+    }
+
     actual fun loadPayload(): String? =
         NSUserDefaults.standardUserDefaults.stringForKey(payloadKey)
 

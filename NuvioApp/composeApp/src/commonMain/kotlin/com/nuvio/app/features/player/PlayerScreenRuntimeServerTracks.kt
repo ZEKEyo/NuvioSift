@@ -57,7 +57,7 @@ internal fun PlayerScreenRuntime.applyPreferredServerAudioTrack() {
     serverAudioPreferenceKey = key
     val index = preferredServerAudioIndex(
         tracks = serverAudioTracks,
-        preference = PlayerTrackPreferenceStorage.load(parentMetaId),
+        preference = PlayerTrackPreferenceStorage.load(trackPreferenceId),
         targets = preferredAudioLanguageTargets,
     ) ?: return
     switchServerAudioTrack(index)
@@ -120,6 +120,7 @@ private fun PlayerScreenRuntime.restartServerStream(
         externalSubtitles = playback.subtitles
         activeSourceUrl = playback.url
         activeSourceHeaders = playback.headers
+        activeStalkerMediaPolicy = null
         activeInitialPositionMs = positionMs
         activeInitialProgressFraction = null
         trackPreferenceRestoreApplied = false

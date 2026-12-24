@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Αυτόματη αναπαραγωγή αγώνα</string>
+    <string name="livetv_sports_autoplay_hint">Τι συμβαίνει όταν πατάτε έναν ζωντανό αγώνα.</string>
+    <string name="livetv_sports_autoplay_off">Ανενεργή</string>
+    <string name="livetv_sports_autoplay_off_hint">Ανοίξτε τον αγώνα και επιλέξτε Παρακολούθηση ή ένα κανάλι.</string>
+    <string name="livetv_sports_autoplay_immediate">Άμεση αναπαραγωγή</string>
+    <string name="livetv_sports_autoplay_immediate_hint">Αναπαραγωγή της πηγής με την υψηλότερη κατάταξη.</string>
+    <string name="livetv_sports_autoplay_check">Έλεγχος ροών πρώτα</string>
+    <string name="livetv_sports_autoplay_check_hint">Αναπαραγωγή της καλύτερης λειτουργικής πηγής. Εάν ένας έλεγχος δεν μπορεί να επιβεβαιώσει μια ροή, επιλέξτε από τα κανάλια του αγώνα.</string>
+    <string name="livetv_sports_autoplay_limit">Ροές προς έλεγχο</string>
+    <string name="livetv_sports_autoplay_limit_hint">Μέγιστος αριθμός ροών που ελέγχει η αυτόματη αναπαραγωγή πριν επιλέξει πηγή.</string>
+    <string name="livetv_sports_autoplay_checking">Έλεγχος ροών…</string>
+    <string name="livetv_sports_autoplay_pick_source">Επιλέξτε ροή από τα κανάλια για αυτόν τον αγώνα.</string>
+</resources>

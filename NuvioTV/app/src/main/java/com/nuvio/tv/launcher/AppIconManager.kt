@@ -31,6 +31,9 @@ class AppIconManager @Inject constructor(
         AppIconOption.GRAPHITE to "com.nuvio.tv.launcher.AppIconGraphite"
     )
 
+    // Settings sync reads the chosen color from here (TvSharedSettingsSync).
+    private val savedChoice = context.getSharedPreferences("livetv_app_icon", Context.MODE_PRIVATE)
+
     private val _state = MutableStateFlow(AppIconSettingsState())
     val state: StateFlow<AppIconSettingsState> = _state.asStateFlow()
 
@@ -46,6 +49,7 @@ class AppIconManager @Inject constructor(
         _state.value = current.copy(pending = option, changeFailed = false)
         val changed = activate(option)
         _state.value = if (changed) {
+            savedChoice.edit().putString("color", option.name).apply()
             AppIconSettingsState(selected = option)
         } else {
             current.copy(changeFailed = true)

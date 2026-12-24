@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_addon_add">Adicionar canais de um add-on</string>
+    <string name="livetv_addon_add_description">Listas de canais dos seus add-ons instalados, como o Pengu Play</string>
+    <string name="livetv_addon_pick_title">Escolha uma lista de canais</string>
+    <string name="livetv_addon_pick_loading">A verificar os seus add-ons…</string>
+    <string name="livetv_addon_pick_empty">Nenhum dos seus add-ons instalados tem uma lista de canais. Instale primeiro um (como o Pengu Play) em Add-ons.</string>
+    <string name="livetv_addon_pick_hint">Cada lista é adicionada como uma playlist própria.</string>
+    <string name="livetv_addon_pick_added">Adicionada</string>
+    <string name="livetv_addon_guide_matching_on">Correspondência do guia: Ligada</string>
+    <string name="livetv_addon_guide_matching_off">Correspondência do guia: Desligada</string>
+    <string name="livetv_addon_no_longer_offers">O complemento não oferece mais "%1$s". Pode ter sido alterado ou removido.</string>
+    <string name="livetv_addon_details_damaged">Os dados do complemento deste canal estão danificados. Atualize a playlist.</string>
+    <string name="livetv_addon_no_link">%1$s não tem link no momento. Tente novamente mais tarde ou escolha outro canal.</string>
+    <string name="livetv_addon_unreachable">Não foi possível acessar o complemento de %1$s. Se for um app neste dispositivo (como CNCVerse Bridge), verifique se ele está em execução e tente novamente.</string>
+</resources>

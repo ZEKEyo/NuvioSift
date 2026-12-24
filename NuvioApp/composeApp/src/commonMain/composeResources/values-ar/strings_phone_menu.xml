@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">القائمة والميزات</string>
+    <string name="phone_menu_description">الصفحات الموجودة في الشريط أو ضمن المزيد</string>
+    <string name="phone_menu_more">المزيد</string>
+    <string name="phone_menu_bar">الشريط</string>
+    <string name="phone_menu_off">إيقاف</string>
+    <string name="phone_menu_pages">الصفحات</string>
+    <string name="phone_menu_section_app">التطبيق</string>
+    <string name="phone_menu_edit">تعديل القائمة</string>
+    <string name="phone_menu_reset">إعادة تعيين</string>
+    <string name="phone_menu_hint">اختر مكان كل صفحة. يتسع الشريط لما يصل إلى %1$d صفحات، والباقي ضمن المزيد. اسحب لتغيير الترتيب.</string>
+    <string name="phone_menu_moved">تم نقل %1$s إلى المزيد لإفساح المجال</string>
+    <string name="phone_menu_drag">اسحب لإعادة الترتيب</string>
+    <string name="settings_root_nutube_description">فيديوهات واشتراكات وتنزيلات</string>
+    <string name="settings_root_music_description">مكتبة الموسيقى الخاصة بك والتشغيل</string>
+    <string name="settings_media_open">فتح %1$s</string>
+    <string name="settings_media_open_desc">الحساب والمصادر وغيرها موجودة داخل الصفحة</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Cả trận</string>
+    <string name="mgp_catchup_from">Xem lại trên %1$s</string>
+    <string name="mgp_your_recording">Bản ghi của bạn</string>
+    <string name="mgp_recorded_on">Đã ghi %1$s</string>
+    <string name="mgp_get_nuvio_sports">Tải Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Không có gì để xem lại trong danh sách của bạn. Tiện ích Nuvio Live Sports có phát lại của nhiều trận.</string>
+    <string name="mgp_tag_recorded">Đã ghi</string>
+    <string name="mgp_leagues_hold_to_move">Nhấn giữ một giải để di chuyển.</string>
+</resources>

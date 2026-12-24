@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Live TV-তে আবার চ্যানেল দেখান</string>
+    <string name="mobile_sports_only">লাইভ চ্যানেল শুধু Sports Hub-এ ব্যবহার করুন</string>
+    <string name="mobile_sports_label">শুধু Sports Hub</string>
+    <string name="mobile_compact_rows">কমপ্যাক্ট গাইড</string>
+    <string name="mobile_compact_rows_desc">স্ক্রিনে আরও চ্যানেল দেখান।</string>
+    <string name="mobile_detailed_guide_rows">বিস্তারিত গাইড সারি</string>
+    <string name="mobile_detailed_guide_rows_desc">লম্বা সারিতে আরও অনুষ্ঠানের তথ্য দেখান।</string>
+    <string name="mobile_two_line_channel_names">দুই লাইনের চ্যানেল নাম</string>
+    <string name="mobile_two_line_channel_names_desc">চ্যানেল তালিকা ও গাইডে লম্বা নাম মুড়ে দেখান।</string>
+    <string name="mobile_show_episode_numbers">পর্বের নম্বর</string>
+    <string name="mobile_show_episode_numbers_desc">পাওয়া গেলে পর্বের নম্বর দেখান।</string>
+    <string name="mobile_show_program_times">অনুষ্ঠানের সময়</string>
+    <string name="mobile_show_program_times_desc">চ্যানেল তালিকায় বর্তমান অনুষ্ঠানের পাশে শুরু ও শেষের সময় দেখান।</string>
+    <string name="mobile_show_quality_badges_desc">গাইডে শেষবার চালানো কোয়ালিটি দেখান, অথবা চ্যানেল বা গ্রুপের নামে থাকা কোয়ালিটি।</string>
+    <string name="mobile_show_group_counts">চ্যানেলের সংখ্যা</string>
+    <string name="mobile_show_group_counts_desc">প্রতিটি গ্রুপে কতগুলো চ্যানেল আছে দেখান।</string>
+    <string name="mobile_group_icons">গ্রুপ আইকন</string>
+    <string name="mobile_group_icons_desc">চ্যানেল গ্রুপের পাশে আইকন দেখান। লক করা গ্রুপে সবসময় লক থাকে।</string>
+    <string name="mobile_show_all_channels_group">সব চ্যানেলের শর্টকাট</string>
+    <string name="mobile_show_all_channels_group_desc">গাইডে সব উপলব্ধ চ্যানেলের একটি শর্টকাট রাখুন।</string>
+    <string name="mobile_remember_last_group">গাইড গ্রুপ মনে রাখুন</string>
+    <string name="mobile_remember_last_group_desc">শেষবার বেছে নেওয়া চ্যানেল গ্রুপ আবার খুলুন।</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">ভিডিও খুঁজুন, চালান ও ডাউনলোড করুন।</string>
+    <string name="mobile_music_enabled">মিউজিক</string>
+    <string name="mobile_music_enabled_desc">নিজের লাইব্রেরি থেকে গান চালান।</string>
+    <string name="mobile_music_while_browsing">ব্রাউজ করার সময় মিউজিক চালান</string>
+    <string name="mobile_music_while_browsing_desc">মিউজিক থেকে বের হলেও শোনা চালিয়ে যান।</string>
+    <string name="mobile_music_background_play">ব্যাকগ্রাউন্ড মিউজিক</string>
+    <string name="mobile_music_background_play_desc">অ্যাপ থেকে বের হলে বা স্ক্রিন বন্ধ করলেও চালানো চালিয়ে যান।</string>
+    <string name="mobile_auto_clean">স্বয়ংক্রিয় চ্যানেল নাম পরিষ্কার</string>
+    <string name="mobile_auto_clean_desc">আলাদা দেশ ও ভাষার ট্যাগ সরান। আপনার নিজের সম্পাদিত নাম রাখুন।</string>
+    <string name="mobile_clean_terms">যে শব্দগুলো সরাবেন</string>
+    <string name="mobile_clean_terms_desc">লেবেলগুলো কমা দিয়ে আলাদা করুন। মিলে যাওয়া উপসর্গ ও প্রত্যয় চ্যানেল আইডি না বদলে লুকানো হয়।</string>
+    <string name="mobile_card_design">খেলার কার্ডের স্টাইল</string>
+    <string name="mobile_card_design_desc">খেলার পেছনে দলের রং কীভাবে দেখাবে তা বেছে নিন।</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">Zelfde zender</string>
+    <string name="livetv_backups_addon_tag">Add-on</string>
+    <string name="livetv_backups_playlist_tag">Playlist</string>
+    <string name="livetv_backups_quality_other">Andere kwaliteit</string>
+    <string name="livetv_backup_order_title">Kanaalvolgorde</string>
+    <string name="livetv_backup_order_group_by">Groeperen op</string>
+    <string name="livetv_backup_order_by_source">Playlist / add-on</string>
+    <string name="livetv_backup_order_by_quality">Kwaliteit</string>
+    <string name="livetv_backup_order_no_headings">Geen kopjes</string>
+    <string name="livetv_backup_order_sources">Volgorde van playlists &amp; add-ons</string>
+    <string name="livetv_backup_order_sources_hint">de pijlen verplaatsen er één; nieuwe komen onderaan</string>
+    <string name="livetv_backup_order_qualities">Kwaliteitsvolgorde</string>
+    <string name="livetv_backup_order_quality_unknown">Kwaliteit niet in de naam</string>
+    <string name="livetv_backup_order_reset">Terug naar standaardvolgorde</string>
+    <string name="livetv_backup_order_no_sources">Nog geen playlists of add-ons</string>
+    <string name="livetv_backup_order_row_subtitle">Groepeer back-ups en stel de playlist- en add-on-volgorde in voor wedstrijdzenders van Sports Hub</string>
+    <string name="livetv_backup_order_group_by_hint">Binnen elke kop volgen zenders de andere volgorde hieronder</string>
+    <string name="livetv_backup_order_qualities_hint">zet FHD boven 4K als 4K moeite heeft op dit apparaat</string>
+    <string name="livetv_game_sort_sources">Bronnen sorteren</string>
+    <string name="livetv_game_sort_sources_hint">Zet de bron die je eerst wilt bovenaan. Als je deze volgorde opslaat, worden wedstrijdzenders en speler-back-ups gegroepeerd per playlist of add-on.</string>
+    <string name="livetv_game_sort_apply">Gebruik deze volgorde</string>
+    <string name="livetv_game_sort_reset">Bronvolgorde resetten</string>
+    <string name="livetv_source_move_up">%1$s omhoog</string>
+    <string name="livetv_source_move_down">%1$s omlaag</string>
+</resources>

@@ -1,4 +1,3 @@
-<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="about_licenses_attributions_subtitle">Zdroje dát, poďakovania a Android licencie</string>
     <string name="about_supporters_contributors_subtitle">Verejné uznanie a kredity projektu</string>
@@ -103,7 +102,7 @@
     <string name="collections_editor_show_all_tab">Zobraziť kartu „Všetko“</string>
     <string name="collections_editor_show_gif_when_configured_desc">Prehrávať nakonfigurovaný GIF namiesto statického obalu, ak je dostupný.</string>
     <string name="collections_editor_show_gif_when_configured">Zobraziť GIF, ak je nakonfigurovaný</string>
-    <string name="collections_editor_source_count">%1$d zdrojov</string>
+    <string name="collections_editor_source_count">%1$d zdrojov · %2$s</string>
     <string name="collections_editor_tile_shape">Tvar dlaždice</string>
     <string name="collections_editor_view_mode_rows">Riadky</string>
     <string name="collections_editor_view_mode_tabs">Karty</string>
@@ -519,6 +518,12 @@
     <string name="hero_mark_unwatched">Označiť ako nevidené</string>
     <string name="hero_mark_watched">Označiť ako videné</string>
     <string name="hero_remove_from_library">Odstrániť z knižnice</string>
+    <string name="rewatch_prompt_title">Zapísať toto pozretie ako opakované v Simkl?</string>
+    <string name="rewatch_prompt_confirm">Zapísať</string>
+    <string name="rewatch_prompt_dismiss">Nie</string>
+    <string name="rewatch_notice_recorded">Zapísané do Simkl</string>
+    <string name="rewatch_notice_declined">Nezapísané</string>
+    <string name="rewatch_notice_failed">Rewatch sa nepodarilo zapísať</string>
     <string name="home_view_all">Zobraziť všetko</string>
     <string name="play_manually">Prehrať manuálne</string>
     <string name="poster_logo_content_description">Logo %1$s</string>
@@ -1288,7 +1293,7 @@
     <string name="streams_no_direct_link">Žiadny priamy odkaz na stream nie je dostupný</string>
     <string name="streams_no_metadata">Žiadne metadáta nie sú dostupné</string>
     <string name="streams_refresh">Obnoviť streamy</string>
-    <string name="streams_resume_from_percent">Pokračovať od %1$d%%</string>
+    <string name="streams_resume_from_percent">Pokračovať od %1$d%</string>
     <string name="streams_resume_from_time">Pokračovať od %1$s</string>
     <string name="streams_size">VEĽKOSŤ %1$s</string>
     <string name="streams_torrent_not_supported">Tento typ streamu nie je podporovaný</string>
@@ -1308,7 +1313,7 @@
     <string name="updates_download_failed">Sťahovanie zlyhalo</string>
     <string name="updates_download_empty_body">Prázdne telo sťahovania</string>
     <string name="updates_download_file_missing">Stiahnutý súbor aktualizácie chýba.</string>
-    <string name="updates_downloading_progress">Sťahovanie %1$d%%</string>
+    <string name="updates_downloading_progress">Sťahovanie %1$d%</string>
     <string name="updates_install_failed">Nepodarilo sa spustiť inštaláciu</string>
     <string name="updates_latest_version">Používate najnovšiu verziu.</string>
     <string name="updates_message_allow_installs">Povoľte inštalácie aplikácií pre Nuvio a potom sa vráťte a pokračujte.</string>
@@ -1398,7 +1403,6 @@
     <string name="trakt_sign_in_complete_failed">Nepodarilo sa dokončiť prihlásenie do Trakt</string>
     <string name="trakt_user_fallback">Používateľ Trakt</string>
     <string name="trakt_watchlist">Zoznam sledovania</string>
-    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">Platnosť autorizácie Trakt vypršala</string>
     <string name="trakt_error_list_not_found">Zoznam Trakt sa nenašiel</string>
     <string name="trakt_error_list_limit_reached">Dosiahnutý limit zoznamu Trakt</string>
@@ -1432,6 +1436,8 @@
     <string name="generic_addon">Doplnok</string>
     <string name="action_saved">Uložené</string>
     <string name="action_play_episode">Prehrať %1$s</string>
+    <string name="action_watch_again">Pozrieť znova</string>
+    <string name="action_watch_again_episode">Pozrieť znova %1$s</string>
     <string name="action_resume_episode">Pokračovať v %1$s</string>
     <string name="collections_import_error_empty_json">JSON je prázdny.</string>
     <string name="collections_import_error_collection_blank_id">Kolekcia %1$d má prázdne ID.</string>
@@ -1568,12 +1574,9 @@
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
-    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">Odoslať intro</string>
     <string name="player_action_video_settings">Nastavenia videa</string>
-    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">Cloudová knižnica nie je dostupná pre %1$s.</string>
-    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">Video</string>
     <string name="player_video_settings_reset_tuning">Obnoviť ladenie</string>
     <string name="player_video_settings_output_preset">Predvoľba výstupu</string>
@@ -1588,7 +1591,6 @@
     <string name="player_video_settings_contrast">Kontrast</string>
     <string name="player_video_settings_saturation">Sýtosť</string>
     <string name="player_video_settings_gamma">Gama</string>
-    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">Natívny EDR</string>
     <string name="player_ios_preset_native_edr_desc">Najlepšie pre iPhony a iPady s podporou HDR.</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR s mapovaním tónov</string>
@@ -1598,7 +1600,6 @@
     <string name="player_ios_preset_custom_label">Vlastné</string>
     <string name="player_ios_preset_custom_desc">Použiť vaše pokročilé hodnoty nižšie.</string>
     <string name="player_ios_hardware_decoder_off">Vypnuté</string>
-    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">VÝSTUP VIDEA iOS</string>
     <string name="settings_playback_ios_hardware_decoder">Hardvérový dekodér</string>
     <string name="settings_playback_ios_extended_dynamic_range">Rozšírený dynamický rozsah</string>
@@ -1607,13 +1608,11 @@
     <string name="settings_playback_ios_display_color_hint_desc">Nechať mpv predvolene cieliť na aktívny farebný priestor displeja.</string>
     <string name="settings_playback_ios_target_primaries">Cieľové primárne farby</string>
     <string name="settings_playback_ios_target_transfer">Cieľový prenos</string>
-    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">VÝSTUP ZVUKU iOS</string>
     <string name="settings_playback_ios_audio_output">Výstup zvuku</string>
     <string name="settings_playback_ios_audio_output_auto_desc">Najprv vyskúšať AVFoundation, potom zálohovať na AudioUnit.</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">Experimentálna podpora priestorového zvuku a viackanálového výstupu.</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">Použiť starší výstup AudioUnit.</string>
-    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">SPRÁVA VÝSLEDKOV</string>
     <string name="settings_debrid_max_results">Maximálny počet výsledkov</string>
     <string name="settings_debrid_max_results_desc">Obmedziť počet zobrazených výsledkov.</string>
@@ -1625,83 +1624,69 @@
     <string name="settings_debrid_per_quality_limit_desc">Obmedziť opakujúce sa výsledky BluRay, WEB-DL, REMUX po zoradení.</string>
     <string name="settings_debrid_size_range">Rozsah veľkosti</string>
     <string name="settings_debrid_size_range_desc">Filtrovať výsledky podľa veľkosti súboru.</string>
-    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">Zistiť viac</string>
     <string name="settings_debrid_template_default_format">Predvolený formát</string>
     <string name="settings_debrid_template_original_format">Pôvodný formát</string>
     <string name="settings_debrid_release_groups_hint">Zadajte jednu skupinu na riadok.</string>
-    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">Pôvodné poradie</string>
     <string name="settings_debrid_sort_best_quality">Najlepšia kvalita ako prvá</string>
     <string name="settings_debrid_sort_largest">Najväčšie ako prvé</string>
     <string name="settings_debrid_sort_smallest">Najmenšie ako prvé</string>
     <string name="settings_debrid_sort_best_audio">Najlepší zvuk ako prvý</string>
     <string name="settings_debrid_sort_language">Jazyk ako prvý</string>
-    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">Akýkoľvek</string>
     <string name="settings_debrid_selection_count">%1$d vybraných</string>
-    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">Všetky výsledky</string>
     <string name="settings_debrid_results_count">%1$d výsledkov</string>
-    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">Až do %1$dGB</string>
     <string name="settings_debrid_size_min">%1$dGB+</string>
     <string name="settings_debrid_size_range_value">%1$d-%2$dGB</string>
-    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">Preferované rozlíšenia</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">Zoradiť vybrané rozlíšenia ako prvé, v predvolenom poradí.</string>
     <string name="settings_debrid_rule_required_resolutions">Požadované rozlíšenia</string>
     <string name="settings_debrid_rule_required_resolutions_desc">Zobraziť iba vybrané rozlíšenia.</string>
     <string name="settings_debrid_rule_excluded_resolutions">Vylúčené rozlíšenia</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">Skryť vybrané rozlíšenia.</string>
-    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">Preferované kvality</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">Zoradiť vybrané kvality ako prvé, v predvolenom poradí.</string>
     <string name="settings_debrid_rule_required_qualities">Požadované kvality</string>
     <string name="settings_debrid_rule_required_qualities_desc">Zobraziť iba vybrané kvality.</string>
     <string name="settings_debrid_rule_excluded_qualities">Vylúčené kvality</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">Skryť vybrané kvality.</string>
-    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">Preferované vizuálne značky</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">Zoradiť DV, HDR, 10bit, IMAX a podobné značky.</string>
     <string name="settings_debrid_rule_required_visual_tags">Požadované vizuálne značky</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">Vyžadovať DV, HDR, 10bit, IMAX, SDR a podobné značky.</string>
     <string name="settings_debrid_rule_excluded_visual_tags">Vylúčené vizuálne značky</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">Skryť DV, HDR, 10bit, 3D a podobné značky.</string>
-    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">Preferované zvukové značky</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Zoradiť Atmos, TrueHD, DTS, AAC a podobné značky.</string>
     <string name="settings_debrid_rule_required_audio_tags">Požadované zvukové značky</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Vyžadovať Atmos, TrueHD, DTS, AAC a podobné značky.</string>
     <string name="settings_debrid_rule_excluded_audio_tags">Vylúčené zvukové značky</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">Skryť vybrané zvukové značky.</string>
-    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">Preferované kanály</string>
     <string name="settings_debrid_rule_preferred_channels_desc">Zoradiť preferované rozloženia kanálov ako prvé.</string>
     <string name="settings_debrid_rule_required_channels">Požadované kanály</string>
     <string name="settings_debrid_rule_required_channels_desc">Zobraziť iba vybrané rozloženia kanálov.</string>
     <string name="settings_debrid_rule_excluded_channels">Vylúčené kanály</string>
     <string name="settings_debrid_rule_excluded_channels_desc">Skryť vybrané rozloženia kanálov.</string>
-    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">Preferované kódovania</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">Zoradiť AV1, HEVC, AVC a podobné kódovania.</string>
     <string name="settings_debrid_rule_required_encodes">Požadované kódovania</string>
     <string name="settings_debrid_rule_required_encodes_desc">Vyžadovať AV1, HEVC, AVC a podobné kódovania.</string>
     <string name="settings_debrid_rule_excluded_encodes">Vylúčené kódovania</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">Skryť vybrané kódovania.</string>
-    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">Preferované jazyky</string>
     <string name="settings_debrid_rule_preferred_languages_desc">Zoradiť preferované zvukové jazyky ako prvé.</string>
     <string name="settings_debrid_rule_required_languages">Požadované jazyky</string>
     <string name="settings_debrid_rule_required_languages_desc">Zobraziť iba výsledky s vybranými jazykmi.</string>
     <string name="settings_debrid_rule_excluded_languages">Vylúčené jazyky</string>
     <string name="settings_debrid_rule_excluded_languages_desc">Skryť výsledky, kde sú všetky jazyky vylúčené.</string>
-    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">Požadované release skupiny</string>
     <string name="settings_debrid_rule_required_release_groups_desc">Zobraziť iba vybrané release skupiny.</string>
     <string name="settings_debrid_rule_excluded_release_groups">Vylúčené release skupiny</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">Skryť vybrané release skupiny.</string>
-    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">Odoslať časové značky</string>
     <string name="submit_intro_segment_type">TYP SEGMENTU</string>
     <string name="submit_intro_segment_intro">Intro</string>
@@ -1711,33 +1696,26 @@
     <string name="submit_intro_end_time">KONCOVÝ ČAS (MM:SS)</string>
     <string name="submit_intro_submit">Odoslať</string>
     <string name="submit_intro_capture">Zachytiť</string>
-    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">Hardvérový dekodér</string>
     <string name="settings_playback_ios_audio_output_dialog">Zvukový výstup</string>
     <string name="settings_playback_ios_target_primaries_dialog">Cieľové primárne farby</string>
     <string name="settings_playback_ios_target_transfer_dialog">Cieľový prenos</string>
-    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">Vyriešený Trakt zoznam</string>
     <string name="collections_editor_tmdb_discover">TMDB Objavovanie</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
-    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">Zadajte názov, URL alebo ID Trakt zoznamu</string>
     <string name="collections_editor_tmdb_invalid_id_error">Zadajte platné TMDB ID alebo URL.</string>
     <string name="collections_editor_tmdb_load_error">Nepodarilo sa načítať TMDB zdroj</string>
     <string name="collections_editor_trakt_id_url_required">Zadajte ID alebo URL Trakt zoznamu</string>
     <string name="collections_editor_trakt_load_error">Nepodarilo sa načítať Trakt zoznam</string>
-    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">Kanada</string>
     <string name="collections_editor_tmdb_country_au">Austrália</string>
     <string name="collections_editor_tmdb_country_de">Nemecko</string>
-    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">Filmy</string>
     <string name="collections_editor_media_series_suffix">Seriály</string>
-    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">Cloudová knižnica je vypnutá.</string>
-    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">Neplatný API kľúč alebo zlyhalo pripojenie</string>
-    <string name="addons_manifest_missing_field">V manifeste chýba \"%1$s\"</string>
+    <string name="addons_manifest_missing_field">V manifeste chýba "%1$s"</string>
     <string name="collections_editor_tmdb_collection_title_format">TMDB Kolekcia %1$s</string>
     <string name="collections_editor_tmdb_director_title_format">TMDB Režisér %1$s</string>
     <string name="collections_editor_tmdb_discover_title">TMDB Objavovanie</string>
@@ -1852,7 +1830,6 @@
     <string name="updates_github_api_error">Chyba GitHub releases API: %1$d</string>
     <string name="updates_no_channel_release">Zatiaľ nebola zverejnená žiadna aktualizácia.</string>
     <string name="updates_release_missing_title">Vydanie nemá tag ani názov</string>
-    <!--  Watching air date display -->
     <string name="cw_airs_date">Vysiela sa %1$s</string>
     <string name="cw_airs_today">Vysiela sa dnes</string>
     <string name="cw_airs_tomorrow">Vysiela sa zajtra</string>
@@ -1873,7 +1850,6 @@
     </plurals>
     <string name="cw_new_episode">Nová epizóda</string>
     <string name="cw_new_season">Nová séria</string>
-    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">Trakt Zoznam %1$s</string>
     <string name="external_player_android_system">Systémový prehrávač Android</string>
     <string name="p2p_consent_title">P2P streamovanie</string>
@@ -1889,12 +1865,11 @@
     <string name="player_torrent_peer_info">%1$d seedov · %2$d peerov</string>
     <string name="player_torrent_buffered_status">%1$s v bufferi · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
-    <string name="player_torrent_stats">%1$d peerov · %2$d seedov · %3$d%%</string>
+    <string name="player_torrent_stats">%1$d peerov · %2$d seedov · %3$d%</string>
     <string name="player_torrent_connecting_peers">Pripája sa k peerom…</string>
     <string name="player_torrent_starting_engine">Spúšťa sa P2P engine…</string>
     <string name="player_error_failed_start_torrent">Nepodarilo sa spustiť torrent: %1$s</string>
     <string name="player_error_torrent">Chyba torrentu: %1$s</string>
-    <!-- Current cmp-rewrite string additions -->
     <string name="action_switch">Prepnúť</string>
     <string name="addons_appstore_add_description">Preneste svoju knižnicu do Nuvia pomocou doplnkov, ktoré používate.</string>
     <string name="addons_appstore_empty_subtitle">Pridajte doplnok a začnite si vytvárať knižnicu.</string>
@@ -2048,7 +2023,6 @@
     <string name="entity_browse_about">O programe</string>
     <string name="player_external_loading_subtitles">Načítavajú sa titulky z doplnkov...</string>
     <string name="player_external_downloading_subtitles">Sťahujú sa titulky...</string>
-
     <string name="action_remove_anyway">Aj tak odstrániť</string>
     <string name="compose_catalog_subtitle_simkl_library">Simkl zoznam sledovania</string>
     <string name="compose_settings_page_tracking">Sledovanie obsahu</string>
@@ -2088,6 +2062,20 @@
     <string name="settings_tracking_anime_id_kitsu">Uprednostniť Kitsu</string>
     <string name="settings_tracking_anime_id_kitsu_description">Každá séria anime získa ako hlavný identifikátor vlastné Kitsu ID.</string>
     <string name="settings_tracking_anime_section">Funkcie Simkl</string>
+    <string name="settings_tracking_rewatch_title">Opakované pozretia v Simkl</string>
+    <string name="settings_tracking_rewatch_subtitle">Zaznamenávať opakované pozretia dokončených titulov ako samostatné relácie opakovaného pozretia v Simkl.</string>
+    <string name="settings_tracking_rewatch_dialog_title">Opakované pozretia v Simkl</string>
+    <string name="settings_tracking_rewatch_dialog_subtitle">Relácie opakovaného pozretia sú funkciou Simkl Pro a vytvárajú sa len pre tituly, ktoré ste už dokončili.</string>
+    <string name="settings_tracking_rewatch_off">Vypnuté</string>
+    <string name="settings_tracking_rewatch_off_description">Nuvio nikdy nezaznamenáva relácie opakovaného pozretia.</string>
+    <string name="settings_tracking_rewatch_manual">Ručne</string>
+    <string name="settings_tracking_rewatch_manual_description">Nuvio sa po každom dokončenom prehratí niečoho, čo ste už pozerali, opýta a zapíše to len po vašom potvrdení.</string>
+    <string name="settings_tracking_rewatch_automatic">Automaticky</string>
+    <string name="settings_tracking_rewatch_automatic_description">Každé dokončené prehratie už pozretého filmu alebo epizódy sa zaznamená ako opakované pozretie.</string>
+    <string name="settings_tracking_rewatch_pro_title">Zaznamenávanie opakovaných pozretí vyžaduje Simkl Pro</string>
+    <string name="settings_tracking_rewatch_pro_description">Simkl zaznamenáva opakované pozretia len pre účty Pro alebo VIP. Relácie, ktoré už na účte Simkl máte, tam ostanú aj po zmene plánu.</string>
+    <string name="settings_tracking_rewatch_pro_upgrade">Prejsť na Pro</string>
+    <string name="settings_tracking_rewatch_pro_not_now">Teraz nie</string>
     <string name="settings_simkl_connect">Pripojiť Simkl</string>
     <string name="settings_simkl_connected_as">Pripojené ako %1$s</string>
     <string name="settings_simkl_default_user">Používateľ Simkl</string>
@@ -2152,7 +2140,6 @@
     <string name="movie_status_rumored">Nepotvrdené</string>
     <string name="movie_status_in_production">Vo výrobe</string>
     <string name="movie_status_post_production">V postprodukcii</string>
-
     <string name="theme_gold">Zlatá</string>
     <string name="theme_jade">Nefritová</string>
     <string name="theme_rose_gold">Ružové zlato</string>
@@ -2431,7 +2418,6 @@
     <string name="library_status_dropped">Zanechané</string>
     <string name="player_engine_switch_title">Prepnúť na %1$s?</string>
     <string name="player_engine_switch_message">Video sa znova načíta od miesta, kde ste skončili.</string>
-
     <string name="compose_player_chapters">Kapitoly</string>
     <string name="compose_player_panel_chapters">Kapitoly (%1$d)</string>
     <string name="compose_player_chapter_number">Kapitola %1$d</string>
@@ -2497,10 +2483,10 @@
     <string name="continue_watching_up_next">Nasleduje</string>
     <string name="continue_watching_up_next_episode">Nasleduje • S%1$d E%2$d</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d titul</item>
-        <item quantity="few">%d tituly</item>
-        <item quantity="many">%d titulov</item>
-        <item quantity="other">%d titulov</item>
+        <item quantity="one">%1$d titul</item>
+        <item quantity="few">%1$d tituly</item>
+        <item quantity="many">%1$d titulov</item>
+        <item quantity="other">%1$d titulov</item>
     </plurals>
     <string name="entity_browse_title_count_one">%1$d titul</string>
     <string name="entity_browse_title_count_other">%1$d titulov</string>
@@ -2557,7 +2543,6 @@
     <string name="subtitle_shadow_opacity">Priehľadnosť tieňa</string>
     <string name="subtitle_shadow_size">Veľkosť tieňa</string>
     <string name="subtitle_reset_appearance">Obnoviť predvolený vzhľad</string>
-
     <string name="compose_player_audio_delay">Odozva zvuku</string>
     <string name="compose_player_audio_amplification">Zosilnenie</string>
     <string name="compose_player_audio_amplification_keep">Ponechať pre ďalšie videá</string>
@@ -2573,7 +2558,6 @@
     <string name="settings_playback_downmix_maintain_volume">Zachovať pôvodnú hlasitosť pri downmixovaní</string>
     <string name="settings_playback_downmix_maintain_volume_description">Keď je možnosť vypnutá, normalizácia downmixu môže znížiť celkovú hlasitosť.</string>
     <string name="auth_notice_signed_out">Boli ste odhlásení z Nuvio. Prihláste sa znova.</string>
-
     <string name="addons_tracking_consent_title">Doplnok na sledovanie</string>
     <string name="addons_tracking_consent_body">%1$s je doplnok na sledovanie. Nuvio mu bude odosielať vašu aktivitu: čo prehrávate, pozastavíte a zastavíte s pozíciou prehrávania, čo pridáte do knižnice alebo z nej odstránite, a čo označíte ako pozreté alebo nepozreté. Tieto údaje opúšťajú Nuvio a spracúva ich vývojár doplnku a služba, ku ktorej sa pripája.</string>
     <string name="addons_tracking_consent_checkbox">Súhlasím so zdieľaním aktivity sledovania a knižnice s týmto doplnkom</string>
@@ -2602,7 +2586,6 @@
     <string name="subtitle_outline_width">Šírka obrysu</string>
     <string name="player_android_libmpv_output_gpu_next_desc">Moderný renderer libmpv s kvalitnejším spracovaním.</string>
     <string name="player_android_libmpv_output_gpu_desc">Kompatibilný renderer pre zariadenia s problémami s GPU next.</string>
-
     <string name="compose_player_night_mode">Nočný režim</string>
     <string name="downloads_delete_message">Uvoľní sa %1$s v tomto zariadení.</string>
     <string name="downloads_delete_title">Odstrániť %1$s?</string>
@@ -2658,4 +2641,213 @@
     <string name="calendar_upcoming">Nadchádzajúce</string>
     <string name="calendar_premiere">Premiéra</string>
     <string name="calendar_next_airing">Ďalšie: %1$s</string>
+    <string name="settings_playback_buffer_adaptive_vod">Adaptívna vyrovnávacia pamäť pre filmy a diely (experimentálne)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer používa pri filmoch a dieloch menej pamäte. Pretáčanie späť môže video načítať znova.</string>
+    <string name="livetv_sports_used_backup">Použitá záloha</string>
+    <string name="livetv_guide_event_schedule">Podľa programu udalosti</string>
+    <string name="livetv_guide_event_estimated_end">Podľa programu udalosti · Čas konca odhadnutý</string>
+    <string name="livetv_guide_filters">Filtre kanálov</string>
+    <string name="livetv_guide_filtered">Filtrované</string>
+    <string name="livetv_guide_filter_language">Jazyk kanála</string>
+    <string name="livetv_guide_filter_all_languages">Všetky jazyky</string>
+    <string name="livetv_guide_filter_include_unknown">Zahrnúť kanály s neznámym jazykom</string>
+    <string name="livetv_guide_filter_coverage">Program poskytovateľa na najbližších 24 hodín</string>
+    <string name="livetv_guide_filter_all_listings">Akékoľvek pokrytie sprievodcom</string>
+    <string name="livetv_guide_filter_has_listings">S programom</string>
+    <string name="livetv_guide_filter_no_listings">Bez programu</string>
+    <string name="livetv_guide_filter_placeholder">Len názov kanála alebo zástupný program</string>
+    <string name="livetv_guide_filter_loading_languages">Kontrola jazykov…</string>
+    <string name="livetv_guide_filter_loading_guide">Kontrola pokrytia sprievodcom…</string>
+    <string name="livetv_guide_filter_guide_unavailable">Pokrytie sprievodcom nie je k dispozícii.</string>
+    <string name="livetv_guide_filter_empty">Týmto filtrom nezodpovedá žiadny kanál.</string>
+    <string name="livetv_catchup_format">Formát archívu</string>
+    <string name="livetv_catchup_format_always">Vždy %1$s</string>
+    <string name="livetv_rec_optimization">Optimalizácia nahrávok</string>
+    <string name="livetv_rec_optimization_description">Na tomto zariadení komprimuje nové dokončené nahrávky a stiahnuté archívne relácie do HEVC. Časť detailov obrazu sa môže stratiť. Beží, keď je aplikácia otvorená a nebeží video ani nahrávanie. Počas prevodu zostáva obrazovka zapnutá. Vyžaduje hardvérový kodér a dočasne voľné miesto. Originál sa ponechá, kým sa menšia kópia neoverí.</string>
+    <string name="livetv_rec_optimization_off">Vypnuté</string>
+    <string name="livetv_rec_optimization_progress">Prevod do HEVC · %1$d%</string>
+    <string name="livetv_rec_optimization_cancel">Zrušiť prevod</string>
+    <string name="livetv_rec_optimization_retry">Skúsiť prevod do HEVC znova</string>
+    <string name="livetv_rec_keep_forever">Ponechať navždy</string>
+    <string name="livetv_rec_kept_forever">Ponechané navždy</string>
+    <string name="livetv_rec_keep_error">Túto nahrávku nemožno zmeniť. Originál zostal nezmenený.</string>
+    <string name="livetv_rec_delete_after">Mazať nahrávky po</string>
+    <string name="livetv_rec_delete_after_description">Len v tomto telefóne, po zvolení limitu. Ponechá chránené, nedokončené a rozpozerané nahrávky; zdieľané nahrávky sa nikdy nemažú.</string>
+    <string name="livetv_rec_delete_never">Nikdy</string>
+    <string name="livetv_rec_delete_days">%1$d dní</string>
+    <string name="livetv_rec_storage_device">Toto zariadenie</string>
+    <string name="livetv_rec_storage_external">Externé úložisko</string>
+    <string name="livetv_rec_storage_network">Sieťový priečinok</string>
+    <string name="livetv_rec_storage_missing">Disk nie je k dispozícii — nové nahrávky sa ukladajú do tohto zariadenia</string>
+    <string name="livetv_rec_storage_title">Ukladať nové nahrávky do</string>
+    <string name="livetv_rec_move_stop">Zastaviť presun</string>
+    <string name="livetv_rec_move_action">Presunúť inam</string>
+    <string name="livetv_rec_move_title">Presunúť nahrávky do</string>
+    <string name="livetv_rec_move_empty">Iné spravované úložisko nie je k dispozícii.</string>
+    <string name="livetv_guide_check_action">Skontrolovať alternatívy</string>
+    <string name="livetv_guide_check_intro">Kontroly nakrátko využijú pripojenie k poskytovateľovi.</string>
+    <string name="livetv_guide_check_limit">Až %1$d streamov, v poradí vašich kanálov.</string>
+    <string name="livetv_guide_check_deferred">Kontroly čakajú, kým prehrávanie a nahrávanie nebudú aktívne.</string>
+    <string name="livetv_guide_check_no_alternatives">Táto stanica potrebuje aspoň dva viditeľné streamy.</string>
+    <string name="livetv_guide_check_working">Funguje</string>
+    <string name="livetv_guide_check_checking">Kontrola…</string>
+    <string name="livetv_guide_check_unchecked">Neskontrolované</string>
+    <string name="livetv_pause_rewind">Pozastavenie a pretáčanie živého vysielania</string>
+    <string name="livetv_pause_rewind_description">Pri pozastavení ukladá živé vysielanie do tohto telefónu. Len vstavaný prehrávač Androidu; podporované streamy vyžadujú voľné miesto.</string>
+    <string name="livetv_rewind_anytime">Pretáčať od začiatku sledovania</string>
+    <string name="livetv_rewind_anytime_description">Počas sledovania uchováva priebežnú miestnu kópiu, aby ste mohli pretáčať bez pozastavenia.</string>
+    <string name="livetv_rewind_minutes">Doba uchovania</string>
+    <string name="livetv_rewind_minutes_description">Dostupná doba pretáčania závisí aj od voľného miesta a veľkosti streamu.</string>
+    <string name="livetv_catchup_cache_local">Ukladať archív do vyrovnávacej pamäte v telefóne</string>
+    <string name="livetv_catchup_cache_local_description">Pri prehrávaní podporovaného archívu vstavaným prehrávačom Androidu uchováva dočasnú miestnu kópiu.</string>
+    <string name="livetv_player_go_live">Na živé vysielanie</string>
+    <string name="livetv_player_buffer_starting">Príprava vyrovnávacej pamäte…</string>
+    <string name="livetv_recording_skip_commercial">Preskočiť reklamu</string>
+    <string name="livetv_recording_commercial_find">Nájsť reklamy</string>
+    <string name="livetv_recording_commercial_cancel">Zrušiť hľadanie reklám</string>
+    <string name="livetv_recording_commercial_progress">Hľadanie reklám: %1$d%</string>
+    <string name="livetv_recording_commercial_waiting">Čaká sa, kým bude aplikácia otvorená, nabíjaná, chladná a nečinná</string>
+    <string name="livetv_recording_commercial_show_title">Zobraziť „Preskočiť reklamu“ (BETA)</string>
+    <string name="livetv_recording_commercial_show_description">Zobrazí „Preskočiť reklamu“ pri uložených značkách reklám.</string>
+    <string name="livetv_recording_commercial_auto_title">Preskakovať reklamy automaticky (BETA)</string>
+    <string name="livetv_recording_commercial_auto_description">Preskočí každý označený blok raz za sledovanie. Pretočte späť, ak ho chcete vidieť.</string>
+    <string name="livetv_recording_commercial_detect_title">Hľadať reklamy v nových nahrávkach (BETA)</string>
+    <string name="livetv_recording_commercial_detect_description">Pre nahrávky spustené na tomto zariadení. Beží, keď je aplikácia otvorená, nabíjaná, chladná a nečinná. Uložené video sa nemení.</string>
+    <string name="livetv_recording_open_failed">Nahrávku nemožno otvoriť. Skontrolujte jej úložisko a skúste to znova.</string>
+    <string name="livetv_rec_document_choose">Vybrať priečinok</string>
+    <string name="livetv_rec_document_reconnect">Znova pripojiť tento priečinok</string>
+    <string name="livetv_rec_document_preparing">Kontrola priečinka…</string>
+    <string name="livetv_rec_document_picker_unavailable">Výber priečinka nie je na tomto zariadení k dispozícii.</string>
+    <string name="livetv_rec_document_folder_unsupported">Vyberte zapisovateľný miestny priečinok, ktorý podporuje nahrávanie a posun.</string>
+    <string name="livetv_rec_document_folder_failed">Tento priečinok nemožno použiť. Vaše nahrávky boli ponechané.</string>
+    <string name="livetv_rec_document_missing">Vlastný priečinok treba znova pripojiť. Nové nahrávky sa zatiaľ ukladajú do tohto zariadenia.</string>
+    <string name="livetv_search_from_guide">Hľadanie z TV sprievodcu</string>
+    <string name="livetv_search_move_down">Posunúť %1$s nadol</string>
+    <string name="livetv_search_move_up">Posunúť %1$s nahor</string>
+    <string name="livetv_search_options">Možnosti hľadania</string>
+    <string name="livetv_search_options_description">Vyberte zdroje hľadania v sprievodcovi a poradie výsledkov. Ak sú všetky vypnuté, hľadanie použije dostupné zdroje.</string>
+    <string name="livetv_search_result_order">Poradie výsledkov hľadania</string>
+    <string name="livetv_vod_options">Možnosti Na požiadanie</string>
+    <string name="livetv_vod_play_direct">Prehrávať priamo od môjho poskytovateľa</string>
+    <string name="livetv_vod_play_direct_description">Vypnuté: po stlačení Prehrať vyberiete z dostupných zdrojov.</string>
+    <string name="livetv_vod_search_catalog">Nainštalované doplnky a mediálne servery</string>
+    <string name="livetv_vod_search_disabled">Vyberte, kde hľadať, v možnostiach Na požiadanie.</string>
+    <string name="livetv_vod_search_live">Živé TV kanály a sprievodca</string>
+    <string name="livetv_vod_search_providers">Filmy a seriály môjho poskytovateľa</string>
+    <string name="livetv_vod_search_sources">Vybrať, kde hľadať</string>
+    <string name="livetv_vod_tidy">Usporiadané zobrazenie</string>
+    <string name="livetv_vod_tidy_cached">Zobrazujú sa uložené zoznamy.</string>
+    <string name="livetv_vod_tidy_description">Prehliadajte tituly podľa obľúbenosti, žánru a režiséra.</string>
+    <string name="livetv_vod_tidy_directors">Režiséri</string>
+    <string name="livetv_vod_tidy_empty">Zatiaľ žiadne zhody.</string>
+    <string name="livetv_vod_tidy_turn_off">Vypnúť usporiadané zobrazenie</string>
+    <string name="livetv_vod_tidy_genre_action">Akčné a dobrodružné</string>
+    <string name="livetv_vod_tidy_genre_animation">Animované</string>
+    <string name="livetv_vod_tidy_genre_comedy">Komédia</string>
+    <string name="livetv_vod_tidy_genre_crime">Krimi</string>
+    <string name="livetv_vod_tidy_genre_documentary">Dokumentárne</string>
+    <string name="livetv_vod_tidy_genre_drama">Dráma</string>
+    <string name="livetv_vod_tidy_genre_family">Rodinné</string>
+    <string name="livetv_vod_tidy_genre_fantasy">Fantasy</string>
+    <string name="livetv_vod_tidy_genre_history">Historické</string>
+    <string name="livetv_vod_tidy_genre_horror">Horor</string>
+    <string name="livetv_vod_tidy_genre_music">Hudobné</string>
+    <string name="livetv_vod_tidy_genre_mystery">Záhadné</string>
+    <string name="livetv_vod_tidy_genre_reality">Reality</string>
+    <string name="livetv_vod_tidy_genre_romance">Romantické</string>
+    <string name="livetv_vod_tidy_genre_scifi">Sci-fi</string>
+    <string name="livetv_vod_tidy_genre_thriller">Thriller</string>
+    <string name="livetv_vod_tidy_genre_western">Western</string>
+    <string name="livetv_vod_tidy_genres">Žánre</string>
+    <string name="livetv_vod_tidy_loading">Hľadanie titulov u poskytovateľov…</string>
+    <string name="livetv_vod_tidy_other">Ostatné</string>
+    <string name="livetv_vod_tidy_adult">Pre dospelých</string>
+    <string name="livetv_vod_tidy_popular">Obľúbené</string>
+    <string name="livetv_vod_tidy_provider_groups">Skupiny poskytovateľa</string>
+    <string name="livetv_vod_tidy_restore_folders">Zobraziť skryté priečinky</string>
+    <string name="livetv_vod_tidy_show_parts">Zobraziť v usporiadanom zobrazení</string>
+    <string name="livetv_vod_tidy_top_rated">Najlepšie hodnotené</string>
+    <string name="livetv_vod_tidy_trending">Trendy</string>
+    <string name="livetv_vod_artwork_addons">Moje doplnky</string>
+    <string name="livetv_vod_artwork_addons_description">Obrázky z povolených doplnkov pre viditeľné tituly. Inak uložené zhody alebo obrázky poskytovateľa.</string>
+    <string name="livetv_vod_artwork_provider">Poskytovateľ</string>
+    <string name="livetv_vod_artwork_provider_description">Obrázky poskytovateľa. Žiadne dopyty na metadáta obrázkov.</string>
+    <string name="livetv_vod_artwork_title">Obrázky</string>
+    <string name="livetv_vod_artwork_tmdb">TMDB</string>
+    <string name="livetv_vod_artwork_tmdb_description">Použiť existujúce priraďovanie obrázkov TMDB v aplikácii.</string>
+    <string name="livetv_action_renumber">Zmeniť číslo kanála</string>
+    <string name="livetv_channel_number_hint">Číslo (nechajte prázdne pre číslo poskytovateľa)</string>
+    <string name="livetv_action_copy_to_group">Kopírovať do inej skupiny</string>
+    <string name="livetv_action_remove_copy">Odstrániť kópiu z tejto skupiny</string>
+    <string name="livetv_copy_group_empty">Žiadna iná viditeľná odomknutá skupina playlistu nie je k dispozícii.</string>
+    <string name="livetv_reconnect_automatically">Automaticky znova pripojiť</string>
+    <string name="livetv_reconnect_automatically_description">Skúsi stream znova, keď sa odpojí alebo nečakane zastaví.</string>
+    <string name="livetv_logos_prefer_epg">Logá: uprednostniť sprievodcu</string>
+    <string name="livetv_logos_prefer_playlist">Logá: uprednostniť playlist</string>
+    <string name="livetv_mv_two_stacked">2 · Nad sebou</string>
+    <string name="livetv_mv_three_top">3 · Veľké hore</string>
+    <string name="livetv_mv_three_left">3 · Veľké vľavo</string>
+    <string name="livetv_mv_four_top">4 · Veľké hore</string>
+    <string name="livetv_mv_expand_pane">Zväčšiť tento panel</string>
+    <string name="livetv_mv_show_all_panes">Zobraziť všetky panely</string>
+    <string name="livetv_sports_preferred_groups">Preferované skupiny kanálov</string>
+    <string name="livetv_sports_preferred_groups_channels">Kanály: %1$d</string>
+    <string name="livetv_sports_preferred_groups_description">Presunie zodpovedajúce kanály z týchto skupín nahor. Ostatné skupiny zostávajú k dispozícii.</string>
+    <string name="livetv_sports_preferred_groups_empty">Nenašli sa žiadne skupiny kanálov.</string>
+    <string name="livetv_sports_preferred_groups_search">Hľadať skupiny</string>
+    <string name="livetv_sports_preferred_groups_summary">Vybrané: %1$d. Zodpovedajúce kanály z týchto skupín sa zobrazia ako prvé.</string>
+    <string name="livetv_sports_preferred_groups_unavailable">Nie je vo vašom aktuálnom zozname kanálov. Táto uložená voľba sa ponechá.</string>
+    <string name="sports_roster_age">Vek %1$d</string>
+    <string name="sports_roster_height">Výška %1$s</string>
+    <string name="sports_roster_other_players">Ďalší výrazní hráči</string>
+    <string name="sports_roster_others">Ďalší hráči</string>
+    <string name="sports_roster_players">Hráči</string>
+    <string name="sports_roster_profile">Profil hráča</string>
+    <string name="sports_roster_this_game">Tento zápas</string>
+    <string name="sports_roster_top_performer">Najlepší hráč</string>
+    <string name="sports_roster_top_players">Najlepší hráči</string>
+    <string name="sports_roster_unavailable">Súpiska tohto tímu teraz nie je k dispozícii.</string>
+    <string name="sports_roster_weight">Hmotnosť %1$s</string>
+    <string name="livetv_calendar_bell_added">Pridané do kalendára</string>
+    <string name="livetv_calendar_bell_follow">Sledovať v kalendári</string>
+    <string name="livetv_calendar_bell_following">Sledované v kalendári</string>
+    <string name="livetv_calendar_bell_movie_add">Pridať toto vysielanie do kalendára</string>
+    <string name="livetv_calendar_bell_movie_remove">Odstrániť toto vysielanie</string>
+    <string name="livetv_calendar_bell_removed">Odstránené z kalendára</string>
+    <string name="livetv_calendar_bell_unavailable">Tento program už nie je k dispozícii</string>
+    <string name="livetv_calendar_country">Vaša krajina</string>
+    <string name="livetv_calendar_country_description">Pre „Dnes vysielame“ a dátumy premiér filmov.</string>
+    <string name="livetv_calendar_phone_plans_cancelling">Zastavovanie plánu</string>
+    <string name="livetv_calendar_phone_plans_description">Keď je kalendár alebo jeho riadok na úvodnej obrazovke viditeľný, porovnávajú sa tieto plány s aktuálnym sprievodcom. Obnovenie nastavení nevytvára úlohy.</string>
+    <string name="livetv_calendar_phone_plans_failed">Zmenu nemožno uložiť. Skúste to znova.</string>
+    <string name="livetv_calendar_phone_plans_limit">Dosiahnutý limit plánovania; plán ponechaný</string>
+    <string name="livetv_calendar_phone_plans_past">Vysielanie už začalo; plán ponechaný</string>
+    <string name="livetv_calendar_phone_plans_permission">Čaká sa na povolenie budíka alebo upozornení</string>
+    <string name="livetv_calendar_phone_plans_reminder_note">Odstránenie dokončeného plánu pripomenutia pripomenutie ponechá. Zrušte ho z programu v sprievodcovi.</string>
+    <string name="livetv_calendar_phone_plans_remove">Odstrániť tento plán</string>
+    <string name="livetv_calendar_phone_plans_scheduled">Naplánované</string>
+    <string name="livetv_calendar_phone_plans_series">Nahrávať nové diely</string>
+    <string name="livetv_calendar_phone_plans_stale">Sprievodca sa zmenil; čaká sa na aktuálnu zhodu</string>
+    <string name="livetv_calendar_phone_plans_title">Plány v tomto telefóne</string>
+    <string name="livetv_calendar_phone_plans_unavailable">Plánovanie nie je k dispozícii; plán ponechaný</string>
+    <string name="livetv_calendar_phone_plans_wait_record">Nahrať, keď bude v programe</string>
+    <string name="livetv_calendar_phone_plans_wait_remind">Pripomenúť, keď bude v programe</string>
+    <string name="livetv_calendar_phone_plans_waiting">Čaká sa na sprievodcu</string>
+    <string name="livetv_calendar_phone_plans_write_failed">Úlohu nemožno uložiť; plán ponechaný</string>
+    <string name="livetv_playlist_rename_error">Tento playlist nemožno premenovať. Skúste to znova.</string>
+    <string name="streams_notice_addons_retrying">Doplnky neodpovedali, preto je zobrazené len On Demand. Skúšam znova…</string>
+    <string name="streams_notice_addons_failed">Doplnky neodpovedali, preto je zobrazené len On Demand. Stlačte Obnoviť a skúste to znova.</string>
+    <string name="livetv_xtream_backup_hosts">Záložné servery (voliteľné, oddelené čiarkou)</string>
+    <string name="livetv_xtream_backup_hosts_error">Zadajte až päť adries serverov HTTP alebo HTTPS bez prihlasovacích údajov a parametrov dopytu.</string>
+    <string name="livetv_xtream_lineup_title">Zoznam kanálov</string>
+    <string name="livetv_xtream_lineup_provider">Zoznam kanálov · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Zoznam kanálov · M3U</string>
+    <string name="livetv_xtream_lineup_url">URL playlistu M3U (voliteľné)</string>
+    <string name="livetv_xtream_lineup_description">Použije názvy kanálov, skupiny a poradie z M3U, kým prehrávanie prebieha cez toto prihlásenie Xtream. Nezhodné položky sa preskočia. Nechajte prázdne pre zoznam Xtream. Odkaz XMLTV pridajte zvlášť v Sprievodcoch.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Zadajte platnú URL playlistu HTTP alebo HTTPS.</string>
+    <string name="settings_tracking_rewatch_semi_automatic">Semi-automaticky</string>
+    <string name="settings_tracking_rewatch_semi_automatic_description">Opýta sa pred prehratím, ktoré by začalo opakované pozretie, a otvorený beh potom zaznamenáva bez ďalšieho pýtania.</string>
+    <string name="settings_tracking_completion_title">Pozreté od</string>
+    <string name="settings_tracking_completion_subtitle">Nuvio nahlási do Simklu prehratie ako dokončené od tejto hodnoty. Záloha, keď neexistuje časová pečiatka outro.</string>
+    <string name="settings_tracking_completion_value">%1$s %</string>
 </resources>

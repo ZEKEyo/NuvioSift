@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">スコアを表示</string>
+    <string name="livetv_channel_order_settings">チャンネルを並べ替え</string>
+    <string name="livetv_backup_order_groups">優先グループ</string>
+    <string name="livetv_backup_order_groups_hint">ソースと画質が同じチャンネルはグループの順番で並べます。</string>
+    <string name="livetv_backup_order_add_group">優先グループを追加</string>
+    <string name="livetv_backup_order_remove_group">%1$s を削除</string>
+    <string name="livetv_backup_order_groups_search">グループを検索</string>
+    <string name="livetv_backup_order_groups_empty">このプレイリストに一致するグループはありません</string>
+    <string name="livetv_sports_add_pane">画面を追加</string>
+    <string name="livetv_sports_remove_selected_pane">選択した画面を削除</string>
+    <string name="livetv_sports_close_controls">スポーツ操作を閉じる</string>
+    <string name="livetv_sports_tap_game_hint">試合をタップして再生 · 長押しでほかの配信を表示</string>
+    <string name="livetv_sports_no_streams_title">利用できる配信はまだありません</string>
+    <string name="livetv_sports_no_streams_detail">別の試合を選ぶか、スポーツページで放送を確認してください。</string>
+    <string name="livetv_sports_no_live_games_title">ライブの試合はありません</string>
+    <string name="livetv_sports_no_live_games_detail">試合がライブ中か、まもなく始まるときに、あなたのスポーツ行がここに表示されます。</string>
+    <string name="livetv_sports_no_stream_toast">この試合の配信は今ありません。長押しすると放送が表示されます。</string>
+    <string name="livetv_sports_no_broadcast_toast">この試合の放送は今ありません。</string>
+    <string name="livetv_sports_check_broadcasts">放送を確認</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="other">+ %1$d配信</item>
+    </plurals>
+</resources>

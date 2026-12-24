@@ -6,7 +6,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 private val ISO_DATE_PATTERN = Regex("(?<!\\d)\\d{4}-\\d{2}-\\d{2}(?!\\d)")
@@ -29,7 +28,7 @@ internal fun parseEpisodeReleaseLocalDate(
 
 /**
  * Returns whether a known release has been reached. Zoned timestamps use their exact instant,
- * while date-only values use UTC midnight. A local timestamp without a zone is interpreted in
+ * while date-only values start on the viewer's local calendar day. A local timestamp without a zone is interpreted in
  * the viewer's timezone.
  */
 internal fun isEpisodeReleaseAired(
@@ -45,11 +44,30 @@ internal fun parseEpisodeReleaseInstant(
     zoneId: ZoneId = ZoneId.systemDefault()
 ): Instant? {
     val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-
-    return parseExplicitReleaseInstant(value)
+    val key = ReleaseInstantKey(value, zoneId)
+    synchronized(releaseInstantCache) {
+        releaseInstantCache[key]?.let { return it.instant }
+    }
+    // Date-only values start at the viewer's local midnight.
+    val instant = parseExplicitReleaseInstant(value)
         ?: runCatching { LocalDateTime.parse(value).atZone(zoneId).toInstant() }.getOrNull()
-        ?: runCatching { LocalDate.parse(value).atStartOfDay(ZoneOffset.UTC).toInstant() }.getOrNull()
-        ?: parseEmbeddedReleaseDate(value)?.atStartOfDay(ZoneOffset.UTC)?.toInstant()
+        ?: runCatching { LocalDate.parse(value).atStartOfDay(zoneId).toInstant() }.getOrNull()
+        ?: parseEmbeddedReleaseDate(value)?.atStartOfDay(zoneId)?.toInstant()
+    synchronized(releaseInstantCache) {
+        releaseInstantCache[key] = ParsedReleaseInstant(instant)
+    }
+    return instant
+}
+
+private const val RELEASE_INSTANT_CACHE_SIZE = 4096
+
+private data class ReleaseInstantKey(val value: String, val zoneId: ZoneId)
+
+private class ParsedReleaseInstant(val instant: Instant?)
+
+private val releaseInstantCache = object : LinkedHashMap<ReleaseInstantKey, ParsedReleaseInstant>(256, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ReleaseInstantKey, ParsedReleaseInstant>?): Boolean =
+        size > RELEASE_INSTANT_CACHE_SIZE
 }
 
 /**

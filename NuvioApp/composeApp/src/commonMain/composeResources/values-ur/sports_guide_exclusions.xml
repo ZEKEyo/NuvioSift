@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">عنوان خارج کریں…</string>
+    <string name="livetv_sports_exclude_title_hint">جب اسپورٹس فہرستوں کے ٹی وی گائیڈ عنوان میں یہ الفاظ ہوں تو انہیں چھپائیں۔</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">خارج شدہ عنوانات</string>
+    <string name="livetv_sports_remove_excluded_title">%1$s ہٹائیں</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.watching.domain
 
+import com.nuvio.app.core.time.EpisodeReleaseDatePlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -8,6 +9,56 @@ import kotlin.test.assertTrue
 
 class WatchingPoliciesTest {
     private val show = WatchingContentRef(type = "series", id = "show")
+
+    @Test
+    fun completionFractionTurnsTheMarkerItIsGivenIntoAFraction() {
+        // The player read the tolerance off the marker already, so this only turns it into a fraction.
+        assertEquals(null, completionFractionFor(null))
+        assertEquals(0.96, completionFractionFor(96.0))
+        // A marker that is not a position in the video is not usable either, and the percentage decides.
+        // Zero is the case the tolerance can produce, by reading the margin off past the start.
+        assertEquals(null, completionFractionFor(0.0))
+        assertEquals(null, completionFractionFor(-5.0))
+        assertEquals(null, completionFractionFor(Double.NaN))
+    }
+
+    @Test
+    fun isProgressCompleteUsesTheCreditsMarkerWhenItIsKnown() {
+        // Credits at 96 percent of a 33 minute episode, read five seconds early, which is 95.75: a
+        // playback at 95.5 is not finished, one that reached 95.9 is.
+        assertFalse(
+            isProgressComplete(
+                positionMs = 1_910_000L,
+                durationMs = 2_000_000L,
+                isEnded = false,
+                completionFraction = completionFractionFor(95.75),
+            ),
+        )
+        assertTrue(
+            isProgressComplete(
+                positionMs = 1_918_000L,
+                durationMs = 2_000_000L,
+                isEnded = false,
+                completionFraction = completionFractionFor(95.75),
+            ),
+        )
+
+        // Nothing known about the credits keeps the percentage the app has always used.
+        assertFalse(
+            isProgressComplete(
+                positionMs = 1_780_000L,
+                durationMs = 2_000_000L,
+                isEnded = false,
+            ),
+        )
+        assertTrue(
+            isProgressComplete(
+                positionMs = 1_800_000L,
+                durationMs = 2_000_000L,
+                isEnded = false,
+            ),
+        )
+    }
 
     @Test
     fun isReleasedByUsesExactInstantForZonedTimestamps() {
@@ -30,21 +81,21 @@ class WatchingPoliciesTest {
     }
 
     @Test
-    fun isReleasedByTreatsDateOnlyValueAsUtcMidnight() {
-        val utcMidnightEpochMs = 1_768_435_200_000L // 2026-01-15T00:00:00Z
+    fun isReleasedByTreatsDateOnlyValueAsLocalMidnight() {
+        val localMidnightEpochMs = assertNotNull(EpisodeReleaseDatePlatform.localDateTimeToEpochMs("2026-01-15T00:00:00.000"))
 
         assertFalse(
             isReleasedBy(
                 todayIsoDate = "2026-01-14",
                 releasedDate = "2026-01-15",
-                nowEpochMs = utcMidnightEpochMs - 1L,
+                nowEpochMs = localMidnightEpochMs - 1L,
             ),
         )
         assertTrue(
             isReleasedBy(
                 todayIsoDate = "2026-01-14",
                 releasedDate = "2026-01-15",
-                nowEpochMs = utcMidnightEpochMs,
+                nowEpochMs = localMidnightEpochMs,
             ),
         )
     }

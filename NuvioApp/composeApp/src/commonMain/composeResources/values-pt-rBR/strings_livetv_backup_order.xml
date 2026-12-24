@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">Mesmo canal</string>
+    <string name="livetv_backups_addon_tag">Complemento</string>
+    <string name="livetv_backups_playlist_tag">Playlist</string>
+    <string name="livetv_backups_quality_other">Outra qualidade</string>
+    <string name="livetv_backup_order_title">Ordem dos canais</string>
+    <string name="livetv_backup_order_row_subtitle">Agrupar backups e definir a ordem de playlists e complementos para os canais de jogos do Sports Hub</string>
+    <string name="livetv_backup_order_group_by">Agrupar por</string>
+    <string name="livetv_backup_order_group_by_hint">Dentro de cada título, os canais seguem a outra ordem abaixo</string>
+    <string name="livetv_backup_order_by_source">Lista / complemento</string>
+    <string name="livetv_backup_order_by_quality">Qualidade</string>
+    <string name="livetv_backup_order_no_headings">Sem títulos</string>
+    <string name="livetv_backup_order_sources">Ordem de listas e complementos</string>
+    <string name="livetv_backup_order_sources_hint">as setas movem um; os novos ficam no fim</string>
+    <string name="livetv_backup_order_qualities">Ordem de qualidade</string>
+    <string name="livetv_backup_order_qualities_hint">coloque FHD acima de 4K se o 4K tiver dificuldades neste dispositivo</string>
+    <string name="livetv_backup_order_quality_unknown">Qualidade não indicada no nome</string>
+    <string name="livetv_backup_order_reset">Voltar à ordem predefinida</string>
+    <string name="livetv_backup_order_no_sources">Ainda não há listas nem complementos</string>
+    <string name="livetv_game_sort_sources">Ordenar fontes</string>
+    <string name="livetv_game_sort_sources_hint">Mova a fonte que você quer primeiro para o topo. Salvar esta ordem agrupa os canais de jogos e os backups do player por playlist ou complemento.</string>
+    <string name="livetv_game_sort_apply">Usar esta ordem</string>
+    <string name="livetv_game_sort_reset">Redefinir ordem das fontes</string>
+    <string name="livetv_source_move_up">Mover %1$s para cima</string>
+    <string name="livetv_source_move_down">Mover %1$s para baixo</string>
+</resources>

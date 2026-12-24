@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Vis resultater</string>
+    <string name="livetv_channel_order_settings">Sorter kanaler</string>
+    <string name="livetv_backup_order_groups">Foretrukne grupper</string>
+    <string name="livetv_backup_order_groups_hint">Bruk gruppenes rekkefølge når kanaler har samme kilde og kvalitet.</string>
+    <string name="livetv_backup_order_add_group">Legg til foretrukket gruppe</string>
+    <string name="livetv_backup_order_remove_group">Fjern %1$s</string>
+    <string name="livetv_backup_order_groups_search">Søk i grupper</string>
+    <string name="livetv_backup_order_groups_empty">Ingen samsvarende grupper i denne spillelisten</string>
+    <string name="livetv_sports_add_pane">Legg til rute</string>
+    <string name="livetv_sports_remove_selected_pane">Fjern valgt rute</string>
+    <string name="livetv_sports_close_controls">Lukk sportskontroller</string>
+    <string name="livetv_sports_tap_game_hint">Trykk på en kamp for å spille den · hold inne for de andre strømmene</string>
+    <string name="livetv_sports_no_streams_title">Ingen strømmer tilgjengelig ennå</string>
+    <string name="livetv_sports_no_streams_detail">Velg en annen kamp eller sjekk sendingene på Sports-siden.</string>
+    <string name="livetv_sports_no_live_games_title">Ingen direktesendte kamper tilgjengelig</string>
+    <string name="livetv_sports_no_live_games_detail">Sports-radene dine vises her når kamper er direkte eller snart starter.</string>
+    <string name="livetv_sports_no_stream_toast">Ingen strøm for denne kampen akkurat nå. Hold den inne for å se sendingene.</string>
+    <string name="livetv_sports_no_broadcast_toast">Ingen tilgjengelig sending for denne kampen akkurat nå.</string>
+    <string name="livetv_sports_check_broadcasts">Sjekk sendinger</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 strøm</item>
+        <item quantity="other">+%1$d strømmer</item>
+    </plurals>
+</resources>

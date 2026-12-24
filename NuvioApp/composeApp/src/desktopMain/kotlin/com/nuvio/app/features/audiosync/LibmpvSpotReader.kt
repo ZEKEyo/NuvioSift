@@ -1,5 +1,6 @@
 package com.nuvio.app.features.audiosync
 
+import com.nuvio.app.features.player.applyMpvRequestHeaders
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.storage.DesktopStorage
 import com.nuvio.app.features.player.desktop.DesktopHostOs
@@ -190,16 +191,12 @@ internal object LibmpvSpotReader : AudioSyncSpotReader {
                 add("start" to seconds(spotStartMs))
                 add("end" to seconds(spotStartMs + request.spotMs))
                 request.audioLanguage?.takeIf { it.isNotBlank() }?.let { add("alang" to it) }
-                request.headers.forEach { (name, value) ->
-                    when {
-                        name.equals("User-Agent", ignoreCase = true) -> add("user-agent" to value)
-                        name.equals("Referer", ignoreCase = true) -> add("referrer" to value)
-                        else -> add("http-header-fields-append" to "$name: $value")
-                    }
-                }
             }
             options.forEach { (name, value) -> library.mpv_set_option_string(handle, name, value) }
             if (library.mpv_initialize(handle) < 0) return Spot(0, 0, "audio decoder unavailable")
+            if (!applyMpvRequestHeaders(request.headers) { library.mpv_command(handle, it.copyOf(it.size + 1)) }) {
+                return Spot(0, 0, "audio request headers unavailable")
+            }
             library.mpv_command(handle, arrayOf("loadfile", request.url, null))
             var started = false
             while (true) {

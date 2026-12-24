@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Tự động phát trận đấu</string>
+    <string name="livetv_sports_autoplay_hint">Điều gì xảy ra khi bạn nhấn vào một trận đấu trực tiếp.</string>
+    <string name="livetv_sports_autoplay_off">Tắt</string>
+    <string name="livetv_sports_autoplay_off_hint">Mở trận đấu và chọn Xem hoặc một kênh.</string>
+    <string name="livetv_sports_autoplay_immediate">Phát ngay</string>
+    <string name="livetv_sports_autoplay_immediate_hint">Phát nguồn xếp hạng cao nhất.</string>
+    <string name="livetv_sports_autoplay_check">Kiểm tra luồng trước</string>
+    <string name="livetv_sports_autoplay_check_hint">Phát nguồn hoạt động tốt nhất. Nếu kiểm tra không thể xác nhận một luồng phát, hãy chọn từ các kênh của trận đấu.</string>
+    <string name="livetv_sports_autoplay_limit">Luồng cần kiểm tra</string>
+    <string name="livetv_sports_autoplay_limit_hint">Số luồng tối đa tự động phát kiểm tra trước khi chọn nguồn.</string>
+    <string name="livetv_sports_autoplay_checking">Đang kiểm tra luồng phát…</string>
+    <string name="livetv_sports_autoplay_pick_source">Chọn một luồng từ các kênh của trận đấu này.</string>
+</resources>

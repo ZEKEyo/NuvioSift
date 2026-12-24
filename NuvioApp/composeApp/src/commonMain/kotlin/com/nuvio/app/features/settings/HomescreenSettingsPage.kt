@@ -127,7 +127,7 @@ internal fun LazyListScope.homescreenSettingsContent(
         }
     }
     item {
-        val catalogOnlyItems = items.filter { !it.isCollection }
+        val catalogOnlyItems = items.filter { !it.isCollection && !it.isLiveRow }
         if (heroEnabled && catalogOnlyItems.isNotEmpty()) {
             var heroSourcesExpanded by remember { mutableStateOf(false) }
             SettingsSection(
@@ -160,6 +160,11 @@ internal fun LazyListScope.catalogsSettingsContent(
             totalCatalogCount = items.size,
             selectedHeroSourceCount = items.count { it.heroSourceEnabled },
         )
+    }
+    // Live TV hook: Add a row (Live TV channels, Sports games, On Demand titles), above the
+    // catalog list it adds to.
+    item {
+        com.nuvio.app.features.livetv.home.HomeRowAddButton(isTablet = isTablet)
     }
     if (isCatalogLoading && items.isEmpty()) {
         item {

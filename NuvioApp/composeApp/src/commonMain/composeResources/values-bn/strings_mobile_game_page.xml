@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">পুরো ম্যাচ</string>
+    <string name="mgp_catchup_from">%1$s ক্যাচ-আপ</string>
+    <string name="mgp_your_recording">আপনার রেকর্ডিং</string>
+    <string name="mgp_recorded_on">রেকর্ড %1$s</string>
+    <string name="mgp_get_nuvio_sports">Nuvio Live Sports নিন</string>
+    <string name="mgp_no_replays">আপনার প্লেলিস্টে আবার দেখার কিছু নেই। Nuvio Live Sports অ্যাড-অনে অনেক ম্যাচের রিপ্লে আছে।</string>
+    <string name="mgp_tag_recorded">রেকর্ড করা</string>
+    <string name="mgp_leagues_hold_to_move">সরাতে একটি লিগ চেপে ধরে রাখুন।</string>
+</resources>

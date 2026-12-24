@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Εμφάνιση καναλιών ξανά στο Live TV</string>
+    <string name="mobile_sports_only">Χρήση ζωντανών καναλιών μόνο στο Sports Hub</string>
+    <string name="mobile_sports_label">Μόνο Sports Hub</string>
+    <string name="mobile_compact_rows">Συμπαγής οδηγός</string>
+    <string name="mobile_compact_rows_desc">Χωρούν περισσότερα κανάλια στην οθόνη.</string>
+    <string name="mobile_detailed_guide_rows">Λεπτομερείς σειρές οδηγού</string>
+    <string name="mobile_detailed_guide_rows_desc">Εμφάνιση περισσότερων πληροφοριών προγράμματος σε ψηλότερες σειρές.</string>
+    <string name="mobile_two_line_channel_names">Ονόματα καναλιών σε δύο γραμμές</string>
+    <string name="mobile_two_line_channel_names_desc">Αναδίπλωση μεγάλων ονομάτων στη λίστα καναλιών και στον οδηγό.</string>
+    <string name="mobile_show_episode_numbers">Αριθμοί επεισοδίων</string>
+    <string name="mobile_show_episode_numbers_desc">Συμπερίληψη αριθμών επεισοδίων όταν υπάρχουν.</string>
+    <string name="mobile_show_program_times">Ώρες προγράμματος</string>
+    <string name="mobile_show_program_times_desc">Εμφάνιση ώρας έναρξης και λήξης δίπλα στο τρέχον πρόγραμμα στις λίστες καναλιών.</string>
+    <string name="mobile_show_quality_badges_desc">Εμφάνιση της τελευταίας ποιότητας αναπαραγωγής στον οδηγό ή της ποιότητας στο όνομα του καναλιού ή της ομάδας.</string>
+    <string name="mobile_show_group_counts">Πλήθος καναλιών</string>
+    <string name="mobile_show_group_counts_desc">Εμφάνιση του πόσα κανάλια περιέχει κάθε ομάδα.</string>
+    <string name="mobile_group_icons">Εικονίδια ομάδων</string>
+    <string name="mobile_group_icons_desc">Εμφάνιση εικονιδίων δίπλα στις ομάδες καναλιών. Οι κλειδωμένες ομάδες κρατούν πάντα την κλειδαριά τους.</string>
+    <string name="mobile_show_all_channels_group">Συντόμευση όλων των καναλιών</string>
+    <string name="mobile_show_all_channels_group_desc">Προσθήκη συντόμευσης προς όλα τα διαθέσιμα κανάλια στον οδηγό.</string>
+    <string name="mobile_remember_last_group">Απομνημόνευση ομάδας οδηγού</string>
+    <string name="mobile_remember_last_group_desc">Επαναφορά της τελευταίας ομάδας καναλιών που επιλέξατε.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Αναζητήστε, αναπαράγετε και κατεβάστε βίντεο.</string>
+    <string name="mobile_music_enabled">Μουσική</string>
+    <string name="mobile_music_enabled_desc">Αναπαράγετε μουσική από τη δική σας βιβλιοθήκη.</string>
+    <string name="mobile_music_while_browsing">Μουσική κατά την περιήγηση</string>
+    <string name="mobile_music_while_browsing_desc">Συνεχίστε να ακούτε όταν φεύγετε από τη Μουσική.</string>
+    <string name="mobile_music_background_play">Μουσική στο παρασκήνιο</string>
+    <string name="mobile_music_background_play_desc">Συνέχιση αναπαραγωγής όταν φεύγετε από την εφαρμογή ή σβήνετε την οθόνη.</string>
+    <string name="mobile_auto_clean">Αυτόματος καθαρισμός ονομάτων καναλιών</string>
+    <string name="mobile_auto_clean_desc">Αφαίρεση μεμονωμένων ετικετών χώρας και γλώσσας. Τα ονόματα που επεξεργαστήκατε μένουν ως έχουν.</string>
+    <string name="mobile_clean_terms">Λέξεις προς αφαίρεση</string>
+    <string name="mobile_clean_terms_desc">Διαχωρίστε τις ετικέτες με κόμματα. Τα αντίστοιχα προθέματα και επιθήματα κρύβονται χωρίς αλλαγή των ID καναλιών.</string>
+    <string name="mobile_card_design">Στυλ κάρτας αγώνα</string>
+    <string name="mobile_card_design_desc">Επιλέξτε πώς εμφανίζονται τα χρώματα των ομάδων πίσω από τους αγώνες.</string>
+</resources>

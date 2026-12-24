@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Gledajte kanal uživo</string>
+    <string name="livetv_sports_final_tune_hint">Utakmica je označena kao završena. Odaberite kanal da vidite što se sada prikazuje.</string>
+    <string name="livetv_sports_choose_another_channel">Odaberite drugi kanal</string>
+    <string name="livetv_sports_no_live_channels">Nisu pronađeni kanali uživo za ovu utakmicu.</string>
+</resources>

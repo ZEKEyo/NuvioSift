@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Añadir portal Stalker</string>
+    <string name="livetv_add_stalker_description">Portal Stalker / Ministra y dirección MAC registrada</string>
+    <string name="livetv_stalker_portal">URL del portal</string>
+    <string name="livetv_stalker_mac">Dirección MAC registrada</string>
+    <string name="livetv_stalker_load_guide">Cargar guía del portal</string>
+    <string name="livetv_stalker_device_options">Opciones de dispositivo del proveedor</string>
+    <string name="livetv_stalker_device_options_description">Introduce solo los datos de identidad que te dé tu proveedor.</string>
+    <string name="livetv_stalker_serial">Número de serie (opcional)</string>
+    <string name="livetv_stalker_device_id">ID del dispositivo (opcional)</string>
+    <string name="livetv_stalker_device_id2">ID del dispositivo 2 (opcional)</string>
+    <string name="livetv_stalker_signature">Firma (opcional)</string>
+    <string name="livetv_stalker_timezone">Zona horaria del portal (por ejemplo, Europe/London)</string>
+    <string name="livetv_stalker_language">Código de idioma</string>
+    <string name="livetv_stalker_optional_login">Inicio de sesión del proveedor (opcional)</string>
+    <string name="livetv_stalker_device_binding">Usa una cuenta y una dirección MAC autorizadas por tu proveedor. Algunos portales requieren activación del proveedor o datos adicionales del dispositivo.</string>
+    <string name="livetv_stalker_playback_limits">Los portales Stalker siempre se reproducen en el reproductor integrado.</string>
+</resources>

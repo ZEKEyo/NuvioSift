@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">স্কোর দেখান</string>
+    <string name="livetv_channel_order_settings">চ্যানেল সাজান</string>
+    <string name="livetv_backup_order_groups">পছন্দের গ্রুপ</string>
+    <string name="livetv_backup_order_groups_hint">চ্যানেলের উৎস ও মান একই হলে গ্রুপের ক্রম ব্যবহার করুন।</string>
+    <string name="livetv_backup_order_add_group">পছন্দের গ্রুপ যোগ করুন</string>
+    <string name="livetv_backup_order_remove_group">%1$s সরান</string>
+    <string name="livetv_backup_order_groups_search">গ্রুপ খুঁজুন</string>
+    <string name="livetv_backup_order_groups_empty">এই প্লেলিস্টে মেলে এমন গ্রুপ নেই</string>
+    <string name="livetv_sports_add_pane">প্যানেল যোগ করুন</string>
+    <string name="livetv_sports_remove_selected_pane">বাছা প্যানেল সরান</string>
+    <string name="livetv_sports_close_controls">স্পোর্টস নিয়ন্ত্রণ বন্ধ করুন</string>
+    <string name="livetv_sports_tap_game_hint">চালাতে একটি খেলায় ট্যাপ করুন · অন্য স্ট্রিম দেখতে চেপে ধরুন</string>
+    <string name="livetv_sports_no_streams_title">এখনো কোনো স্ট্রিম পাওয়া যাচ্ছে না</string>
+    <string name="livetv_sports_no_streams_detail">অন্য খেলা বাছুন বা স্পোর্টস পেজে এর সম্প্রচার দেখে নিন।</string>
+    <string name="livetv_sports_no_live_games_title">কোনো লাইভ খেলা পাওয়া যাচ্ছে না</string>
+    <string name="livetv_sports_no_live_games_detail">খেলা লাইভ হলে বা শুরু হতে চললে আপনার স্পোর্টস সারিগুলো এখানে দেখাবে।</string>
+    <string name="livetv_sports_no_stream_toast">এই খেলার এখন কোনো স্ট্রিম নেই। এর সম্প্রচার দেখতে এটি চেপে ধরুন।</string>
+    <string name="livetv_sports_no_broadcast_toast">এই খেলার এখন কোনো সম্প্রচার পাওয়া যাচ্ছে না।</string>
+    <string name="livetv_sports_check_broadcasts">সম্প্রচার দেখুন</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+১টি স্ট্রিম</item>
+        <item quantity="other">+%1$dটি স্ট্রিম</item>
+    </plurals>
+</resources>

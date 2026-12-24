@@ -1,5 +1,6 @@
 package com.nuvio.app.features.sift
 
+import com.nuvio.app.features.player.applyMpvRequestHeaders
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import com.nuvio.app.core.storage.DesktopStorage
@@ -376,16 +377,11 @@ internal object DesktopFastFrameGrabber {
             add("vo-image-jpeg-quality" to "72")
             add("vo-image-outdir" to outDir.absolutePath)
             add("vf" to "scale=$scale:flags=fast_bilinear")
-            headers.entries.forEach { (k, v) ->
-                when {
-                    k.equals("User-Agent", ignoreCase = true) -> add("user-agent" to v)
-                    k.equals("Referer", ignoreCase = true) -> add("referrer" to v)
-                    else -> add("http-header-fields-append" to "$k: $v")
-                }
-            }
         }
         opts.forEach { (k, v) -> lib.mpv_set_option_string(ctx, k, v) }
-        if (lib.mpv_initialize(ctx) < 0) {
+        if (lib.mpv_initialize(ctx) < 0 ||
+            !applyMpvRequestHeaders(headers) { lib.mpv_command(ctx, it.copyOf(it.size + 1)) }
+        ) {
             runCatching { lib.mpv_terminate_destroy(ctx) }
             outDir.deleteRecursively()
             return false

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">அதே சேனல்</string>
+    <string name="livetv_backups_addon_tag">துணைநிரல்</string>
+    <string name="livetv_backups_playlist_tag">பிளேலிஸ்ட்</string>
+    <string name="livetv_backups_quality_other">வேறு தரம்</string>
+    <string name="livetv_backup_order_title">சேனல் வரிசை</string>
+    <string name="livetv_backup_order_group_by">இதன்படி குழுவாக்கு</string>
+    <string name="livetv_backup_order_by_source">பிளேலிஸ்ட் / துணைநிரல்</string>
+    <string name="livetv_backup_order_by_quality">தரம்</string>
+    <string name="livetv_backup_order_no_headings">தலைப்புகள் இல்லை</string>
+    <string name="livetv_backup_order_sources">பிளேலிஸ்ட் &amp; துணைநிரல் வரிசை</string>
+    <string name="livetv_backup_order_sources_hint">அம்புகள் ஒன்றை நகர்த்தும்; புதியவை கீழே செல்லும்</string>
+    <string name="livetv_backup_order_qualities">தர வரிசை</string>
+    <string name="livetv_backup_order_quality_unknown">பெயரில் தரம் இல்லை</string>
+    <string name="livetv_backup_order_reset">இயல்பு வரிசைக்குத் திரும்பு</string>
+    <string name="livetv_backup_order_no_sources">இன்னும் பிளேலிஸ்ட் அல்லது துணைநிரல் இல்லை</string>
+    <string name="livetv_backup_order_row_subtitle">காப்புப்பிரதிகளைக் குழுவாக்கி, Sports Hub விளையாட்டு சேனல்களுக்கு பிளேலிஸ்ட் மற்றும் துணைநிரல் வரிசையை அமைக்கவும்</string>
+    <string name="livetv_backup_order_group_by_hint">ஒவ்வொரு தலைப்புக்குள்ளும், சேனல்கள் கீழே உள்ள மற்ற வரிசையைப் பின்பற்றும்</string>
+    <string name="livetv_backup_order_qualities_hint">இந்தச் சாதனத்தில் 4K திணறினால் FHD-ஐ 4K-க்கு மேல் வைக்கவும்</string>
+    <string name="livetv_game_sort_sources">மூலங்களை வரிசைப்படுத்தவும்</string>
+    <string name="livetv_game_sort_sources_hint">நீங்கள் முதலில் விரும்பும் மூலத்தை மேலே நகர்த்தவும். இந்த வரிசையைச் சேமிப்பது விளையாட்டு சேனல்களையும் பிளேயர் காப்புப்பிரதிகளையும் பிளேலிஸ்ட் அல்லது துணைநிரல் வாரியாகக் குழுவாக்கும்.</string>
+    <string name="livetv_game_sort_apply">இந்த வரிசையைப் பயன்படுத்து</string>
+    <string name="livetv_game_sort_reset">மூல வரிசையை மீட்டமை</string>
+    <string name="livetv_source_move_up">%1$s மேலே நகர்த்து</string>
+    <string name="livetv_source_move_down">%1$s கீழே நகர்த்து</string>
+</resources>

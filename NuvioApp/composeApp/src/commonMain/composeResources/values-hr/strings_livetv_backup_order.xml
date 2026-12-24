@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">Isti kanal</string>
+    <string name="livetv_backups_addon_tag">Dodatak</string>
+    <string name="livetv_backups_playlist_tag">Popis</string>
+    <string name="livetv_backups_quality_other">Druga kvaliteta</string>
+    <string name="livetv_backup_order_title">Redoslijed kanala</string>
+    <string name="livetv_backup_order_group_by">Grupiraj po</string>
+    <string name="livetv_backup_order_by_source">Popis / dodatak</string>
+    <string name="livetv_backup_order_by_quality">Kvaliteta</string>
+    <string name="livetv_backup_order_no_headings">Bez naslova</string>
+    <string name="livetv_backup_order_sources">Redoslijed popisa i dodataka</string>
+    <string name="livetv_backup_order_sources_hint">strelice pomiču jedan; novi idu na dno</string>
+    <string name="livetv_backup_order_qualities">Redoslijed kvalitete</string>
+    <string name="livetv_backup_order_quality_unknown">Kvaliteta nije u nazivu</string>
+    <string name="livetv_backup_order_reset">Vrati zadani redoslijed</string>
+    <string name="livetv_backup_order_no_sources">Još nema popisa ni dodataka</string>
+    <string name="livetv_backup_order_row_subtitle">Grupirajte sigurnosne kopije i postavite redoslijed popisa i dodataka za kanale utakmica u Sports Hubu</string>
+    <string name="livetv_backup_order_group_by_hint">Unutar svakog naslova kanali slijede drugi redoslijed u nastavku</string>
+    <string name="livetv_backup_order_qualities_hint">stavite FHD iznad 4K ako 4K loše radi na ovom uređaju</string>
+    <string name="livetv_game_sort_sources">Sortiraj izvore</string>
+    <string name="livetv_game_sort_sources_hint">Premjestite izvor koji želite prvi na vrh. Spremanjem ovog redoslijeda kanali utakmica i sigurnosne kopije playera grupiraju se prema popisu ili dodatku.</string>
+    <string name="livetv_game_sort_apply">Upotrijebite ovaj redoslijed</string>
+    <string name="livetv_game_sort_reset">Poništite redoslijed izvora</string>
+    <string name="livetv_source_move_up">Pomakni %1$s gore</string>
+    <string name="livetv_source_move_down">Pomakni %1$s dolje</string>
+</resources>

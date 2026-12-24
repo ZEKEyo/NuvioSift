@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Canlı kanalı izle</string>
+    <string name="livetv_sports_final_tune_hint">Maç bitti olarak listelenmiş. Şu an ne olduğunu görmek için bir kanal seç.</string>
+    <string name="livetv_sports_choose_another_channel">Başka bir kanal seç</string>
+    <string name="livetv_sports_no_live_channels">Bu maç için canlı kanal bulunamadı.</string>
+</resources>

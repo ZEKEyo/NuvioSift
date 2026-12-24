@@ -3,8 +3,13 @@ package com.nuvio.app.features.home
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalPlatformPrefetchScheduler
+import androidx.compose.ui.platform.PlatformPrefetchRequest
+import androidx.compose.ui.platform.PlatformPrefetchRequestScope
+import androidx.compose.ui.platform.PlatformPrefetchScheduler
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.NuvioReorderableLazyColumn
@@ -40,5 +45,27 @@ class HomePrefetchTest {
             assertTrue(2 in measured, "Measured rows: $measured")
             assertTrue(measured.none { it > 2 })
         }
+    }
+
+    @OptIn(InternalComposeUiApi::class)
+    @Test
+    fun aRowThatNeedsMoreThanTheUsualBudgetIsStillPrepared() {
+        lateinit var scheduler: PlatformPrefetchScheduler
+        compose.setContent {
+            ProvideHomePrefetch { scheduler = LocalPlatformPrefetchScheduler.current!! }
+        }
+        var attempts = 0
+        var prepared = false
+        val slowRow = object : PlatformPrefetchRequest {
+            override fun PlatformPrefetchRequestScope.execute(): Boolean {
+                attempts++
+                if (availableTimeNanos() < 20_000_000L) return true
+                prepared = true
+                return false
+            }
+        }
+        compose.runOnIdle { scheduler.scheduleLowPriorityPrefetch(slowRow) }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.runOnIdle { assertTrue(prepared, "Dropped after $attempts attempts") }
     }
 }

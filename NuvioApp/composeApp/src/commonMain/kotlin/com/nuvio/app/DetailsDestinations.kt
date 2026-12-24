@@ -5,14 +5,22 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import com.nuvio.app.features.details.EpisodeDownloadPicker
+import com.nuvio.app.features.details.MetaDetailsRepository
+import com.nuvio.app.features.details.components.DetailDownloadAction
+import com.nuvio.app.features.details.components.LocalDetailDownloadAction
 import com.nuvio.app.features.details.MetaDetailsScreen
 import com.nuvio.app.features.details.PersonDetailScreen
 import com.nuvio.app.features.details.TmdbEntityBrowseScreen
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.tmdb.TmdbEntityKind
 import com.nuvio.app.features.tmdb.TmdbService
+import com.nuvio.app.features.watching.domain.isSeriesLikeWatchingContentType
+import com.nuvio.app.features.watchprogress.buildPlaybackVideoId
 import com.nuvio.app.navigation.DetailRoute
 import com.nuvio.app.navigation.EntityBrowseRoute
 import com.nuvio.app.navigation.NuvioNavigator
@@ -75,58 +83,111 @@ internal fun DetailsDestination(
     onPlayManually: ContentPlayAction,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
+    onDownloadEpisode: ContentPlayAction? = null,
 ) {
     val onBack = rememberGuardedPopBackStack(navController, route)
+    if (route.chooseDownloadEpisode && onDownloadEpisode != null) {
+        EpisodeDownloadPicker(
+            type = route.type,
+            id = route.id,
+            title = route.title,
+            onBack = onBack,
+            onChoose = { meta, episode ->
+                val videoId = episode.id.ifBlank {
+                    buildPlaybackVideoId(meta.id, episode.season, episode.episode)
+                }
+                onDownloadEpisode(
+                    meta.type, videoId, meta.id, meta.type, meta.name, meta.logo, meta.poster,
+                    meta.background, episode.season, episode.episode, episode.title, episode.thumbnail,
+                    episode.overview, null,
+                )
+            },
+        )
+        return
+    }
     val onOpenMeta = rememberOpenMeta(navController)
     val directorRole = stringResource(Res.string.person_role_director)
     val writerRole = stringResource(Res.string.person_role_writer)
     val creatorRole = stringResource(Res.string.person_role_creator)
-    MetaDetailsScreen(
-        type = route.type,
-        id = route.id,
-        episodeFocus = route.episodeFocus,
-        onBack = onBack,
-        onPlay = onPlay,
-        onPlayManually = onPlayManually,
-        onOpenMeta = onOpenMeta,
-        onCastClick = { person, avatarTransitionKey ->
-            val tmdbId = person.tmdbId
-            if (tmdbId != null && tmdbId > 0) {
-                navController.navigate(
-                    PersonDetailRoute(
-                        personId = tmdbId,
-                        personName = person.name,
-                        personPhoto = person.photo,
-                        castAvatarTransitionKey = avatarTransitionKey,
-                        preferCrew = person.role?.let {
-                            it.equals("Director", ignoreCase = true) ||
-                                it.equals(directorRole, ignoreCase = true) ||
-                                it.equals("Writer", ignoreCase = true) ||
-                                it.equals(writerRole, ignoreCase = true) ||
-                                it.equals("Creator", ignoreCase = true) ||
-                                it.equals(creatorRole, ignoreCase = true)
-                        } ?: false,
-                    ),
-                )
+    // Download in the ⋮ menu next to Play: a movie opens its downloadable sources, a series the
+    // episode picker (the same as Download on a Home poster).
+    val isSeries = route.type.isSeriesLikeWatchingContentType()
+    val downloadAction = remember(route.type, route.id, onDownloadEpisode) {
+        if (onDownloadEpisode == null || route.id.isBlank() ||
+            !(isSeries || route.type.equals("movie", ignoreCase = true))
+        ) {
+            null
+        } else {
+            DetailDownloadAction(isSeries = isSeries) {
+                val meta = MetaDetailsRepository.peek(route.type, route.id)
+                if (isSeries) {
+                    navController.navigate(
+                        DetailRoute(
+                            type = route.type,
+                            id = route.id,
+                            title = meta?.name ?: route.title,
+                            chooseDownloadEpisode = true,
+                        ),
+                    )
+                } else {
+                    val metaId = meta?.id ?: route.id
+                    onDownloadEpisode(
+                        route.type, metaId, metaId, route.type, meta?.name ?: route.title.orEmpty(),
+                        meta?.logo, meta?.poster, meta?.background,
+                        null, null, null, null, meta?.description, null,
+                    )
+                }
             }
-        },
-        onCompanyClick = { company, entityKind ->
-            val tmdbId = company.tmdbId
-            if (tmdbId != null && tmdbId > 0) {
-                navController.navigate(
-                    EntityBrowseRoute(
-                        entityKind = entityKind,
-                        entityId = tmdbId,
-                        entityName = company.name,
-                        sourceType = route.type,
-                    ),
-                )
-            }
-        },
-        sharedTransitionScope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
-        modifier = Modifier.fillMaxSize(),
-    )
+        }
+    }
+    CompositionLocalProvider(LocalDetailDownloadAction provides downloadAction) {
+        MetaDetailsScreen(
+            type = route.type,
+            id = route.id,
+            episodeFocus = route.episodeFocus,
+            onBack = onBack,
+            onPlay = onPlay,
+            onPlayManually = onPlayManually,
+            onOpenMeta = onOpenMeta,
+            onCastClick = { person, avatarTransitionKey ->
+                val tmdbId = person.tmdbId
+                if (tmdbId != null && tmdbId > 0) {
+                    navController.navigate(
+                        PersonDetailRoute(
+                            personId = tmdbId,
+                            personName = person.name,
+                            personPhoto = person.photo,
+                            castAvatarTransitionKey = avatarTransitionKey,
+                            preferCrew = person.role?.let {
+                                it.equals("Director", ignoreCase = true) ||
+                                    it.equals(directorRole, ignoreCase = true) ||
+                                    it.equals("Writer", ignoreCase = true) ||
+                                    it.equals(writerRole, ignoreCase = true) ||
+                                    it.equals("Creator", ignoreCase = true) ||
+                                    it.equals(creatorRole, ignoreCase = true)
+                            } ?: false,
+                        ),
+                    )
+                }
+            },
+            onCompanyClick = { company, entityKind ->
+                val tmdbId = company.tmdbId
+                if (tmdbId != null && tmdbId > 0) {
+                    navController.navigate(
+                        EntityBrowseRoute(
+                            entityKind = entityKind,
+                            entityId = tmdbId,
+                            entityName = company.name,
+                            sourceType = route.type,
+                        ),
+                    )
+                }
+            },
+            sharedTransitionScope = sharedTransitionScope,
+            animatedVisibilityScope = animatedVisibilityScope,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
 
 @OptIn(ExperimentalSharedTransitionApi::class)

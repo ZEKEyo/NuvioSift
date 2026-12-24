@@ -66,7 +66,9 @@ import com.nuvio.tv.core.cloud.TorboxCloudLibraryPosterUrl
 import com.nuvio.tv.core.cloud.cloudLibraryDisplayArtworkUrl
 import com.nuvio.tv.ui.util.rememberRawSvgPainter
 
+private const val SiftRepositoryUrl = "https://github.com/ZEKEyo/NuvioSift"
 private const val NuvioRepositoryUrl = "https://github.com/NuvioMedia/NuvioTV"
+private const val IptvForkRepositoryUrl = "https://github.com/homelessbrian/NuvioPlusIPTV"
 private const val TmdbUrl = "https://www.themoviedb.org"
 private const val TraktUrl = "https://trakt.tv"
 private const val SimklUrl = "https://simkl.com"
@@ -176,10 +178,12 @@ private fun LicensesAttributionsDetailsPanel(
                 AttributionSection(
                     title = stringResource(R.string.licenses_attributions_section_app)
                 ) {
-                    AttributionDetailRow(
-                        item = appLicenseItem(),
-                        modifier = Modifier.focusRequester(firstFocusRequester)
-                    )
+                    appLicenseItems().forEachIndexed { index, item ->
+                        AttributionDetailRow(
+                            item = item,
+                            modifier = if (index == 0) Modifier.focusRequester(firstFocusRequester) else Modifier
+                        )
+                    }
                 }
 
                 AttributionSection(
@@ -350,11 +354,24 @@ private fun rememberUrlSvgPainter(url: String): Painter {
     return rememberAsyncImagePainter(model = request)
 }
 
+/** Nuvio Sift, the app it is made from, and the fork its Live TV comes from. */
 @Composable
-private fun appLicenseItem() = LicenseAttributionItem(
-    title = stringResource(R.string.licenses_attributions_nuvio_title),
-    body = stringResource(R.string.licenses_attributions_nuvio_body),
-    url = NuvioRepositoryUrl
+private fun appLicenseItems() = listOf(
+    LicenseAttributionItem(
+        title = stringResource(R.string.licenses_attributions_sift_title),
+        body = stringResource(R.string.licenses_attributions_nuvio_body),
+        url = SiftRepositoryUrl
+    ),
+    LicenseAttributionItem(
+        title = stringResource(R.string.licenses_attributions_nuvio_title),
+        body = stringResource(R.string.licenses_attributions_nuvio_body),
+        url = NuvioRepositoryUrl
+    ),
+    LicenseAttributionItem(
+        title = stringResource(R.string.licenses_attributions_iptv_title),
+        body = stringResource(R.string.licenses_attributions_iptv_body),
+        url = IptvForkRepositoryUrl
+    )
 )
 
 @Composable
@@ -410,6 +427,26 @@ private fun dataAttributionItems() = listOf(
 
 @Composable
 private fun playbackLicenseItems() = listOf(
+    LicenseAttributionItem(
+        title = "Nuvio One",
+        body = stringResource(R.string.media_one_credit),
+        url = "https://github.com/zoga2o3-ops/Nuvio-One"
+    ),
+    LicenseAttributionItem(
+        title = "BitChord",
+        body = stringResource(R.string.media_bitchord_credit),
+        url = "https://github.com/kushagrasinghx/BitChord"
+    ),
+    LicenseAttributionItem(
+        title = "SmartTube / MediaServiceCore",
+        body = stringResource(R.string.media_smarttube_credit),
+        url = "https://github.com/yuliskov/MediaServiceCore"
+    ),
+    LicenseAttributionItem(
+        title = "Schibsted Grotesk",
+        body = stringResource(R.string.media_music_font_credit),
+        url = "https://github.com/schibsted/schibsted-grotesk"
+    ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_exoplayer_title),
         body = stringResource(R.string.licenses_attributions_exoplayer_body),

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">Ovaj video već čeka u Preuzimanjima.</string>
+    <string name="nt_download_queued">Dodano u Preuzimanja</string>
+    <string name="dl_waiting_wifi">Čeka Wi-Fi</string>
+    <string name="dl_videos">NuTube videozapisi</string>
+    <string name="dl_videos_desc">Isto kao Filmovi i serije, osim ako odabereš mapu</string>
+    <string name="dl_same_as_movies">Isto kao filmovi</string>
+    <string name="dl_pick_folder">Odaberi mapu…</string>
+    <string name="dl_with_downloads">S ostalim preuzimanjima</string>
+    <string name="dl_inside_app">Unutar aplikacije</string>
+    <string name="dl_video_quality">Kvaliteta NuTube videa</string>
+    <string name="dl_video_quality_desc">„Pitaj svaki put” omogućuje odabir prije preuzimanja</string>
+    <string name="dl_ask">Pitaj svaki put</string>
+    <string name="dl_wifi">Samo putem Wi-Fija</string>
+    <string name="dl_wifi_desc">Čeka Wi-Fi, zatim nastavlja</string>
+    <string name="dl_keep">Nastavi kad je aplikacija zatvorena</string>
+    <string name="dl_keep_desc">NuTube videozapisi i pjesme prikazuju obavijest o napretku; filmovi uvijek nastavljaju</string>
+    <string name="dl_music">Glazba</string>
+    <string name="dl_music_desc">Vidljivo i u drugim glazbenim aplikacijama</string>
+    <string name="dl_song_quality">Kvaliteta pjesama</string>
+    <string name="dl_song_quality_desc">Viša zauzima više prostora</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">Napravi kopiju preuzetih pjesama</string>
+    <string name="dl_move_to">Premjesti u…</string>
+    <string name="dl_remove_q">Ukloniti %1$s?</string>
+    <string name="dl_remove_body">Videodatoteka se briše s ovog telefona.</string>
+</resources>

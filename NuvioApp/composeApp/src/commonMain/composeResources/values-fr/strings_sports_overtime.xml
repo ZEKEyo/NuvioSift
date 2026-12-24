@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Regarder la chaîne en direct</string>
+    <string name="livetv_sports_final_tune_hint">Le match est indiqué comme terminé. Choisissez une chaîne pour voir ce qui est diffusé maintenant.</string>
+    <string name="livetv_sports_choose_another_channel">Choisir une autre chaîne</string>
+    <string name="livetv_sports_no_live_channels">Aucune chaîne en direct trouvée pour ce match.</string>
+</resources>

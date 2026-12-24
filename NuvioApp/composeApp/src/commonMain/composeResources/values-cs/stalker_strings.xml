@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Přidat portál Stalker</string>
+    <string name="livetv_add_stalker_description">Portál Stalker / Ministra a registrovaná adresa MAC</string>
+    <string name="livetv_stalker_portal">URL portálu</string>
+    <string name="livetv_stalker_mac">Registrovaná adresa MAC</string>
+    <string name="livetv_stalker_load_guide">Načíst průvodce portálu</string>
+    <string name="livetv_stalker_device_options">Možnosti zařízení poskytovatele</string>
+    <string name="livetv_stalker_device_options_description">Zadávejte pouze údaje o totožnosti poskytnuté vaším poskytovatelem.</string>
+    <string name="livetv_stalker_serial">Sériové číslo (volitelné)</string>
+    <string name="livetv_stalker_device_id">ID zařízení (volitelné)</string>
+    <string name="livetv_stalker_device_id2">ID zařízení 2 (volitelné)</string>
+    <string name="livetv_stalker_signature">Podpis (volitelné)</string>
+    <string name="livetv_stalker_timezone">Časové pásmo portálu (například Europe/London)</string>
+    <string name="livetv_stalker_language">Kód jazyka</string>
+    <string name="livetv_stalker_optional_login">Přihlášení poskytovatele (volitelné)</string>
+    <string name="livetv_stalker_device_binding">Použijte účet a adresu MAC autorizované vaším poskytovatelem. Některé portály vyžadují aktivaci poskytovatelem nebo další podrobnosti o zařízení.</string>
+    <string name="livetv_stalker_playback_limits">Portály Stalker se vždy přehrávají ve vestavěném přehrávači.</string>
+</resources>

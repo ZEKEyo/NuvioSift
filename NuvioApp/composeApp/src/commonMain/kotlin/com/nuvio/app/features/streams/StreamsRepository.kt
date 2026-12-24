@@ -12,11 +12,10 @@ import com.nuvio.app.features.player.PlayerSettingsRepository
 import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.plugins.PluginsUiState
+import com.nuvio.app.features.livetv.ondemand.OnDemandStreams
 import com.nuvio.app.features.servers.ServerStreams
-import com.nuvio.app.features.usenet.BuiltInUsenetOrder
 import com.nuvio.app.features.usenet.UsenetPlayback
-import com.nuvio.app.features.usenet.UsenetRepository
-import com.nuvio.app.features.usenet.UsenetStreamSource
+import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,6 +24,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -35,12 +35,17 @@ object StreamsRepository {
     private val _uiState = MutableStateFlow(StreamsUiState())
     val uiState: StateFlow<StreamsUiState> = _uiState.asStateFlow()
 
-    private var activeJob: Job? = null
-    private var activeRequestKey: String? = null
+    @kotlin.concurrent.Volatile private var activeJob: Job? = null
+    @kotlin.concurrent.Volatile private var preparationJob: Job? = null
+    private val loadGeneration = atomic(0L)
+    @kotlin.concurrent.Volatile private var activeRequestKey: String? = null
+    private val recovery = ActiveStreamRecovery(scope) { ProfileRepository.activeProfileId }
+    @kotlin.concurrent.Volatile private var armRecovery: (() -> Unit)? = null
+    private var onDemandOnlyRetryJob: Job? = null
+    private var onDemandOnlyRetried = false
     private var deferredBadges: DeferredStreamBadges? = null
 
     init {
-        // A release that just failed for good, or played, is relabelled and moved in the list on screen.
         scope.launch {
             UsenetPlayback.outcomeChanges.drop(1).collect {
                 _uiState.update { current ->
@@ -61,7 +66,6 @@ object StreamsRepository {
         "$type::$videoId::$season::$episode::$manualSelection"
 
     fun load(type: String, videoId: String, parentMetaId: String? = null, season: Int? = null, episode: Int? = null, manualSelection: Boolean = false) {
-        PluginRepository.setLocalPluginSearchPaused(false)
         load(
             type = type,
             videoId = videoId,
@@ -74,7 +78,6 @@ object StreamsRepository {
     }
 
     fun reload(type: String, videoId: String, parentMetaId: String? = null, season: Int? = null, episode: Int? = null, manualSelection: Boolean = false) {
-        PluginRepository.setLocalPluginSearchPaused(false)
         load(
             type = type,
             videoId = videoId,
@@ -86,13 +89,8 @@ object StreamsRepository {
         )
     }
 
-    private fun load(type: String, videoId: String, parentMetaId: String?, season: Int?, episode: Int?, manualSelection: Boolean, forceRefresh: Boolean) {
-        val pluginUiState = if (AppFeaturePolicy.pluginsEnabled) {
-            PluginRepository.initialize()
-            PluginRepository.uiState.value
-        } else {
-            PluginsUiState(pluginsEnabled = false)
-        }
+    private fun load(type: String, videoId: String, parentMetaId: String?, season: Int?, episode: Int?, manualSelection: Boolean, forceRefresh: Boolean, recovering: Boolean = false) {
+        val profileId = ProfileRepository.activeProfileId
         val requestToken = requestToken(
             type = type,
             videoId = videoId,
@@ -100,31 +98,90 @@ object StreamsRepository {
             episode = episode,
             manualSelection = manualSelection,
         )
-        val requestKey = "$requestToken::pluginsGrouped=${pluginUiState.groupStreamsByRepository}"
+        val pluginGroupsByRepository = AppFeaturePolicy.pluginsEnabled &&
+            PluginRepository.uiState.value.groupStreamsByRepository
+        val requestKey = "$profileId::$requestToken::pluginsGrouped=$pluginGroupsByRepository"
         val currentState = _uiState.value
         if (
-            !forceRefresh &&
+            !forceRefresh && !recovering &&
             activeRequestKey == requestKey &&
             (currentState.groups.isNotEmpty() || currentState.emptyStateReason != null || currentState.isAnyLoading)
         ) {
+            armRecovery?.invoke()
             log.d { "Skipping stream reload for unchanged request type=$type id=$videoId" }
             // Playback paused the badges of the streams shown; back on the list, they carry on.
             deferredBadges?.resume()
             return
         }
 
-        activeRequestKey = requestKey
-        activeJob?.cancel()
+        onDemandOnlyRetryJob?.cancel()
+        onDemandOnlyRetryJob = null
+        if (!recovering) onDemandOnlyRetried = false
         deferredBadges?.cancel()
         deferredBadges = null
-        _uiState.value = StreamsUiState(requestToken = requestToken)
+        val generation = loadGeneration.incrementAndGet()
+        activeRequestKey = requestKey
+        recovery.cancel()
+        armRecovery = null
+        preparationJob?.cancel()
+        activeJob?.cancel()
+        activeJob = null
+        if (!recovering) {
+            _uiState.value = StreamsUiState(
+                requestToken = requestToken,
+                isAnyLoading = true,
+            )
+        }
+        preparationJob = scope.launch {
+            prepareLoad(
+                type = type,
+                videoId = videoId,
+                parentMetaId = parentMetaId,
+                season = season,
+                episode = episode,
+                manualSelection = manualSelection,
+                forceRefresh = forceRefresh,
+                recovering = recovering,
+                requestToken = requestToken,
+                profileId = profileId,
+                generation = generation,
+            )
+        }
+    }
+
+    private suspend fun prepareLoad(
+        type: String,
+        videoId: String,
+        parentMetaId: String?,
+        season: Int?,
+        episode: Int?,
+        manualSelection: Boolean,
+        forceRefresh: Boolean,
+        recovering: Boolean,
+        requestToken: String,
+        profileId: Int,
+        generation: Long,
+    ) {
+        PluginRepository.setLocalPluginSearchPaused(false)
+        val pluginUiState = if (AppFeaturePolicy.pluginsEnabled) {
+            PluginRepository.initialize()
+            PluginRepository.uiState.value
+        } else {
+            PluginsUiState(pluginsEnabled = false)
+        }
+        if (generation != loadGeneration.value || profileId != ProfileRepository.activeProfileId) return
+        val profile = profileId
+        val recoveryRevision = StreamSourceRecovery.revision.value
+        val requestKey = "$profile::$requestToken::pluginsGrouped=${pluginUiState.groupStreamsByRepository}"
+        activeRequestKey = requestKey
+        val currentState = _uiState.value
 
         PlayerSettingsRepository.ensureLoaded()
         val playerSettings = PlayerSettingsRepository.uiState.value
         val debridSettings = DebridSettingsRepository.snapshot()
         val streamBadgeRules = StreamBadgeSettingsRepository.snapshot()
         val autoPlayMode = playerSettings.streamAutoPlayMode
-        val isAutoPlayEnabled = !manualSelection && autoPlayMode != StreamAutoPlayMode.MANUAL &&
+        val isAutoPlayEnabled = !recovering && !manualSelection && autoPlayMode != StreamAutoPlayMode.MANUAL &&
             !(autoPlayMode == StreamAutoPlayMode.REGEX_MATCH &&
                 !StreamAutoPlayPolicy.isRegexSelectionConfigured(playerSettings.streamAutoPlayRegex))
 
@@ -141,10 +198,11 @@ object StreamsRepository {
         val persistedInfoHash = if (persistedBingeGroup != null) {
             parentMetaId?.let { BingeGroupCacheRepository.getInfoHash(it) }
         } else null
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
 
         // Enable direct auto-play flow if normal auto-play is enabled,
         // OR if we have a persisted binge group in MANUAL mode
-        val bingeGroupDirectFlow = !manualSelection &&
+        val bingeGroupDirectFlow = !recovering && !manualSelection &&
             persistedBingeGroup != null &&
             autoPlayMode == StreamAutoPlayMode.MANUAL
         val isDirectAutoPlayFlow = isAutoPlayEnabled || bingeGroupDirectFlow
@@ -159,6 +217,7 @@ object StreamsRepository {
         }
 
         val embeddedStreams = MetaDetailsRepository.findEmbeddedStreams(videoId)
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
         if (embeddedStreams.isNotEmpty()) {
             log.d { "Using ${embeddedStreams.size} embedded streams for type=$type id=$videoId" }
             val group = AddonStreamGroup(
@@ -182,7 +241,8 @@ object StreamsRepository {
         }
 
         val isNativeServerRequest = ServerStreams.isNativeRequest(videoId)
-        val serverSources = ServerStreams.sources(type, videoId, season, episode, forceRefresh)
+        val serverSources = ServerStreams.sources(type, videoId, season, episode, forceRefresh, debridSettings) +
+            if (isNativeServerRequest) emptyList() else OnDemandStreams.sources(type, videoId, parentMetaId, season, episode)
         val preferredGroupIds = serverSources.filter { it.preferred }.mapTo(mutableSetOf()) { it.addonId }
         val installedAddons = if (isNativeServerRequest) emptyList() else AddonRepository.uiState.value.addons.enabledAddons()
         val pluginScrapers = if (AppFeaturePolicy.pluginsEnabled && !isNativeServerRequest) {
@@ -194,10 +254,9 @@ object StreamsRepository {
             repositories = pluginUiState.repositories,
             groupByRepository = pluginUiState.groupStreamsByRepository,
         )
-        // Built-in sources are searched on play, so a title can play even with no addon installed.
-        val usenetSource = if (isNativeServerRequest) null else UsenetStreamSource.create(type, videoId, season, episode, parentMetaId)
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
 
-        if (installedAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && usenetSource == null) {
+        if (installedAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty()) {
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
                 isAnyLoading = false,
@@ -216,13 +275,13 @@ object StreamsRepository {
                     addonName = addon.displayTitle.ifBlank { manifest.name },
                     addonId = addon.streamAddonInstanceId(manifest.id),
                     manifest = manifest,
-                    manifestUrl = addon.manifestUrl,
                 )
             }
 
         log.d { "Found ${streamAddons.size} addons for stream type=$type id=$videoId" }
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
 
-        if (streamAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && usenetSource == null) {
+        if (streamAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty()) {
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
                 isAnyLoading = false,
@@ -241,15 +300,8 @@ object StreamsRepository {
             streamAddons = streamAddons,
             serverSources = serverSources,
             pluginProviderGroups = pluginProviderGroups,
-            usenetSource = usenetSource,
         )
-        // Built-in Usenet is listed where it was placed among the addons, and counts as one for auto-play.
-        val installedAddonOrder = BuiltInUsenetOrder.sourceOrder(
-            addonNames = streamAddons.map { it.addonName },
-            addonUrls = streamAddons.map { it.manifestUrl },
-            usenetName = usenetSource?.addonName,
-            addonsAbove = UsenetRepository.sources().addonsAbove,
-        )
+        val installedAddonOrder = streamAddons.map { it.addonName }
         val initialGroups = StreamAutoPlaySelector.orderAddonStreams(streamAddons.map { addon ->
             AddonStreamGroup(
                 addonName = addon.addonName,
@@ -264,10 +316,19 @@ object StreamsRepository {
                 streams = emptyList(),
                 isLoading = true,
             )
-        } + serverSources.map { it.loadingGroup() } + listOfNotNull(usenetSource?.loadingGroup()),
-            installedAddonOrder, preferredGroupIds)
+        } + serverSources.map { it.loadingGroup() }, installedAddonOrder, preferredGroupIds)
+            .let { if (recovering) it.recoveringGroups(currentState) else it }
         val isInitiallyLoading = initialGroups.any { it.isLoading }
-        _uiState.value = StreamsUiState(
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
+        _uiState.value = if (recovering) currentState.copy(
+            groups = initialGroups,
+            isAnyLoading = isInitiallyLoading,
+            emptyStateReason = null,
+            autoPlayStream = null,
+            autoPlayCandidates = emptyList(),
+            isDirectAutoPlayFlow = false,
+            showDirectAutoPlayOverlay = false,
+        ) else StreamsUiState(
             requestToken = requestToken,
             groups = initialGroups,
             activeAddonIds = initialGroups.map { it.addonId }.toSet(),
@@ -278,6 +339,7 @@ object StreamsRepository {
             showDirectAutoPlayOverlay = isDirectAutoPlayFlow,
         )
 
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
         val badges = DeferredStreamBadges(scope, streamBadgeRules) { matched ->
             _uiState.update { current ->
                 val groups = StreamBadgePresentation.merge(current.groups, matched)
@@ -285,7 +347,6 @@ object StreamsRepository {
             }
         }
         deferredBadges = badges
-
         activeJob = scope.launch {
             val pluginRemainingByAddonId = pluginProviderGroups
                 .associate { it.addonId to it.scrapers.size }
@@ -296,7 +357,6 @@ object StreamsRepository {
 
             val installedAddonNames = installedAddonOrder.toSet()
             val installedAddonIds = streamAddons.map { it.addonId }.toSet()
-            val autoPlayAddonIds = installedAddonIds + listOfNotNull(usenetSource?.addonId)
             var autoSelectTriggered = false
             var timeoutElapsed = false
             fun evaluateAutoPlay(bingeGroupOnly: Boolean = false): StreamAutoPlayEvaluation =
@@ -386,7 +446,7 @@ object StreamsRepository {
                 if (
                     _uiState.value.groups.areAutoPlaySourcesLoaded(
                         source = playerSettings.streamAutoPlaySource,
-                        installedAddonIds = autoPlayAddonIds,
+                        installedAddonIds = installedAddonIds,
                     )
                 ) {
                     settleAutoPlay(evaluateAutoPlay())
@@ -468,14 +528,15 @@ object StreamsRepository {
             }
 
             StreamSearchSessions.search(
-                profileId = ProfileRepository.activeProfileId,
+                profileId = profile,
                 targets = searchTargets,
                 forceRefresh = forceRefresh,
             ).collect { completion ->
+                if (activeRequestKey != requestKey || ProfileRepository.activeProfileId != profile) return@collect
                 when (completion) {
                     is StreamLoadCompletion.Addon -> {
                         val result = completion.group
-                        publishAddonGroup(presentStreamGroup(result))
+                        if (!recovering || !completion.reused) publishAddonGroup(presentStreamGroup(result))
                     }
 
                     is StreamLoadCompletion.PluginScraper -> {
@@ -491,7 +552,7 @@ object StreamsRepository {
                                     if (group.addonId != completion.addonId) {
                                         group
                                     } else {
-                                        val mergedStreams = if (completion.streams.isEmpty()) {
+                                        val mergedStreams = if (completion.streams.isEmpty() || (recovering && completion.reused)) {
                                             group.streams
                                         } else {
                                             (group.streams + completion.streams).sortedForGroupedDisplay()
@@ -558,6 +619,38 @@ object StreamsRepository {
                 settleAutoPlay(evaluateAutoPlay())
             }
             timeoutJob?.cancel()
+            noteOnDemandOnly(requestKey) {
+                load(type, videoId, parentMetaId, season, episode, manualSelection, forceRefresh = false, recovering = true)
+            }
+        }
+        val request = ActiveStreamRecovery.Request(profile, checkNotNull(activeJob), recoveryRevision,
+            hasFailures = { _uiState.value.hasSourceFailures() || StreamSearchSessions.hasFailures(profile, searchTargets) },
+            retry = { load(type, videoId, parentMetaId, season, episode, manualSelection, forceRefresh = false, recovering = true) })
+        armRecovery = {
+            if (activeRequestKey == requestKey && ProfileRepository.activeProfileId == profile) recovery.watch(request)
+        }
+        armRecovery?.invoke()
+    }
+
+    /** Briefly retry add-ons when they failed and On Demand is the only source with results. */
+    private fun noteOnDemandOnly(requestKey: String, retry: () -> Unit) {
+        val state = _uiState.value
+        val withStreams = state.groups.filter { it.streams.isNotEmpty() }
+        val onlyOnDemand = withStreams.isNotEmpty() && withStreams.all { it.addonId == OnDemandStreams.GROUP_ID }
+        val addonsFailed = state.groups.any { it.addonId != OnDemandStreams.GROUP_ID && !it.error.isNullOrBlank() }
+        if (!onlyOnDemand || !addonsFailed) {
+            if (state.sourceNotice != null) _uiState.update { it.copy(sourceNotice = null) }
+            return
+        }
+        if (onDemandOnlyRetried) {
+            _uiState.update { it.copy(sourceNotice = StreamsSourceNotice.AddonsFailed) }
+            return
+        }
+        onDemandOnlyRetried = true
+        _uiState.update { it.copy(sourceNotice = StreamsSourceNotice.AddonsRetrying) }
+        onDemandOnlyRetryJob = scope.launch {
+            delay(3_000L)
+            if (activeRequestKey == requestKey) retry()
         }
     }
 
@@ -566,6 +659,8 @@ object StreamsRepository {
     }
 
     fun consumeAutoPlay() {
+        recovery.cancel()
+        armRecovery = null
         activeRequestKey = null
         _uiState.update {
             it.copy(
@@ -599,6 +694,12 @@ object StreamsRepository {
     }
 
     fun cancelLoading() {
+        loadGeneration.incrementAndGet()
+        onDemandOnlyRetryJob?.cancel()
+        onDemandOnlyRetryJob = null
+        preparationJob?.cancel()
+        preparationJob = null
+        recovery.cancel()
         PluginRepository.setLocalPluginSearchPaused(true)
         activeJob?.cancel()
         activeJob = null
@@ -625,6 +726,13 @@ object StreamsRepository {
     }
 
     fun clear() {
+        loadGeneration.incrementAndGet()
+        onDemandOnlyRetryJob?.cancel()
+        onDemandOnlyRetryJob = null
+        preparationJob?.cancel()
+        preparationJob = null
+        recovery.cancel()
+        armRecovery = null
         PluginRepository.setLocalPluginSearchPaused(true)
         activeJob?.cancel()
         activeJob = null

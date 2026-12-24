@@ -6,6 +6,9 @@
     <cache-path
         name="nuvio_subtitles"
         path="subtitles/" />
+    <cache-path
+        name="nuvio_startup_reports"
+        path="startup-reports/" />
     <files-path
         name="nuvio_downloads"
         path="downloads/" />

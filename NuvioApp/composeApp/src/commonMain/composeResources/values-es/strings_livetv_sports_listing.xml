@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Listados de eventos</string>
+    <string name="livetv_sports_listing_schedule">Eventos programados</string>
+    <string name="livetv_sports_listing_guide">Listados de la guía de TV</string>
+    <string name="livetv_sports_listing_both">Ambos</string>
+    <string name="livetv_sports_listing_help">Tu guía de TV sigue ayudando a encontrar canales para los eventos programados.</string>
+</resources>

@@ -292,6 +292,7 @@ private fun decodeGifBytes(bytes: ByteArray): DecodedGif? {
 internal actual fun CollectionCardRemoteImage(
     imageUrl: String,
     staticImageUrl: String?,
+    fallbackImageUrl: String?,
     contentDescription: String,
     modifier: Modifier,
     contentScale: ContentScale,
@@ -366,11 +367,15 @@ internal actual fun CollectionCardRemoteImage(
     }
 
     val context = LocalPlatformContext.current
-    val displayImageUrl = if (animateIfPossible) {
+    val preferredImageUrl = if (animateIfPossible) {
         staticImageUrl?.takeIf { it.isNotBlank() } ?: imageUrl
     } else {
         imageUrl
     }
+    var preferredImageFailed by remember(preferredImageUrl) { mutableStateOf(false) }
+    val displayImageUrl = fallbackImageUrl
+        ?.takeIf { preferredImageFailed && it.isNotBlank() }
+        ?: preferredImageUrl
     val request = remember(context, displayImageUrl) {
         ImageRequest.Builder(context)
             .data(displayImageUrl)
@@ -388,6 +393,7 @@ internal actual fun CollectionCardRemoteImage(
             contentScale = contentScale,
             filterQuality = FilterQuality.Medium,
             desktopImageScaling = NuvioDesktopImageScaling.Card,
+            onError = { preferredImageFailed = true },
         )
 
         val animatedFrame = composeBitmap

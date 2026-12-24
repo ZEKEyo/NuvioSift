@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Automatska reprodukcija utakmice</string>
+    <string name="livetv_sports_autoplay_hint">Što se događa kada dodirnete utakmicu uživo.</string>
+    <string name="livetv_sports_autoplay_off">Isključeno</string>
+    <string name="livetv_sports_autoplay_off_hint">Otvori utakmicu i odaberi Gledaj ili kanal.</string>
+    <string name="livetv_sports_autoplay_immediate">Reproduciraj odmah</string>
+    <string name="livetv_sports_autoplay_immediate_hint">Reproducirajte najbolje rangirani izvor.</string>
+    <string name="livetv_sports_autoplay_check">Prvo provjeri streamove</string>
+    <string name="livetv_sports_autoplay_check_hint">Reproducirajte najbolji izvor koji radi. Ako provjera ne može potvrditi stream, odaberite među kanalima utakmice.</string>
+    <string name="livetv_sports_autoplay_limit">Streamovi za provjeru</string>
+    <string name="livetv_sports_autoplay_limit_hint">Najveći broj streamova koje automatska reprodukcija provjerava prije odabira izvora.</string>
+    <string name="livetv_sports_autoplay_checking">Provjera streamova…</string>
+    <string name="livetv_sports_autoplay_pick_source">Odaberi stream među kanalima za ovu utakmicu.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">試合の自動再生</string>
+    <string name="livetv_sports_autoplay_hint">ライブゲームをタップしたときの動作です。</string>
+    <string name="livetv_sports_autoplay_off">オフ</string>
+    <string name="livetv_sports_autoplay_off_hint">試合を開いて「視聴」またはチャンネルを選びます。</string>
+    <string name="livetv_sports_autoplay_immediate">すぐに再生</string>
+    <string name="livetv_sports_autoplay_immediate_hint">最上位のソースを再生します。</string>
+    <string name="livetv_sports_autoplay_check">先にストリームを確認</string>
+    <string name="livetv_sports_autoplay_check_hint">正常に動作する最良のソースを再生します。チェックでストリームを確認できない場合は、ゲームのチャンネルから選択してください。</string>
+    <string name="livetv_sports_autoplay_limit">確認するストリーム数</string>
+    <string name="livetv_sports_autoplay_limit_hint">自動再生がソースを選ぶ前に確認するストリームの最大数です。</string>
+    <string name="livetv_sports_autoplay_checking">ストリームを確認中…</string>
+    <string name="livetv_sports_autoplay_pick_source">この試合のチャンネルからストリームを選んでください。</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Nastavení stahování</string>
+    <string name="dlp_settings_desc">Kam ukládat, kvalita a Wi-Fi</string>
+    <string name="dlp_where">Kam ukládat</string>
+    <string name="dlp_quality">Kvalita</string>
+    <string name="dlp_when">Kdy</string>
+    <string name="dlp_backup">Záloha</string>
+    <string name="dlp_movies">Filmy a seriály</string>
+    <string name="dlp_movies_desc">Stahování On Demand se ukládá sem; doplňky a debrid zůstávají v aplikaci</string>
+    <string name="dlp_videos">Videa</string>
+    <string name="dlp_music">Hudba</string>
+    <string name="dlp_open_music">Otevřít v Hudbě</string>
+    <string name="dlp_filter_all">Vše</string>
+    <string name="dlp_storage_used_free">Využito %1$s · volno %2$s</string>
+    <string name="dlp_storage_used">Využito %1$s</string>
+    <string name="dlp_this_phone">Tento telefon</string>
+    <string name="dlp_downloading">Stahování · %1$d</string>
+    <string name="dlp_waiting">Čeká</string>
+    <string name="dlp_waiting_wifi">Čeká na Wi-Fi</string>
+    <string name="dlp_paused">Pozastaveno</string>
+    <string name="dlp_remove">Odebrat</string>
+    <string name="dlp_album_songs">Skladby: %1$d</string>
+</resources>

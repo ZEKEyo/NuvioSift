@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">استبعاد عنوان…</string>
+    <string name="livetv_sports_exclude_title_hint">إخفاء قوائم الرياضة عندما يحتوي عنوانها في الدليل على هذه الكلمات.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">العناوين المستبعدة</string>
+    <string name="livetv_sports_remove_excluded_title">إزالة %1$s</string>
+</resources>

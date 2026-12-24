@@ -6,6 +6,8 @@ import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
 import com.nuvio.app.features.profiles.MAX_PROFILES
+import com.nuvio.app.features.livetv.ui.IosMediaStorage
+import com.nuvio.app.features.livetv.ui.IosYouTubeAccounts
 
 internal actual object PlatformLocalAccountDataCleaner {
     private val plainKeys = listOf(
@@ -79,6 +81,11 @@ internal actual object PlatformLocalAccountDataCleaner {
         plainKeys.forEach(defaults::removeObjectForKey)
 
         (1..MAX_PROFILES).forEach { profileId ->
+            // Numeric local profile ids are reused after app-account sign-out. Clear media
+            // libraries, source credentials and YouTube feature accounts with the rest of that
+            // account's local data so the next account cannot inherit them.
+            IosMediaStorage.forgetProfile(profileId)
+            IosYouTubeAccounts.clearProfile(profileId)
             profileIndexedPrefixes.forEach { prefix ->
                 defaults.removeObjectForKey("$prefix$profileId")
             }
@@ -94,7 +101,8 @@ internal actual object PlatformLocalAccountDataCleaner {
             val keyString = key as? String ?: continue
             if (
                 keyString.startsWith("stream_link_") ||
-                keyString.startsWith("cw_enrichment_cache_")
+                keyString.startsWith("cw_enrichment_cache_") ||
+                keyString.startsWith("nuvio.alarm.scheduled_at.")
             ) {
                 defaults.removeObjectForKey(keyString)
             }

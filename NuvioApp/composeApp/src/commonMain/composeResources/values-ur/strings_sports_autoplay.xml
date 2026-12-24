@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">میچ آٹو پلے</string>
+    <string name="livetv_sports_autoplay_hint">جب آپ لائیو میچ ٹیپ کریں تو کیا ہوتا ہے۔</string>
+    <string name="livetv_sports_autoplay_off">بند</string>
+    <string name="livetv_sports_autoplay_off_hint">میچ کھولیں اور دیکھیں یا چینل منتخب کریں۔</string>
+    <string name="livetv_sports_autoplay_immediate">فوراً چلائیں</string>
+    <string name="livetv_sports_autoplay_immediate_hint">سب سے اوپر والا ذریعہ چلائیں۔</string>
+    <string name="livetv_sports_autoplay_check">پہلے اسٹریمز چیک کریں</string>
+    <string name="livetv_sports_autoplay_check_hint">بہترین چلنے والا ذریعہ چلائیں۔ اگر جانچ کسی اسٹریم کی تصدیق نہ کر سکے تو میچ کے چینلز میں سے منتخب کریں۔</string>
+    <string name="livetv_sports_autoplay_limit">چیک کرنے والی اسٹریمز</string>
+    <string name="livetv_sports_autoplay_limit_hint">ذریعہ منتخب کرنے سے پہلے آٹو پلے زیادہ سے زیادہ کتنی اسٹریمز چیک کرتا ہے۔</string>
+    <string name="livetv_sports_autoplay_checking">اسٹریمز چیک ہو رہی ہیں…</string>
+    <string name="livetv_sports_autoplay_pick_source">اس میچ کے چینلز میں سے ایک اسٹریم منتخب کریں۔</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Целият мач</string>
+    <string name="mgp_catchup_from">Архив от %1$s</string>
+    <string name="mgp_your_recording">Твоят запис</string>
+    <string name="mgp_recorded_on">Записан %1$s</string>
+    <string name="mgp_get_nuvio_sports">Вземи Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Няма какво да гледаш пак в плейлистите си. Добавката Nuvio Live Sports има повторения на много мачове.</string>
+    <string name="mgp_tag_recorded">Записано</string>
+    <string name="mgp_leagues_hold_to_move">Натиснете и задръжте лига, за да я преместите.</string>
+</resources>

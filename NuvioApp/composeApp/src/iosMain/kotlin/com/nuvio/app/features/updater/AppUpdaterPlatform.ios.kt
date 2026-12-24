@@ -7,6 +7,7 @@ import nuvio.composeapp.generated.resources.updates_not_available
 import org.jetbrains.compose.resources.getString
 
 actual object AppUpdaterPlatform {
+    internal actual val installedCode: Int = 0
     actual val isSupported: Boolean = false
     actual val isDebugBuild: Boolean = false
     actual val hasSingleUpdateChannel: Boolean = false
@@ -33,6 +34,7 @@ actual object AppUpdaterPlatform {
     actual suspend fun downloadUpdateAsset(
         assetUrl: String,
         assetName: String,
+        expectedSha256: String?,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
     ): Result<String> = Result.failure(IllegalStateException(getString(Res.string.updates_not_available)))
 

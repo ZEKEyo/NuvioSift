@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_addon_add">アドオンからチャンネルを追加</string>
+    <string name="livetv_addon_add_description">インストール済みアドオンのチャンネルリスト（Pengu Play など）</string>
+    <string name="livetv_addon_pick_title">チャンネルリストを選択</string>
+    <string name="livetv_addon_pick_loading">アドオンを確認中…</string>
+    <string name="livetv_addon_pick_empty">インストール済みのアドオンにチャンネルリストがありません。まずアドオンで1つ（Pengu Play など）をインストールしてください。</string>
+    <string name="livetv_addon_pick_hint">リストごとに個別のプレイリストとして追加されます。</string>
+    <string name="livetv_addon_pick_added">追加済み</string>
+    <string name="livetv_addon_guide_matching_on">番組表の照合: オン</string>
+    <string name="livetv_addon_guide_matching_off">番組表の照合: オフ</string>
+    <string name="livetv_addon_no_longer_offers">アドオンでは「%1$s」を提供しなくなりました。変更または削除された可能性があります。</string>
+    <string name="livetv_addon_details_damaged">このチャンネルのアドオン情報が壊れています。プレイリストを更新してください。</string>
+    <string name="livetv_addon_no_link">%1$sには今リンクがありません。後でもう一度お試しいただくか、別のチャンネルを選んでください。</string>
+    <string name="livetv_addon_unreachable">%1$sのアドオンに接続できませんでした。このデバイス上のアプリ（CNCVerse Bridgeなど）の場合は、起動していることを確認してからもう一度お試しください。</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">同じチャンネル</string>
+    <string name="livetv_backups_addon_tag">アドオン</string>
+    <string name="livetv_backups_playlist_tag">プレイリスト</string>
+    <string name="livetv_backups_quality_other">その他の画質</string>
+    <string name="livetv_backup_order_title">チャンネルの順番</string>
+    <string name="livetv_backup_order_group_by">グループ分け</string>
+    <string name="livetv_backup_order_by_source">プレイリスト / アドオン</string>
+    <string name="livetv_backup_order_by_quality">画質</string>
+    <string name="livetv_backup_order_no_headings">見出しなし</string>
+    <string name="livetv_backup_order_sources">プレイリストとアドオンの順番</string>
+    <string name="livetv_backup_order_sources_hint">矢印で移動、新しいものは最後に追加</string>
+    <string name="livetv_backup_order_qualities">画質の順番</string>
+    <string name="livetv_backup_order_quality_unknown">名前に画質なし</string>
+    <string name="livetv_backup_order_reset">既定の順番に戻す</string>
+    <string name="livetv_backup_order_no_sources">プレイリストもアドオンもまだありません</string>
+    <string name="livetv_backup_order_row_subtitle">バックアップをグループ化し、Sports Hubのゲームチャンネルのプレイリストとアドオンの順序を設定します</string>
+    <string name="livetv_backup_order_group_by_hint">各見出し内では、チャンネルは下のもう一方の順序に従います</string>
+    <string name="livetv_backup_order_qualities_hint">この端末で4Kの再生が不安定な場合は、FHDを4Kより上に配置してください</string>
+    <string name="livetv_game_sort_sources">ソースの並べ替え</string>
+    <string name="livetv_game_sort_sources_hint">最初にしたいソースを一番上に移動してください。この順序を保存すると、ゲームチャンネルとプレーヤーのバックアップがプレイリストまたはアドオンごとにグループ化されます。</string>
+    <string name="livetv_game_sort_apply">この順序を使用</string>
+    <string name="livetv_game_sort_reset">ソースの順序をリセット</string>
+    <string name="livetv_source_move_up">%1$s を上へ移動</string>
+    <string name="livetv_source_move_down">%1$s を下へ移動</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Arată scorurile</string>
+    <string name="livetv_channel_order_settings">Sortează canalele</string>
+    <string name="livetv_backup_order_groups">Grupuri preferate</string>
+    <string name="livetv_backup_order_groups_hint">Folosește ordinea grupurilor când canalele au aceeași sursă și calitate.</string>
+    <string name="livetv_backup_order_add_group">Adaugă un grup preferat</string>
+    <string name="livetv_backup_order_remove_group">Elimină %1$s</string>
+    <string name="livetv_backup_order_groups_search">Caută grupuri</string>
+    <string name="livetv_backup_order_groups_empty">Niciun grup potrivit în acest playlist</string>
+    <string name="livetv_sports_add_pane">Adaugă panou</string>
+    <string name="livetv_sports_remove_selected_pane">Elimină panoul selectat</string>
+    <string name="livetv_sports_close_controls">Închide controalele Sport</string>
+    <string name="livetv_sports_tap_game_hint">Atingeți un meci pentru a-l reda · țineți apăsat pentru celelalte fluxuri ale sale</string>
+    <string name="livetv_sports_no_streams_title">Încă niciun flux disponibil</string>
+    <string name="livetv_sports_no_streams_detail">Alegeți alt meci sau verificați transmisiile sale pe pagina Sport.</string>
+    <string name="livetv_sports_no_live_games_title">Niciun meci live disponibil</string>
+    <string name="livetv_sports_no_live_games_detail">Rândurile dvs. Sport apar aici când meciurile sunt live sau urmează să înceapă.</string>
+    <string name="livetv_sports_no_stream_toast">Niciun flux pentru acest meci acum. Țineți-l apăsat pentru a vedea transmisiile sale.</string>
+    <string name="livetv_sports_no_broadcast_toast">Nicio transmisiune disponibilă pentru acest meci acum.</string>
+    <string name="livetv_sports_check_broadcasts">Verifică transmisiile</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 flux</item>
+        <item quantity="few">+%1$d fluxuri</item>
+        <item quantity="other">+%1$d de fluxuri</item>
+    </plurals>
+</resources>

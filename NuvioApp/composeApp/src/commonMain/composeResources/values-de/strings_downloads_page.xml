@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Download-Einstellungen</string>
+    <string name="dlp_settings_desc">Speicherort, Qualität und WLAN</string>
+    <string name="dlp_where">Speicherort</string>
+    <string name="dlp_quality">Qualität</string>
+    <string name="dlp_when">Wann</string>
+    <string name="dlp_backup">Sicherung</string>
+    <string name="dlp_movies">Filme &amp; Serien</string>
+    <string name="dlp_movies_desc">On-Demand-Downloads landen hier; Add-ons und Debrid bleiben in der App</string>
+    <string name="dlp_videos">Videos</string>
+    <string name="dlp_music">Musik</string>
+    <string name="dlp_open_music">In Musik öffnen</string>
+    <string name="dlp_filter_all">Alle</string>
+    <string name="dlp_storage_used_free">%1$s belegt · %2$s frei</string>
+    <string name="dlp_storage_used">%1$s belegt</string>
+    <string name="dlp_this_phone">Dieses Telefon</string>
+    <string name="dlp_downloading">Wird geladen · %1$d</string>
+    <string name="dlp_waiting">Wartet</string>
+    <string name="dlp_waiting_wifi">Wartet auf WLAN</string>
+    <string name="dlp_paused">Pausiert</string>
+    <string name="dlp_remove">Entfernen</string>
+    <string name="dlp_album_songs">%1$d Titel</string>
+</resources>

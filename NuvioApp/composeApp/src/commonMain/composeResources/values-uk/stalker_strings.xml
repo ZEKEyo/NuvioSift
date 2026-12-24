@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Додати портал Stalker</string>
+    <string name="livetv_add_stalker_description">Портал Stalker / Ministra та зареєстрована MAC-адреса</string>
+    <string name="livetv_stalker_portal">URL порталу</string>
+    <string name="livetv_stalker_mac">Зареєстрована MAC-адреса</string>
+    <string name="livetv_stalker_load_guide">Завантажити телегід порталу</string>
+    <string name="livetv_stalker_device_options">Параметри пристрою провайдера</string>
+    <string name="livetv_stalker_device_options_description">Вводьте лише ідентифікаційні дані, надані вашим провайдером.</string>
+    <string name="livetv_stalker_serial">Серійний номер (необов’язково)</string>
+    <string name="livetv_stalker_device_id">ID пристрою (необов’язково)</string>
+    <string name="livetv_stalker_device_id2">ID пристрою 2 (необов’язково)</string>
+    <string name="livetv_stalker_signature">Підпис (необов’язково)</string>
+    <string name="livetv_stalker_timezone">Часовий пояс порталу (наприклад, Europe/London)</string>
+    <string name="livetv_stalker_language">Код мови</string>
+    <string name="livetv_stalker_optional_login">Логін провайдера (необов’язково)</string>
+    <string name="livetv_stalker_device_binding">Використовуйте обліковий запис і MAC-адресу, авторизовані вашим провайдером. Деякі портали вимагають активації провайдером або додаткових даних пристрою.</string>
+    <string name="livetv_stalker_playback_limits">Портали Stalker завжди відтворюються у вбудованому плеєрі.</string>
+</resources>

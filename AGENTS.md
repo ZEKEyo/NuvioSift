@@ -11,7 +11,8 @@ Technical instructions for AI coding agents working on `ZEKEyo/NuvioSift` (branc
 - `NuvioTV/`: Android TV app. Gradle root is `NuvioTV/`. Sift code: `app/src/main/java/com/nuvio/tv/core/sift/` and `ui/screens/player/{sift,dubtitle,audiosync}/`.
 - `NuvioApp/`: iPhone **and** Windows app, one Kotlin Multiplatform codebase (upstream `NuvioMedia/NuvioDesktop`). Gradle root is `NuvioApp/`. Sift code: `composeApp/src/commonMain/kotlin/com/nuvio/app/features/sift/`; iOS bridges in `iosApp/` and `composeApp/src/iosMain/`; Windows-only Sift code in `composeApp/src/desktopMain/kotlin/com/nuvio/app/features/sift/`.
 - `sift-core/`: Sift logic shared by all three apps (package `com.nuvio.sift.core`, plain Kotlin only). Compiled into both builds as extra source; see `sift-core/README.md`.
-- `sift-addon/`: Node addon and website on Vercel (project `sift-nuvio`, deployed by hand, not from git).
+- Live TV, Sports, multiview and backups live under `NuvioApp/composeApp/src/{commonMain,iosMain,desktopMain,windowsDesktopMain}/kotlin/com/nuvio/app/features/livetv/` and `NuvioTV/app/src/main/java/com/nuvio/tv/livetv/`. Setup Sync clients are in each app's `livetv/sync/`. Keep additional player connections off for single-connection IPTV playback.
+- `sift-addon/` contains the Node addon, website, scene hub and Setup Sync service. The Vercel project is `sift-nuvio` and deploys separately from Git. Use the local test server with fake accounts and storage for sync tests.
 - `.github/workflows/`: the only active CI. `sift-release.yml` runs on every push that changes an app and builds all three with one shared build number by calling `sift-build.yml` (TV), `sift-ios-build.yml` (iPhone) and `sift-desktop-build.yml` (Windows). The `.github/` folders inside each app are upstream leftovers and do nothing.
 
 ## Rules
@@ -33,7 +34,9 @@ Technical instructions for AI coding agents working on `ZEKEyo/NuvioSift` (branc
 - **iPhone:** iOS compiles only on the `xcode-27` CI runner. Shared Sift tests run with the Windows tests below.
 - **Desktop:** `scripts/fetch-desktop-runtime.ps1 -LocalDev` once, then with `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true`:
   `cd NuvioApp && ./gradlew :composeApp:desktopTest --no-daemon --no-configuration-cache`. Run the app with `scripts/run-desktop.ps1`.
-- Known Windows-only test failures are listed in `HANDOFF.md`; anything else failing is new.
+- Run the two Gradle builds one at a time. Their shared cache can lock up during simultaneous builds.
+- Website and sync tests run with `npm test` from `sift-addon/`. To test the app against that handler, start `node test-sync.js --serve`, set `SIFT_SYNC_TEST_URL` to the printed loopback address in the Gradle environment, and run `:composeApp:desktopTest --tests "*AccountSyncTest"`.
+- Known Windows-only test failures are listed in `HANDOFF.md`. Investigate other failures.
 
 ## Communication
 Plain English, short answers, answer first.

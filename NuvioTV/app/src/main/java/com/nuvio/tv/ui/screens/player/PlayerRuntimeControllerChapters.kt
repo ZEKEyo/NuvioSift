@@ -102,12 +102,13 @@ internal fun PlayerRuntimeController.dismissChaptersPanel() {
  */
 internal fun PlayerRuntimeController.loadExoChapters() {
     exoChapterLoadJob?.cancel()
-    if (isUsingMpvEngine() || _playbackTimeline.value.isLive) return
+    if (isUsingMpvEngine() || _playbackTimeline.value.isLive ||
+        com.nuvio.tv.core.player.isStalkerPlaybackAddress(currentStreamUrl) || usesSingleConnection) return
     val url = currentStreamUrl
     val headers = currentHeaders
     exoChapterLoadJob = scope.launch {
         val settings = playerSettingsDataStore.playerSettings.first()
-        if (!settings.exoChaptersEnabled && !skipIntroEnabled) return@launch
+        if (!settings.exoChaptersEnabled && !skipIntroEnabled && !needsWebhookChapters()) return@launch
         // Only probe for chapters if the container is Matroska/WebM.
         // This avoids the extra HTTP request for MP4, HLS, and other formats.
         val containerMime = _exoPlayer?.videoFormat?.containerMimeType

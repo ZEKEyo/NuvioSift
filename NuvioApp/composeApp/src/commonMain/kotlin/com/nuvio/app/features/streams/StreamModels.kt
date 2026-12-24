@@ -34,8 +34,16 @@ data class StreamItem(
     val externalSubtitles: List<StreamSubtitle> = emptyList(),
     val badges: List<StreamBadge> = emptyList(),
     val serverTarget: ServerPlaybackTarget? = null,
+    /** Local provider reference. Resolves only when played; never contains a portal session. */
+    val stalkerSourceId: String? = null,
+    val stalkerStream: com.nuvio.stalker.StalkerStreamRef? = null,
+    /** Ephemeral, internal-player-only context; excluded from every cache and external player. */
+    val stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null,
     /** True when [url] was produced by Nuvio's own debrid resolver, not returned by the add-on. */
     val debridResolved: Boolean = false,
+    /** Catalog identity for downloading this specific provider copy from the stream selector. */
+    val playlistDownloadUid: String? = null,
+    val playlistDownloadEpisodeId: String? = null,
     /** An NZB to play through the Usenet engine, from an addon or the built-in indexer search. */
     val nzbUrl: String? = null,
     /** The NNTP servers the engine reads [nzbUrl]'s articles from. */
@@ -333,6 +341,8 @@ data class AddonStreamGroup(
     val error: String? = null,
 )
 
+enum class StreamsSourceNotice { AddonsRetrying, AddonsFailed }
+
 enum class StreamsEmptyStateReason {
     NoAddonsInstalled,
     NoCompatibleAddons,
@@ -353,6 +363,8 @@ data class StreamsUiState(
     val isDirectAutoPlayFlow: Boolean = false,
     val showDirectAutoPlayOverlay: Boolean = false,
     val overlayMessage: String? = null,
+    /** A short line above the list, e.g. when add-ons didn't answer and only On Demand is listed. */
+    val sourceNotice: StreamsSourceNotice? = null,
 ) {
     val filteredGroups: List<AddonStreamGroup>
         get() = if (selectedFilter == null) groups

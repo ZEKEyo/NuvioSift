@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Справка</string>
+    <string name="livetv_report_title">Отчет о запуске</string>
+    <string name="livetv_report_description">Что Live TV делало с момента запуска приложения: загрузка, телегид, спорт, On Demand, записи и проблемы воспроизведения</string>
+    <string name="livetv_report_subtitle">С момента запуска приложения. Отправьте его, когда что-то не работает, чтобы было понятно, что произошло.</string>
+    <string name="livetv_report_empty">Пока ничего: сначала откройте прямой эфир.</string>
+    <string name="livetv_report_copy_short">Копировать краткий</string>
+    <string name="livetv_report_copy_full">Копировать все</string>
+    <string name="livetv_report_share">Поделиться</string>
+    <string name="livetv_report_copied_short">Краткий отчет скопирован: он помещается в одно сообщение Discord</string>
+    <string name="livetv_report_copied_full">Весь отчет скопирован</string>
+</resources>

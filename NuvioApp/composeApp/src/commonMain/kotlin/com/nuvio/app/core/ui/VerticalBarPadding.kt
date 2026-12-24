@@ -12,6 +12,24 @@ import androidx.compose.ui.unit.dp
 val LocalVerticalBarPadding = compositionLocalOf { PaddingValues() }
 val LocalVerticalBarWidth = compositionLocalOf { 0.dp }
 
+/** The native safe-area inset reserved by an iOS vertical bar before route-level padding is applied. */
+internal val LocalSystemVerticalBarPadding = compositionLocalOf { PaddingValues() }
+
+internal data class VerticalBarRoutePadding(
+    val routeLocalPadding: PaddingValues,
+    val parentPadding: PaddingValues,
+    val systemInsetPadding: PaddingValues,
+)
+
+internal fun verticalBarPaddingForRoute(
+    verticalBarPadding: PaddingValues,
+    drawsUnderVerticalBar: Boolean,
+): VerticalBarRoutePadding = VerticalBarRoutePadding(
+    routeLocalPadding = if (drawsUnderVerticalBar) verticalBarPadding else PaddingValues(),
+    parentPadding = if (drawsUnderVerticalBar) PaddingValues() else verticalBarPadding,
+    systemInsetPadding = verticalBarPadding,
+)
+
 @Composable
 fun PaddingValues.withVerticalBar(): PaddingValues {
     val verticalBar = LocalVerticalBarPadding.current

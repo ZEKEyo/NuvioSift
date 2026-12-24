@@ -1,5 +1,6 @@
 package com.nuvio.app.features.trailer.desktop
 
+import com.nuvio.app.features.player.applyMpvRequestHeaders
 import androidx.compose.runtime.IntState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.graphics.ImageBitmap
@@ -9,6 +10,7 @@ import com.sun.jna.Memory
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.PointerByReference
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.skia.Bitmap
@@ -46,11 +48,14 @@ internal class NativeMpvSurfacePlayer(
     private val onReady: () -> Unit,
     private val onEnded: () -> Unit,
     private val onError: () -> Unit,
+    /** Non-null for an independent Live TV pane, even if no headers are needed. */
+    private val liveHeaders: Map<String, String>? = null,
 ) {
     private class FrameBuffer(val bitmap: Bitmap, val pixels: Pointer, val width: Int, val height: Int) {
         val image: ImageBitmap = bitmap.asComposeImageBitmap()
     }
 
+    private val closed = CompletableDeferred<Unit>()
     @Volatile private var disposed = false
     @Volatile private var paused = !playWhenReady
     @Volatile private var muted = initialMuted
@@ -65,7 +70,9 @@ internal class NativeMpvSurfacePlayer(
     val currentFrame: ImageBitmap? get() = frontBuffer?.image
 
     init {
-        thread(name = "nuvio-trailer-mpv", isDaemon = true) { run() }
+        thread(name = if (liveHeaders == null) "nuvio-trailer-mpv" else "sift-live-mpv", isDaemon = true) {
+            try { run() } finally { closed.complete(Unit) }
+        }
     }
 
     fun setSize(width: Int, height: Int) {
@@ -88,6 +95,8 @@ internal class NativeMpvSurfacePlayer(
         disposed = true
     }
 
+    suspend fun awaitClosed() = closed.await()
+
     private fun run() {
         val api = LibMpv.instance
         if (api == null) {
@@ -100,9 +109,12 @@ internal class NativeMpvSurfacePlayer(
             mpv = api.mpv_create() ?: error("mpv_create failed")
             configure(api, mpv)
             check(api.mpv_initialize(mpv), api, "mpv_initialize")
+            if (liveHeaders != null && !applyMpvRequestHeaders(liveHeaders) { api.mpv_command(mpv, it) }) {
+                error("live request headers unavailable")
+            }
             renderContext = createRenderContext(api, mpv)
             check(api.mpv_command(mpv, loadCommand()), api, "loadfile")
-            TrailerExtractionPlatform.diagnostic(
+            if (liveHeaders == null) TrailerExtractionPlatform.diagnostic(
                 "mpv surface open ${TrailerExtractionPlatform.describeUrl(videoUrl)} " +
                     "separateAudio=${!audioUrl.isNullOrBlank()} startMs=$startPositionMillis",
             )
@@ -135,9 +147,15 @@ internal class NativeMpvSurfacePlayer(
         option("pause", if (paused) "yes" else "no")
         option("panscan", if (fillFrame) "1.0" else "0.0")
         option("cache", "yes")
-        option("demuxer-max-bytes", "64MiB")
+        option("demuxer-max-bytes", if (liveHeaders == null) "64MiB" else "16MiB")
         option("demuxer-readahead-secs", "2")
-        TrailerExtractionPlatform.defaultHeaders["user-agent"]?.let { option("user-agent", it) }
+        if (liveHeaders == null) {
+            TrailerExtractionPlatform.defaultHeaders["user-agent"]?.let { option("user-agent", it) }
+        } else {
+            option("load-scripts", "no")
+            option("network-timeout", "10")
+            option("vd-lavc-threads", "2")
+        }
         if (startPositionMillis > 0L) {
             option("start", "%d.%03d".format(startPositionMillis / 1_000L, startPositionMillis % 1_000L))
         }
@@ -165,8 +183,10 @@ internal class NativeMpvSurfacePlayer(
         val renderer = SoftwareRenderer(api, renderContext)
         var buffers: Array<FrameBuffer>? = null
         var backIndex = 0
-        var appliedPaused = paused
-        var appliedMuted = muted
+        // The user can switch audio panes while a connection opens. Apply the latest
+        // choices on the first iteration even if they changed during mpv_initialize.
+        var appliedPaused: Boolean? = null
+        var appliedMuted: Boolean? = null
         var ready = false
         var ended = false
         val startedAt = System.nanoTime()
@@ -256,7 +276,7 @@ internal class NativeMpvSurfacePlayer(
     }
 
     private fun report(message: String, callback: () -> Unit) {
-        TrailerExtractionPlatform.diagnostic(message)
+        if (liveHeaders == null) TrailerExtractionPlatform.diagnostic(message)
         if (disposed) return
         // The scope belongs to the composition: callbacks run on the UI thread and are dropped once it leaves.
         scope.launch {

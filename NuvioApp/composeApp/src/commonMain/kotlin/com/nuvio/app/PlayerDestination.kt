@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.party.PartyMedia
@@ -16,6 +17,7 @@ import com.nuvio.app.features.player.PlayerScreen
 import com.nuvio.app.features.watchprogress.ResumePromptRepository
 import com.nuvio.app.navigation.NuvioNavigator
 import com.nuvio.app.navigation.PlayerRoute
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun PlayerDestination(
@@ -24,12 +26,13 @@ internal fun PlayerDestination(
     externalPlayerId: String?,
     externalPlayerNotConfiguredText: String,
     externalPlayerFailedText: String,
-    onExternalPlayerLaunch: (PlayerLaunch) -> Unit,
-    launchExternalPlayer: (ExternalPlayerIntentResult.Success) -> Boolean,
+    launchPreparedExternalPlayer: suspend (PlayerLaunch, ExternalPlayerIntentResult.Success, Double?) -> Boolean,
+    launchExternalPlayerNow: (PlayerLaunch, ExternalPlayerIntentResult.Success, Double?) -> Boolean,
     openExternalStreamUrl: (String) -> Boolean,
     onSystemBackHandlerChanged: (PlayerRoute, (() -> Unit)?) -> Unit,
     onOpenPartyMedia: (PartyMedia) -> Unit,
 ) {
+    val coroutineScope = rememberCoroutineScope()
     val popBack = rememberGuardedPopBackStack(
         navController = navController,
         route = route,
@@ -70,6 +73,7 @@ internal fun PlayerDestination(
         sourceUrl = launch.sourceUrl,
         sourceAudioUrl = launch.sourceAudioUrl,
         sourceHeaders = launch.sourceHeaders,
+        stalkerMediaPolicy = launch.stalkerMediaPolicy,
         sourceResponseHeaders = launch.sourceResponseHeaders,
         externalSubtitles = launch.externalSubtitles,
         streamType = launch.streamType,
@@ -105,7 +109,11 @@ internal fun PlayerDestination(
         sourceAutoSelected = launch.sourceAutoSelected,
         onBack = onBack,
         onSystemBackHandlerChanged = registerSystemBack,
-        onOpenInExternalPlayer = if (externalPlayerSupported) { { request ->
+        onOpenInExternalPlayer = if (externalPlayerSupported) { openExternal@{ request ->
+            if (launch.stalkerMediaPolicy != null) {
+                NuvioToastController.show(com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.ENGINE)
+                return@openExternal false
+            }
             val playerLaunch = PlayerLaunch(
                 profileId = launch.profileId,
                 title = launch.title,
@@ -131,20 +139,30 @@ internal fun PlayerDestination(
                 initialPositionMs = request.resumePositionMs,
                 subtitleExtras = launch.subtitleExtras,
             )
-            onExternalPlayerLaunch(playerLaunch)
             val intentResult = ExternalPlayerPlatform.buildIntent(
                 request = request,
                 playerId = externalPlayerId,
             )
             when (intentResult) {
                 is ExternalPlayerIntentResult.Success -> {
-                    val launched = launchExternalPlayer(intentResult)
-                    if (!launched) {
-                        NuvioToastController.show(externalPlayerFailedText)
-                    } else if (externalPlayerId == "infuse") {
-                        popBack()
+                    if (isDesktop) {
+                        // The desktop player closes itself as soon as this returns true, and that
+                        // would cancel a hand-off still running in this screen's scope.
+                        launchExternalPlayerNow(playerLaunch, intentResult, request.contentEndSeconds).also { launched ->
+                            if (!launched) NuvioToastController.show(externalPlayerFailedText)
+                        }
+                    } else {
+                        coroutineScope.launch {
+                            if (navController.currentRoute !== route) return@launch
+                            val documentPlayback = com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.owns(request.sourceUrl)
+                            val launched = launchPreparedExternalPlayer(playerLaunch, intentResult, request.contentEndSeconds)
+                            if (!launched) NuvioToastController.show(externalPlayerFailedText)
+                            // A document handoff retires the built-in reader. Return to the
+                            // recordings list; selecting it again prepares a fresh reader.
+                            if (documentPlayback || (launched && externalPlayerId == "infuse")) popBack()
+                        }
+                        true
                     }
-                    launched
                 }
                 ExternalPlayerIntentResult.NotConfigured -> {
                     NuvioToastController.show(externalPlayerNotConfiguredText)

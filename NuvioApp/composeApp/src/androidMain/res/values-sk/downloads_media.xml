@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">Toto video už čaká v Stiahnutých.</string>
+    <string name="nt_download_queued">Pridané do Stiahnutých</string>
+    <string name="dl_waiting_wifi">Čaká na Wi-Fi</string>
+    <string name="dl_videos">Videá NuTube</string>
+    <string name="dl_videos_desc">Rovnako ako Filmy a seriály, ak nevyberiete priečinok</string>
+    <string name="dl_same_as_movies">Rovnako ako filmy</string>
+    <string name="dl_pick_folder">Vybrať priečinok…</string>
+    <string name="dl_with_downloads">S ostatnými stiahnutými</string>
+    <string name="dl_inside_app">V aplikácii</string>
+    <string name="dl_video_quality">Kvalita videa NuTube</string>
+    <string name="dl_video_quality_desc">„Vždy sa opýtať“ vám dá vybrať pred stiahnutím</string>
+    <string name="dl_ask">Vždy sa opýtať</string>
+    <string name="dl_wifi">Iba cez Wi-Fi</string>
+    <string name="dl_wifi_desc">Počká na Wi-Fi a potom pokračuje</string>
+    <string name="dl_keep">Pokračovať po zatvorení aplikácie</string>
+    <string name="dl_keep_desc">Videá NuTube a skladby zobrazujú upozornenie o priebehu; filmy pokračujú vždy</string>
+    <string name="dl_music">Hudba</string>
+    <string name="dl_music_desc">Zobrazí sa aj v iných hudobných aplikáciách</string>
+    <string name="dl_song_quality">Kvalita skladieb</string>
+    <string name="dl_song_quality_desc">Vyššia zaberie viac miesta</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">Zálohujte stiahnuté skladby</string>
+    <string name="dl_move_to">Presunúť do…</string>
+    <string name="dl_remove_q">Odstrániť %1$s?</string>
+    <string name="dl_remove_body">Súbor videa sa z tohto telefónu vymaže.</string>
+</resources>

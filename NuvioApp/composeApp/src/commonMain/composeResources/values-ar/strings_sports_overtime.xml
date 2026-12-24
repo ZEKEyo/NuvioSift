@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">مشاهدة القناة المباشرة</string>
+    <string name="livetv_sports_final_tune_hint">المباراة مدرجة كمنتهية. اختر قناة لرؤية ما يُعرض الآن.</string>
+    <string name="livetv_sports_choose_another_channel">اختر قناة أخرى</string>
+    <string name="livetv_sports_no_live_channels">لم يتم العثور على قنوات مباشرة لهذه المباراة.</string>
+</resources>

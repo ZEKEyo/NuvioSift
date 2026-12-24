@@ -49,9 +49,11 @@ private const val PremiumizeUrl = "https://www.premiumize.me"
 private const val TorboxUrl = "https://torbox.app"
 private const val MdbListUrl = "https://mdblist.com"
 private const val IntroDbUrl = "https://introdb.app/"
+private const val SiftRepositoryUrl = "https://github.com/ZEKEyo/NuvioSift"
 private const val NuvioRepositoryUrl = "https://github.com/NuvioMedia/NuvioMobile"
 private const val DesktopRepositoryUrl = "https://github.com/NuvioMedia/NuvioDesktop"
 private const val MpvUrl = "https://github.com/mpv-player/mpv"
+private const val IptvForkRepositoryUrl = "https://github.com/homelessbrian/NuvioPlusIPTV-Mobile"
 private const val MpvKitUrl = "https://github.com/mpvkit/MPVKit"
 private const val ApacheLicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0"
 private const val SherpaOnnxUrl = "https://github.com/k2-fsa/sherpa-onnx"
@@ -78,6 +80,7 @@ fun LicensesAttributionsSettingsScreen(
     onBack: () -> Unit,
 ) {
     NuvioScreen(
+        titleAddsStatusBar = true,
         modifier = Modifier.fillMaxSize(),
     ) {
         stickyHeader {
@@ -110,10 +113,16 @@ private fun LicensesAttributionsBody(
             title = stringResource(Res.string.settings_licenses_attributions_section_app),
             isTablet = isTablet,
         ) {
-            LicenseRow(
-                item = appLicenseItem(),
-                isTablet = isTablet,
-            )
+            val items = appLicenseItems()
+            items.forEachIndexed { index, item ->
+                LicenseRow(
+                    item = item,
+                    isTablet = isTablet,
+                )
+                if (index != items.lastIndex) {
+                    PlainStackDivider()
+                }
+            }
         }
 
         PlainSettingsStack(
@@ -416,13 +425,27 @@ private fun attributionItems(): List<AttributionItem> = listOf(
     ),
 )
 
-internal fun appLicenseItem(): LicenseItem =
+/** Nuvio Sift, the app it is made from, and the fork its Live TV comes from. */
+internal fun appLicenseItems(): List<LicenseItem> = listOf(
+    LicenseItem(
+        titleRes = Res.string.settings_licenses_attributions_sift_title,
+        bodyRes = Res.string.settings_licenses_attributions_nuvio_body,
+        licenseRes = Res.string.settings_licenses_attributions_nuvio_license,
+        link = SiftRepositoryUrl,
+    ),
     LicenseItem(
         titleRes = if (isDesktop) Res.string.app_brand_name else Res.string.settings_licenses_attributions_nuvio_title,
         bodyRes = Res.string.settings_licenses_attributions_nuvio_body,
         licenseRes = Res.string.settings_licenses_attributions_nuvio_license,
         link = if (isDesktop) DesktopRepositoryUrl else NuvioRepositoryUrl,
-    )
+    ),
+    LicenseItem(
+        titleRes = Res.string.settings_licenses_attributions_iptv_title,
+        bodyRes = Res.string.settings_licenses_attributions_iptv_body,
+        licenseRes = Res.string.settings_licenses_attributions_nuvio_license,
+        link = IptvForkRepositoryUrl,
+    ),
+)
 
 internal fun platformLicenseItems(): List<LicenseItem> =
     when {

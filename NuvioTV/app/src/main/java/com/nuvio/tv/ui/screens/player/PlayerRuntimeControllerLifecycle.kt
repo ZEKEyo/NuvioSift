@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.player
 
 import android.content.Intent
 import android.media.audiofx.AudioEffect
+import com.nuvio.tv.core.player.MovieStartupStep
 import kotlinx.coroutines.flow.update
 
 internal fun PlayerRuntimeController.releasePlayer() {
@@ -15,19 +16,24 @@ internal fun PlayerRuntimeController.releasePlayer(
     keepTorrentStream: Boolean = false
 ) {
     onSiftPlayerReleased()
+    pauseWatchStatsPlayback()
+    watchStatsMpvMediaRequested = false
+    movieStartupAttempt?.mark(MovieStartupStep.STOP)
+    movieStartupAttempt = null
     if (flushPlaybackState) cancelStreamFallback()
     logScrobbleDiagnostic("release_player", "flushPlaybackState=$flushPlaybackState")
 
     // Preserve current subtitle selection across any rebuild. When the user explicitly
     // selected a track, persistedTrackPreference was nulled and the choice lives only
     // in the UI state. Capture it so applyPersistedTrackPreference restores it.
-    if (persistedTrackPreference == null) {
+    if (persistedTrackPreference?.subtitle == null) {
+        val basePreference = persistedTrackPreference ?: PlayerRuntimeController.TrackPreference()
         val currentSubIdx = _uiState.value.selectedSubtitleTrackIndex
         val currentAddon = _uiState.value.selectedAddonSubtitle
         val currentTracks = _uiState.value.subtitleTracks
         val currentSubTrack = currentTracks.getOrNull(currentSubIdx)
         if (currentSubTrack != null) {
-            persistedTrackPreference = PlayerRuntimeController.TrackPreference(
+            persistedTrackPreference = basePreference.copy(
                 subtitle = PlayerRuntimeController.RememberedSubtitleSelection.Internal(
                     track = PlayerRuntimeController.RememberedTrackSelection(
                         language = currentSubTrack.language,
@@ -38,7 +44,7 @@ internal fun PlayerRuntimeController.releasePlayer(
                 )
             )
         } else if (currentAddon != null) {
-            persistedTrackPreference = PlayerRuntimeController.TrackPreference(
+            persistedTrackPreference = basePreference.copy(
                 subtitle = PlayerRuntimeController.RememberedSubtitleSelection.Addon(
                     id = currentAddon.id,
                     url = currentAddon.url,
@@ -84,7 +90,7 @@ internal fun PlayerRuntimeController.releasePlayer(
     hidePlayerEngineSwitchInfoJob?.cancel()
     hideSubtitleDelayOverlayJob?.cancel()
     subtitleAutoSyncLoadJob?.cancel()
-    cancelAutomaticSubtitleSync() // AutoSync hook
+    invalidateAutomaticSubtitleSyncPlayback() // AutoSync hook
     com.nuvio.tv.ui.screens.player.audiosync.AudioSyncFallback.release(this)
     stopSidecarAddonSubtitle(clearView = true)
     subtitleTimingRefreshJob?.cancel()

@@ -27,6 +27,23 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.youtube_resolution_failed
 import org.jetbrains.compose.resources.getString
 
+/** Keeps portal commands and sessions out of the generic URL/engine path. */
+private fun PlayerScreenRuntime.resolveStalkerForPlayer(stream: StreamItem, videoId: String?, onResolved: (StreamItem) -> Unit): Boolean {
+    if (stream.stalkerStream == null) {
+        if (stream.url?.let(com.nuvio.app.features.livetv.stalker.StalkerGateway::isLocator) != true) return false
+        NuvioToastController.show("This Stalker stream needs to be refreshed from its provider.")
+        return true
+    }
+    if (stream.stalkerMediaPolicy != null) return false
+    credentialRefreshJob?.cancel()
+    credentialRefreshJob = scope.launch {
+        try { onResolved(com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.resolveStreamForPlayback(stream, videoId)) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (failure: Exception) { NuvioToastController.show(com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.resolutionError(failure)) }
+    }
+    return true
+}
+
 internal fun PlayerScreenRuntime.resolveDebridForPlayer(
     stream: StreamItem,
     season: Int?,
@@ -244,6 +261,8 @@ internal fun PlayerScreenRuntime.saveP2pStreamForReuse(
         bingeGroup = stream.behaviorHints.bingeGroup,
         addonLogo = stream.addonLogo,
         streamDescription = stream.streamSubtitle,
+        stalkerSourceId = stream.stalkerSourceId,
+        stalkerStreamJson = stream.stalkerStream?.encode(),
     )
 }
 
@@ -269,6 +288,7 @@ internal fun PlayerScreenRuntime.switchToP2pSourceStream(stream: StreamItem) {
     activeSourceUrl = p2pSentinelUrl(infoHash, stream.p2pFileIdx)
     activeSourceAudioUrl = null
     activeSourceHeaders = emptyMap()
+    activeStalkerMediaPolicy = null
     activeSourceResponseHeaders = emptyMap()
     activeStreamType = null
     activeTorrentInfoHash = infoHash
@@ -325,6 +345,7 @@ internal fun PlayerScreenRuntime.switchToP2pEpisodeStream(
     restartSourceFallback(activeSourceUrl, autoSelection = null)
     activeSourceAudioUrl = null
     activeSourceHeaders = emptyMap()
+    activeStalkerMediaPolicy = null
     activeSourceResponseHeaders = emptyMap()
     activeStreamType = null
     activeTorrentInfoHash = infoHash
@@ -339,6 +360,8 @@ internal fun PlayerScreenRuntime.switchToSource(
     stream: StreamItem,
     saveForReuse: Boolean = true,
 ) {
+    if (stream.stalkerMediaPolicy == null) credentialRefreshJob?.cancel()
+    if (resolveStalkerForPlayer(stream, activeVideoId) { switchToSource(it, saveForReuse) }) return
     // An engine link ends with its session, so it is never kept for reuse.
     val shownSources = PlayerStreamsRepository.sourceState.value.allStreams
     if (prepareUsenetForPlayer(stream, activeSeasonNumber, activeEpisodeNumber, shownSources) { switchToSource(it, saveForReuse = false) }) return
@@ -390,6 +413,7 @@ internal fun PlayerScreenRuntime.switchToSource(
     activeSourceUrl = url
     activeSourceAudioUrl = null
     activeSourceHeaders = sanitizePlaybackHeaders(stream.behaviorHints.proxyHeaders?.request)
+    activeStalkerMediaPolicy = stream.stalkerMediaPolicy
     activeSourceResponseHeaders = sanitizePlaybackResponseHeaders(stream.behaviorHints.proxyHeaders?.response)
     activeStreamType = stream.streamType
     activeSourceIdentityKey = sourceIdentityKey
@@ -424,6 +448,11 @@ internal fun PlayerScreenRuntime.switchToEpisodeStream(
     isAutoPlay: Boolean = false,
     autoSelection: PlayerSourceFallbackTried? = null,
 ) {
+    if (stream.stalkerMediaPolicy == null) credentialRefreshJob?.cancel()
+    if (resolveStalkerForPlayer(stream, episode.id) {
+            switchToEpisodeStream(it, episode, serverResumeMs, saveForReuse, autoSelection = autoSelection)
+        }
+    ) return
     if (
         prepareUsenetForPlayer(stream, episode.season, episode.episode, PlayerStreamsRepository.episodeStreamsState.value.allStreams) { prepared ->
             switchToEpisodeStream(prepared, episode, saveForReuse = false, isAutoPlay = isAutoPlay, autoSelection = autoSelection)
@@ -493,6 +522,7 @@ internal fun PlayerScreenRuntime.switchToEpisodeStream(
     restartSourceFallback(url, autoSelection)
     activeSourceAudioUrl = null
     activeSourceHeaders = sanitizePlaybackHeaders(stream.behaviorHints.proxyHeaders?.request)
+    activeStalkerMediaPolicy = stream.stalkerMediaPolicy
     activeSourceResponseHeaders = sanitizePlaybackResponseHeaders(stream.behaviorHints.proxyHeaders?.response)
     activeStreamType = stream.streamType
     activeSubtitleExtras = SubtitleRequestExtras.from(stream.behaviorHints, url)
@@ -536,6 +566,7 @@ internal fun PlayerScreenRuntime.switchToDownloadedEpisode(
     restartSourceFallback(activeSourceUrl, autoSelection = null)
     activeSourceAudioUrl = null
     activeSourceHeaders = emptyMap()
+    activeStalkerMediaPolicy = null
     activeSourceResponseHeaders = emptyMap()
     activeStreamType = null
     activeSourceIdentityKey = null
@@ -765,6 +796,8 @@ internal fun PlayerScreenRuntime.saveDirectStreamForReuse(
         contentLanguage = contentLanguage,
         addonLogo = stream.addonLogo,
         streamDescription = stream.streamSubtitle,
+        stalkerSourceId = stream.stalkerSourceId,
+        stalkerStreamJson = stream.stalkerStream?.encode(),
         clearKeys = stream.behaviorHints.clearKeys,
     )
 }

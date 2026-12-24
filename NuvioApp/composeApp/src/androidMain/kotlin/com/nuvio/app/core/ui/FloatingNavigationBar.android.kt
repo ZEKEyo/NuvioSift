@@ -3,6 +3,7 @@ package com.nuvio.app.core.ui
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,19 +52,21 @@ internal actual fun FloatingNavigationBar(
     )
     val horizontalPadding = 58.dp - 30.dp * labelFraction
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .padding(contentPadding)
-            .padding(horizontal = horizontalPadding),
+            .padding(contentPadding),
         contentAlignment = Alignment.BottomCenter,
     ) {
+        val fittedPadding = if (items.size > 5) {
+            horizontalPadding.coerceAtMost(((maxWidth - (48.dp * items.size + 8.dp)) / 2).coerceAtLeast(0.dp))
+        } else horizontalPadding
         JellyNavigationBar(
             items = items,
             labelFraction = labelFraction,
             compactSize = compactSize,
             glowStrength = glowStrength,
-            modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth().height(trackHeight),
+            modifier = Modifier.padding(horizontal = fittedPadding).widthIn(max = 400.dp).fillMaxWidth().height(trackHeight),
         ) {
             GlassBarSurface(hazeState, Modifier.matchParentSize(), glowStrength)
         }

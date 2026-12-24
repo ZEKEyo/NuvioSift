@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Csatornák újbóli megjelenítése a Live TV-ben</string>
+    <string name="mobile_sports_only">Élő csatornák használata csak a Sports Hubban</string>
+    <string name="mobile_sports_label">Csak Sports Hub</string>
+    <string name="mobile_compact_rows">Kompakt műsorújság</string>
+    <string name="mobile_compact_rows_desc">Több csatorna fér el a képernyőn.</string>
+    <string name="mobile_detailed_guide_rows">Részletes műsorsorok</string>
+    <string name="mobile_detailed_guide_rows_desc">Több műsorinformáció magasabb sorokban.</string>
+    <string name="mobile_two_line_channel_names">Kétsoros csatornanevek</string>
+    <string name="mobile_two_line_channel_names_desc">Hosszú nevek tördelése a csatornalistában és a műsorújságban.</string>
+    <string name="mobile_show_episode_numbers">Epizódszámok</string>
+    <string name="mobile_show_episode_numbers_desc">Epizódszámok megjelenítése, ha elérhetők.</string>
+    <string name="mobile_show_program_times">Műsoridők</string>
+    <string name="mobile_show_program_times_desc">Kezdési és befejezési idő megjelenítése az aktuális műsor mellett a csatornalistákban.</string>
+    <string name="mobile_show_quality_badges_desc">A legutóbb lejátszott minőség megjelenítése a műsorújságban, vagy a csatorna vagy csoport nevében szereplő minőség.</string>
+    <string name="mobile_show_group_counts">Csatornák száma</string>
+    <string name="mobile_show_group_counts_desc">Annak megjelenítése, hány csatorna van az egyes csoportokban.</string>
+    <string name="mobile_group_icons">Csoportikonok</string>
+    <string name="mobile_group_icons_desc">Ikonok megjelenítése a csatornacsoportok mellett. A zárolt csoportok mindig megtartják a lakatot.</string>
+    <string name="mobile_show_all_channels_group">Összes csatorna parancsikon</string>
+    <string name="mobile_show_all_channels_group_desc">Parancsikon az összes elérhető csatornához a műsorújságban.</string>
+    <string name="mobile_remember_last_group">Csoport megjegyzése</string>
+    <string name="mobile_remember_last_group_desc">A legutóbb választott csatornacsoport újbóli megnyitása.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Videók keresése, lejátszása és letöltése.</string>
+    <string name="mobile_music_enabled">Zene</string>
+    <string name="mobile_music_enabled_desc">Zene lejátszása a saját könyvtáradból.</string>
+    <string name="mobile_music_while_browsing">Zene böngészés közben</string>
+    <string name="mobile_music_while_browsing_desc">Hallgatás folytatása a Zene elhagyása után.</string>
+    <string name="mobile_music_background_play">Háttérzene</string>
+    <string name="mobile_music_background_play_desc">Lejátszás folytatása az alkalmazás elhagyása vagy a képernyő kikapcsolása után.</string>
+    <string name="mobile_auto_clean">Csatornanevek automatikus tisztítása</string>
+    <string name="mobile_auto_clean_desc">Önálló ország- és nyelvcímkék eltávolítása. A saját magad által szerkesztett nevek megmaradnak.</string>
+    <string name="mobile_clean_terms">Eltávolítandó szavak</string>
+    <string name="mobile_clean_terms_desc">A címkéket vesszővel válaszd el. Az egyező előtagok és utótagok a csatornaazonosítók módosítása nélkül rejtve lesznek.</string>
+    <string name="mobile_card_design">Meccskártya stílusa</string>
+    <string name="mobile_card_design_desc">Válaszd ki, hogyan jelenjenek meg a csapatszínek a meccsek mögött.</string>
+</resources>

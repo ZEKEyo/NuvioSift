@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">Samme kanal</string>
+    <string name="livetv_backups_addon_tag">Tillegg</string>
+    <string name="livetv_backups_playlist_tag">Spilleliste</string>
+    <string name="livetv_backups_quality_other">Annen kvalitet</string>
+    <string name="livetv_backup_order_title">Kanalrekkefølge</string>
+    <string name="livetv_backup_order_group_by">Grupper etter</string>
+    <string name="livetv_backup_order_by_source">Spilleliste / tillegg</string>
+    <string name="livetv_backup_order_by_quality">Kvalitet</string>
+    <string name="livetv_backup_order_no_headings">Ingen overskrifter</string>
+    <string name="livetv_backup_order_sources">Rekkefølge for spillelister og tillegg</string>
+    <string name="livetv_backup_order_sources_hint">pilene flytter én; nye havner nederst</string>
+    <string name="livetv_backup_order_qualities">Kvalitetsrekkefølge</string>
+    <string name="livetv_backup_order_quality_unknown">Kvalitet står ikke i navnet</string>
+    <string name="livetv_backup_order_reset">Tilbake til standard rekkefølge</string>
+    <string name="livetv_backup_order_no_sources">Ingen spillelister eller tillegg ennå</string>
+    <string name="livetv_backup_order_row_subtitle">Grupper sikkerhetskopier og angi rekkefølgen for spillelister og tillegg for Sports Hub-kampkanaler</string>
+    <string name="livetv_backup_order_group_by_hint">Innenfor hver overskrift følger kanaler den andre rekkefølgen nedenfor</string>
+    <string name="livetv_backup_order_qualities_hint">sett FHD over 4K hvis 4K sliter på denne enheten</string>
+    <string name="livetv_game_sort_sources">Sorter kilder</string>
+    <string name="livetv_game_sort_sources_hint">Flytt kilden du vil ha først til toppen. Lagring av denne rekkefølgen grupperer kampkanaler og avspillersikkerhetskopier etter spilleliste eller tillegg.</string>
+    <string name="livetv_game_sort_apply">Bruk denne rekkefølgen</string>
+    <string name="livetv_game_sort_reset">Tilbakestill kilderekkefølge</string>
+    <string name="livetv_source_move_up">Flytt %1$s opp</string>
+    <string name="livetv_source_move_down">Flytt %1$s ned</string>
+</resources>

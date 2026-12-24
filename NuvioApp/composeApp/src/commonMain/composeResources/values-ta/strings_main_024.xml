@@ -77,7 +77,7 @@
     <string name="player_torrent_peer_info">%1$d seeds · %2$d peers</string>
     <string name="player_torrent_buffered_status">%1$s buffer செய்யப்பட்டது · %2$s · %3$s</string>
     <string name="player_torrent_status">%1$s · %2$s</string>
-    <string name="player_torrent_stats">%1$d peers · %2$d seeds · %3$d%%</string>
+    <string name="player_torrent_stats">%1$d peers · %2$d seeds · %3$d%</string>
     <string name="player_torrent_connecting_peers">Peers-உடன் இணைக்கிறது…</string>
     <string name="player_torrent_starting_engine">P2P இயந்திரத்தைத் தொடங்குகிறது…</string>
     <string name="player_torrent_fetching_metadata">Torrent மெட்டாடேட்டாவைப் பெறுகிறது…</string>
@@ -97,8 +97,8 @@
     <string name="player_external_loading_subtitles">துணைநிரல்களிலிருந்து வசன வரிகளை ஏற்றுகிறது…</string>
     <string name="player_external_downloading_subtitles">வசன வரிகளைப் பதிவிறக்குகிறது...</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d தலைப்பு</item>
-        <item quantity="other">%d தலைப்புகள்</item>
+        <item quantity="one">%1$d தலைப்பு</item>
+        <item quantity="other">%1$d தலைப்புகள்</item>
     </plurals>
     <string name="settings_playback_auto_skip_segments">தானியங்கி தவிர்ப்பு</string>
     <string name="settings_playback_auto_skip_none">எதுவுமில்லை</string>

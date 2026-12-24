@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_match_center">Meccs</string>
+    <string name="livetv_sports_match_overview">Áttekintés</string>
+    <string name="livetv_sports_match_timeline">Események</string>
+    <string name="livetv_sports_match_stats">Statisztika</string>
+    <string name="livetv_sports_match_lineups">Kezdők</string>
+    <string name="livetv_sports_match_table">Tabella</string>
+    <string name="livetv_sports_match_loading">Meccsadatok betöltése…</string>
+    <string name="livetv_sports_match_timeline_empty">Még nincs esemény.</string>
+    <string name="livetv_sports_match_stats_empty">Ehhez a meccshez nincs statisztika.</string>
+    <string name="livetv_sports_match_lineups_empty">Ehhez a meccshez nincs kezdőcsapat.</string>
+    <string name="livetv_sports_match_table_empty">Ehhez a meccshez nincs tabella.</string>
+    <string name="livetv_sports_match_table_loading">Tabella betöltése…</string>
+    <string name="livetv_sports_match_table_official">Hivatalos tabella</string>
+    <string name="livetv_sports_match_table_projected">Élő tabella</string>
+    <string name="livetv_sports_match_table_projection_hint">Ha a mostani eredmények maradnak</string>
+    <string name="livetv_sports_match_incident_score">Gól</string>
+    <string name="livetv_sports_match_incident_substitution">Csere</string>
+    <string name="livetv_sports_match_incident_yellow_card">Sárga lap</string>
+    <string name="livetv_sports_match_incident_red_card">Piros lap</string>
+    <string name="livetv_sports_match_incident_card">Lap</string>
+    <string name="livetv_sports_match_incident_injury">Sérülés</string>
+    <string name="livetv_sports_match_incident_tactical_change">Taktikai változás</string>
+    <string name="livetv_sports_match_team_stats">Csapatstatisztika</string>
+    <string name="livetv_sports_match_form">Forma</string>
+    <string name="livetv_sports_match_earlier_meetings">Korábbi találkozók</string>
+    <string name="livetv_sports_match_chances">Esélyek</string>
+    <string name="livetv_sports_match_win_probability">Győzelmi valószínűség</string>
+    <string name="livetv_sports_match_info">Mérkőzésadatok</string>
+    <string name="livetv_sports_match_venue">Helyszín</string>
+    <string name="livetv_sports_match_weather">Időjárás</string>
+    <string name="livetv_sports_match_referee">Játékvezető</string>
+    <string name="livetv_sports_match_attendance">Nézőszám</string>
+    <string name="livetv_sports_match_draw">Döntetlen</string>
+</resources>

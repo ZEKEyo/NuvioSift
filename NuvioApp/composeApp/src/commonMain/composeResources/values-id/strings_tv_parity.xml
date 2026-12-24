@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Tampilkan lagi saluran di Live TV</string>
+    <string name="mobile_sports_only">Gunakan saluran langsung hanya di Sports Hub</string>
+    <string name="mobile_sports_label">Hanya Sports Hub</string>
+    <string name="mobile_compact_rows">Panduan ringkas</string>
+    <string name="mobile_compact_rows_desc">Muat lebih banyak saluran di layar.</string>
+    <string name="mobile_detailed_guide_rows">Baris panduan terperinci</string>
+    <string name="mobile_detailed_guide_rows_desc">Tampilkan lebih banyak info acara di baris yang lebih tinggi.</string>
+    <string name="mobile_two_line_channel_names">Nama saluran dua baris</string>
+    <string name="mobile_two_line_channel_names_desc">Bungkus nama panjang di daftar saluran dan panduan.</string>
+    <string name="mobile_show_episode_numbers">Nomor episode</string>
+    <string name="mobile_show_episode_numbers_desc">Sertakan nomor episode jika tersedia.</string>
+    <string name="mobile_show_program_times">Waktu acara</string>
+    <string name="mobile_show_program_times_desc">Tampilkan waktu mulai dan selesai di samping acara saat ini dalam daftar saluran.</string>
+    <string name="mobile_show_quality_badges_desc">Tampilkan kualitas terakhir yang diputar di panduan, atau kualitas yang tertera di nama saluran atau grup.</string>
+    <string name="mobile_show_group_counts">Jumlah saluran</string>
+    <string name="mobile_show_group_counts_desc">Tampilkan berapa banyak saluran di setiap grup.</string>
+    <string name="mobile_group_icons">Ikon grup</string>
+    <string name="mobile_group_icons_desc">Tampilkan ikon di samping grup saluran. Grup terkunci selalu tetap memiliki gemboknya.</string>
+    <string name="mobile_show_all_channels_group">Pintasan semua saluran</string>
+    <string name="mobile_show_all_channels_group_desc">Sertakan pintasan ke semua saluran yang tersedia di panduan.</string>
+    <string name="mobile_remember_last_group">Ingat grup panduan</string>
+    <string name="mobile_remember_last_group_desc">Buka lagi grup saluran terakhir yang Anda pilih.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Cari, putar, dan unduh video.</string>
+    <string name="mobile_music_enabled">Musik</string>
+    <string name="mobile_music_enabled_desc">Putar musik dari pustaka Anda sendiri.</string>
+    <string name="mobile_music_while_browsing">Putar musik saat menjelajah</string>
+    <string name="mobile_music_while_browsing_desc">Tetap mendengarkan saat Anda keluar dari Musik.</string>
+    <string name="mobile_music_background_play">Musik latar</string>
+    <string name="mobile_music_background_play_desc">Lanjutkan pemutaran saat Anda keluar dari aplikasi atau mematikan layar.</string>
+    <string name="mobile_auto_clean">Pembersihan nama saluran otomatis</string>
+    <string name="mobile_auto_clean_desc">Hapus tag negara dan bahasa yang terpisah. Nama yang Anda edit sendiri tetap dipertahankan.</string>
+    <string name="mobile_clean_terms">Kata yang dihapus</string>
+    <string name="mobile_clean_terms_desc">Pisahkan label dengan koma. Awalan dan akhiran yang cocok disembunyikan tanpa mengubah ID saluran.</string>
+    <string name="mobile_card_design">Gaya kartu pertandingan</string>
+    <string name="mobile_card_design_desc">Pilih cara warna tim ditampilkan di belakang pertandingan.</string>
+</resources>

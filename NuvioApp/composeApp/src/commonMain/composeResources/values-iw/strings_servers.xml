@@ -28,7 +28,7 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="servers_catalog_metadata">שימוש במטא-דאטה של התוספים</string>
     <string name="servers_catalog_metadata_description">כותרות נפתחות עם הפרטים מהתוספים שלך ומסונכרנות כמו כל כותרת אחרת בקטלוג, כשההפעלה וסימוני הצפייה ממשיכים להישלח אל %1$s. ייתכן שחלק מהכותרות לא יותאמו או לא יופעלו אם התוספים שלך ממספרים או מזהים אותן בצורה שונה.</string>
     <string name="servers_import_watch_state">ייבוא התקדמות צפייה</string>
-    <string name="servers_import_watch_state_description">הוספת כותרות שנצפות כעת ב-%1$s אל \"המשך בצפייה\", יחד עם סימוני הצפייה שלהן. ההפעלה ממשיכה מ-%1$s בכל מקרה.</string>
+    <string name="servers_import_watch_state_description">הוספת כותרות שנצפות כעת ב-%1$s אל "המשך בצפייה", יחד עם סימוני הצפייה שלהן. ההפעלה ממשיכה מ-%1$s בכל מקרה.</string>
     <string name="servers_sign_in_again">התחברות מחדש</string>
     <string name="servers_remove">הסרת שרת</string>
     <string name="servers_remove_confirm_title">להסיר את השרת?</string>
@@ -50,10 +50,10 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="servers_failure_not_found">פריט זה אינו זמין עוד בשרת.</string>
     <string name="search_empty_no_sources_message">יש להוסיף תוסף או לחבר שרת מדיה כדי לחפש.</string>
     <string name="servers_playback_failed">לא ניתן להתחיל הפעלה מהשרת.</string>
-    <string name="library_server_title_unsupported">לא ניתן להוסיף לספרייה זו כותרות משרת המדיה שלך. יש להפעיל עבור השרת את \"שימוש במטא-דאטה של התוספים\" כדי לשמור אותן כאן.</string>
+    <string name="library_server_title_unsupported">לא ניתן להוסיף לספרייה זו כותרות משרת המדיה שלך. יש להפעיל עבור השרת את "שימוש במטא-דאטה של התוספים" כדי לשמור אותן כאן.</string>
     <string name="library_source_servers">שרתים</string>
     <string name="library_servers_empty_title">לא נבחרו ספריות</string>
-    <string name="library_servers_empty_message">ניתן לבחור אילו ספריות יוצגו בהגדרות, תחת \"תוכן וגילוי\" ואז \"שרתי מדיה\".</string>
+    <string name="library_servers_empty_message">ניתן לבחור אילו ספריות יוצגו בהגדרות, תחת "תוכן וגילוי" ואז "שרתי מדיה".</string>
     <string name="library_server_load_failed">לא ניתן לטעון את %1$s</string>
     <string name="servers_audio_switch_failed">לא ניתן להחליף את רצועת השמע.</string>
     <string name="servers_subtitle_switch_failed">לא ניתן להחליף את רצועת הכתוביות.</string>

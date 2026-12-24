@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">এই ভিডিওটি ইতিমধ্যে ডাউনলোডে অপেক্ষা করছে।</string>
+    <string name="nt_download_queued">ডাউনলোডে যোগ হয়েছে</string>
+    <string name="dl_waiting_wifi">Wi-Fi-এর অপেক্ষায়</string>
+    <string name="dl_videos">NuTube ভিডিও</string>
+    <string name="dl_videos_desc">ফোল্ডার না বাছলে মুভি ও টিভির মতোই</string>
+    <string name="dl_same_as_movies">মুভির মতো</string>
+    <string name="dl_pick_folder">একটি ফোল্ডার বাছুন…</string>
+    <string name="dl_with_downloads">অন্য ডাউনলোডের সাথে</string>
+    <string name="dl_inside_app">অ্যাপের ভেতরে</string>
+    <string name="dl_video_quality">NuTube ভিডিওর মান</string>
+    <string name="dl_video_quality_desc">\"প্রতিবার জিজ্ঞেস করুন\" ডাউনলোডের আগে বাছতে দেয়</string>
+    <string name="dl_ask">প্রতিবার জিজ্ঞেস করুন</string>
+    <string name="dl_wifi">শুধু Wi-Fi-তে</string>
+    <string name="dl_wifi_desc">Wi-Fi-এর অপেক্ষা করে, তারপর চালিয়ে যায়</string>
+    <string name="dl_keep">অ্যাপ বন্ধ থাকলেও চালিয়ে যান</string>
+    <string name="dl_keep_desc">NuTube ভিডিও ও গান অগ্রগতির নোটিফিকেশন দেখায়; মুভি সবসময় চলতে থাকে</string>
+    <string name="dl_music">মিউজিক</string>
+    <string name="dl_music_desc">অন্য মিউজিক অ্যাপেও দেখা যায়</string>
+    <string name="dl_song_quality">গানের মান</string>
+    <string name="dl_song_quality_desc">বেশি মানে বেশি জায়গা</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">ডাউনলোড করা গান ব্যাকআপ করুন</string>
+    <string name="dl_move_to">সরিয়ে নিন…</string>
+    <string name="dl_remove_q">%1$s সরাবেন?</string>
+    <string name="dl_remove_body">ভিডিও ফাইলটি এই ফোন থেকে মুছে যাবে।</string>
+</resources>

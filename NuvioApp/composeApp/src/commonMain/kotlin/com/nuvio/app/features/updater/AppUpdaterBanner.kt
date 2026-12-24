@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,16 +76,43 @@ import nuvio.composeapp.generated.resources.updates_preparing_download
 import nuvio.composeapp.generated.resources.updates_release_notes
 import nuvio.composeapp.generated.resources.updates_title_allow_installs
 import nuvio.composeapp.generated.resources.updates_title_available
+import nuvio.composeapp.generated.resources.updates_return_stable
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AppUpdaterHost(
     controller: AppUpdaterController,
     modifier: Modifier = Modifier,
+    sideloadUpdateAction: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    var showSideloadBanner by remember { mutableStateOf(false) }
+
     if (!AppFeaturePolicy.inAppUpdaterEnabled || !AppUpdaterPlatform.isSupported) {
-        content()
+        if (sideloadUpdateAction == null) {
+            content()
+        } else {
+            Column(modifier = modifier) {
+                SideloadUpdateBannerHost(
+                    onUpdateClick = sideloadUpdateAction,
+                    onVisibilityChanged = { showSideloadBanner = it },
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .then(
+                            if (showSideloadBanner) {
+                                Modifier.consumeWindowInsets(WindowInsets.statusBars)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) {
+                    content()
+                }
+            }
+        }
         return
     }
 
@@ -102,6 +130,12 @@ fun AppUpdaterHost(
     val showBanner = state.showDialog && update != null
 
     Column(modifier = modifier) {
+        sideloadUpdateAction?.let {
+            SideloadUpdateBannerHost(
+                onUpdateClick = it,
+                onVisibilityChanged = { showSideloadBanner = it },
+            )
+        }
         AnimatedVisibility(
             visible = showBanner,
             enter = expandVertically(
@@ -130,7 +164,7 @@ fun AppUpdaterHost(
                 .fillMaxWidth()
                 .weight(1f)
                 .then(
-                    if (showBanner) {
+                    if (showBanner || showSideloadBanner) {
                         Modifier.consumeWindowInsets(WindowInsets.statusBars)
                     } else {
                         Modifier
@@ -194,7 +228,7 @@ private fun AppUpdateBanner(
         else -> stringResource(Res.string.updates_title_available)
     }
     val updateLabel = listOfNotNull(
-        update.tag,
+        if (update.returnsToStable) stringResource(Res.string.updates_return_stable, update.tag) else update.tag,
         update.assetSizeBytes?.let(::formatFileSize),
     ).joinToString(separator = " • ")
 

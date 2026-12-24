@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">Ez a videó már vár a Letöltésekben.</string>
+    <string name="nt_download_queued">Hozzáadva a Letöltésekhez</string>
+    <string name="dl_waiting_wifi">Wi-Fire vár</string>
+    <string name="dl_videos">NuTube-videók</string>
+    <string name="dl_videos_desc">Mint a Filmek és sorozatok, hacsak nem választasz mappát</string>
+    <string name="dl_same_as_movies">Mint a filmek</string>
+    <string name="dl_pick_folder">Mappa választása…</string>
+    <string name="dl_with_downloads">A többi letöltéssel együtt</string>
+    <string name="dl_inside_app">Az appon belül</string>
+    <string name="dl_video_quality">NuTube videóminőség</string>
+    <string name="dl_video_quality_desc">A „Mindig kérdezzen” letöltés előtt választást ad</string>
+    <string name="dl_ask">Mindig kérdezzen</string>
+    <string name="dl_wifi">Csak Wi-Fin</string>
+    <string name="dl_wifi_desc">Megvárja a Wi-Fit, majd folytatja</string>
+    <string name="dl_keep">Folytatás bezárt appal</string>
+    <string name="dl_keep_desc">A NuTube-videók és dalok folyamatértesítést mutatnak; a filmek mindig folytatódnak</string>
+    <string name="dl_music">Zene</string>
+    <string name="dl_music_desc">Más zenei appokban is megjelenik</string>
+    <string name="dl_song_quality">Dalok minősége</string>
+    <string name="dl_song_quality_desc">A magasabb több helyet foglal</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">Mentsd el a letöltött dalaidat</string>
+    <string name="dl_move_to">Áthelyezés ide…</string>
+    <string name="dl_remove_q">Eltávolítod: %1$s?</string>
+    <string name="dl_remove_body">A videófájl törlődik erről a telefonról.</string>
+</resources>

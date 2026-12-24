@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">Sluit een titel uit…</string>
+    <string name="livetv_sports_exclude_title_hint">Verberg Sports-vermeldingen als hun titel in de tv-gids deze woorden bevat.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">Uitgesloten titels</string>
+    <string name="livetv_sports_remove_excluded_title">%1$s verwijderen</string>
+</resources>

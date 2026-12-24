@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Setări descărcări</string>
+    <string name="dlp_settings_desc">Unde se salvează, calitate și Wi-Fi</string>
+    <string name="dlp_where">Unde se salvează</string>
+    <string name="dlp_quality">Calitate</string>
+    <string name="dlp_when">Când</string>
+    <string name="dlp_backup">Backup</string>
+    <string name="dlp_movies">Filme și seriale</string>
+    <string name="dlp_movies_desc">Descărcările On Demand se salvează aici; add-on-urile și debrid rămân în aplicație</string>
+    <string name="dlp_videos">Videoclipuri</string>
+    <string name="dlp_music">Muzică</string>
+    <string name="dlp_open_music">Deschide în Muzică</string>
+    <string name="dlp_filter_all">Toate</string>
+    <string name="dlp_storage_used_free">%1$s folosiți · %2$s liberi</string>
+    <string name="dlp_storage_used">%1$s folosiți</string>
+    <string name="dlp_this_phone">Acest telefon</string>
+    <string name="dlp_downloading">Se descarcă · %1$d</string>
+    <string name="dlp_waiting">În așteptare</string>
+    <string name="dlp_waiting_wifi">Așteaptă Wi-Fi</string>
+    <string name="dlp_paused">Pe pauză</string>
+    <string name="dlp_remove">Elimină</string>
+    <string name="dlp_album_songs">%1$d melodii</string>
+</resources>

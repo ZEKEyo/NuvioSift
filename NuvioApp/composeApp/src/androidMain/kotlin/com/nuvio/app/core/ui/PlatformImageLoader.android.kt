@@ -6,14 +6,16 @@ import coil3.ImageLoader
 import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
 
-internal actual fun ImageLoader.Builder.configurePlatformImageLoader(): ImageLoader.Builder =
-    components {
-        if (Build.VERSION.SDK_INT >= 28) {
-            add(AnimatedImageDecoder.Factory())
-        } else {
-            add(GifDecoder.Factory())
-        }
+internal actual fun ImageLoader.Builder.configurePlatformImageLoader(
+    components: ComponentRegistry.Builder,
+): ImageLoader.Builder {
+    if (Build.VERSION.SDK_INT >= 28) {
+        components.add(AnimatedImageDecoder.Factory())
+    } else {
+        components.add(GifDecoder.Factory())
     }
+    return components(components.build())
+}
 
 internal actual fun ComponentRegistry.Builder.addPlatformDecoders() = Unit
 

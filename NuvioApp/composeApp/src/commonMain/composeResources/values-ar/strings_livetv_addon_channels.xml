@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_addon_add">إضافة قنوات من إضافة</string>
+    <string name="livetv_addon_add_description">قوائم قنوات من الإضافات المثبتة، مثل Pengu Play</string>
+    <string name="livetv_addon_pick_title">اختر قائمة قنوات</string>
+    <string name="livetv_addon_pick_loading">جارٍ فحص إضافاتك…</string>
+    <string name="livetv_addon_pick_empty">لا تحتوي أي من إضافاتك المثبتة على قائمة قنوات. ثبّت واحدة (مثل Pengu Play) في الإضافات أولاً.</string>
+    <string name="livetv_addon_pick_hint">تُضاف كل قائمة كقائمة تشغيل مستقلة.</string>
+    <string name="livetv_addon_pick_added">تمت الإضافة</string>
+    <string name="livetv_addon_guide_matching_on">مطابقة الدليل: مفعّلة</string>
+    <string name="livetv_addon_guide_matching_off">مطابقة الدليل: متوقفة</string>
+    <string name="livetv_addon_no_longer_offers">لم تعد الإضافة توفّر "%1$s". ربما تم تغييرها أو إزالتها.</string>
+    <string name="livetv_addon_details_damaged">تفاصيل إضافة هذه القناة تالفة. حدّث قائمة التشغيل.</string>
+    <string name="livetv_addon_no_link">لا يوجد رابط لـ %1$s حاليًا. حاول لاحقًا أو اختر قناة أخرى.</string>
+    <string name="livetv_addon_unreachable">تعذّر الوصول إلى إضافة %1$s. إذا كانت تطبيقًا على هذا الجهاز (مثل CNCVerse Bridge)، فتأكّد من أنه يعمل، ثم حاول مجددًا.</string>
+</resources>

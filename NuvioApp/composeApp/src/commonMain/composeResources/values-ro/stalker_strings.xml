@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Adaugă portal Stalker</string>
+    <string name="livetv_add_stalker_description">Portal Stalker / Ministra și adresa MAC înregistrată</string>
+    <string name="livetv_stalker_portal">URL portal</string>
+    <string name="livetv_stalker_mac">Adresa MAC înregistrată</string>
+    <string name="livetv_stalker_load_guide">Încarcă ghidul portalului</string>
+    <string name="livetv_stalker_device_options">Opțiuni dispozitiv furnizor</string>
+    <string name="livetv_stalker_device_options_description">Introduceți doar datele de identificare furnizate de furnizorul dvs.</string>
+    <string name="livetv_stalker_serial">Număr de serie (opțional)</string>
+    <string name="livetv_stalker_device_id">ID dispozitiv (opțional)</string>
+    <string name="livetv_stalker_device_id2">ID dispozitiv 2 (opțional)</string>
+    <string name="livetv_stalker_signature">Semnătură (opțional)</string>
+    <string name="livetv_stalker_timezone">Fusul orar al portalului (de exemplu, Europe/London)</string>
+    <string name="livetv_stalker_language">Cod limbă</string>
+    <string name="livetv_stalker_optional_login">Autentificare furnizor (opțional)</string>
+    <string name="livetv_stalker_device_binding">Folosiți un cont și o adresă MAC autorizate de furnizorul dvs. Unele portaluri necesită activarea de către furnizor sau detalii suplimentare despre dispozitiv.</string>
+    <string name="livetv_stalker_playback_limits">Portalurile Stalker sunt redate întotdeauna în playerul integrat.</string>
+</resources>

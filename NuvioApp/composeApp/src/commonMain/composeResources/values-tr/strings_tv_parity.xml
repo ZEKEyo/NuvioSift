@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Kanalları Live TV’de yeniden göster</string>
+    <string name="mobile_sports_only">Canlı kanalları yalnızca Sports Hub’da kullan</string>
+    <string name="mobile_sports_label">Yalnızca Sports Hub</string>
+    <string name="mobile_compact_rows">Kompakt rehber</string>
+    <string name="mobile_compact_rows_desc">Ekrana daha fazla kanal sığdırır.</string>
+    <string name="mobile_detailed_guide_rows">Ayrıntılı rehber satırları</string>
+    <string name="mobile_detailed_guide_rows_desc">Daha yüksek satırlarda daha fazla program bilgisi gösterir.</string>
+    <string name="mobile_two_line_channel_names">İki satırlı kanal adları</string>
+    <string name="mobile_two_line_channel_names_desc">Uzun adları kanal listesinde ve rehberde alt satıra kaydırır.</string>
+    <string name="mobile_show_episode_numbers">Bölüm numaraları</string>
+    <string name="mobile_show_episode_numbers_desc">Varsa bölüm numaralarını gösterir.</string>
+    <string name="mobile_show_program_times">Program saatleri</string>
+    <string name="mobile_show_program_times_desc">Kanal listelerinde mevcut programın yanında başlangıç ve bitiş saatlerini gösterir.</string>
+    <string name="mobile_show_quality_badges_desc">Rehberde son oynatılan kaliteyi ya da kanal veya grup adında yazan kaliteyi gösterir.</string>
+    <string name="mobile_show_group_counts">Kanal sayıları</string>
+    <string name="mobile_show_group_counts_desc">Her grupta kaç kanal olduğunu gösterir.</string>
+    <string name="mobile_group_icons">Grup simgeleri</string>
+    <string name="mobile_group_icons_desc">Kanal gruplarının yanında simge gösterir. Kilitli gruplar kilidini her zaman korur.</string>
+    <string name="mobile_show_all_channels_group">Tüm kanallar kısayolu</string>
+    <string name="mobile_show_all_channels_group_desc">Rehbere tüm kullanılabilir kanallar için bir kısayol ekler.</string>
+    <string name="mobile_remember_last_group">Rehber grubunu hatırla</string>
+    <string name="mobile_remember_last_group_desc">Son seçtiğiniz kanal grubunu yeniden açar.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Video arayın, oynatın ve indirin.</string>
+    <string name="mobile_music_enabled">Müzik</string>
+    <string name="mobile_music_enabled_desc">Kendi kitaplığınızdan müzik çalın.</string>
+    <string name="mobile_music_while_browsing">Gezinirken müzik çal</string>
+    <string name="mobile_music_while_browsing_desc">Müzik’ten çıkınca dinlemeye devam eder.</string>
+    <string name="mobile_music_background_play">Arka planda müzik</string>
+    <string name="mobile_music_background_play_desc">Uygulamadan çıkınca veya ekranı kapatınca oynatmaya devam eder.</string>
+    <string name="mobile_auto_clean">Kanal adlarını otomatik temizle</string>
+    <string name="mobile_auto_clean_desc">Tek başına duran ülke ve dil etiketlerini kaldırır. Kendi düzenlediğiniz adlar korunur.</string>
+    <string name="mobile_clean_terms">Kaldırılacak kelimeler</string>
+    <string name="mobile_clean_terms_desc">Etiketleri virgülle ayırın. Eşleşen önekler ve sonekler kanal kimlikleri değişmeden gizlenir.</string>
+    <string name="mobile_card_design">Maç kartı stili</string>
+    <string name="mobile_card_design_desc">Takım renklerinin maçların arkasında nasıl görüneceğini seçin.</string>
+    <string name="mopt_playback">Oynatma</string>
+    <string name="mopt_autoplay_next">Sonrakini otomatik oynat</string>
+    <string name="mopt_autoplay">Otomatik oynat</string>
+    <string name="mopt_speed">Oynatma hızı</string>
+    <string name="mopt_seconds">%1$d sn</string>
+</resources>

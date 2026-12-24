@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Показати рахунок</string>
+    <string name="livetv_channel_order_settings">Сортувати канали</string>
+    <string name="livetv_backup_order_groups">Бажані групи</string>
+    <string name="livetv_backup_order_groups_hint">Враховувати порядок груп, коли в каналів однакові джерело та якість.</string>
+    <string name="livetv_backup_order_add_group">Додати бажану групу</string>
+    <string name="livetv_backup_order_remove_group">Прибрати %1$s</string>
+    <string name="livetv_backup_order_groups_search">Пошук груп</string>
+    <string name="livetv_backup_order_groups_empty">У цьому плейлисті немає відповідних груп</string>
+    <string name="livetv_sports_add_pane">Додати панель</string>
+    <string name="livetv_sports_remove_selected_pane">Видалити вибрану панель</string>
+    <string name="livetv_sports_close_controls">Закрити керування розділом Спорт</string>
+    <string name="livetv_sports_tap_game_hint">Торкніться гри, щоб відтворити її · утримуйте, щоб побачити інші її трансляції</string>
+    <string name="livetv_sports_no_streams_title">Трансляцій поки немає</string>
+    <string name="livetv_sports_no_streams_detail">Виберіть іншу гру або перевірте її трансляції на сторінці Спорт.</string>
+    <string name="livetv_sports_no_live_games_title">Немає ігор наживо</string>
+    <string name="livetv_sports_no_live_games_detail">Ваші рядки Спорт з'являться тут, коли ігри йтимуть наживо або от-от почнуться.</string>
+    <string name="livetv_sports_no_stream_toast">Зараз немає трансляції цієї гри. Утримуйте її, щоб побачити її трансляції.</string>
+    <string name="livetv_sports_no_broadcast_toast">Зараз немає доступної трансляції цієї гри.</string>
+    <string name="livetv_sports_check_broadcasts">Перевірити трансляції</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 трансляція</item>
+        <item quantity="few">+%1$d трансляції</item>
+        <item quantity="many">+%1$d трансляцій</item>
+        <item quantity="other">+%1$d трансляцій</item>
+    </plurals>
+</resources>

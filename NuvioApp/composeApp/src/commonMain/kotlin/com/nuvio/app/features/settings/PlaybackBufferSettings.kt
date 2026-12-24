@@ -128,6 +128,15 @@ internal fun PlaybackBufferSettings(
                 }
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
+                    title = stringResource(Res.string.settings_playback_buffer_adaptive_vod),
+                    description = stringResource(Res.string.settings_playback_buffer_adaptive_vod_description),
+                    checked = settings.adaptiveVodBufferEnabled,
+                    enabled = exoOptionsEnabled,
+                    isTablet = isTablet,
+                    onCheckedChange = PlayerSettingsRepository::setAdaptiveVodBufferEnabled,
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
                     title = stringResource(Res.string.settings_playback_buffer_custom),
                     description = stringResource(Res.string.settings_playback_buffer_custom_description),
                     checked = settings.bufferEngineEnabled,

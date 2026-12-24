@@ -1,9 +1,8 @@
 package com.nuvio.app.features.sift
 
-import com.nuvio.app.core.storage.ProfileScopedKey
 import platform.Foundation.NSUserDefaults
 
-/** Sift settings on iOS, stored per profile in NSUserDefaults. */
+/** Sift settings on iOS, stored in NSUserDefaults (the keys already name the profile). */
 internal object SiftPreferencesIos {
     private var installed = false
 
@@ -13,17 +12,16 @@ internal object SiftPreferencesIos {
         SiftPreferencesRepository.installPersistence(
             load = { key ->
                 val defaults = NSUserDefaults.standardUserDefaults
-                val scoped = ProfileScopedKey.of(key)
-                if (defaults.objectForKey(scoped) != null) defaults.boolForKey(scoped) else null
+                if (defaults.objectForKey(key) != null) defaults.boolForKey(key) else null
             },
             save = { key, enabled ->
-                NSUserDefaults.standardUserDefaults.setBool(enabled, forKey = ProfileScopedKey.of(key))
+                NSUserDefaults.standardUserDefaults.setBool(enabled, forKey = key)
             },
             loadString = { key ->
-                NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(key))
+                NSUserDefaults.standardUserDefaults.stringForKey(key)
             },
             saveString = { key, value ->
-                NSUserDefaults.standardUserDefaults.setObject(value, forKey = ProfileScopedKey.of(key))
+                NSUserDefaults.standardUserDefaults.setObject(value, forKey = key)
             },
         )
     }

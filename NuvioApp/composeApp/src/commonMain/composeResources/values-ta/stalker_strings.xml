@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Stalker போர்ட்டலைச் சேர்</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministra போர்ட்டல் மற்றும் பதிவு செய்த MAC முகவரி</string>
+    <string name="livetv_stalker_portal">போர்ட்டல் URL</string>
+    <string name="livetv_stalker_mac">பதிவு செய்த MAC முகவரி</string>
+    <string name="livetv_stalker_load_guide">போர்ட்டல் வழிகாட்டியை ஏற்று</string>
+    <string name="livetv_stalker_device_options">வழங்குநர் சாதன விருப்பங்கள்</string>
+    <string name="livetv_stalker_device_options_description">உங்கள் வழங்குநர் வழங்கிய அடையாள விவரங்களை மட்டும் உள்ளிடவும்.</string>
+    <string name="livetv_stalker_serial">வரிசை எண் (விருப்பத்தேர்வு)</string>
+    <string name="livetv_stalker_device_id">சாதன ID (விருப்பத்தேர்வு)</string>
+    <string name="livetv_stalker_device_id2">சாதன ID 2 (விருப்பத்தேர்வு)</string>
+    <string name="livetv_stalker_signature">கையொப்பம் (விருப்பத்தேர்வு)</string>
+    <string name="livetv_stalker_timezone">போர்ட்டல் நேர மண்டலம் (உதாரணமாக, Europe/London)</string>
+    <string name="livetv_stalker_language">மொழிக் குறியீடு</string>
+    <string name="livetv_stalker_optional_login">வழங்குநர் உள்நுழைவு (விருப்பத்தேர்வு)</string>
+    <string name="livetv_stalker_device_binding">உங்கள் வழங்குநர் அங்கீகரித்த கணக்கு மற்றும் MAC முகவரியைப் பயன்படுத்தவும். சில போர்ட்டல்களுக்கு வழங்குநர் செயலாக்கம் அல்லது கூடுதல் சாதன விவரங்கள் தேவை.</string>
+    <string name="livetv_stalker_playback_limits">Stalker போர்ட்டல்கள் எப்போதும் செயலியின் உள்ளமைந்த பிளேயரில் இயங்கும்.</string>
+</resources>

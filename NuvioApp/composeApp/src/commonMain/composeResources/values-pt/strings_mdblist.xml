@@ -35,7 +35,7 @@
     <string name="library_list_private">Privada</string>
     <string name="library_list_public">Pública</string>
     <string name="library_list_delete">Eliminar esta lista?</string>
-    <string name="library_list_delete_message">Isto remove \"%1$s\" e todos os respetivos itens da lista do MDBList.</string>
+    <string name="library_list_delete_message">Isto remove "%1$s" e todos os respetivos itens da lista do MDBList.</string>
     <string name="library_list_delete_action">Eliminar</string>
     <string name="library_list_save_failed">Falha ao guardar a lista</string>
     <string name="library_lists_empty">Ainda nenhumas listas pessoais.</string>

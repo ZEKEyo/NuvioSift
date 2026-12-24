@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_playback_stream_selection_mode_quality">بہترین معیار</string>
+    <string name="settings_playback_stream_selection_mode_quality_description">اپنے معیار کے اصولوں کے مطابق بہترین ذریعہ چلائیں: ریزولوشن، ذریعہ، قابلِ اعتماد ریلیز گروپس، HDR اور آڈیو۔</string>
+    <string name="quality_rules_title">معیار کے اصول</string>
+    <string name="quality_rules_subtitle">بہترین معیار کیا چنتا ہے اور بہترین معیار پہلے کیسے ترتیب دیتا ہے، ہر ذریعے کے لیے۔</string>
+    <string name="quality_rules_custom">تبدیل شدہ</string>
+    <string name="quality_rules_recommended">تجویز کردہ</string>
+    <string name="stream_sort_sources">ذرائع ترتیب دیں</string>
+    <string name="stream_sort_sources_sub">ذرائع کی فہرست کی ترتیب۔</string>
+    <string name="stream_sort_source_order">ذرائع کی ترتیب</string>
+    <string name="stream_sort_source_order_desc">جیسے ہر ذریعہ بھیجتا ہے۔</string>
+    <string name="stream_sort_best_first">بہترین Quality پہلے</string>
+    <string name="stream_sort_best_first_desc">آپ کے معیار کے اصولوں کے مطابق درجہ بند۔ جن لنکس کو اصول چھوڑ دیں وہ درج نہیں ہوتے۔</string>
+    <string name="quality_low_groups_title">کم معیار کے ریلیز گروپس</string>
+    <string name="quality_low_groups_subtitle">خراب یا جعلی ریلیزز کے لیے مشہور گروپس (TRaSH Guides فہرست)۔</string>
+    <string name="quality_low_groups_push_down">سب سے نیچے لے جائیں</string>
+    <string name="quality_low_groups_hide">چھپائیں</string>
+    <string name="quality_low_groups_normal">باقیوں جیسا سلوک کریں</string>
+    <string name="quality_trusted_groups_title">قابلِ اعتماد ریلیز گروپس</string>
+    <string name="quality_trusted_groups_subtitle">بہترین پہلے۔ TRaSH Guides فہرست سے شروع ہوتا ہے۔ وہ فہرست واپس پانے کے لیے اسے صاف کریں۔</string>
+    <string name="quality_rules_reset_title">تجویز کردہ پر ری سیٹ کریں</string>
+    <string name="quality_rules_reset_subtitle">ہر معیار کے اصول کو تجویز کردہ سیٹ اپ پر واپس کر دیتا ہے۔</string>
+</resources>

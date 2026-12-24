@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">選單與功能</string>
+    <string name="phone_menu_description">哪些頁面在底列，哪些在「更多」中</string>
+    <string name="phone_menu_more">更多</string>
+    <string name="phone_menu_bar">底列</string>
+    <string name="phone_menu_off">關閉</string>
+    <string name="phone_menu_pages">頁面</string>
+    <string name="phone_menu_section_app">應用程式</string>
+    <string name="phone_menu_edit">編輯選單</string>
+    <string name="phone_menu_reset">重設</string>
+    <string name="phone_menu_hint">選擇每個頁面的位置。底列最多可放 %1$d 個頁面，其餘放在「更多」中。拖曳即可變更順序。</string>
+    <string name="phone_menu_moved">為騰出空間，已將%1$s移至「更多」</string>
+    <string name="phone_menu_drag">拖曳以重新排序</string>
+    <string name="settings_root_nutube_description">影片、訂閱與下載</string>
+    <string name="settings_root_music_description">你的音樂庫與播放</string>
+    <string name="settings_media_open">開啟%1$s</string>
+    <string name="settings_media_open_desc">帳戶、來源等設定在頁面內</string>
+</resources>

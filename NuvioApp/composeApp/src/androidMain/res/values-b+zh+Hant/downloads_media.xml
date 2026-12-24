@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">這部影片已在下載佇列中。</string>
+    <string name="nt_download_queued">已加入下載</string>
+    <string name="dl_waiting_wifi">等待 Wi-Fi</string>
+    <string name="dl_videos">NuTube 影片</string>
+    <string name="dl_videos_desc">與電影和影集相同，除非你選擇資料夾</string>
+    <string name="dl_same_as_movies">與電影相同</string>
+    <string name="dl_pick_folder">選擇資料夾…</string>
+    <string name="dl_with_downloads">與其他下載放在一起</string>
+    <string name="dl_inside_app">App 內</string>
+    <string name="dl_video_quality">NuTube 影片畫質</string>
+    <string name="dl_video_quality_desc">「每次詢問」可在下載前選擇</string>
+    <string name="dl_ask">每次詢問</string>
+    <string name="dl_wifi">僅限 Wi-Fi</string>
+    <string name="dl_wifi_desc">等待 Wi-Fi 後繼續</string>
+    <string name="dl_keep">關閉 App 後繼續</string>
+    <string name="dl_keep_desc">NuTube 影片和歌曲會顯示進度通知；電影一律繼續下載</string>
+    <string name="dl_music">音樂</string>
+    <string name="dl_music_desc">也會出現在其他音樂 App 中</string>
+    <string name="dl_song_quality">歌曲音質</string>
+    <string name="dl_song_quality_desc">越高佔用空間越大</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">備份已下載的歌曲</string>
+    <string name="dl_move_to">移到…</string>
+    <string name="dl_remove_q">要移除 %1$s 嗎？</string>
+    <string name="dl_remove_body">影片檔會從這支手機刪除。</string>
+</resources>

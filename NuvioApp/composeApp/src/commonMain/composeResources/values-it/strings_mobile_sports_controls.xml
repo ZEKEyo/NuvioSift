@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Mostra risultati</string>
+    <string name="livetv_channel_order_settings">Ordina canali</string>
+    <string name="livetv_backup_order_groups">Gruppi preferiti</string>
+    <string name="livetv_backup_order_groups_hint">Usa l'ordine dei gruppi quando i canali hanno la stessa fonte e qualità.</string>
+    <string name="livetv_backup_order_add_group">Aggiungi gruppo preferito</string>
+    <string name="livetv_backup_order_remove_group">Rimuovi %1$s</string>
+    <string name="livetv_backup_order_groups_search">Cerca gruppi</string>
+    <string name="livetv_backup_order_groups_empty">Nessun gruppo corrispondente in questa playlist</string>
+    <string name="livetv_sports_add_pane">Aggiungi riquadro</string>
+    <string name="livetv_sports_remove_selected_pane">Rimuovi il riquadro selezionato</string>
+    <string name="livetv_sports_close_controls">Chiudi i controlli Sport</string>
+    <string name="livetv_sports_tap_game_hint">Tocca una partita per riprodurla · tieni premuto per gli altri stream</string>
+    <string name="livetv_sports_no_streams_title">Ancora nessuno stream disponibile</string>
+    <string name="livetv_sports_no_streams_detail">Scegli un'altra partita o controlla le sue trasmissioni nella pagina Sport.</string>
+    <string name="livetv_sports_no_live_games_title">Nessuna partita live disponibile</string>
+    <string name="livetv_sports_no_live_games_detail">Le tue righe Sport appaiono qui quando le partite sono live o stanno per iniziare.</string>
+    <string name="livetv_sports_no_stream_toast">Nessuno stream per questa partita ora. Tienila premuta per vedere le sue trasmissioni.</string>
+    <string name="livetv_sports_no_broadcast_toast">Nessuna trasmissione disponibile per questa partita ora.</string>
+    <string name="livetv_sports_check_broadcasts">Controlla le trasmissioni</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 stream</item>
+        <item quantity="many">+%1$d stream</item>
+        <item quantity="other">+%1$d stream</item>
+    </plurals>
+</resources>

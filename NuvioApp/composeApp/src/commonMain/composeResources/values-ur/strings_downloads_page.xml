@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">ڈاؤن لوڈ کی ترتیبات</string>
+    <string name="dlp_settings_desc">کہاں محفوظ ہوں، معیار اور Wi-Fi</string>
+    <string name="dlp_where">کہاں محفوظ ہوں</string>
+    <string name="dlp_quality">معیار</string>
+    <string name="dlp_when">کب</string>
+    <string name="dlp_backup">بیک اپ</string>
+    <string name="dlp_movies">فلمیں اور ٹی وی</string>
+    <string name="dlp_movies_desc">On Demand ڈاؤن لوڈز یہاں محفوظ ہوتے ہیں؛ ایڈ آنز اور debrid ایپ میں رہتے ہیں</string>
+    <string name="dlp_videos">ویڈیوز</string>
+    <string name="dlp_music">موسیقی</string>
+    <string name="dlp_open_music">موسیقی میں کھولیں</string>
+    <string name="dlp_filter_all">سب</string>
+    <string name="dlp_storage_used_free">%1$s استعمال · %2$s خالی</string>
+    <string name="dlp_storage_used">%1$s استعمال</string>
+    <string name="dlp_this_phone">یہ فون</string>
+    <string name="dlp_downloading">ڈاؤن لوڈ ہو رہا ہے · %1$d</string>
+    <string name="dlp_waiting">انتظار میں</string>
+    <string name="dlp_waiting_wifi">Wi-Fi کا انتظار</string>
+    <string name="dlp_paused">موقوف</string>
+    <string name="dlp_remove">ہٹائیں</string>
+    <string name="dlp_album_songs">%1$d گانے</string>
+</resources>

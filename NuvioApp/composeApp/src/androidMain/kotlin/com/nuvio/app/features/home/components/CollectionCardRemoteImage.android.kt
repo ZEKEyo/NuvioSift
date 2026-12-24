@@ -12,6 +12,7 @@ import coil3.request.ImageRequest
 internal actual fun CollectionCardRemoteImage(
     imageUrl: String,
     staticImageUrl: String?,
+    fallbackImageUrl: String?,
     contentDescription: String,
     modifier: Modifier,
     contentScale: ContentScale,

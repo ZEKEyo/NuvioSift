@@ -35,6 +35,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +67,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.core.time.isEpisodeReleaseAired
 import com.nuvio.app.core.ui.DisintegrationRequest
 import com.nuvio.app.core.ui.LocalNuvioNavBarScrollState
 import com.nuvio.app.core.ui.NuvioNavBarScrollState
@@ -83,6 +86,11 @@ import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.ProvideHomePrefetch
 import com.nuvio.app.features.library.LibraryItem
 import com.nuvio.app.features.library.LibraryScreen
+import com.nuvio.app.features.livetv.model.EpgProgram
+import com.nuvio.app.features.livetv.model.LiveChannel
+import com.nuvio.app.features.livetv.ui.LiveTvScreen
+import com.nuvio.app.features.livetv.ui.sports.SportsScreen
+import com.nuvio.app.features.livetv.ui.sports.SportsActions
 import com.nuvio.app.features.library.LibrarySection
 import com.nuvio.app.features.library.LibrarySortOption
 import com.nuvio.app.features.player.PlayerBackReleaseGuard
@@ -101,11 +109,13 @@ import com.nuvio.app.features.settings.SettingsScreen
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 import com.nuvio.app.isDesktop
+import com.nuvio.app.features.watching.domain.isSeriesLikeWatchingContentType
 import com.nuvio.app.navigation.AppRoute
 import com.nuvio.app.navigation.NuvioNavigator
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_nav_home
 import nuvio.composeapp.generated.resources.compose_nav_library
@@ -113,6 +123,8 @@ import nuvio.composeapp.generated.resources.compose_nav_profile
 import nuvio.composeapp.generated.resources.compose_nav_search
 import nuvio.composeapp.generated.resources.compose_nav_settings
 import nuvio.composeapp.generated.resources.compose_settings_page_root
+import nuvio.composeapp.generated.resources.livetv_sports
+import nuvio.composeapp.generated.resources.livetv_title
 import nuvio.composeapp.generated.resources.sidebar_library
 import nuvio.composeapp.generated.resources.sidebar_search
 import org.jetbrains.compose.resources.painterResource
@@ -165,6 +177,7 @@ internal data class AppTabRequests(
     val searchScrollToTopRequests: Flow<Unit>,
     val libraryScrollToTopRequests: Flow<Unit>,
     val settingsRootActionRequests: Flow<Unit>,
+    val liveTvScrollToTopRequests: Flow<Unit> = emptyFlow(),
 )
 
 internal data class AppTabActions(
@@ -181,7 +194,7 @@ internal data class AppTabActions(
     val onContinueWatchingClick: ((ContinueWatchingItem) -> Unit)? = null,
     val onContinueWatchingLongPress: ((ContinueWatchingItem) -> Unit)? = null,
     val onSwitchProfile: (() -> Unit)? = null,
-    val onSettingsPageClick: ((pageName: String, title: String) -> Unit)? = null,
+    val onSettingsPageClick: ((pageName: String, title: String, settingTitle: String?) -> Unit)? = null,
     val onHomescreenSettingsClick: () -> Unit = {},
     val onCatalogsSettingsClick: () -> Unit = {},
     val onMetaScreenSettingsClick: () -> Unit = {},
@@ -198,6 +211,24 @@ internal data class AppTabActions(
     val onFolderClick: ((collectionId: String, folderId: String) -> Unit)? = null,
     val onRequestedSettingsPageConsumed: () -> Unit = {},
     val onInitialHomeContentRendered: () -> Unit = {},
+    val onLiveTvPlay: (LiveChannel, String?) -> Unit = { _, _ -> },
+    val onLiveTvGuideClick: () -> Unit = {},
+    val onLiveTvSettingsClick: () -> Unit = {},
+    val onLiveTvReplay: (LiveChannel, EpgProgram) -> Unit = { _, _ -> },
+    val onLiveTvOnDemandClick: () -> Unit = {},
+    val onLiveTvRecordingsClick: () -> Unit = {},
+    val onLiveTvSportsClick: () -> Unit = {},
+    val onLiveTvManageClick: () -> Unit = {},
+    val onLiveTvCalendarClick: () -> Unit = {},
+    val onSportsBack: () -> Unit = {},
+    val sportsActions: SportsActions = SportsActions(
+        onPlay = { _, _ -> }, onPlayCatchup = { _, _ -> }, onOpenGame = {}, onOpenLeague = {},
+    ),
+    val onLiveTvMultiviewClick: () -> Unit = {},
+    /** Opens a page from the menu bar or the More tab (Settings › Menu & Features). */
+    val onOpenMenuPage: (MenuPage) -> Unit = {},
+    /** Opens Settings › Menu & Features. */
+    val onEditMenuClick: () -> Unit = {},
 )
 
 @Composable
@@ -232,6 +263,7 @@ internal fun AppTabHost(
     requests: AppTabRequests,
     state: AppTabState,
     actions: AppTabActions,
+    showsNativeProfileControl: Boolean,
     modifier: Modifier = Modifier,
 ) {
     RootTabHost(
@@ -244,29 +276,35 @@ internal fun AppTabHost(
         // previously visited tabs composed but unplaced, and focusing a container whose first child
         // is an unplaced pane leaves focus on the container itself (no ring, no way out with arrows).
         val contentModifier = Modifier.fillMaxSize()
-        when (tab) {
-            AppScreenTab.Home -> {
-                key(state.homeContentGeneration) {
-                    ProvideHomePrefetch {
-                        HomeScreen(
-                            modifier = contentModifier,
-                            topChromePadding = state.topChromePadding,
-                            animateCollectionGifs = state.tabsRouteActiveState.value && selectedTab == AppScreenTab.Home,
-                            scrollToTopRequests = requests.homeScrollToTopRequests,
-                            onCatalogClick = actions.onCatalogClick,
-                            onPosterClick = actions.onPosterClick,
-                            onPosterLongClick = actions.onPosterLongClick,
-                            onContinueWatchingClick = actions.onContinueWatchingClick,
-                            onContinueWatchingLongPress = actions.onContinueWatchingLongPress,
-                            continueWatchingDisintegrationRequest = state.continueWatchingDisintegrationRequest,
-                            onFolderClick = actions.onFolderClick,
-                            onInitialContentRendered = actions.onInitialHomeContentRendered,
-                        )
+        when (tab.toRootContent()) {
+            AppRootContent.Home -> {
+                when {
+                    showsNativeProfileControl && tab == AppScreenTab.NuTube ->
+                        com.nuvio.app.features.livetv.ui.MediaPagesDestination(com.nuvio.app.features.livetv.ui.MediaPages.VIDEOS)
+                    showsNativeProfileControl && tab == AppScreenTab.Music ->
+                        com.nuvio.app.features.livetv.ui.MediaPagesDestination(com.nuvio.app.features.livetv.ui.MediaPages.MUSIC)
+                    else -> key(state.homeContentGeneration) {
+                        ProvideHomePrefetch {
+                            HomeScreen(
+                                modifier = contentModifier,
+                                topChromePadding = state.topChromePadding,
+                                animateCollectionGifs = state.tabsRouteActiveState.value && selectedTab == AppScreenTab.Home,
+                                scrollToTopRequests = requests.homeScrollToTopRequests,
+                                onCatalogClick = actions.onCatalogClick,
+                                onPosterClick = actions.onPosterClick,
+                                onPosterLongClick = actions.onPosterLongClick,
+                                onContinueWatchingClick = actions.onContinueWatchingClick,
+                                onContinueWatchingLongPress = actions.onContinueWatchingLongPress,
+                                continueWatchingDisintegrationRequest = state.continueWatchingDisintegrationRequest,
+                                onFolderClick = actions.onFolderClick,
+                                onInitialContentRendered = actions.onInitialHomeContentRendered,
+                            )
+                        }
                     }
                 }
             }
 
-            AppScreenTab.Search -> {
+            AppRootContent.Search -> {
                 SearchScreen(
                     modifier = contentModifier,
                     topChromePadding = state.topChromePadding,
@@ -278,7 +316,7 @@ internal fun AppTabHost(
                 )
             }
 
-            AppScreenTab.Library -> {
+            AppRootContent.Library -> {
                 LibraryScreen(
                     modifier = contentModifier,
                     topChromePadding = state.topChromePadding,
@@ -297,7 +335,42 @@ internal fun AppTabHost(
                 )
             }
 
-            AppScreenTab.Settings -> {
+            AppRootContent.LiveTv -> {
+                LiveTvScreen(
+                    modifier = contentModifier.padding(top = state.topChromePadding ?: 0.dp),
+                    scrollToTopRequests = requests.liveTvScrollToTopRequests,
+                    onPlayChannel = actions.onLiveTvPlay,
+                    onOpenGuide = actions.onLiveTvGuideClick,
+                    onOpenSettings = actions.onLiveTvSettingsClick,
+                    onPlayCatchup = actions.onLiveTvReplay,
+                    onOpenOnDemand = actions.onLiveTvOnDemandClick,
+                    onOpenRecordings = actions.onLiveTvRecordingsClick,
+                    onOpenSports = actions.onLiveTvSportsClick,
+                    onOpenMultiview = actions.onLiveTvMultiviewClick,
+                    onOpenManage = actions.onLiveTvManageClick,
+                    onOpenCalendar = actions.onLiveTvCalendarClick,
+                )
+            }
+
+            AppRootContent.Sports -> {
+                SportsScreen(
+                    onBack = actions.onSportsBack,
+                    actions = actions.sportsActions,
+                    modifier = contentModifier.padding(top = state.topChromePadding ?: 0.dp),
+                    showsNativeProfileControl = showsNativeProfileControl,
+                )
+            }
+
+            AppRootContent.More -> {
+                MoreScreen(
+                    onOpenPage = actions.onOpenMenuPage,
+                    onEditMenu = actions.onEditMenuClick,
+                    onSwitchProfile = actions.onSwitchProfile,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            AppRootContent.Settings -> {
                 SettingsScreen(
                     modifier = contentModifier,
                     topChromePadding = state.topChromePadding,
@@ -713,6 +786,8 @@ private fun TabletTopPillItem(
 @Composable
 internal fun DesktopHoverSidebar(
     selectedTab: AppScreenTab,
+    showLiveTv: Boolean,
+    showSports: Boolean,
     onTabSelected: (AppScreenTab) -> Unit,
     onProfileSelected: (NuvioProfile) -> Unit,
     onAddProfileRequested: () -> Unit,
@@ -762,7 +837,7 @@ internal fun DesktopHoverSidebar(
             } else {
                 0.dp
             }
-            val navColumnHeight = DesktopSidebarItemHeight * AppScreenTab.entries.size
+            val navColumnHeight = DesktopSidebarItemHeight * (4 + (if (showLiveTv) 1 else 0) + (if (showSports) 1 else 0))
             val centeredNavTop = ((maxHeight - navColumnHeight) / 2).coerceAtLeast(0.dp)
             val availableNavOffset = (maxHeight - navColumnHeight - centeredNavTop).coerceAtLeast(0.dp)
             val navColumnOffset = (minNavTop - centeredNavTop)
@@ -864,6 +939,38 @@ internal fun DesktopHoverSidebar(
                         modifier = Modifier.size(DesktopSidebarIconSize),
                         tint = color,
                     )
+                }
+                if (showLiveTv) {
+                    DesktopSidebarItem(
+                        id = "sidebar_live_tv",
+                        label = stringResource(Res.string.livetv_title),
+                        selected = selectedTab == AppScreenTab.LiveTv,
+                        expanded = sidebarExpanded,
+                        onClick = { selectTab(AppScreenTab.LiveTv) },
+                    ) { color ->
+                        Icon(
+                            imageVector = Icons.Filled.LiveTv,
+                            contentDescription = stringResource(Res.string.livetv_title),
+                            modifier = Modifier.size(DesktopSidebarIconSize),
+                            tint = color,
+                        )
+                    }
+                }
+                if (showSports) {
+                    DesktopSidebarItem(
+                        id = "sidebar_sports",
+                        label = stringResource(Res.string.livetv_sports),
+                        selected = selectedTab == AppScreenTab.Sports,
+                        expanded = sidebarExpanded,
+                        onClick = { selectTab(AppScreenTab.Sports) },
+                    ) { color ->
+                        Icon(
+                            imageVector = Icons.Filled.SportsSoccer,
+                            contentDescription = stringResource(Res.string.livetv_sports),
+                            modifier = Modifier.size(DesktopSidebarIconSize),
+                            tint = color,
+                        )
+                    }
                 }
                 DesktopSidebarItem(
                     id = "sidebar_settings",
@@ -1021,4 +1128,15 @@ private fun DesktopSidebarItem(
             }
         }
     }
+}
+
+internal fun ContinueWatchingItem.canDownloadFromContinueWatching(): Boolean {
+    if (videoId.isBlank() || parentMetaId.isBlank() || shufflePlayback ||
+        isCloudLibraryContinueWatchingItem()
+    ) return false
+    if (parentMetaType.equals("movie", ignoreCase = true)) return true
+    if (!parentMetaType.isSeriesLikeWatchingContentType() ||
+        seasonNumber == null || episodeNumber == null
+    ) return false
+    return !isNextUp || isEpisodeReleaseAired(released) != false
 }

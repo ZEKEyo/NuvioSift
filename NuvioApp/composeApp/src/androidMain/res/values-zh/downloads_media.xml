@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">此视频已在下载队列中。</string>
+    <string name="nt_download_queued">已加入下载</string>
+    <string name="dl_waiting_wifi">等待 Wi-Fi</string>
+    <string name="dl_videos">NuTube 视频</string>
+    <string name="dl_videos_desc">与电影和剧集相同，除非你选择文件夹</string>
+    <string name="dl_same_as_movies">与电影相同</string>
+    <string name="dl_pick_folder">选择文件夹…</string>
+    <string name="dl_with_downloads">与其他下载放在一起</string>
+    <string name="dl_inside_app">应用内</string>
+    <string name="dl_video_quality">NuTube 视频画质</string>
+    <string name="dl_video_quality_desc">“每次询问”可在下载前选择</string>
+    <string name="dl_ask">每次询问</string>
+    <string name="dl_wifi">仅限 Wi-Fi</string>
+    <string name="dl_wifi_desc">等待 Wi-Fi 后继续</string>
+    <string name="dl_keep">关闭应用后继续</string>
+    <string name="dl_keep_desc">NuTube 视频和歌曲会显示进度通知；电影始终继续下载</string>
+    <string name="dl_music">音乐</string>
+    <string name="dl_music_desc">也会显示在其他音乐应用中</string>
+    <string name="dl_song_quality">歌曲音质</string>
+    <string name="dl_song_quality_desc">越高占用空间越大</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">备份已下载的歌曲</string>
+    <string name="dl_move_to">移动到…</string>
+    <string name="dl_remove_q">移除 %1$s？</string>
+    <string name="dl_remove_body">视频文件将从此手机删除。</string>
+</resources>

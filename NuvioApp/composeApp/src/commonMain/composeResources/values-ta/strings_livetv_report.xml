@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">உதவி</string>
+    <string name="livetv_report_title">தொடக்க அறிக்கை</string>
+    <string name="livetv_report_description">ஆப் தொடங்கியதிலிருந்து Live TV என்ன செய்தது: ஏற்றுதல், வழிகாட்டி, Sports, On Demand, பதிவுகள் மற்றும் பிளேபேக் சிக்கல்கள்</string>
+    <string name="livetv_report_subtitle">ஆப் தொடங்கியதிலிருந்து. ஏதாவது வேலை செய்யவில்லை என்றால் அனுப்பவும், அப்போது என்ன நடந்தது என்பது தெளிவாகும்.</string>
+    <string name="livetv_report_empty">இன்னும் எதுவும் இல்லை: முதலில் Live TV-ஐத் திறக்கவும்.</string>
+    <string name="livetv_report_copy_short">சுருக்கத்தை நகலெடு</string>
+    <string name="livetv_report_copy_full">அனைத்தையும் நகலெடு</string>
+    <string name="livetv_report_share">பகிர்</string>
+    <string name="livetv_report_copied_short">சுருக்க அறிக்கை நகலெடுக்கப்பட்டது: இது ஒரு Discord செய்தியில் பொருந்தும்</string>
+    <string name="livetv_report_copied_full">முழு அறிக்கையும் நகலெடுக்கப்பட்டது</string>
+</resources>

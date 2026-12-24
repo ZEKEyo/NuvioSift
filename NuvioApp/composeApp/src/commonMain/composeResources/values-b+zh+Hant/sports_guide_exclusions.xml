@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_remove_excluded_title">移除 %1$s</string>
+    <string name="livetv_sports_exclude_title">排除一個標題…</string>
+    <string name="livetv_sports_exclude_title_hint">當體育節目單標題包含這些詞時，隱藏體育清單。</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">已排除的標題</string>
+</resources>

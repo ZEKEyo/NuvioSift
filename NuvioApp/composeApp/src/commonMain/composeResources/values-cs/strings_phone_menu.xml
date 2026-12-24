@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Menu a funkce</string>
+    <string name="phone_menu_description">Které stránky jsou na liště a které v Další</string>
+    <string name="phone_menu_more">Další</string>
+    <string name="phone_menu_bar">Lišta</string>
+    <string name="phone_menu_off">Vyp.</string>
+    <string name="phone_menu_pages">Stránky</string>
+    <string name="phone_menu_section_app">Aplikace</string>
+    <string name="phone_menu_edit">Upravit menu</string>
+    <string name="phone_menu_reset">Obnovit</string>
+    <string name="phone_menu_hint">Vyberte, kam patří každá stránka. Na lištu se vejde až %1$d stránek; zbytek je v Další. Přetažením změníte pořadí.</string>
+    <string name="phone_menu_moved">%1$s přesunuto do Další, aby se uvolnilo místo</string>
+    <string name="phone_menu_drag">Přetažením změníte pořadí</string>
+    <string name="settings_root_nutube_description">Videa, odběry a stažené</string>
+    <string name="settings_root_music_description">Vaše hudební knihovna a přehrávání</string>
+    <string name="settings_media_open">Otevřít %1$s</string>
+    <string name="settings_media_open_desc">Účet, zdroje a další najdete přímo na stránce</string>
+</resources>

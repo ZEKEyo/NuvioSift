@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">עזרה</string>
+    <string name="livetv_report_title">דוח הפעלה</string>
+    <string name="livetv_report_description">מה ש-Live TV עשה מאז הפעלת האפליקציה: טעינה, מדריך, Sports, On Demand, הקלטות ובעיות הפעלה</string>
+    <string name="livetv_report_subtitle">מאז הפעלת האפליקציה. יש לשלוח אותו כשמשהו אינו פועל כדי שיהיה ברור מה קרה.</string>
+    <string name="livetv_report_empty">עוד אין כלום: פתחו קודם את Live TV.</string>
+    <string name="livetv_report_copy_short">העתקת גרסה קצרה</string>
+    <string name="livetv_report_copy_full">העתקת הכול</string>
+    <string name="livetv_report_share">שיתוף</string>
+    <string name="livetv_report_copied_short">הדוח הקצר הועתק: הוא נכנס בהודעת Discord אחת</string>
+    <string name="livetv_report_copied_full">הדוח המלא הועתק</string>
+</resources>

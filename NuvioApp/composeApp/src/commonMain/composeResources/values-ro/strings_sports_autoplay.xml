@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Redare automată meci</string>
+    <string name="livetv_sports_autoplay_hint">Ce se întâmplă când atingeți un meci live.</string>
+    <string name="livetv_sports_autoplay_off">Oprit</string>
+    <string name="livetv_sports_autoplay_off_hint">Deschide meciul și alege Vizionează sau un canal.</string>
+    <string name="livetv_sports_autoplay_immediate">Redă imediat</string>
+    <string name="livetv_sports_autoplay_immediate_hint">Redă sursa clasată cel mai sus.</string>
+    <string name="livetv_sports_autoplay_check">Verifică mai întâi fluxurile</string>
+    <string name="livetv_sports_autoplay_check_hint">Redă cea mai bună sursă funcțională. Dacă o verificare nu poate confirma un flux, alegeți dintre canalele meciului.</string>
+    <string name="livetv_sports_autoplay_limit">Fluxuri de verificat</string>
+    <string name="livetv_sports_autoplay_limit_hint">Numărul maxim de fluxuri pe care redarea automată le verifică înainte să aleagă o sursă.</string>
+    <string name="livetv_sports_autoplay_checking">Se verifică fluxurile…</string>
+    <string name="livetv_sports_autoplay_pick_source">Alege un flux dintre canalele pentru acest meci.</string>
+</resources>

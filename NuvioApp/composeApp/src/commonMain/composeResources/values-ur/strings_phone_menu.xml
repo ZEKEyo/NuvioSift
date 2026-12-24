@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">مینو اور خصوصیات</string>
+    <string name="phone_menu_description">کون سے صفحات بار میں ہیں اور کون سے مزید میں</string>
+    <string name="phone_menu_more">مزید</string>
+    <string name="phone_menu_bar">بار</string>
+    <string name="phone_menu_off">بند</string>
+    <string name="phone_menu_pages">صفحات</string>
+    <string name="phone_menu_section_app">ایپ</string>
+    <string name="phone_menu_edit">مینو میں ترمیم کریں</string>
+    <string name="phone_menu_reset">ری سیٹ</string>
+    <string name="phone_menu_hint">ہر صفحے کی جگہ منتخب کریں۔ بار میں زیادہ سے زیادہ %1$d صفحات آتے ہیں؛ باقی مزید میں ہیں۔ ترتیب بدلنے کے لیے گھسیٹیں۔</string>
+    <string name="phone_menu_moved">جگہ بنانے کے لیے %1$s کو مزید میں منتقل کر دیا گیا</string>
+    <string name="phone_menu_drag">دوبارہ ترتیب دینے کے لیے گھسیٹیں</string>
+    <string name="settings_root_nutube_description">ویڈیوز، سبسکرپشنز اور ڈاؤن لوڈز</string>
+    <string name="settings_root_music_description">آپ کی موسیقی لائبریری اور پلے بیک</string>
+    <string name="settings_media_open">%1$s کھولیں</string>
+    <string name="settings_media_open_desc">اکاؤنٹ، ذرائع اور مزید صفحے کے اندر ہیں</string>
+</resources>

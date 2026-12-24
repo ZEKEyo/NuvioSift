@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">إظهار القنوات في Live TV مرة أخرى</string>
+    <string name="mobile_sports_only">استخدام القنوات المباشرة في Sports Hub فقط</string>
+    <string name="mobile_sports_label">Sports Hub فقط</string>
+    <string name="mobile_compact_rows">دليل مضغوط</string>
+    <string name="mobile_compact_rows_desc">عرض المزيد من القنوات على الشاشة.</string>
+    <string name="mobile_detailed_guide_rows">صفوف دليل مفصلة</string>
+    <string name="mobile_detailed_guide_rows_desc">عرض مزيد من معلومات البرامج في صفوف أطول.</string>
+    <string name="mobile_two_line_channel_names">أسماء القنوات على سطرين</string>
+    <string name="mobile_two_line_channel_names_desc">لف الأسماء الطويلة في قائمة القنوات والدليل.</string>
+    <string name="mobile_show_episode_numbers">أرقام الحلقات</string>
+    <string name="mobile_show_episode_numbers_desc">تضمين أرقام الحلقات عند توفرها.</string>
+    <string name="mobile_show_program_times">أوقات البرامج</string>
+    <string name="mobile_show_program_times_desc">عرض وقت البدء والانتهاء بجانب البرنامج الحالي في قوائم القنوات.</string>
+    <string name="mobile_show_quality_badges_desc">عرض آخر جودة تم تشغيلها في الدليل، أو الجودة المذكورة في اسم القناة أو المجموعة.</string>
+    <string name="mobile_show_group_counts">عدد القنوات</string>
+    <string name="mobile_show_group_counts_desc">عرض عدد القنوات في كل مجموعة.</string>
+    <string name="mobile_group_icons">أيقونات المجموعات</string>
+    <string name="mobile_group_icons_desc">عرض أيقونات بجانب مجموعات القنوات. تحتفظ المجموعات المقفلة دائمًا بقفلها.</string>
+    <string name="mobile_show_all_channels_group">اختصار جميع القنوات</string>
+    <string name="mobile_show_all_channels_group_desc">تضمين اختصار لكل القنوات المتاحة في الدليل.</string>
+    <string name="mobile_remember_last_group">تذكر مجموعة الدليل</string>
+    <string name="mobile_remember_last_group_desc">إعادة فتح آخر مجموعة قنوات اخترتها.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">ابحث عن الفيديوهات وشغّلها ونزّلها.</string>
+    <string name="mobile_music_enabled">الموسيقى</string>
+    <string name="mobile_music_enabled_desc">شغّل الموسيقى من مكتبتك الخاصة.</string>
+    <string name="mobile_music_while_browsing">تشغيل الموسيقى أثناء التصفح</string>
+    <string name="mobile_music_while_browsing_desc">مواصلة الاستماع عند مغادرة الموسيقى.</string>
+    <string name="mobile_music_background_play">الموسيقى في الخلفية</string>
+    <string name="mobile_music_background_play_desc">مواصلة التشغيل عند مغادرة التطبيق أو إطفاء الشاشة.</string>
+    <string name="mobile_auto_clean">تنظيف أسماء القنوات تلقائيًا</string>
+    <string name="mobile_auto_clean_desc">إزالة وسوم الدول واللغات المنفصلة. الاحتفاظ بالأسماء التي عدّلتها بنفسك.</string>
+    <string name="mobile_clean_terms">كلمات للإزالة</string>
+    <string name="mobile_clean_terms_desc">افصل التسميات بفواصل. تُخفى البادئات واللواحق المطابقة دون تغيير معرّفات القنوات.</string>
+    <string name="mobile_card_design">نمط بطاقة المباراة</string>
+    <string name="mobile_card_design_desc">اختر كيف تظهر ألوان الفرق خلف المباريات.</string>
+    <string name="mopt_playback">التشغيل</string>
+    <string name="mopt_autoplay_next">تشغيل التالي تلقائيًا</string>
+    <string name="mopt_autoplay">تشغيل تلقائي</string>
+    <string name="mopt_speed">سرعة التشغيل</string>
+    <string name="mopt_seconds">%1$d ث</string>
+</resources>

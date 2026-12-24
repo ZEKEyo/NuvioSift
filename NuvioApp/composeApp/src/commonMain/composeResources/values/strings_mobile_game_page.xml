@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Full match replay</string>
+    <string name="mgp_catchup_from">%1$s catch-up</string>
+    <string name="mgp_your_recording">Your recording</string>
+    <string name="mgp_recorded_on">Recorded %1$s</string>
+    <string name="mgp_get_nuvio_sports">Get Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Nothing to watch again in your playlists. The Nuvio Live Sports add-on has replays for many games.</string>
+    <string name="mgp_tag_recorded">Recorded</string>
+    <string name="mgp_leagues_hold_to_move">Press and hold a league to move it.</string>
+</resources>

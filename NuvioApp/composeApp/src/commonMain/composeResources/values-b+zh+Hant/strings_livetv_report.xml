@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_report_empty">暫無內容：請先開啟 Live TV。</string>
+    <string name="livetv_section_help">幫助</string>
+    <string name="livetv_report_title">啟動報告</string>
+    <string name="livetv_report_description">自應用程式啟動以來 Live TV 的活動：載入、節目單、體育、On Demand、錄製和播放問題</string>
+    <string name="livetv_report_subtitle">自應用程式啟動以來。當出現問題時傳送它，以便清楚瞭解發生了什麼。</string>
+    <string name="livetv_report_copy_short">複製簡短版</string>
+    <string name="livetv_report_copy_full">複製全部</string>
+    <string name="livetv_report_share">分享</string>
+    <string name="livetv_report_copied_short">簡短報告已複製：可放入一條 Discord 訊息中</string>
+    <string name="livetv_report_copied_full">完整報告已複製</string>
+</resources>

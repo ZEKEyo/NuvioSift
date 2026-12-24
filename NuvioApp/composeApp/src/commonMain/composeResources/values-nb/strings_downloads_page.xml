@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Nedlastingsinnstillinger</string>
+    <string name="dlp_settings_desc">Lagringssted, kvalitet og Wi-Fi</string>
+    <string name="dlp_where">Lagringssted</string>
+    <string name="dlp_quality">Kvalitet</string>
+    <string name="dlp_when">Når</string>
+    <string name="dlp_backup">Sikkerhetskopi</string>
+    <string name="dlp_movies">Filmer og serier</string>
+    <string name="dlp_movies_desc">On Demand-nedlastinger lagres her; tillegg og debrid blir i appen</string>
+    <string name="dlp_videos">Videoer</string>
+    <string name="dlp_music">Musikk</string>
+    <string name="dlp_open_music">Åpne i Musikk</string>
+    <string name="dlp_filter_all">Alle</string>
+    <string name="dlp_storage_used_free">%1$s brukt · %2$s ledig</string>
+    <string name="dlp_storage_used">%1$s brukt</string>
+    <string name="dlp_this_phone">Denne telefonen</string>
+    <string name="dlp_downloading">Laster ned · %1$d</string>
+    <string name="dlp_waiting">Venter</string>
+    <string name="dlp_waiting_wifi">Venter på Wi-Fi</string>
+    <string name="dlp_paused">Satt på pause</string>
+    <string name="dlp_remove">Fjern</string>
+    <string name="dlp_album_songs">%1$d sanger</string>
+</resources>

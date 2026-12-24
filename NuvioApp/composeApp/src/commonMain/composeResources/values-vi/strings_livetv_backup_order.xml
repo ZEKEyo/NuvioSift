@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">Cùng kênh</string>
+    <string name="livetv_backups_addon_tag">Tiện ích</string>
+    <string name="livetv_backups_playlist_tag">Danh sách phát</string>
+    <string name="livetv_backups_quality_other">Chất lượng khác</string>
+    <string name="livetv_backup_order_title">Thứ tự kênh</string>
+    <string name="livetv_backup_order_group_by">Nhóm theo</string>
+    <string name="livetv_backup_order_by_source">Danh sách phát / tiện ích</string>
+    <string name="livetv_backup_order_by_quality">Chất lượng</string>
+    <string name="livetv_backup_order_no_headings">Không tiêu đề</string>
+    <string name="livetv_backup_order_sources">Thứ tự danh sách phát &amp; tiện ích</string>
+    <string name="livetv_backup_order_sources_hint">mũi tên di chuyển một mục; mục mới ở cuối</string>
+    <string name="livetv_backup_order_qualities">Thứ tự chất lượng</string>
+    <string name="livetv_backup_order_quality_unknown">Tên không có chất lượng</string>
+    <string name="livetv_backup_order_reset">Trở về thứ tự mặc định</string>
+    <string name="livetv_backup_order_no_sources">Chưa có danh sách phát hoặc tiện ích</string>
+    <string name="livetv_backup_order_row_subtitle">Nhóm các nguồn dự phòng và đặt thứ tự danh sách phát và tiện ích cho các kênh trận đấu của Sports Hub</string>
+    <string name="livetv_backup_order_group_by_hint">Trong mỗi tiêu đề, kênh tuân theo thứ tự còn lại bên dưới</string>
+    <string name="livetv_backup_order_qualities_hint">đặt FHD trên 4K nếu 4K gặp khó khăn trên thiết bị này</string>
+    <string name="livetv_game_sort_sources">Sắp xếp nguồn</string>
+    <string name="livetv_game_sort_sources_hint">Di chuyển nguồn bạn muốn trước lên đầu. Lưu thứ tự này sẽ nhóm kênh trận đấu và nguồn dự phòng của trình phát theo danh sách phát hoặc tiện ích.</string>
+    <string name="livetv_game_sort_apply">Dùng thứ tự này</string>
+    <string name="livetv_game_sort_reset">Đặt lại thứ tự nguồn</string>
+    <string name="livetv_source_move_up">Chuyển %1$s lên</string>
+    <string name="livetv_source_move_down">Chuyển %1$s xuống</string>
+</resources>

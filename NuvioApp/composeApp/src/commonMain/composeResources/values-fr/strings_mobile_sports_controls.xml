@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Afficher les scores</string>
+    <string name="livetv_channel_order_settings">Trier les chaînes</string>
+    <string name="livetv_backup_order_groups">Groupes préférés</string>
+    <string name="livetv_backup_order_groups_hint">Utiliser l'ordre des groupes quand des chaînes ont la même source et la même qualité.</string>
+    <string name="livetv_backup_order_add_group">Ajouter un groupe préféré</string>
+    <string name="livetv_backup_order_remove_group">Retirer %1$s</string>
+    <string name="livetv_backup_order_groups_search">Rechercher des groupes</string>
+    <string name="livetv_backup_order_groups_empty">Aucun groupe correspondant dans cette playlist</string>
+    <string name="livetv_sports_add_pane">Ajouter un volet</string>
+    <string name="livetv_sports_remove_selected_pane">Supprimer le volet sélectionné</string>
+    <string name="livetv_sports_close_controls">Fermer les commandes Sports</string>
+    <string name="livetv_sports_tap_game_hint">Touchez un match pour le lire · maintenez pour ses autres flux</string>
+    <string name="livetv_sports_no_streams_title">Aucun flux disponible pour l’instant</string>
+    <string name="livetv_sports_no_streams_detail">Choisissez un autre match ou vérifiez ses diffusions sur la page Sports.</string>
+    <string name="livetv_sports_no_live_games_title">Aucun match en direct disponible</string>
+    <string name="livetv_sports_no_live_games_detail">Vos rangées Sports apparaissent ici quand des matchs sont en direct ou sur le point de commencer.</string>
+    <string name="livetv_sports_no_stream_toast">Aucun flux pour ce match pour le moment. Maintenez-le pour voir ses diffusions.</string>
+    <string name="livetv_sports_no_broadcast_toast">Aucune diffusion disponible pour ce match pour le moment.</string>
+    <string name="livetv_sports_check_broadcasts">Vérifier les diffusions</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 flux</item>
+        <item quantity="many">+%1$d flux</item>
+        <item quantity="other">+%1$d flux</item>
+    </plurals>
+</resources>

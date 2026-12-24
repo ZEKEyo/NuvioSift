@@ -3,6 +3,7 @@ package com.nuvio.app.features.sift.dubtitle
 import com.nuvio.app.core.network.createApiHttpClient
 import com.nuvio.app.features.sift.SiftDiagnostics
 import com.nuvio.app.features.sift.SiftPreferencesRepository
+import com.nuvio.sift.core.SiftCaptionUploads
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -16,19 +17,19 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlin.time.TimeSource
 
 /**
- * Uploads completed/in-progress AI-generated dubtitle `.srt` transcripts to the shared
- * Sift Dubtitle Cache (`https://sift-nuvio.vercel.app/dubtitle`) so once an episode is
- * transcribed on any device, future watches on iPhone & Android TV receive it instantly.
+ * Sends captions made on this device to the shared Sift captions (`https://sift-nuvio.vercel.app/dubtitle`),
+ * so once an episode is transcribed anywhere, everybody who plays it later has them right away.
+ * [SiftCaptionUploads] decides when.
  */
 internal object SiftDubtitleCacheUploader {
     private const val ENDPOINT = "https://sift-nuvio.vercel.app/dubtitle"
-    private const val MIN_CUES_TO_UPLOAD = 25
-    private const val STEP_CUES_BETWEEN_UPLOADS = 35
 
     private val lock = SynchronizedObject()
-    private val lastUploadedCues = HashMap<String, Int>()
+    private val uploads = SiftCaptionUploads()
+    private val started = TimeSource.Monotonic.markNow()
     private val json = Json { encodeDefaults = true }
     private val http by lazy { createApiHttpClient() }
     private val uploadScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -36,70 +37,58 @@ internal object SiftDubtitleCacheUploader {
     @Serializable
     private data class UploadPayload(
         val contentKey: String,
-        val altKeys: List<String> = emptyList(),
         val srt: String,
         val cueCount: Int,
-        val wordCount: Int = 0,
         val durationMs: Long = 0L,
+        /** The title ended or the player closed: no more of this transcript follows. */
+        val final: Boolean = false,
     )
 
-    fun maybeUpload(
-        scope: CoroutineScope,
-        contentKey: String?,
-        altKeys: List<String> = emptyList(),
-        durationMs: Long = 0L,
-        forceFinal: Boolean = false,
-    ) {
+    private fun nowMs(): Long = started.elapsedNow().inWholeMilliseconds
+
+    /** Called while captions of [contentKey] are written. */
+    fun onProgress(contentKey: String?, durationMs: Long) {
         if (!SiftPreferencesRepository.settings.value.shareAiDubtitles) return
-        val key = contentKey?.trim()?.takeIf { it.isNotBlank() } ?: return
-        val currentCount = AutoDubtitle.recordedCueCount()
-        if (currentCount < MIN_CUES_TO_UPLOAD) return
+        val number = AutoDubtitle.transcriptNumber()
+        val cues = AutoDubtitle.recordedCueCount()
+        val upload = synchronized(lock) { uploads.progress(number, contentKey, cues, durationMs, nowMs()) } ?: return
+        send(upload)
+    }
 
-        val prevCount = synchronized(lock) {
-            if (lastUploadedCues.size > 64) lastUploadedCues.clear()
-            val prev = lastUploadedCues[key] ?: 0
-            val ok = if (forceFinal) currentCount > prev else currentCount >= prev + STEP_CUES_BETWEEN_UPLOADS || prev == 0
-            if (ok) {
-                lastUploadedCues[key] = currentCount
-                prev
-            } else {
-                -1
-            }
-        }
-        if (prevCount < 0) return
+    /** Called when the player closes or opens something else, before the captions are cleared. */
+    fun onFinished() {
+        if (!SiftPreferencesRepository.settings.value.shareAiDubtitles) return
+        val number = AutoDubtitle.transcriptNumber()
+        val cues = AutoDubtitle.recordedCueCount()
+        val upload = synchronized(lock) { uploads.finish(number, cues, nowMs()) } ?: return
+        send(upload)
+    }
 
+    private fun send(upload: SiftCaptionUploads.Upload) {
         val (srt, count) = AutoDubtitle.exportSrt()
-        if (srt.isBlank() || count < MIN_CUES_TO_UPLOAD) {
-            synchronized(lock) { lastUploadedCues[key] = prevCount }
-            return
-        }
-
+        if (srt.isBlank() || count < SiftCaptionUploads.MIN_CUES) return
         val payload = UploadPayload(
-            contentKey = key,
-            altKeys = altKeys.filter { it.isNotBlank() && it != key }.distinct(),
+            contentKey = upload.key,
             srt = srt,
             cueCount = count,
-            durationMs = durationMs,
+            durationMs = upload.durationMs,
+            final = upload.final,
         )
-        val targetScope = if (forceFinal) uploadScope else scope
-        targetScope.launch(Dispatchers.Default) {
-            runCatching {
-                val resp = http.post(ENDPOINT) {
+        uploadScope.launch {
+            val result = runCatching {
+                http.post(ENDPOINT) {
                     contentType(ContentType.Application.Json)
                     setBody(json.encodeToString(payload))
-                }
-                if (resp.status.value !in 200..299) {
-                    synchronized(lock) {
-                        if (lastUploadedCues[key] == currentCount) lastUploadedCues[key] = prevCount
-                    }
-                }
-                SiftDiagnostics.record("DubtitleCache", "uploaded $count cues for $key (HTTP ${resp.status.value})")
-            }.onFailure { err ->
-                synchronized(lock) {
-                    if (lastUploadedCues[key] == currentCount) lastUploadedCues[key] = prevCount
-                }
-                SiftDiagnostics.record("DubtitleCache", "upload skipped (${err.message ?: "network error"})")
+                }.status.value
             }
+            if (result.getOrNull() !in 200..299) synchronized(lock) { uploads.failed(upload, nowMs()) }
+            SiftDiagnostics.record(
+                "DubtitleCache",
+                result.fold(
+                    onSuccess = { "uploaded $count cues for ${upload.key} (HTTP $it)" },
+                    onFailure = { "upload skipped (${it.message ?: "network error"})" },
+                ),
+            )
         }
     }
 }

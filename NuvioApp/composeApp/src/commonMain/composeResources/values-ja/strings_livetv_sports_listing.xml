@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">イベント一覧</string>
+    <string name="livetv_sports_listing_schedule">予定イベント</string>
+    <string name="livetv_sports_listing_guide">番組表の一覧</string>
+    <string name="livetv_sports_listing_both">両方</string>
+    <string name="livetv_sports_listing_help">番組表は予定イベントのチャンネル探しにも役立ちます。</string>
+</resources>

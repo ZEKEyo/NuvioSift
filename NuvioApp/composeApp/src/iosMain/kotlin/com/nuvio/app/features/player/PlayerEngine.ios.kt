@@ -46,7 +46,6 @@ import com.nuvio.app.features.sift.SiftPreferencesRepository
 import com.nuvio.app.features.sift.SiftSubtitleCensor
 import com.nuvio.app.features.sift.dubtitle.DubtitleStatus
 import com.nuvio.app.features.sift.dubtitle.SiftDubtitleCoordinator
-import com.nuvio.app.features.watchprogress.WatchProgressClock
 import kotlin.math.abs
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
@@ -69,6 +68,7 @@ import org.jetbrains.compose.resources.stringResource
 import platform.Foundation.NSString
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.stringWithContentsOfFile
+import kotlin.time.TimeSource
 
 private const val TAG = "NuvioiOSPlayer"
 private const val HEALTH_NOTE_EVERY_MS = 15_000L
@@ -80,9 +80,14 @@ actual fun PlatformPlayerSurface(
     sourceAudioUrl: String?,
     sourceHeaders: Map<String, String>,
     sourceResponseHeaders: Map<String, String>,
+    stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy?,
     clearKeys: String?,
     externalSubtitles: List<com.nuvio.app.features.streams.StreamSubtitle>,
     streamType: String?,
+    continuousLive: Boolean,
+    singleConnection: Boolean,
+    movieOrEpisode: Boolean,
+    correctIptvPixelAspect: Boolean,
     useYoutubeChunkedPlayback: Boolean,
     modifier: Modifier,
     playWhenReady: Boolean,
@@ -247,9 +252,11 @@ actual fun PlatformPlayerSurface(
         }
     }
 
-    val siftAudioListener = remember(sourceUrl, sanitizedSourceHeaders, siftEngine, dubtitleCoordinator) {
+    val siftAudioListener = remember(sourceUrl, singleConnection, sanitizedSourceHeaders, siftEngine, dubtitleCoordinator) {
         val native = AudioSyncNativeRegistry.bridge
-        if (native == null || !(sourceUrl.startsWith("http://", ignoreCase = true) || sourceUrl.startsWith("https://", ignoreCase = true))) {
+        // Reading ahead opens the video a second time, which an IPTV provider may answer by cutting
+        // off the picture. Swears are then muted from the subtitles alone.
+        if (native == null || singleConnection || !(sourceUrl.startsWith("http://", ignoreCase = true) || sourceUrl.startsWith("https://", ignoreCase = true))) {
             null
         } else {
             SiftAudioListener(
@@ -399,6 +406,18 @@ actual fun PlatformPlayerSurface(
 
             override fun setPlaybackSpeed(speed: Float) {
                 bridge.setPlaybackSpeed(speed)
+            }
+
+            override fun setOutputVolumeMultiplier(multiplier: Float) {
+                bridge.setOutputVolumeMultiplier(multiplier.coerceIn(0f, 2f))
+            }
+
+            override fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String) {
+                bridge.configureMusicAudioEffects(skipSilence, equalizerPreset)
+            }
+
+            override fun setMusicFadeVolume(multiplier: Float) {
+                bridge.setMusicFadeVolume(multiplier.coerceIn(0f, 1f))
             }
 
             override fun setMuted(muted: Boolean) {
@@ -678,12 +697,15 @@ actual fun PlatformPlayerSurface(
                     getSubtitleHeaders = subtitleHeaders,
                 )
             },
+            canUseAudioFallback = { AudioSyncNativeRegistry.bridge != null },
         )
     }
     DisposableEffect(autoSyncCoordinator) {
         onDispose { autoSyncCoordinator.dispose() }
     }
-    val autoSyncController = remember(controller, autoSyncCoordinator, siftEngine, siftAudioListener) {
+    val autoSyncController: PlayerEngineController = remember(controller, autoSyncCoordinator, siftEngine, siftAudioListener, singleConnection) {
+        // Subtitle timing is measured from a second read of the video, so not on a one-connection source.
+        if (singleConnection) return@remember controller
         object :
             AutoSyncMpvEngineController(
                 base = controller,
@@ -722,6 +744,7 @@ actual fun PlatformPlayerSurface(
     LaunchedEffect(bridge, sourceUrl, sourceAudioUrl, sourceHeaders, clearKeys, externalSubtitles) {
         siftEngine.reset()
         com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active = false
+        com.nuvio.app.features.sift.dubtitle.SiftDubtitleCacheUploader.onFinished()
         com.nuvio.app.features.sift.dubtitle.AutoDubtitle.clearReference()
         com.nuvio.app.features.sift.dubtitle.AutoDubtitle.clearTranscript()
         latestSiftSettings.value.applyTo(
@@ -732,7 +755,7 @@ actual fun PlatformPlayerSurface(
         bridge.setSiftMuteSchedule(emptyList())
         bridge.setSiftMuted(false)
         bridge.applyIosVideoOutputSettings(latestPlayerSettings.value)
-        bridge.applyIosBufferAndNetworkSettings(latestSiftSettings.value)
+        bridge.applyIosBufferAndNetworkSettings(latestSiftSettings.value, singleConnection)
         // mpv opens the file at the resume point. It used to open at 0 and jump once the player had
         // loaded, so the film's first seconds were heard and the start was downloaded for nothing.
         val startPositionMs = latestInitialPositionMs.value?.coerceAtLeast(0L) ?: 0L
@@ -788,8 +811,9 @@ actual fun PlatformPlayerSurface(
         siftSettings.parallelConnectionsEnabled,
         siftSettings.parallelConnectionCount,
         siftSettings.parallelChunkSizeKb,
+        singleConnection,
     ) {
-        bridge.applyIosBufferAndNetworkSettings(siftSettings)
+        bridge.applyIosBufferAndNetworkSettings(siftSettings, singleConnection)
     }
 
     LaunchedEffect(bridge, removeProfanity) {
@@ -834,10 +858,13 @@ actual fun PlatformPlayerSurface(
     LaunchedEffect(bridge, siftEngine, siftAudioListener, dubtitleCoordinator) {
         var lastReportedError: String? = null
         var lastAudioTrackKey: String? = null
+        // A steady clock in real milliseconds. The app clock used before counts whole seconds on
+        // iPhone, so every check read as "750 ms late" even when nothing was.
+        val healthClock = TimeSource.Monotonic.markNow()
         var lastLoopAtMs = -1L
         var worstDelayMs = 0L
-        var lastStallNoteAtMs = 0L
-        var lastHealthAtMs = WatchProgressClock.nowEpochMs()
+        var lastStallNoteAtMs = -10_000L
+        var lastHealthAtMs = 0L
         while (isActive) {
             val isLoading = bridge.getIsLoading()
             val isOpening = bridge.getIsOpening()
@@ -897,8 +924,8 @@ actual fun PlatformPlayerSurface(
 
             // Health check. This loop should come round every ~250 ms; a much longer gap means the
             // main thread, which also runs every button press, was blocked. Saved to diagnostics.
-            val nowMs = WatchProgressClock.nowEpochMs()
-            if (lastLoopAtMs > 0L) {
+            val nowMs = healthClock.elapsedNow().inWholeMilliseconds
+            if (lastLoopAtMs >= 0L) {
                 val lateMs = nowMs - lastLoopAtMs - 250L
                 // Gaps over 2 minutes are the app sitting in the background, not a block.
                 if (lateMs in (worstDelayMs + 1)..120_000L) worstDelayMs = lateMs
@@ -966,11 +993,9 @@ actual fun PlatformPlayerSurface(
                         censor = censorFn,
                         coveredUntilUs = siftAudioListener?.coveredUntilUs ?: Long.MAX_VALUE,
                     )
-                    com.nuvio.app.features.sift.dubtitle.SiftDubtitleCacheUploader.maybeUpload(
-                        scope = coroutineScope,
+                    com.nuvio.app.features.sift.dubtitle.SiftDubtitleCacheUploader.onProgress(
                         contentKey = DubtitleStatus.currentContentKey,
                         durationMs = durationMs,
-                        forceFinal = false,
                     )
                 }
                 if (settingsNow.effectiveMuteProfanity(isAnimeNow)) {
@@ -1005,12 +1030,7 @@ actual fun PlatformPlayerSurface(
             bridge.setSiftMuteSchedule(emptyList())
             bridge.setSiftMuted(false)
             bridge.setSubtitleTextHandler(null)
-            com.nuvio.app.features.sift.dubtitle.SiftDubtitleCacheUploader.maybeUpload(
-                scope = coroutineScope,
-                contentKey = DubtitleStatus.currentContentKey,
-                durationMs = bridge.getDurationMs(),
-                forceFinal = true,
-            )
+            com.nuvio.app.features.sift.dubtitle.SiftDubtitleCacheUploader.onFinished()
             bridge.destroy()
         }
     }
@@ -1118,13 +1138,16 @@ private fun NuvioPlayerBridge.applyIosVideoOutputSettings(settings: PlayerSettin
     )
 }
 
-private fun NuvioPlayerBridge.applyIosBufferAndNetworkSettings(settings: com.nuvio.app.features.sift.SiftSettingsSnapshot) {
+private fun NuvioPlayerBridge.applyIosBufferAndNetworkSettings(
+    settings: com.nuvio.app.features.sift.SiftSettingsSnapshot,
+    singleConnection: Boolean,
+) {
     configureBufferAndNetwork(
         cacheEnabled = settings.mpvCacheEnabled,
         demuxerMaxBytesMb = settings.mpvDemuxerMaxBytesMb,
         demuxerMaxBackBytesMb = settings.mpvDemuxerMaxBackBytesMb,
         readaheadSecs = settings.mpvReadaheadSecs,
-        parallelConnectionsEnabled = settings.parallelConnectionsEnabled,
+        parallelConnectionsEnabled = settings.parallelConnectionsEnabled && !singleConnection,
         parallelConnectionCount = settings.parallelConnectionCount,
         parallelChunkSizeKb = settings.parallelChunkSizeKb,
     )
@@ -1145,7 +1168,7 @@ private fun Color.toMpvColorString(): String {
 }
 
 private fun SubtitleStyleState.toMpvSubtitlePosition(): Int =
-    (100 - (bottomOffset / 2)).coerceIn(0, 150)
+    (100 - (bottomOffset / 2) - liveVerticalOffsetPercent).coerceIn(0, 150)
 
 private fun SubtitleStyleState.toMpvSubtitleFontSize(): Float =
     (fontSizeSp * 3f).coerceIn(18f, 96f)

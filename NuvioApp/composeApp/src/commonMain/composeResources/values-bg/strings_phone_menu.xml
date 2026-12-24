@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Меню и функции</string>
+    <string name="phone_menu_description">Кои страници са в лентата и кои в „Още“</string>
+    <string name="phone_menu_more">Още</string>
+    <string name="phone_menu_bar">Лента</string>
+    <string name="phone_menu_off">Изкл.</string>
+    <string name="phone_menu_pages">Страници</string>
+    <string name="phone_menu_section_app">Приложение</string>
+    <string name="phone_menu_edit">Редактиране на менюто</string>
+    <string name="phone_menu_reset">Нулиране</string>
+    <string name="phone_menu_hint">Изберете къде да е всяка страница. В лентата се побират до %1$d страници; останалите са в „Още“. Плъзнете, за да промените реда.</string>
+    <string name="phone_menu_moved">%1$s е преместено в „Още“, за да се освободи място</string>
+    <string name="phone_menu_drag">Плъзнете, за да пренаредите</string>
+    <string name="settings_root_nutube_description">Видеа, абонаменти и изтегляния</string>
+    <string name="settings_root_music_description">Вашата музикална библиотека и възпроизвеждане</string>
+    <string name="settings_media_open">Отваряне на %1$s</string>
+    <string name="settings_media_open_desc">Профил, източници и още са в самата страница</string>
+</resources>

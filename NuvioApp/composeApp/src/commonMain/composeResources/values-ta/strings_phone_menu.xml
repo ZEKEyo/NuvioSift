@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">மெனு &amp; அம்சங்கள்</string>
+    <string name="phone_menu_description">எந்தப் பக்கங்கள் பட்டியில் அல்லது மேலும் என்பதில் உள்ளன</string>
+    <string name="phone_menu_more">மேலும்</string>
+    <string name="phone_menu_bar">பட்டி</string>
+    <string name="phone_menu_off">முடக்கு</string>
+    <string name="phone_menu_pages">பக்கங்கள்</string>
+    <string name="phone_menu_section_app">ஆப்</string>
+    <string name="phone_menu_edit">மெனுவைத் திருத்து</string>
+    <string name="phone_menu_reset">மீட்டமை</string>
+    <string name="phone_menu_hint">ஒவ்வொரு பக்கமும் எங்கே இருக்க வேண்டும் எனத் தேர்ந்தெடுக்கவும். பட்டியில் அதிகபட்சம் %1$d பக்கங்கள் இருக்கலாம்; மீதமுள்ளவை மேலும் என்பதில் இருக்கும். வரிசையை மாற்ற இழுக்கவும்.</string>
+    <string name="phone_menu_moved">இடம் உருவாக்க %1$s மேலும் என்பதற்கு நகர்த்தப்பட்டது</string>
+    <string name="phone_menu_drag">மறுவரிசைப்படுத்த இழுக்கவும்</string>
+    <string name="settings_root_nutube_description">வீடியோக்கள், சந்தாக்கள் மற்றும் பதிவிறக்கங்கள்</string>
+    <string name="settings_root_music_description">உங்கள் இசை நூலகம் மற்றும் இயக்கம்</string>
+    <string name="settings_media_open">%1$s ஐத் திற</string>
+    <string name="settings_media_open_desc">கணக்கு, மூலங்கள் மற்றும் பல பக்கத்திற்குள்ளேயே உள்ளன</string>
+</resources>

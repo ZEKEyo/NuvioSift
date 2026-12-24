@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Списки подій</string>
+    <string name="livetv_sports_listing_schedule">Заплановані події</string>
+    <string name="livetv_sports_listing_guide">Списки телегіда</string>
+    <string name="livetv_sports_listing_both">Обидва</string>
+    <string name="livetv_sports_listing_help">Ваш телегід і далі допомагає знаходити канали для запланованих подій.</string>
+</resources>

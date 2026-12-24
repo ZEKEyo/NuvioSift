@@ -54,6 +54,7 @@ data class PlayerLaunch(
     val subtitleExtras: SubtitleRequestExtras? = null,
     val sourceFilename: String? = null,
     val stream: com.nuvio.app.features.streams.StreamItem? = null,
+    val stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null,
     /** The source was taken from the reuse-last-link cache, not picked fresh from add-ons. */
     val sourceFromLinkCache: Boolean = false,
     /** The source was picked by auto source selection (or reused from the link cache). */
@@ -101,6 +102,9 @@ object PlayerLaunchStore {
         }
         return entry.launch
     }
+
+    /** The launch's content kind without claiming or reactivating the player payload (null when it's gone). */
+    fun contentTypeOf(launchId: Long): String? = launches[launchId]?.launch?.contentType
 
     fun update(launchId: Long, transform: (PlayerLaunch) -> PlayerLaunch) {
         val entry = launches[launchId] ?: return
@@ -315,6 +319,7 @@ data class PlayerPlaybackSnapshot(
     val playbackSpeed: Float = 1f,
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
+    val isSeekable: Boolean = false,
 )
 
 data class PlayerNowPlayingInfo(

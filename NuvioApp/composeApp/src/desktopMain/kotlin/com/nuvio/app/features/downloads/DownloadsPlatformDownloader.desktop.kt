@@ -42,7 +42,7 @@ internal actual object DownloadsPlatformDownloader {
         request: DownloadPlatformRequest,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
         onSuccess: (localFileUri: String, totalBytes: Long?) -> Unit,
-        onFailure: (message: String) -> Unit,
+        onFailure: (message: String, httpStatusCode: Int?) -> Unit,
         onPaused: () -> Unit,
     ): DownloadsTaskHandle {
         val job = SupervisorJob()
@@ -90,12 +90,15 @@ internal actual object DownloadsPlatformDownloader {
                     }
                     failedAttemptsWithoutProgress++
                     if (failedAttemptsWithoutProgress > MaxTransientRetries) {
-                        onFailure(error.message?.takeIf { it.isNotBlank() && it != "closed" } ?: "Connection lost")
+                        onFailure(
+                            error.message?.takeIf { it.isNotBlank() && it != "closed" } ?: "Connection lost",
+                            (error as? DownloadHttpException)?.statusCode,
+                        )
                         return@launch
                     }
                     delay(retryDelayMs(failedAttemptsWithoutProgress))
                 } catch (error: Throwable) {
-                    onFailure(error.message ?: "Download failed")
+                    onFailure(error.message ?: "Download failed", (error as? DownloadRefusedException)?.statusCode)
                     return@launch
                 }
             }
@@ -112,19 +115,19 @@ internal actual object DownloadsPlatformDownloader {
         return runCatching { file.delete() }.getOrDefault(false)
     }
 
-    actual fun removePartialFile(destinationFileName: String): Boolean {
-        val tempFile = File(downloadsDir, "$destinationFileName.part")
+    actual fun removePartialFile(item: DownloadItem): Boolean {
+        val tempFile = File(downloadsDir, "${item.fileName}.part")
         if (!tempFile.exists()) return true
         return runCatching { tempFile.delete() }.getOrDefault(false)
     }
 
-    actual fun resolveLocalFileUri(localFileUri: String?, destinationFileName: String): String? {
+    actual fun resolveLocalFileUri(localFileUri: String?, item: DownloadItem): String? {
         localFileUri
             ?.toLocalFileOrNull()
             ?.takeIf { it.exists() }
             ?.let { return it.toURI().toString() }
 
-        val fileName = destinationFileName.trim().takeIf { it.isNotBlank() }
+        val fileName = item.fileName.trim().takeIf { it.isNotBlank() }
             ?: localFileUri?.toLocalFileOrNull()?.name?.takeIf { it.isNotBlank() }
             ?: return null
         return File(downloadsDir, fileName).takeIf { it.exists() }?.toURI()?.toString()
@@ -173,9 +176,9 @@ internal actual object DownloadsPlatformDownloader {
         if (statusCode !in 200..299) {
             response.body().close()
             if (statusCode == 408 || statusCode == 429 || statusCode in 500..599) {
-                throw IOException("Download failed with HTTP $statusCode")
+                throw DownloadHttpException(statusCode)
             }
-            error("Download failed with HTTP $statusCode")
+            throw DownloadRefusedException(statusCode)
         }
 
         val isPartialResume = statusCode == 206 && resumeFromBytes > 0L
@@ -244,6 +247,12 @@ internal actual object DownloadsPlatformDownloader {
         return runInterruptible { desktopDownloadHttpClient.send(builder.build(), HttpResponse.BodyHandlers.ofInputStream()) }
     }
 }
+
+/** An HTTP answer worth trying again for (busy, too many requests, a server fault). */
+private class DownloadHttpException(val statusCode: Int) : IOException("Download failed with HTTP $statusCode")
+
+/** An HTTP answer that won't change by asking again (an expired link, for one). */
+private class DownloadRefusedException(val statusCode: Int) : IllegalStateException("Download failed with HTTP $statusCode")
 
 private fun openDirectoryWithPlatformCommand(directory: File): Boolean {
     val osName = System.getProperty("os.name").orEmpty().lowercase()

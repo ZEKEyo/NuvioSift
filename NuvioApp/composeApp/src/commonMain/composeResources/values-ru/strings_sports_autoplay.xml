@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Автовоспроизведение матчей</string>
+    <string name="livetv_sports_autoplay_hint">Что происходит, когда вы касаетесь матча в прямом эфире.</string>
+    <string name="livetv_sports_autoplay_off">Выкл</string>
+    <string name="livetv_sports_autoplay_off_hint">Открыть матч и выбрать «Смотреть» или канал.</string>
+    <string name="livetv_sports_autoplay_immediate">Воспроизводить сразу</string>
+    <string name="livetv_sports_autoplay_immediate_hint">Воспроизводить источник с наивысшим рейтингом.</string>
+    <string name="livetv_sports_autoplay_check">Сначала проверять потоки</string>
+    <string name="livetv_sports_autoplay_check_hint">Воспроизводить лучший рабочий источник. Если проверка не может подтвердить поток, выберите из каналов матча.</string>
+    <string name="livetv_sports_autoplay_limit">Потоков для проверки</string>
+    <string name="livetv_sports_autoplay_limit_hint">Максимальное число потоков, которые автовоспроизведение проверяет перед выбором источника.</string>
+    <string name="livetv_sports_autoplay_checking">Проверка потоков…</string>
+    <string name="livetv_sports_autoplay_pick_source">Выберите поток из каналов этого матча.</string>
+</resources>

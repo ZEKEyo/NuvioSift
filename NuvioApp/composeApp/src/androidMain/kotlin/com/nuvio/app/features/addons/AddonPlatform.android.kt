@@ -2,11 +2,13 @@ package com.nuvio.app.features.addons
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.core.build.appUserAgent
 import com.nuvio.app.core.diagnostics.SentryNetworkBreadcrumbInterceptor
 import com.nuvio.app.core.network.API_RESPONSE_MAX_BYTES
 import com.nuvio.app.core.network.IPv4FirstDns
 import com.nuvio.app.core.network.NetworkErrorInterceptor
+import com.nuvio.app.features.livetv.data.initializeRefreshVpnProfile
+import com.nuvio.vpn.android.VpnHttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -88,19 +90,23 @@ private fun parseEnabledStateLine(line: String): Pair<String, Boolean>? {
 
 internal object AddonHttpClientProvider {
     private const val cacheSizeBytes = 50L * 1024L * 1024L
-    private var client = buildAddonHttpClient()
+    private class Clients(val direct: OkHttpClient) {
+        val playlistRefresh = VpnHttpClient.wrapForRefresh(direct)
+    }
+    @Volatile private var clients = Clients(buildAddonHttpClient())
 
     fun initialize(context: Context) {
-        if (client.cache != null) return
-        client = buildAddonHttpClient(
+        if (clients.direct.cache != null) return
+        clients = Clients(buildAddonHttpClient(
             cache = Cache(
                 directory = File(context.cacheDir, "addon_http"),
                 maxSize = cacheSizeBytes,
             ),
-        )
+        ))
     }
 
-    fun get(): OkHttpClient = client
+    fun get(): OkHttpClient = clients.direct
+    fun forPlaylistRefresh(): VpnHttpClient = clients.playlistRefresh
 }
 
 private fun buildAddonHttpClient(cache: Cache? = null): OkHttpClient =
@@ -116,10 +122,7 @@ private fun buildAddonHttpClient(cache: Cache? = null): OkHttpClient =
             if (request.header("User-Agent") == null) {
                 chain.proceed(
                     request.newBuilder()
-                        .header(
-                            "User-Agent",
-                            "Nuvio/${AppVersionConfig.VERSION_NAME.ifBlank { "dev" }}",
-                        )
+                        .header("User-Agent", appUserAgent)
                         .build(),
                 )
             } else {
@@ -282,6 +285,23 @@ actual suspend fun httpRequestRaw(
     followRedirects: Boolean,
     maxResponseBodyBytes: Int,
     bodyBytes: ByteArray?,
+): RawHttpResponse = executeRawRequest(method, url, headers, body, followRedirects, maxResponseBodyBytes, bodyBytes)
+
+internal actual suspend fun httpGetRawForPlaylistRefresh(
+    url: String,
+    headers: Map<String, String>,
+    maxResponseBodyBytes: Int,
+): RawHttpResponse = executeRawRequest("GET", url, headers, "", true, maxResponseBodyBytes, null, playlistRefresh = true)
+
+private suspend fun executeRawRequest(
+    method: String,
+    url: String,
+    headers: Map<String, String>,
+    body: String,
+    followRedirects: Boolean,
+    maxResponseBodyBytes: Int,
+    bodyBytes: ByteArray?,
+    playlistRefresh: Boolean = false,
 ): RawHttpResponse =
     withContext(Dispatchers.IO) {
         val normalizedMethod = method.uppercase()
@@ -301,16 +321,17 @@ actual suspend fun httpRequestRaw(
             builder.method(normalizedMethod, null)
         }.build()
 
-        val client = if (followRedirects) {
-            AddonHttpClientProvider.get()
+        val call = if (playlistRefresh) {
+            initializeRefreshVpnProfile()
+            AddonHttpClientProvider.forPlaylistRefresh().newCall(request)
         } else {
-            AddonHttpClientProvider.get().newBuilder()
+            val client = AddonHttpClientProvider.get()
+            val route = if (followRedirects) client else client.newBuilder()
                 .followRedirects(false)
                 .followSslRedirects(false)
                 .build()
+            route.newCall(request)
         }
-
-        val call = client.newCall(request)
         val cancelHandle = coroutineContext[Job]?.invokeOnCompletion { cause ->
             if (cause is CancellationException) {
                 call.cancel()

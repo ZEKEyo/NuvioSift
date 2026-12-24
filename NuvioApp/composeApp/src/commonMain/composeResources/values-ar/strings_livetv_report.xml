@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">مساعدة</string>
+    <string name="livetv_report_title">تقرير بدء التشغيل</string>
+    <string name="livetv_report_description">ما فعله Live TV منذ بدء التطبيق: التحميل والدليل وSports وOn Demand والتسجيلات ومشاكل التشغيل</string>
+    <string name="livetv_report_subtitle">منذ بدء التطبيق. أرسله عندما لا يعمل شيء ما حتى يكون واضحًا ما حدث.</string>
+    <string name="livetv_report_empty">لا شيء بعد: افتح Live TV أولًا.</string>
+    <string name="livetv_report_copy_short">نسخ المختصر</string>
+    <string name="livetv_report_copy_full">نسخ الكل</string>
+    <string name="livetv_report_share">مشاركة</string>
+    <string name="livetv_report_copied_short">تم نسخ التقرير المختصر: يناسب رسالة واحدة في Discord</string>
+    <string name="livetv_report_copied_full">تم نسخ التقرير كاملًا</string>
+</resources>

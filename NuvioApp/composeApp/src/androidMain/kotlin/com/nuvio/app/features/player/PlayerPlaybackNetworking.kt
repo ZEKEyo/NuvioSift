@@ -69,7 +69,7 @@ internal object PlayerPlaybackNetworking {
 
     internal val playbackHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .dns(IPv4FirstDns())
+            .dns(IPv4FirstDns(com.nuvio.app.features.livetv.data.ForkDns.playback))
             .sslSocketFactory(sslContext.socketFactory, trustAllManager)
             .hostnameVerifier(playbackHostnameVerifier)
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -101,11 +101,25 @@ internal object PlayerPlaybackNetworking {
     fun createHttpDataSourceFactory(
         defaultHeaders: Map<String, String> = emptyMap(),
         useLongReadTimeout: Boolean = false,
+        stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null,
+        recordDiagnostics: Boolean = true,
+        recordVpnMedia: Boolean = true,
     ): DataSource.Factory {
         val requestHeaders = sanitizeHeaders(defaultHeaders)
+        if (stalkerMediaPolicy != null) {
+            val safeHeaders = requestHeaders.filterKeys { !it.equals("Authorization", true) && !it.equals("Cookie", true) }
+            val factory = OkHttpDataSource.Factory(com.nuvio.app.features.livetv.stalker.StalkerMediaHttp.calls(stalkerMediaPolicy)).apply {
+                setDefaultRequestProperties(safeHeaders)
+                if (safeHeaders.headerValue("User-Agent") == null) setUserAgent(DEFAULT_USER_AGENT)
+            }
+            return if (recordVpnMedia) com.nuvio.vpn.android.VpnByteBufferDataSources.observe(factory) else factory
+        }
         val baseClient = if (useLongReadTimeout) loopbackPlaybackHttpClient else playbackHttpClient
+        val scopedClient = if (recordDiagnostics) baseClient else baseClient.newBuilder().apply {
+            interceptors().removeAll { it is SentryNetworkBreadcrumbInterceptor }
+        }.build()
         val client = requestHeaders.headerValue("Authorization")?.let { authorization ->
-            baseClient.newBuilder()
+            scopedClient.newBuilder()
                 .addNetworkInterceptor { chain ->
                     val request = chain.request()
                     if (request.header("Authorization") == null) {
@@ -119,24 +133,27 @@ internal object PlayerPlaybackNetworking {
                     }
                 }
                 .build()
-        } ?: baseClient
+        } ?: scopedClient
 
-        return OkHttpDataSource.Factory(client).apply {
+        val factory = OkHttpDataSource.Factory(com.nuvio.vpn.android.VpnHttpClient.wrap(client)).apply {
             setDefaultRequestProperties(requestHeaders)
             if (requestHeaders.headerValue("User-Agent") == null) {
                 setUserAgent(DEFAULT_USER_AGENT)
             }
         }
+        // recordDiagnostics controls Sentry breadcrumbs; Multiview still needs VPN media counters.
+        return if (recordVpnMedia) com.nuvio.vpn.android.VpnByteBufferDataSources.observe(factory) else factory
     }
 
     fun createDataSourceFactory(
         context: Context,
         defaultHeaders: Map<String, String> = emptyMap(),
         useLongReadTimeout: Boolean = false,
+        recordDiagnostics: Boolean = true,
     ): DataSource.Factory {
         return DefaultDataSource.Factory(
             context,
-            createHttpDataSourceFactory(defaultHeaders, useLongReadTimeout),
+            createHttpDataSourceFactory(defaultHeaders, useLongReadTimeout, recordDiagnostics = recordDiagnostics),
         )
     }
 
@@ -190,7 +207,8 @@ internal object PlayerPlaybackNetworking {
         readTimeoutMs: Int,
         range: String?,
     ): HttpURLConnection {
-        return (URL(url).openConnection() as HttpURLConnection).apply {
+        // Live TV fork: through the VPN when it's on (streams-only / full app modes).
+        return com.nuvio.vpn.android.VpnHttpClient.openConnection(URL(url), playbackHttpClient).apply {
             if (this is HttpsURLConnection) {
                 sslSocketFactory = sslContext.socketFactory
                 hostnameVerifier = playbackHostnameVerifier

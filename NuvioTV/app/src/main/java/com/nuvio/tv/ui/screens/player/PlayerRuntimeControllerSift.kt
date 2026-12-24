@@ -168,6 +168,7 @@ private fun PlayerRuntimeController.siftTick() {
         siftCueKey = null
         siftStreamUrl = currentStreamUrl
         com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.active = false
+        com.nuvio.tv.core.sift.SiftDubtitleCacheUploader.onFinished(style.siftShareAiDubtitles)
         com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.clearReference()
         com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.clearTranscript()
         siftHeadStartPending = cleanProfanityActive
@@ -249,14 +250,10 @@ private fun PlayerRuntimeController.siftTick() {
         val censorFn: ((String) -> String)? = if (cleanProfanityActive) siftMatcher::censor else null
         val coveredUs = siftListener?.coveredUntilUs?.takeIf { it > 0L } ?: Long.MAX_VALUE
         com.nuvio.tv.ui.screens.player.dubtitle.AutoDubtitle.update(words, posUs, censorFn, coveredUs)
-        val episodeKey = videoId?.takeIf { it.isNotBlank() } ?: contentId
-        val durMs = _exoPlayer?.duration?.takeIf { it > 0L } ?: 0L
-        com.nuvio.tv.core.sift.SiftDubtitleCacheUploader.maybeUpload(
-            scope = scope,
+        com.nuvio.tv.core.sift.SiftDubtitleCacheUploader.onProgress(
             enabled = style.siftShareAiDubtitles,
-            contentKey = episodeKey,
-            durationMs = durMs,
-            forceFinal = false,
+            contentKey = videoId?.takeIf { it.isNotBlank() } ?: contentId,
+            durationMs = _exoPlayer?.duration ?: 0L,
         )
     }
     logSiftSummary(posUs)
@@ -386,7 +383,8 @@ private fun PlayerRuntimeController.ensureSiftListening(expectSwears: Boolean, v
         }
     }
     val mpv = isUsingMpvEngine()
-    if (mpv && siftMpvReader == null && currentStreamUrl.isNotBlank()) {
+    // libmpv doesn't share its audio, so Sift reads the file a second time. Not for a provider's film.
+    if (mpv && siftMpvReader == null && currentStreamUrl.isNotBlank() && !usesSingleConnection) {
         siftMpvReader = SiftMpvReader(
             uri = Uri.parse(currentStreamUrl),
             dataSourceFactory = PlayerPlaybackNetworking.createDataSourceFactory(context, currentHeaders),
@@ -524,15 +522,8 @@ private fun PlayerRuntimeController.applySiftMute(posUs: Long) {
 
 /** A player is being torn down or rebuilt: never carry a mute into the next one. */
 internal fun PlayerRuntimeController.onSiftPlayerReleased() {
-    val style = currentPlayerSettingsForReport.subtitleStyle
-    val episodeKey = videoId?.takeIf { it.isNotBlank() } ?: contentId
-    val durMs = _exoPlayer?.duration?.takeIf { it > 0L } ?: 0L
-    com.nuvio.tv.core.sift.SiftDubtitleCacheUploader.maybeUpload(
-        scope = scope,
-        enabled = style.siftShareAiDubtitles,
-        contentKey = episodeKey,
-        durationMs = durMs,
-        forceFinal = true,
+    com.nuvio.tv.core.sift.SiftDubtitleCacheUploader.onFinished(
+        currentPlayerSettingsForReport.subtitleStyle.siftShareAiDubtitles
     )
     if (siftExoMuted) runCatching { _exoPlayer?.volume = 1f }
     if (siftMpvMuted) runCatching { mpvView?.setProfanityMute(false) }

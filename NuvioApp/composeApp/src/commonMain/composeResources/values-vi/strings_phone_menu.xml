@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Menu &amp; Tính năng</string>
+    <string name="phone_menu_description">Trang nào nằm trên thanh hoặc trong Thêm</string>
+    <string name="phone_menu_more">Thêm</string>
+    <string name="phone_menu_bar">Thanh</string>
+    <string name="phone_menu_off">Tắt</string>
+    <string name="phone_menu_pages">Trang</string>
+    <string name="phone_menu_section_app">Ứng dụng</string>
+    <string name="phone_menu_edit">Sửa menu</string>
+    <string name="phone_menu_reset">Đặt lại</string>
+    <string name="phone_menu_hint">Chọn vị trí cho từng trang. Thanh chứa tối đa %1$d trang; số còn lại nằm trong Thêm. Kéo để đổi thứ tự.</string>
+    <string name="phone_menu_moved">Đã chuyển %1$s vào Thêm để có chỗ</string>
+    <string name="phone_menu_drag">Kéo để sắp xếp lại</string>
+    <string name="settings_root_nutube_description">Video, kênh đăng ký và tải xuống</string>
+    <string name="settings_root_music_description">Thư viện nhạc và phát nhạc của bạn</string>
+    <string name="settings_media_open">Mở %1$s</string>
+    <string name="settings_media_open_desc">Tài khoản, nguồn và các mục khác nằm trong trang</string>
+</resources>

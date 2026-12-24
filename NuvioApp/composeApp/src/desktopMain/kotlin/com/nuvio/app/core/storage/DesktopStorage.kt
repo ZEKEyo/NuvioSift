@@ -40,20 +40,29 @@ internal object DesktopStorage {
             }
     }
 
+    /** Told the name of a store each time one of its values is saved. */
+    @Volatile
+    var onStoreChanged: ((String) -> Unit)? = null
+
     fun store(name: String): Store = synchronized(stores) {
-        stores.getOrPut(name) { Store(rootDir.resolve("$name.properties")) }
+        stores.getOrPut(name) { Store(rootDir.resolve("$name.properties")) { onStoreChanged?.invoke(name) } }
     }
 
+    /**
+     * Removes the account's data when signing out. Live TV's own files stay, as on the phone apps (it is set
+     * up per device, and is still open in memory), and so do the downloaded models, which hold nothing personal.
+     */
     fun wipe() {
         synchronized(stores) {
             stores.values.forEach(Store::clearInMemory)
             stores.clear()
         }
         if (!rootDir.exists()) return
+        val kept = (LEGACY_MODEL_FOLDERS + LIVE_TV_FOLDER).map(rootDir::resolve)
         Files.walk(rootDir).use { stream ->
             stream
                 .sorted(Comparator.reverseOrder())
-                .filter { it != rootDir }
+                .filter { path -> path != rootDir && kept.none(path::startsWith) }
                 .forEach { path -> runCatching { Files.deleteIfExists(path) } }
         }
     }
@@ -95,6 +104,9 @@ internal object DesktopStorage {
     /** Model folders worth keeping: the speech model and the nudity models are hundreds of MB. */
     private val LEGACY_MODEL_FOLDERS = listOf("audiosync", "sift", "subtitle-fonts")
 
+    /** Live TV's guide, playlists and settings. */
+    const val LIVE_TV_FOLDER = "livetv"
+
     /**
      * First start after the move to [APP_FOLDER_NAME]: brings over the settings files (accounts, addons,
      * preferences) from the shared legacy folder so nobody has to set Sift up again, and the downloaded
@@ -133,6 +145,7 @@ internal object DesktopStorage {
 
     internal class Store(
         private val file: Path,
+        private val onChanged: () -> Unit = {},
     ) {
         private val lock = Any()
         private val properties = Properties()
@@ -141,6 +154,11 @@ internal object DesktopStorage {
         fun contains(key: String): Boolean = synchronized(lock) {
             ensureLoaded()
             properties.containsKey(key)
+        }
+
+        fun keys(): Set<String> = synchronized(lock) {
+            ensureLoaded()
+            properties.stringPropertyNames()
         }
 
         fun getString(key: String): String? = synchronized(lock) {
@@ -236,6 +254,7 @@ internal object DesktopStorage {
                     }
                 }
             }.onFailure { error -> log.w(error) { "could not save ${file.fileName}" } }
+            onChanged()
         }
     }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Stalker পোর্টাল যোগ করুন</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministra পোর্টাল ও রেজিস্টার করা MAC অ্যাড্রেস</string>
+    <string name="livetv_stalker_portal">পোর্টাল URL</string>
+    <string name="livetv_stalker_mac">রেজিস্টার করা MAC অ্যাড্রেস</string>
+    <string name="livetv_stalker_load_guide">পোর্টাল গাইড লোড করুন</string>
+    <string name="livetv_stalker_device_options">প্রোভাইডার ডিভাইস অপশন</string>
+    <string name="livetv_stalker_device_options_description">শুধু আপনার প্রোভাইডারের দেওয়া পরিচয় বিবরণ লিখুন।</string>
+    <string name="livetv_stalker_serial">সিরিয়াল নম্বর (ঐচ্ছিক)</string>
+    <string name="livetv_stalker_device_id">ডিভাইস ID (ঐচ্ছিক)</string>
+    <string name="livetv_stalker_device_id2">ডিভাইস ID 2 (ঐচ্ছিক)</string>
+    <string name="livetv_stalker_signature">সিগনেচার (ঐচ্ছিক)</string>
+    <string name="livetv_stalker_timezone">পোর্টাল টাইম জোন (যেমন, Europe/London)</string>
+    <string name="livetv_stalker_language">ভাষার কোড</string>
+    <string name="livetv_stalker_optional_login">প্রোভাইডার লগিন (ঐচ্ছিক)</string>
+    <string name="livetv_stalker_device_binding">আপনার প্রোভাইডারের অনুমোদিত অ্যাকাউন্ট ও MAC অ্যাড্রেস ব্যবহার করুন। কিছু পোর্টালে প্রোভাইডার অ্যাক্টিভেশন বা অতিরিক্ত ডিভাইস বিবরণ লাগে।</string>
+    <string name="livetv_stalker_playback_limits">Stalker পোর্টাল সবসময় অ্যাপের নিজস্ব প্লেয়ারে চলে।</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Меню и функции</string>
+    <string name="phone_menu_description">Какие страницы на панели, а какие в «Ещё»</string>
+    <string name="phone_menu_more">Ещё</string>
+    <string name="phone_menu_bar">Панель</string>
+    <string name="phone_menu_off">Выкл.</string>
+    <string name="phone_menu_pages">Страницы</string>
+    <string name="phone_menu_section_app">Приложение</string>
+    <string name="phone_menu_edit">Изменить меню</string>
+    <string name="phone_menu_reset">Сбросить</string>
+    <string name="phone_menu_hint">Выберите, где будет каждая страница. На панели помещается до %1$d страниц; остальные — в «Ещё». Перетащите, чтобы изменить порядок.</string>
+    <string name="phone_menu_moved">%1$s перемещено в «Ещё», чтобы освободить место</string>
+    <string name="phone_menu_drag">Перетащите, чтобы изменить порядок</string>
+    <string name="settings_root_nutube_description">Видео, подписки и загрузки</string>
+    <string name="settings_root_music_description">Ваша музыкальная библиотека и воспроизведение</string>
+    <string name="settings_media_open">Открыть %1$s</string>
+    <string name="settings_media_open_desc">Аккаунт, источники и другое — внутри самой страницы</string>
+</resources>

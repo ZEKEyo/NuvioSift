@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Se direktesendt kanal</string>
+    <string name="livetv_sports_final_tune_hint">Kampen er markert som ferdig. Velg en kanal for å se hva som går nå.</string>
+    <string name="livetv_sports_choose_another_channel">Velg en annen kanal</string>
+    <string name="livetv_sports_no_live_channels">Ingen direktesendte kanaler funnet for denne kampen.</string>
+</resources>

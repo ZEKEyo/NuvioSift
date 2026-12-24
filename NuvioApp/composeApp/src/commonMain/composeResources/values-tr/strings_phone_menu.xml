@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Menü ve Özellikler</string>
+    <string name="phone_menu_description">Hangi sayfaların çubukta, hangilerinin Daha Fazla altında olduğu</string>
+    <string name="phone_menu_more">Daha Fazla</string>
+    <string name="phone_menu_bar">Çubuk</string>
+    <string name="phone_menu_off">Kapalı</string>
+    <string name="phone_menu_pages">Sayfalar</string>
+    <string name="phone_menu_section_app">Uygulama</string>
+    <string name="phone_menu_edit">Menüyü düzenle</string>
+    <string name="phone_menu_reset">Sıfırla</string>
+    <string name="phone_menu_hint">Her sayfanın nereye gideceğini seçin. Çubuğa en fazla %1$d sayfa sığar; geri kalanlar Daha Fazla altındadır. Sırayı değiştirmek için sürükleyin.</string>
+    <string name="phone_menu_moved">Yer açmak için %1$s Daha Fazla altına taşındı</string>
+    <string name="phone_menu_drag">Yeniden sıralamak için sürükleyin</string>
+    <string name="settings_root_nutube_description">Videolar, abonelikler ve indirmeler</string>
+    <string name="settings_root_music_description">Müzik kitaplığınız ve oynatma</string>
+    <string name="settings_media_open">%1$s aç</string>
+    <string name="settings_media_open_desc">Hesap, kaynaklar ve daha fazlası sayfanın içinde</string>
+</resources>

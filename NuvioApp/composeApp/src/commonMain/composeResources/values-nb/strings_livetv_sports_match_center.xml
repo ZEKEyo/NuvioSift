@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_match_center">Kamp</string>
+    <string name="livetv_sports_match_overview">Oversikt</string>
+    <string name="livetv_sports_match_timeline">Hendelser</string>
+    <string name="livetv_sports_match_stats">Statistikk</string>
+    <string name="livetv_sports_match_lineups">Lagoppstillinger</string>
+    <string name="livetv_sports_match_table">Tabell</string>
+    <string name="livetv_sports_match_loading">Laster inn kampdetaljer…</string>
+    <string name="livetv_sports_match_timeline_empty">Ingen hendelser ennå.</string>
+    <string name="livetv_sports_match_stats_empty">Ingen statistikk for denne kampen.</string>
+    <string name="livetv_sports_match_lineups_empty">Ingen lagoppstillinger for denne kampen.</string>
+    <string name="livetv_sports_match_table_empty">Ingen tabell for denne kampen.</string>
+    <string name="livetv_sports_match_table_loading">Laster inn tabell…</string>
+    <string name="livetv_sports_match_table_official">Offisiell tabell</string>
+    <string name="livetv_sports_match_table_projected">Direktetabell</string>
+    <string name="livetv_sports_match_table_projection_hint">Hvis stillingen holder</string>
+    <string name="livetv_sports_match_incident_score">Mål</string>
+    <string name="livetv_sports_match_incident_substitution">Bytte</string>
+    <string name="livetv_sports_match_incident_yellow_card">Gult kort</string>
+    <string name="livetv_sports_match_incident_red_card">Rødt kort</string>
+    <string name="livetv_sports_match_incident_card">Kort</string>
+    <string name="livetv_sports_match_incident_injury">Skade</string>
+    <string name="livetv_sports_match_incident_tactical_change">Taktisk endring</string>
+    <string name="livetv_sports_match_team_stats">Lagstatistikk</string>
+    <string name="livetv_sports_match_form">Form</string>
+    <string name="livetv_sports_match_earlier_meetings">Tidligere møter</string>
+    <string name="livetv_sports_match_chances">Sjanser</string>
+    <string name="livetv_sports_match_win_probability">Vinnersannsynlighet</string>
+    <string name="livetv_sports_match_info">Kampinfo</string>
+    <string name="livetv_sports_match_venue">Arena</string>
+    <string name="livetv_sports_match_weather">Vær</string>
+    <string name="livetv_sports_match_referee">Dommer</string>
+    <string name="livetv_sports_match_attendance">Tilskuertall</string>
+    <string name="livetv_sports_match_draw">Uavgjort</string>
+</resources>

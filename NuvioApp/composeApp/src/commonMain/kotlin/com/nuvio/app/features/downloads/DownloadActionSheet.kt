@@ -101,11 +101,13 @@ internal fun DownloadActionSheet(
                     onClick = { dismissAfter(onToggleTransfer) },
                 )
             }
-            NuvioBottomSheetActionRow(
-                icon = Icons.Rounded.Info,
-                title = stringResource(Res.string.cw_action_go_to_details),
-                onClick = { dismissAfter(onOpenDetails) },
-            )
+            if (!item.contentType.equals("music", ignoreCase = true)) {
+                NuvioBottomSheetActionRow(
+                    icon = Icons.Rounded.Info,
+                    title = stringResource(Res.string.cw_action_go_to_details),
+                    onClick = { dismissAfter(onOpenDetails) },
+                )
+            }
             NuvioBottomSheetActionRow(
                 icon = Icons.Rounded.DeleteOutline,
                 title = stringResource(Res.string.action_delete),

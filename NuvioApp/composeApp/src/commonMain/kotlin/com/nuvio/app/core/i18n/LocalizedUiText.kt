@@ -7,6 +7,8 @@ import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.action_play_episode
 import nuvio.composeapp.generated.resources.action_resume
 import nuvio.composeapp.generated.resources.action_resume_episode
+import nuvio.composeapp.generated.resources.action_watch_again
+import nuvio.composeapp.generated.resources.action_watch_again_episode
 import nuvio.composeapp.generated.resources.compose_player_episode_code_episode_only
 import nuvio.composeapp.generated.resources.compose_player_episode_code_full
 import nuvio.composeapp.generated.resources.streams_episode_fallback_title
@@ -38,6 +40,20 @@ import nuvio.composeapp.generated.resources.date_month_short_may
 import nuvio.composeapp.generated.resources.date_month_short_nov
 import nuvio.composeapp.generated.resources.date_month_short_oct
 import nuvio.composeapp.generated.resources.date_month_short_sep
+import nuvio.composeapp.generated.resources.livetv_weekday_fri
+import nuvio.composeapp.generated.resources.livetv_weekday_friday
+import nuvio.composeapp.generated.resources.livetv_weekday_mon
+import nuvio.composeapp.generated.resources.livetv_weekday_monday
+import nuvio.composeapp.generated.resources.livetv_weekday_sat
+import nuvio.composeapp.generated.resources.livetv_weekday_saturday
+import nuvio.composeapp.generated.resources.livetv_weekday_sun
+import nuvio.composeapp.generated.resources.livetv_weekday_sunday
+import nuvio.composeapp.generated.resources.livetv_weekday_thu
+import nuvio.composeapp.generated.resources.livetv_weekday_thursday
+import nuvio.composeapp.generated.resources.livetv_weekday_tue
+import nuvio.composeapp.generated.resources.livetv_weekday_tuesday
+import nuvio.composeapp.generated.resources.livetv_weekday_wed
+import nuvio.composeapp.generated.resources.livetv_weekday_wednesday
 import nuvio.composeapp.generated.resources.media_anime
 import nuvio.composeapp.generated.resources.media_channels
 import nuvio.composeapp.generated.resources.media_movie
@@ -54,6 +70,7 @@ import nuvio.composeapp.generated.resources.unit_bytes_gb
 import nuvio.composeapp.generated.resources.unit_bytes_kb
 import nuvio.composeapp.generated.resources.unit_bytes_mb
 import org.jetbrains.compose.resources.getString
+import nuvio.composeapp.generated.resources.livetv_weekday_friday
 
 fun localizedMediaTypeLabel(type: String): String {
     val fallback = type.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
@@ -63,6 +80,19 @@ fun localizedMediaTypeLabel(type: String): String {
         "anime" -> resourceString("Anime") { getString(Res.string.media_anime) }
         "channel" -> resourceString("Channels") { getString(Res.string.media_channels) }
         "tv" -> resourceString("TV") { getString(Res.string.media_tv) }
+        else -> fallback
+    }
+}
+
+/** Resolves a media type label without blocking the caller's thread. */
+suspend fun localizedMediaTypeLabelAsync(type: String): String {
+    val fallback = type.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+    return when (type.trim().lowercase()) {
+        "movie" -> getString(Res.string.media_movies)
+        "series" -> getString(Res.string.media_series)
+        "anime" -> getString(Res.string.media_anime)
+        "channel" -> getString(Res.string.media_channels)
+        "tv" -> getString(Res.string.media_tv)
         else -> fallback
     }
 }
@@ -122,6 +152,15 @@ fun localizedUpNextLabel(seasonNumber: Int?, episodeNumber: Int?): String =
         resourceString("Next Up") { getString(Res.string.continue_watching_up_next) }
     }
 
+fun localizedWatchAgainLabel(seasonNumber: Int?, episodeNumber: Int?): String {
+    val episodeCode = localizedSeasonEpisodeCode(seasonNumber, episodeNumber)
+    return if (episodeCode != null) {
+        resourceString("Watch again $episodeCode") { getString(Res.string.action_watch_again_episode, episodeCode) }
+    } else {
+        resourceString("Watch again") { getString(Res.string.action_watch_again) }
+    }
+}
+
 fun localizedMonthName(month: Int): String =
     when (month) {
         1 -> resourceString("January") { getString(Res.string.date_month_january) }
@@ -154,6 +193,36 @@ fun localizedShortMonthName(month: Int): String =
         11 -> resourceString("Nov") { getString(Res.string.date_month_short_nov) }
         12 -> resourceString("Dec") { getString(Res.string.date_month_short_dec) }
         else -> month.toString()
+    }
+
+/**
+ * Localized 3-letter weekday name, 0 = Monday … 6 = Sunday (the SportsDates order, and the
+ * recording rules' Sunday = 1 … Saturday = 7 shifted by 5). Reuses the livetv_weekday_* keys
+ * the Calendar already used.
+ */
+fun localizedShortWeekdayName(weekday: Int): String =
+    when (weekday) {
+        0 -> resourceString("Mon") { getString(Res.string.livetv_weekday_mon) }
+        1 -> resourceString("Tue") { getString(Res.string.livetv_weekday_tue) }
+        2 -> resourceString("Wed") { getString(Res.string.livetv_weekday_wed) }
+        3 -> resourceString("Thu") { getString(Res.string.livetv_weekday_thu) }
+        4 -> resourceString("Fri") { getString(Res.string.livetv_weekday_fri) }
+        5 -> resourceString("Sat") { getString(Res.string.livetv_weekday_sat) }
+        6 -> resourceString("Sun") { getString(Res.string.livetv_weekday_sun) }
+        else -> ""
+    }
+
+/** Localized full weekday name, 0 = Monday … 6 = Sunday. */
+fun localizedWeekdayName(weekday: Int): String =
+    when (weekday) {
+        0 -> resourceString("Monday") { getString(Res.string.livetv_weekday_monday) }
+        1 -> resourceString("Tuesday") { getString(Res.string.livetv_weekday_tuesday) }
+        2 -> resourceString("Wednesday") { getString(Res.string.livetv_weekday_wednesday) }
+        3 -> resourceString("Thursday") { getString(Res.string.livetv_weekday_thursday) }
+        4 -> resourceString("Friday") { getString(Res.string.livetv_weekday_friday) }
+        5 -> resourceString("Saturday") { getString(Res.string.livetv_weekday_saturday) }
+        6 -> resourceString("Sunday") { getString(Res.string.livetv_weekday_sunday) }
+        else -> ""
     }
 
 fun localizedNoSubtitleLinesFound(): String =

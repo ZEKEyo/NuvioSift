@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeContent
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material3.MaterialTheme
@@ -54,8 +56,12 @@ internal fun TrailerPlayerControls(
     canControlPlayback: Boolean,
     title: String,
     onExitFullscreen: (() -> Unit)?,
+    onDoubleTapSeek: ((forward: Boolean) -> Unit)?,
+    doubleTapSeekSeconds: Int,
+    scrubPreview: (@Composable (positionMs: Long, fraction: Float) -> Unit)?,
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
+    var seekDirection by remember { mutableStateOf<Boolean?>(null) }
     val isScrubbing = state.scrubPositionMs != null
     val fullscreen = onExitFullscreen != null
     LaunchedEffect(controlsVisible, state.snapshot.isPlaying, isScrubbing) {
@@ -64,10 +70,26 @@ internal fun TrailerPlayerControls(
             controlsVisible = false
         }
     }
+    LaunchedEffect(seekDirection) {
+        if (seekDirection != null) {
+            delay(700L)
+            seekDirection = null
+        }
+    }
     BoxWithConstraints(
         Modifier.fillMaxSize().then(
-            if (canControlPlayback) Modifier.pointerInput(controlsVisible) {
-                detectTapGestures { controlsVisible = !controlsVisible }
+            if (canControlPlayback) Modifier.pointerInput(controlsVisible, onDoubleTapSeek) {
+                detectTapGestures(
+                    onTap = { controlsVisible = !controlsVisible },
+                    onDoubleTap = { offset ->
+                        val forward = offset.x >= size.width / 2f
+                        if (onDoubleTapSeek != null) {
+                            controlsVisible = true
+                            seekDirection = forward
+                            onDoubleTapSeek(forward)
+                        }
+                    },
+                )
             } else Modifier,
         ),
     ) {
@@ -153,8 +175,38 @@ internal fun TrailerPlayerControls(
                             )
                         }
                     }
+                    val scrubPositionMs = state.scrubPositionMs
+                    if (scrubPositionMs != null && scrubPreview != null && state.snapshot.durationMs > 0L) {
+                        val fraction = (scrubPositionMs.toFloat() / state.snapshot.durationMs.toFloat()).coerceIn(0f, 1f)
+                        BoxWithConstraints(
+                            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                                .then(
+                                    if (fullscreen) Modifier.windowInsetsPadding(
+                                        WindowInsets.safeContent.only(WindowInsetsSides.Bottom),
+                                    ) else Modifier,
+                                )
+                                .padding(horizontal = horizontalPadding)
+                                .padding(bottom = (if (fullscreen) metrics.sliderBottomOffset else 4.dp) + 76.dp),
+                        ) {
+                            val previewWidth = 136.dp
+                            val x = (maxWidth - previewWidth).coerceAtLeast(0.dp) * fraction
+                            Box(Modifier.offset(x = x)) {
+                                scrubPreview(scrubPositionMs, fraction)
+                            }
+                        }
+                    }
                 }
             }
+        }
+        seekDirection?.let { forward ->
+            Text(
+                text = if (forward) "+$doubleTapSeekSeconds seconds" else "−$doubleTapSeekSeconds seconds",
+                modifier = Modifier.align(Alignment.Center)
+                    .background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(24.dp))
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
     }
 }

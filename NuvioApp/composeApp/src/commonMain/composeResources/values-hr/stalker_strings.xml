@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Dodajte Stalker portal</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministra portal i registrirana MAC adresa</string>
+    <string name="livetv_stalker_portal">URL portala</string>
+    <string name="livetv_stalker_mac">Registrirana MAC adresa</string>
+    <string name="livetv_stalker_load_guide">Učitajte vodič portala</string>
+    <string name="livetv_stalker_device_options">Opcije uređaja pružatelja</string>
+    <string name="livetv_stalker_device_options_description">Unesite samo podatke o identitetu koje vam je dao pružatelj.</string>
+    <string name="livetv_stalker_serial">Serijski broj (neobavezno)</string>
+    <string name="livetv_stalker_device_id">ID uređaja (neobavezno)</string>
+    <string name="livetv_stalker_device_id2">ID uređaja 2 (neobavezno)</string>
+    <string name="livetv_stalker_signature">Potpis (neobavezno)</string>
+    <string name="livetv_stalker_timezone">Vremenska zona portala (na primjer, Europe/London)</string>
+    <string name="livetv_stalker_language">Kôd jezika</string>
+    <string name="livetv_stalker_optional_login">Prijava pružatelja (neobavezno)</string>
+    <string name="livetv_stalker_device_binding">Upotrijebite račun i MAC adresu koje je odobrio vaš pružatelj. Neki portali zahtijevaju aktivaciju od pružatelja ili dodatne podatke o uređaju.</string>
+    <string name="livetv_stalker_playback_limits">Stalker portali uvijek se reproduciraju u ugrađenom playeru.</string>
+</resources>

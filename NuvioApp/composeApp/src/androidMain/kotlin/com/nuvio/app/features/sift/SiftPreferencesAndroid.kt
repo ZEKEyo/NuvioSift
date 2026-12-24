@@ -1,7 +1,6 @@
 package com.nuvio.app.features.sift
 
 import android.content.Context
-import com.nuvio.app.core.storage.ProfileScopedKey
 
 internal object SiftPreferencesAndroid {
     private const val preferencesName = "nuvio_sift_settings"
@@ -10,17 +9,16 @@ internal object SiftPreferencesAndroid {
         val preferences = context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
         SiftPreferencesRepository.installPersistence(
             load = { key ->
-                val scoped = ProfileScopedKey.of(key)
-                if (preferences.contains(scoped)) preferences.getBoolean(scoped, false) else null
+                if (preferences.contains(key)) preferences.getBoolean(key, false) else null
             },
             save = { key, enabled ->
-                preferences.edit().putBoolean(ProfileScopedKey.of(key), enabled).apply()
+                preferences.edit().putBoolean(key, enabled).apply()
             },
             loadString = { key ->
-                preferences.getString(ProfileScopedKey.of(key), null)
+                preferences.getString(key, null)
             },
             saveString = { key, value ->
-                preferences.edit().putString(ProfileScopedKey.of(key), value).apply()
+                preferences.edit().putString(key, value).apply()
             },
         )
     }

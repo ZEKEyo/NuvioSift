@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Εμφάνιση σκορ</string>
+    <string name="livetv_channel_order_settings">Ταξινόμηση καναλιών</string>
+    <string name="livetv_backup_order_groups">Προτιμώμενες ομάδες</string>
+    <string name="livetv_backup_order_groups_hint">Χρήση σειράς ομάδων όταν τα κανάλια έχουν ίδια πηγή και ποιότητα.</string>
+    <string name="livetv_backup_order_add_group">Προσθήκη προτιμώμενης ομάδας</string>
+    <string name="livetv_backup_order_remove_group">Αφαίρεση %1$s</string>
+    <string name="livetv_backup_order_groups_search">Αναζήτηση ομάδων</string>
+    <string name="livetv_backup_order_groups_empty">Δεν υπάρχουν ομάδες που ταιριάζουν σε αυτή τη λίστα</string>
+    <string name="livetv_sports_add_pane">Προσθήκη παραθύρου</string>
+    <string name="livetv_sports_remove_selected_pane">Κατάργηση επιλεγμένου παραθύρου</string>
+    <string name="livetv_sports_close_controls">Κλείσιμο στοιχείων ελέγχου Αθλητικών</string>
+    <string name="livetv_sports_tap_game_hint">Πατήστε έναν αγώνα για να τον παίξετε · πατήστε παρατεταμένα για τις άλλες ροές του</string>
+    <string name="livetv_sports_no_streams_title">Δεν υπάρχουν ακόμα διαθέσιμες ροές</string>
+    <string name="livetv_sports_no_streams_detail">Διαλέξτε άλλον αγώνα ή ελέγξτε τις μεταδόσεις του στη σελίδα Αθλητικά.</string>
+    <string name="livetv_sports_no_live_games_title">Δεν υπάρχουν διαθέσιμοι ζωντανοί αγώνες</string>
+    <string name="livetv_sports_no_live_games_detail">Οι σειρές Αθλητικών σας εμφανίζονται εδώ όταν οι αγώνες είναι ζωντανοί ή πρόκειται να ξεκινήσουν.</string>
+    <string name="livetv_sports_no_stream_toast">Δεν υπάρχει ροή για αυτόν τον αγώνα αυτή τη στιγμή. Πατήστε το παρατεταμένα για να δείτε τις μεταδόσεις του.</string>
+    <string name="livetv_sports_no_broadcast_toast">Δεν υπάρχει διαθέσιμη μετάδοση για αυτόν τον αγώνα αυτή τη στιγμή.</string>
+    <string name="livetv_sports_check_broadcasts">Έλεγχος μεταδόσεων</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 ροή</item>
+        <item quantity="other">+%1$d ροές</item>
+    </plurals>
+</resources>

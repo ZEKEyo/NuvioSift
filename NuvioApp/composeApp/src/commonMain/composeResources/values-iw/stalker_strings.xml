@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">הוספת פורטל Stalker</string>
+    <string name="livetv_add_stalker_description">פורטל Stalker / Ministra וכתובת MAC רשומה</string>
+    <string name="livetv_stalker_portal">כתובת URL של הפורטל</string>
+    <string name="livetv_stalker_mac">כתובת MAC רשומה</string>
+    <string name="livetv_stalker_load_guide">טעינת מדריך הפורטל</string>
+    <string name="livetv_stalker_device_options">אפשרויות מכשיר של הספק</string>
+    <string name="livetv_stalker_device_options_description">יש להזין רק פרטי זהות שסופקו על ידי הספק שלכם.</string>
+    <string name="livetv_stalker_serial">מספר סידורי (אופציונלי)</string>
+    <string name="livetv_stalker_device_id">מזהה מכשיר (אופציונלי)</string>
+    <string name="livetv_stalker_device_id2">מזהה מכשיר 2 (אופציונלי)</string>
+    <string name="livetv_stalker_signature">חתימה (אופציונלי)</string>
+    <string name="livetv_stalker_timezone">אזור זמן של הפורטל (למשל, Europe/London)</string>
+    <string name="livetv_stalker_language">קוד שפה</string>
+    <string name="livetv_stalker_optional_login">התחברות לספק (אופציונלי)</string>
+    <string name="livetv_stalker_device_binding">השתמשו בחשבון ובכתובת MAC שאושרו על ידי הספק שלכם. חלק מהפורטלים דורשים הפעלה מצד הספק או פרטי מכשיר נוספים.</string>
+    <string name="livetv_stalker_playback_limits">פורטלי Stalker מופעלים תמיד בנגן המובנה.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Danh sách sự kiện</string>
+    <string name="livetv_sports_listing_schedule">Sự kiện đã lên lịch</string>
+    <string name="livetv_sports_listing_guide">Danh sách lịch phát sóng</string>
+    <string name="livetv_sports_listing_both">Tất cả</string>
+    <string name="livetv_sports_listing_help">Lịch phát sóng của bạn vẫn giúp tìm kênh cho các sự kiện đã lên lịch.</string>
+</resources>

@@ -1,6 +1,6 @@
 # Nuvio Sift handoff (read this first)
 
-Context for any developer or AI agent picking up Sift. Last updated 2026-12-23.
+Context for any developer or AI agent picking up Sift. Last updated 2026-12-24.
 
 Sift is an unofficial fork of Nuvio that adds family-friendly viewing. **This repo, `ZEKEyo/NuvioSift` (branch `dev`), holds every Sift app and every release.** It was the `NuvioTV-Sift` repo, renamed and turned into a monorepo on 2026-12-18; old links redirect here.
 
@@ -12,7 +12,7 @@ Older, per-app detail (feature history, file maps) lives in `NuvioTV/HANDOFF.md`
 | `NuvioTV/` | Android TV (Android, Kotlin/Java) | `NuvioMedia/NuvioTV` (`dev`) | `sift-N` (marked latest) |
 | `NuvioApp/` | iPhone / iPad **and** Windows PC: one Kotlin Multiplatform codebase (+ Swift for iOS) | `NuvioMedia/NuvioDesktop` (`Dev`), which builds iOS too | `ios-sift-N` + rolling `ios-latest`; `desktop-sift-N` (pre-release), `desktop-runtime` (libmpv DLL) |
 | `sift-core/` | Sift logic shared by all three apps (plain Kotlin, compiled into both builds) | none | none |
-| `sift-addon/` | Website, subtitles addon, dubtitle cache, scene hub | none | Vercel project `sift-nuvio` |
+| `sift-addon/` | Website, subtitles addon, caption cache, scene hub, Setup Sync | none | Vercel project `sift-nuvio` |
 
 Each app folder keeps its upstream's own files (including inert upstream `.github/` folders). The active CI is only the root `.github/workflows/`.
 
@@ -59,19 +59,36 @@ git merge -X subtree=NuvioTV upstream-tv/dev
 ```
 Same for `NuvioApp` from `NuvioMedia/NuvioDesktop` (`Dev`): `git merge -X subtree=NuvioApp upstream-desktop/Dev`, with `GIT_LFS_SKIP_SMUDGE=1`. (`NuvioMedia/NuvioMobile` is no longer merged; NuvioDesktop carries the same iOS app.)
 
-## Current state (2026-12-20)
-- **Live on all three apps: build 32** (`sift-32`, `ios-sift-32`, `desktop-sift-32`). Details below.
+## Current state (2026-12-24)
+- **Build 33 is live on all three apps.** The owner reports normal iPhone playback and on-time PC muting. The 4K HEVC log shows VideoToolbox, nominal temperature and no multi-second main-thread stalls in the three-minute sample.
+- **Phases 5 and 6 are local on dev.** Build 34 has not been published. No test branch has been pushed for this work. The index contains intermediate merge files. Review the working tree including untracked additions and deletions before any owner-requested commit. The final tree must retain the four existing gitlinks. No push or deployment is implied by this note.
 - `ZEKEyo/NuvioMobile-Sift` is **archived**; its old SideStore source gets nothing newer than `ios-sift-29`.
 - Notes for builds 28 to 31 are in `HANDOFF-history.md`.
 
 ## Facts that still apply from earlier builds
-- **Known test failures that are not Sift bugs** (Windows dev machine): desktop `DesktopCacheTest` ×2, `HomePrefetchTest` ×1, `LinuxUpdateInstallTest` ×3 (fail on clean upstream too). `compileAndroidMain` fails on clean upstream too (`PointerButton` in commonMain), so `NuvioApp` Android host tests can't run; shared Sift tests run through `desktopTest`.
+- **Local test limitations** are listed under verification below. `compileAndroidMain` fails on clean upstream too (`PointerButton` in commonMain), so `NuvioApp` Android host tests can't run; shared Sift tests run through `desktopTest`.
 - **Scene hub votes:** one vote per device per scene. The hub keys a vote on the app's `voterId` if sent, else a hash of the sender's IP; a repeat PC sync adds nothing (`alreadyVoted`). Hashes are never returned by `GET /scenes`. Works with every app already installed. Optional env `SCENE_VOTER_SALT` on Vercel.
 - **Scene merge gap 90 s → 20 s** in all three apps (`SCENE_COALESCE_GAP_MS`). The merge also runs when saving your own flags, so 90 s used to glue separate scenes together for good. Exception: the Windows/iPhone visual detector's own frame hits join across 60 s (`VISUAL_HIT_GAP_MS`), because sampled frames of one scene leave gaps (Wolf of Wall Street: 22 s).
 - **Windows Sift has its own folders:** `%APPDATA%\Nuvio Sift` and `%LOCALAPPDATA%\Nuvio Sift\Cache` (was `Nuvio`, shared with regular Nuvio Desktop). On first start it copies the top-level settings files from `%APPDATA%\Nuvio` once and hard-links the `audiosync`, `sift` and `subtitle-fonts` model folders (no re-download, no extra disk space). Downloads and caches stay put; the old folder is never changed. The app-icon setting now changes only `Nuvio Sift.lnk` shortcuts (it used to re-icon regular Nuvio's `Nuvio.lnk`).
 - **Website** (`sift-addon/`): version 1.3.1, the vote fix, and the home page says "Scene Skipping" (git had wrongly said "Parallel Streaming"). **Live from git since 2026-12-19** (production deployment `dpl_HdEMaYtMN75YT1sUPd8FKxssEsPm`; all 12 file hashes match commit `1c60e38e3`). Vercel is not connected to GitHub, so a website change is deployed by uploading `sift-addon/` files (Vercel CLI from `sift-addon/`, or the Vercel connector's `create_deployment` with the files, then a production redeploy).
 - **NuvioApp's shared code now builds for iPhone too.** Windows code in `commonMain` had used Java-only calls (`System.currentTimeMillis`, `synchronized`, `@Volatile`, `@Synchronized`, `Dispatchers.IO`). Use the common versions instead: `WatchProgressClock.nowEpochMs()`, atomicfu `SynchronizedObject`/`synchronized`, `kotlin.concurrent.Volatile`, `Dispatchers.Default`. A local `compileKotlinDesktop` does not catch these; only the iPhone CI build does, so test NuvioApp changes on a `ci-test/` branch.
 - **Visual nudity detection off by default** on Windows too (new pref key `sift_scene_skip_visual_v2`, so everyone starts off). The NudeNet ONNX session is now freed when playback ends.
+
+## Next build in progress (local)
+- Official updates integrated from `upstream-tv/dev` at `d96970ca74` and `upstream-desktop/Dev` at `1d282e566d`. These include keeping the selected subtitle after player rebuilds, keeping TV QR sign-in buttons visible and limiting Windows installer cleanup. The earlier upstream check found no newer Nuvio Enhanced changes to port.
+- IPTV sources are `iptv-tv/dev` at `8a4084a5bc` and `iptv-ios/main` at `be0e6afd22`. The iPhone fork supplies common Kotlin. Windows has its own database, file, playback and recording implementations. The IPTV work covers playlists, guide, live playback, Sports, multiview, recordings, on-demand content and backups. VPN, music and YouTube pages are outside this merge. The TV updater reads Sift build numbers, and the Windows workflow tests upgrades and uninstall on a runner.
+- Windows multiview uses one libmpv renderer per visible channel. Use ordinary web streams and a provider with enough simultaneous connections. Portal logins and DRM channels require the main player. Closing, hiding or losing access to a pane releases its player.
+- **Setup Sync** uses the official Nuvio sign-in and the Sift website's `/v1/setup` and `/v1/setup/previous` routes. It offers backup, restore and combine choices. Device-specific performance choices such as visual scanning stay local. The TV's personal TMDB key uses provider credential sync. Captions upload in batches and on completion. First sign-in ignores the automatic VOD group label default. When changing users, compare the local setup with the last successful local snapshot. This avoids mistaking fields added while reading a playlist for unsaved changes.
+- **Server rollout is separate.** Run `npm test` in `sift-addon/` before deploying. Use persistent storage and a stable private `SIFT_SETUP_KEY` before the first live save. The Blob token is the fallback secret. Changing the effective secret changes both the storage names and encryption key. Do not switch an active account store between Blob and Redis without migrating the records. A damaged record returns an error so the next device cannot overwrite it as a first save. Nothing here has been tested against a production account.
+- **Scene skipping** retries a failed community lookup after 15 seconds, backs off up to five minutes and refreshes successful results after five minutes. Captions support speaker labels and descriptive nudity tags. A rewind directly into a skipped scene triggers it again. On Windows the opt-in scanner checks actual sample times and verifies weaker detections with neighbors. Full scans sample every two seconds, can be stopped and can use significant bandwidth. They cannot guarantee detection of all scenes. Use Send Skips to Phone & TV to share results.
+- Keep the iPhone controls optimization from build 33. The shared controls state is still built only inside `if (isDesktop)`. For the first push use a `ci-test/` branch and verify the iOS build and installer before releasing.
+
+## Local verification for the next build (2026-12-24)
+- Full Windows desktop run with `SIFT_SYNC_TEST_URL` pointed at the local Sift handler and fake sign-in/storage returned 3,691 passed, 16 skipped and 5 failed out of 3,712. All 13 account tests, both multiview tests, all seven scanner checks, scene rules, resource and cache tests passed. A separate run using an in-memory service also passed all 24 account, scanner, multiview and cache tests. The local handler was stopped afterwards.
+- `HomePrefetchTest` was a real bug, now fixed in `HomePrefetch.desktop.kt`: after one slow first row, Compose's average cost stayed over the 4 ms budget, so the next row was skipped for 24 frames and dropped. A waiting row now gets up to 64 ms. Windows still fails three `LinuxUpdateInstallTest` path assertions and two upstream `UpdateFilesTest` cases (creating symbolic links requires a privilege this account lacks). The previous `DesktopCacheTest` failures were fixed by closing URL and JAR resources. The installer scripts parse and retain the Sift upgrade ID. Verify the MSI on CI.
+- The full TV suite was re-run on the final TV code: 6,644 tests, 6 skipped, 4 failed. Three are `ProfileDataStoreFactoryStartupIoTest`: `File.renameTo` replaces an existing file on Android but not on Windows, so they always fail here. The fourth, `SubtitleCredentialScopeTest` (hostname verification redirect), came from running the suite in three processes (`maxParallelForks = 3` in a temporary init script, 4.5 minutes instead of 8.5): another test's Conscrypt provider mixed with Java's desktop TLS code, which Android does not have. It passes on its own and in a single-process run.
+- Website and Setup Sync tests passed with local storage and fake accounts. No production credentials or deployment were used. Both Windows playback panes rendered separate streams in the loopback test. The scanner also read a non-keyframe from a stream requiring a user agent, referrer and two custom headers. Keep list fields intact with libmpv's `change-list` command.
+- iPhone still needs Mac CI. Live TV platform declarations and iOS property lists were checked locally. Real playlists, devices, visual detector accuracy, installer upgrades and cross-device sync still need verification.
 
 ## Build 33 (released: `sift-33` and `desktop-sift-33` 2026-12-22, `ios-sift-33` 2026-12-23, run `51076335667`; all three builds checked first on `ci-test/build33-player`, run `51053794918`)
 From the owner's build-32 test: iPhone player still very slow (20-30 s to load, sound from the start and then a jump to the resume point, controls up to 30 s late, timestamps stuck, sound after force-close); Windows mutes swears slightly late.
@@ -82,7 +99,7 @@ From the owner's build-32 test: iPhone player still very slow (20-30 s to load, 
 - **Windows mute timing:** its own loop off the UI thread, reading `audio-pts`, muting 100 ms early and unmuting 40 ms early (`MuteSchedule.decide`, `SIFT_MUTE_LEAD_US` / `SIFT_UNMUTE_LEAD_US` in `PlayerEngine.desktop.kt`). It was one step of the 100 ms UI loop with no lead. `setSiftMuted` no longer takes the controller lock.
 - **Diagnostics:** iPhone `[Health]` lines add "player screen rebuilds: Nx, avg, worst ms". If the main thread still blocks while that is low, the cause is outside the player screen.
 - **Your own TMDB key (all three apps):** Settings > TMDB. The key is checked with TMDB before it is saved, then the app asks "Use your key for better search?"; a toggle ("Use my key for smart search") stays under the key. No key = the built-in one, as before. iPhone/Windows: `TmdbSettingsRepository.effectiveApiKey()` (metadata) and `searchApiKey()` (smart search, Discover). TV (new there): `core/tmdb/TmdbApiKeys` replaces every direct `BuildConfig.TMDB_API_KEY`. On TV the key stays on the device: it is in `credentialProfileSettingsKeys`, so the account settings upload skips it. Moving it between devices is Phase 5 work.
-- Checked: full `desktopTest`, 2,597 tests, only the 6 known failures; TV Sift, sync and TMDB tests, 129 passed; the iPhone and Swift code compiles on CI. **Not tried on a real device yet.**
+- Checked: full `desktopTest`, 2,597 tests, only the 6 known failures; TV Sift, sync and TMDB tests, 129 passed; the iPhone and Swift code compiled on CI. The owner later confirmed iPhone playback and PC mute timing.
 - Gotchas: since 2026-12-22 GitHub often gives the iPhone job no `xcode-27` Mac (17 of 19 tries for this build; other projects report the same, see actions/runner-images#15291). The job is then cancelled after 15 minutes with no runner and no steps; re-run failed jobs until it gets one. Since 2026-12-23 GitHub does this itself (`retry-mac-build.yml`). Locally, do not run the NuvioApp and NuvioTV Gradle builds at the same time: the second one fails with "Timeout waiting to lock journal cache".
 
 ## Build 32 (released 2026-12-20: `sift-32`, `ios-sift-32`, `desktop-sift-32`, run `50571965885`; iPhone code checked first on `ci-test/build32-iphone`, run `50570183731`)
@@ -103,12 +120,10 @@ From the owner's build-31 test: startup animation still says only "nuvio"; iPhon
 - The repo still shows "forked from NuvioMedia/NuvioTV"; only GitHub Support can detach it.
 
 ## Next priorities, in order
-1. **Check build 33:** on iPhone the owner plays Wolf of Wall Street for ~1 minute (pause, skip) and exports Sift diagnostics; the previous session is included even after a force-close. Read the `[Health]` lines: `hwdec` should be `videotoolbox`, "main thread blocked" should be gone, and watch `appMemory`/`thermal`. Also: does it start at the resume point, does sound stop on force-close, are Windows mutes on time, and does the TMDB key setting work? (Startup logo and search keyboard were confirmed good in build 32.) Still to test from build 31: settings Back, TV smoothness, Windows CPU/RAM while playing. Still untested from build 30: scene-skip timing, Windows first start, Dead Link Skip, PC → TV scene sync, smart search.
-   - Gotcha from build 31: `NSProcessInfo.thermalState` is not visible to Kotlin/Native; Swift reads it (`AudioSyncNativeBridge.isDeviceHot()`).
-   - Idea on hold: a one-session Rust + libmpv Windows player spike to compare RAM/CPU with the Java app (owner asked about a Rust rewrite; full rewrite is ~700k lines, not recommended).
-2. **Grow `sift-core/`:** move profanity lists, dubtitle scoring and smart-search parsing there once the TV and app versions are made to match.
-3. **Phase 5:** Enhanced Account Sync.
-4. **Phase 6:** Full Nuvio + IPTV merge (`NuvioPlusIPTV` / `NuvioPlusIPTV-IOS` reference forks).
+1. After the owner asks for a push, review the combined working tree and use a test branch to build all three apps. Check iOS, TV packaging and Windows upgrade tests before release. Coordinate the separate Setup Sync service rollout before enabling sync for users.
+2. On devices, use a test account and export a backup first. Import a playlist, open the guide and a Sports event, switch channels, try supported multiview sources and make a short recording. Check sync from phone to TV and PC, a second-account sign-in, restore and delete. Confirm playhead, mute and subtitle behavior after changing sources.
+3. Still worth testing from builds 30–33 are resume and force-close audio on iPhone, Settings Back, personal TMDB key and smart search, dead-link fallback, TV scrolling, PC cold start and CPU/RAM, scene timing and PC-to-TV scene sharing. Startup branding, keyboard behavior, iPhone player responsiveness and PC mute timing were already confirmed.
+4. Move matching profanity lists, caption scoring and smart-search parsing into `sift-core/` over time. The Rust player comparison remains on hold.
 
 ## Paused (don't start unless the owner asks)
 - **Apple TV.** The owner has no Apple TV to test on.

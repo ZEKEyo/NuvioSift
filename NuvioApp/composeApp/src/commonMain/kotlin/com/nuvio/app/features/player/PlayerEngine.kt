@@ -5,6 +5,9 @@ import androidx.compose.ui.Modifier
 import com.nuvio.app.features.streams.StreamBadge
 import kotlinx.serialization.Serializable
 
+/** Available only while the Android built-in Live TV engine owns a local, usable buffer. */
+data class LiveTimeshiftState(val starting: Boolean, val canSeek: Boolean, val canGoLive: Boolean)
+
 interface PlayerEngineController {
     val playbackEngine: AndroidPlaybackEngine? get() = null
     fun play()
@@ -14,11 +17,27 @@ interface PlayerEngineController {
         seekTo(positionMs)
         return true
     }
+    /** Fresh native position on the engine UI thread; null preserves unsupported/loading controls. */
+    fun currentSeekPositionMs(requirePlaying: Boolean = false): Long? = null
     fun seekBy(offsetMs: Long)
     fun retry()
     /** Reloads the current stream with the audio track disabled (e.g. missing ClearKey audio key). */
     fun playWithoutAudio() {}
     fun setPlaybackSpeed(speed: Float)
+    /** Multiplies the active stream's normal output level. */
+    fun setOutputVolumeMultiplier(multiplier: Float) {}
+    /** Music-only audio processing. Other playback surfaces leave the default no-op in place. */
+    fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String) {}
+    /** Multiplies the player's normal output level for a Music fade transition. */
+    fun setMusicFadeVolume(multiplier: Float) {}
+    /** The speed chosen by the viewer, excluding temporary buffer recovery. */
+    fun userPlaybackSpeed(currentSpeed: Float): Float = currentSpeed
+    /** One recovery signal from the active engine; the predicate expires as soon as playback recovers. */
+    fun takeAdaptiveLiveBackupRequest(): (() -> Boolean)? = null
+    fun liveTimeshiftState(): LiveTimeshiftState? = null
+    fun goToLive(): Boolean = false
+    /** Navigation to another playback owner must not turn a pause into a capture request. */
+    fun discardLiveTimeshift() {}
     fun setMuted(muted: Boolean) {}
     /** Adjusts output volume by [deltaFraction] on a 0..1 scale; true when the platform applied it. */
     fun adjustVolumeBy(deltaFraction: Float): Boolean = false
@@ -418,6 +437,7 @@ data class PlayerControlSiftState(
     val sourceSummary: String = "",
     val pcAiScanStatus: String = "",
     val pcAiScanActive: Boolean = false,
+    val pcFullScanRunning: Boolean = false,
     val lanTvIp: String = "",
     val segments: List<PlayerControlSiftSegmentItem> = emptyList(),
     val seekPreviewEnabled: Boolean = false,
@@ -564,10 +584,21 @@ expect fun PlatformPlayerSurface(
     sourceAudioUrl: String? = null,
     sourceHeaders: Map<String, String> = emptyMap(),
     sourceResponseHeaders: Map<String, String> = emptyMap(),
+    stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null,
     // ClearKey DRM pairs (`kid:key,kid:key`, hex) of the stream, or null.
     clearKeys: String? = null,
     externalSubtitles: List<com.nuvio.app.features.streams.StreamSubtitle> = emptyList(),
     streamType: String? = null,
+    /** Current source intent; URLs remembered from an earlier live launch are insufficient. */
+    continuousLive: Boolean = false,
+    /**
+     * The provider may allow one connection per account (IPTV). Nothing may then open the stream a
+     * second time: no Sift listener, no seek pictures, no scene scan, no parallel download.
+     */
+    singleConnection: Boolean = false,
+    movieOrEpisode: Boolean = false,
+    /** Brian IPTV's current channel/replay only; generic movies retain their stream's shape. */
+    correctIptvPixelAspect: Boolean = false,
     useYoutubeChunkedPlayback: Boolean = false,
     modifier: Modifier = Modifier,
     playWhenReady: Boolean = true,

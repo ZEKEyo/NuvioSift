@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nuvio + IPTV's downloads code can also save YouTube videos. Sift leaves that page out (see NoMediaExtras.kt), so
+     these texts are never shown; they only keep the shared downloads code as it is, so its updates still merge. -->
+<resources>
+    <string name="nutube_dl_videos" translatable="false">Videos</string>
+    <string name="nutube_dl_none_saved" translatable="false">No videos downloaded yet.</string>
+    <string name="nutube_dl_watched" translatable="false">Watched %1$d%%</string>
+    <string name="nutube_dl_resume" translatable="false">Resume</string>
+    <string name="nutube_dl_play_from_start" translatable="false">Play from start</string>
+    <string name="nutube_dl_open_channel" translatable="false">Open channel</string>
+    <string name="nutube_dl_save_videos_hint" translatable="false">Where downloaded videos go. Unless you pick a folder of their own, they go with your other downloads.</string>
+    <string name="nutube_dl_err_expired" translatable="false">This download link has expired. Start the download again.</string>
+    <string name="nutube_dl_err_sound" translatable="false">This download has no sound to save.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Menu en functies</string>
+    <string name="phone_menu_description">Welke pagina's in de balk of onder Meer staan</string>
+    <string name="phone_menu_more">Meer</string>
+    <string name="phone_menu_bar">Balk</string>
+    <string name="phone_menu_off">Uit</string>
+    <string name="phone_menu_pages">Pagina's</string>
+    <string name="phone_menu_section_app">App</string>
+    <string name="phone_menu_edit">Menu bewerken</string>
+    <string name="phone_menu_reset">Herstellen</string>
+    <string name="phone_menu_hint">Kies waar elke pagina komt. Er passen tot %1$d pagina's in de balk; de rest staat onder Meer. Sleep om de volgorde te wijzigen.</string>
+    <string name="phone_menu_moved">%1$s is naar Meer verplaatst om ruimte te maken</string>
+    <string name="phone_menu_drag">Sleep om te herschikken</string>
+    <string name="settings_root_nutube_description">Video's, abonnementen en downloads</string>
+    <string name="settings_root_music_description">Je muziekbibliotheek en afspelen</string>
+    <string name="settings_media_open">%1$s openen</string>
+    <string name="settings_media_open_desc">Account, bronnen en meer staan op de pagina zelf</string>
+</resources>

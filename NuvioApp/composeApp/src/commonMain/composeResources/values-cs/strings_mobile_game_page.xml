@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Celý zápas</string>
+    <string name="mgp_catchup_from">Záznam z %1$s</string>
+    <string name="mgp_your_recording">Vaše nahrávka</string>
+    <string name="mgp_recorded_on">Nahráno %1$s</string>
+    <string name="mgp_get_nuvio_sports">Získat Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Ve vašich playlistech není nic k přehrání. Doplněk Nuvio Live Sports má záznamy mnoha zápasů.</string>
+    <string name="mgp_tag_recorded">Nahráno</string>
+    <string name="mgp_leagues_hold_to_move">Ligu přesunete podržením.</string>
+</resources>

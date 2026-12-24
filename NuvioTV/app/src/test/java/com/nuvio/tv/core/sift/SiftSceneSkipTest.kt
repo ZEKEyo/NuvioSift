@@ -10,6 +10,26 @@ import org.junit.Test
 class SiftSceneSkipTest {
 
     @Test
+    fun detectsDescriptiveCaptionsWithoutTreatingDialogueOrInjuriesAsScenes() {
+        fun cue(second: Long, text: String) = CleanCue(second * 1_000_000L, (second + 2) * 1_000_000L, text)
+        val cues = listOf(
+            cue(1, "This movie contains nudity. She is naked."),
+            cue(4, "[CPR]"),
+            cue(13, "[WOMAN MOANING]"),
+            cue(40, "[panting]"),
+            cue(40, "(heavy breathing)"),
+            cue(90, "[Brief full-frontal nudity]"),
+            cue(150, "(WOMAN: moaning softly)"),
+            cue(200, "[kissing]"),
+            cue(207, "(breathing heavily)"),
+        ) + (5L..12L).map { cue(it, "Hold on.") }
+        val detected = SiftSceneSkip.detectFromSubtitles(cues.reversed())
+        assertEquals(listOf("nudity", "sex", "intimate"), detected.map { it.category })
+        assertEquals(88_000L, detected.first().startMs)
+        assertEquals(212_000L, detected.last().endMs)
+    }
+
+    @Test
     fun detectsStrongSexualSdhAndIgnoresCombatPanting() {
         val cues = listOf(
             CleanCue(10_000_000L, 12_000_000L, "He's bleeding, grab the gun!"),

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Hiện tỷ số</string>
+    <string name="livetv_channel_order_settings">Sắp xếp kênh</string>
+    <string name="livetv_backup_order_groups">Nhóm ưu tiên</string>
+    <string name="livetv_backup_order_groups_hint">Dùng thứ tự nhóm khi các kênh có cùng nguồn và chất lượng.</string>
+    <string name="livetv_backup_order_add_group">Thêm nhóm ưu tiên</string>
+    <string name="livetv_backup_order_remove_group">Bỏ %1$s</string>
+    <string name="livetv_backup_order_groups_search">Tìm nhóm</string>
+    <string name="livetv_backup_order_groups_empty">Không có nhóm phù hợp trong danh sách này</string>
+    <string name="livetv_sports_add_pane">Thêm ô</string>
+    <string name="livetv_sports_remove_selected_pane">Xóa ô đã chọn</string>
+    <string name="livetv_sports_close_controls">Đóng điều khiển Thể thao</string>
+    <string name="livetv_sports_tap_game_hint">Nhấn vào một trận đấu để phát · giữ để xem các luồng khác</string>
+    <string name="livetv_sports_no_streams_title">Chưa có luồng nào khả dụng</string>
+    <string name="livetv_sports_no_streams_detail">Chọn trận đấu khác hoặc kiểm tra các kênh phát sóng của trận này trên trang Thể thao.</string>
+    <string name="livetv_sports_no_live_games_title">Không có trận đấu trực tiếp nào</string>
+    <string name="livetv_sports_no_live_games_detail">Các hàng Thể thao của bạn sẽ hiện tại đây khi có trận đấu đang trực tiếp hoặc sắp bắt đầu.</string>
+    <string name="livetv_sports_no_stream_toast">Hiện không có luồng nào cho trận đấu này. Giữ trận đấu để xem các kênh phát sóng.</string>
+    <string name="livetv_sports_no_broadcast_toast">Hiện không có kênh phát sóng nào khả dụng cho trận đấu này.</string>
+    <string name="livetv_sports_check_broadcasts">Kiểm tra kênh phát sóng</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="other">+%1$d luồng phát</item>
+    </plurals>
+</resources>

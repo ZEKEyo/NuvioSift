@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Tambahkan portal Stalker</string>
+    <string name="livetv_add_stalker_description">Portal Stalker / Ministra dan alamat MAC terdaftar</string>
+    <string name="livetv_stalker_portal">URL Portal</string>
+    <string name="livetv_stalker_mac">Alamat MAC terdaftar</string>
+    <string name="livetv_stalker_load_guide">Muat panduan portal</string>
+    <string name="livetv_stalker_device_options">Opsi perangkat penyedia</string>
+    <string name="livetv_stalker_device_options_description">Hanya masukkan detail identitas yang diberikan oleh penyedia Anda.</string>
+    <string name="livetv_stalker_serial">Nomor seri (opsional)</string>
+    <string name="livetv_stalker_device_id">ID Perangkat (opsional)</string>
+    <string name="livetv_stalker_device_id2">ID Perangkat 2 (opsional)</string>
+    <string name="livetv_stalker_signature">Tanda tangan (opsional)</string>
+    <string name="livetv_stalker_timezone">Zona waktu portal (misalnya, Europe/London)</string>
+    <string name="livetv_stalker_language">Kode bahasa</string>
+    <string name="livetv_stalker_optional_login">Login penyedia (opsional)</string>
+    <string name="livetv_stalker_device_binding">Gunakan akun dan alamat MAC yang diizinkan oleh penyedia Anda. Beberapa portal memerlukan aktivasi penyedia atau detail perangkat tambahan.</string>
+    <string name="livetv_stalker_playback_limits">Portal Stalker selalu diputar di pemutar bawaan.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Stalkerポータルを追加</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministraポータルと登録済みMACアドレス</string>
+    <string name="livetv_stalker_portal">ポータルURL</string>
+    <string name="livetv_stalker_mac">登録済みMACアドレス</string>
+    <string name="livetv_stalker_load_guide">ポータルの番組表を読み込む</string>
+    <string name="livetv_stalker_device_options">プロバイダーの端末オプション</string>
+    <string name="livetv_stalker_device_options_description">プロバイダーから提供された本人確認情報のみを入力してください。</string>
+    <string name="livetv_stalker_serial">シリアル番号（任意）</string>
+    <string name="livetv_stalker_device_id">端末ID（任意）</string>
+    <string name="livetv_stalker_device_id2">端末ID 2（任意）</string>
+    <string name="livetv_stalker_signature">署名（任意）</string>
+    <string name="livetv_stalker_timezone">ポータルのタイムゾーン（例：Europe/London）</string>
+    <string name="livetv_stalker_language">言語コード</string>
+    <string name="livetv_stalker_optional_login">プロバイダーログイン（任意）</string>
+    <string name="livetv_stalker_device_binding">プロバイダーに認可されたアカウントとMACアドレスを使用してください。一部のポータルでは、プロバイダーによる有効化や追加の端末情報が必要です。</string>
+    <string name="livetv_stalker_playback_limits">Stalkerポータルは常に内蔵プレーヤーで再生されます。</string>
+</resources>

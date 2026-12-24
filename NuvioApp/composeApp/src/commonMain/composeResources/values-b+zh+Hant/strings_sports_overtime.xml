@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">觀看直播頻道</string>
+    <string name="livetv_sports_final_tune_hint">該比賽已標記為結束。請選擇一個頻道檢視當前正在播出的節目。</string>
+    <string name="livetv_sports_choose_another_channel">選擇其他頻道</string>
+    <string name="livetv_sports_no_live_channels">未找到這場比賽的直播頻道。</string>
+</resources>

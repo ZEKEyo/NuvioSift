@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Znovu zobrazit kanály v Live TV</string>
+    <string name="mobile_sports_only">Používat živé kanály jen ve Sports Hub</string>
+    <string name="mobile_sports_label">Jen Sports Hub</string>
+    <string name="mobile_compact_rows">Kompaktní průvodce</string>
+    <string name="mobile_compact_rows_desc">Zobrazit na obrazovce více kanálů.</string>
+    <string name="mobile_detailed_guide_rows">Podrobné řádky průvodce</string>
+    <string name="mobile_detailed_guide_rows_desc">Zobrazit více informací o pořadech ve vyšších řádcích.</string>
+    <string name="mobile_two_line_channel_names">Názvy kanálů na dva řádky</string>
+    <string name="mobile_two_line_channel_names_desc">Zalamovat dlouhé názvy v seznamu kanálů a průvodci.</string>
+    <string name="mobile_show_episode_numbers">Čísla epizod</string>
+    <string name="mobile_show_episode_numbers_desc">Zobrazit čísla epizod, pokud jsou k dispozici.</string>
+    <string name="mobile_show_program_times">Časy pořadů</string>
+    <string name="mobile_show_program_times_desc">Zobrazit začátek a konec vedle aktuálního pořadu v seznamech kanálů.</string>
+    <string name="mobile_show_quality_badges_desc">Zobrazit v průvodci naposledy přehrávanou kvalitu nebo kvalitu uvedenou v názvu kanálu či skupiny.</string>
+    <string name="mobile_show_group_counts">Počty kanálů</string>
+    <string name="mobile_show_group_counts_desc">Zobrazit, kolik kanálů obsahuje každá skupina.</string>
+    <string name="mobile_group_icons">Ikony skupin</string>
+    <string name="mobile_group_icons_desc">Zobrazit ikony u skupin kanálů. Zamčené skupiny si vždy ponechají zámek.</string>
+    <string name="mobile_show_all_channels_group">Zkratka Všechny kanály</string>
+    <string name="mobile_show_all_channels_group_desc">Přidat do průvodce zkratku ke všem dostupným kanálům.</string>
+    <string name="mobile_remember_last_group">Pamatovat skupinu průvodce</string>
+    <string name="mobile_remember_last_group_desc">Znovu otevřít naposledy vybranou skupinu kanálů.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Vyhledávejte, přehrávejte a stahujte videa.</string>
+    <string name="mobile_music_enabled">Hudba</string>
+    <string name="mobile_music_enabled_desc">Přehrávejte hudbu z vlastní knihovny.</string>
+    <string name="mobile_music_while_browsing">Přehrávat hudbu při procházení</string>
+    <string name="mobile_music_while_browsing_desc">Poslouchat dál i po odchodu z Hudby.</string>
+    <string name="mobile_music_background_play">Hudba na pozadí</string>
+    <string name="mobile_music_background_play_desc">Pokračovat v přehrávání po opuštění aplikace nebo vypnutí obrazovky.</string>
+    <string name="mobile_auto_clean">Automatické čištění názvů kanálů</string>
+    <string name="mobile_auto_clean_desc">Odstranit samostatné značky zemí a jazyků. Zachovat názvy, které jste sami upravili.</string>
+    <string name="mobile_clean_terms">Slova k odstranění</string>
+    <string name="mobile_clean_terms_desc">Oddělte štítky čárkami. Odpovídající předpony a přípony se skryjí beze změny ID kanálů.</string>
+    <string name="mobile_card_design">Styl karty zápasu</string>
+    <string name="mobile_card_design_desc">Zvolte, jak se za zápasy zobrazují barvy týmů.</string>
+</resources>

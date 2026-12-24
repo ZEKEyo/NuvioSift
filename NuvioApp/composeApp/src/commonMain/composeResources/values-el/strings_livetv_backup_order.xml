@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">Ίδιο κανάλι</string>
+    <string name="livetv_backups_addon_tag">Πρόσθετο</string>
+    <string name="livetv_backups_playlist_tag">Λίστα</string>
+    <string name="livetv_backups_quality_other">Άλλη ποιότητα</string>
+    <string name="livetv_backup_order_title">Σειρά καναλιών</string>
+    <string name="livetv_backup_order_group_by">Ομαδοποίηση κατά</string>
+    <string name="livetv_backup_order_by_source">Λίστα / πρόσθετο</string>
+    <string name="livetv_backup_order_by_quality">Ποιότητα</string>
+    <string name="livetv_backup_order_no_headings">Χωρίς επικεφαλίδες</string>
+    <string name="livetv_backup_order_sources">Σειρά λιστών και πρόσθετων</string>
+    <string name="livetv_backup_order_sources_hint">τα βέλη μετακινούν ένα· τα νέα πάνε στο τέλος</string>
+    <string name="livetv_backup_order_qualities">Σειρά ποιότητας</string>
+    <string name="livetv_backup_order_quality_unknown">Η ποιότητα δεν αναφέρεται στο όνομα</string>
+    <string name="livetv_backup_order_reset">Επαναφορά προεπιλεγμένης σειράς</string>
+    <string name="livetv_backup_order_no_sources">Δεν υπάρχουν ακόμα λίστες ή πρόσθετα</string>
+    <string name="livetv_backup_order_row_subtitle">Ομαδοποιήστε τα εφεδρικά και ορίστε τη σειρά λίστας και πρόσθετων για τα κανάλια αγώνων του Sports Hub</string>
+    <string name="livetv_backup_order_group_by_hint">Μέσα σε κάθε επικεφαλίδα, τα κανάλια ακολουθούν την άλλη σειρά παρακάτω</string>
+    <string name="livetv_backup_order_qualities_hint">βάλτε το FHD πάνω από το 4K αν το 4K δυσκολεύεται σε αυτή τη συσκευή</string>
+    <string name="livetv_game_sort_sources">Ταξινόμηση πηγών</string>
+    <string name="livetv_game_sort_sources_hint">Μετακινήστε την πηγή που θέλετε πρώτη στην κορυφή. Η αποθήκευση αυτής της σειράς ομαδοποιεί τα κανάλια αγώνων και τα εφεδρικά της συσκευής αναπαραγωγής ανά λίστα ή πρόσθετο.</string>
+    <string name="livetv_game_sort_apply">Χρήση αυτής της σειράς</string>
+    <string name="livetv_game_sort_reset">Επαναφορά σειράς πηγών</string>
+    <string name="livetv_source_move_up">Μετακίνηση %1$s πάνω</string>
+    <string name="livetv_source_move_down">Μετακίνηση %1$s κάτω</string>
+</resources>

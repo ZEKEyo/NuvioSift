@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Postavke preuzimanja</string>
+    <string name="dlp_settings_desc">Mjesto spremanja, kvaliteta i Wi-Fi</string>
+    <string name="dlp_where">Mjesto spremanja</string>
+    <string name="dlp_quality">Kvaliteta</string>
+    <string name="dlp_when">Kada</string>
+    <string name="dlp_backup">Sigurnosna kopija</string>
+    <string name="dlp_movies">Filmovi i serije</string>
+    <string name="dlp_movies_desc">Preuzimanja On Demand spremaju se ovdje; dodaci i debrid ostaju u aplikaciji</string>
+    <string name="dlp_videos">Videozapisi</string>
+    <string name="dlp_music">Glazba</string>
+    <string name="dlp_open_music">Otvori u Glazbi</string>
+    <string name="dlp_filter_all">Sve</string>
+    <string name="dlp_storage_used_free">Zauzeto %1$s · slobodno %2$s</string>
+    <string name="dlp_storage_used">Zauzeto %1$s</string>
+    <string name="dlp_this_phone">Ovaj telefon</string>
+    <string name="dlp_downloading">Preuzimanje · %1$d</string>
+    <string name="dlp_waiting">Čeka</string>
+    <string name="dlp_waiting_wifi">Čeka Wi-Fi</string>
+    <string name="dlp_paused">Pauzirano</string>
+    <string name="dlp_remove">Ukloni</string>
+    <string name="dlp_album_songs">Pjesama: %1$d</string>
+</resources>

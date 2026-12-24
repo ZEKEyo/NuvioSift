@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">Εξαίρεση τίτλου…</string>
+    <string name="livetv_sports_exclude_title_hint">Απόκρυψη καταχωρίσεων Sports όταν ο τίτλος τους στον οδηγό TV περιέχει αυτές τις λέξεις.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">Εξαιρούμενοι τίτλοι</string>
+    <string name="livetv_sports_remove_excluded_title">Αφαίρεση %1$s</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">This video is already waiting in Downloads.</string>
+    <string name="nt_download_queued">Added to Downloads</string>
+    <string name="dl_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="dl_videos">NuTube videos</string>
+    <string name="dl_videos_desc">Same as Movies &amp; TV unless you pick a folder</string>
+    <string name="dl_same_as_movies">Same as movies</string>
+    <string name="dl_pick_folder">Pick a folder…</string>
+    <string name="dl_with_downloads">With your other downloads</string>
+    <string name="dl_inside_app">Inside the app</string>
+    <string name="dl_video_quality">NuTube video quality</string>
+    <string name="dl_video_quality_desc">Ask each time lets you pick before it downloads</string>
+    <string name="dl_ask">Ask each time</string>
+    <string name="dl_wifi">Only on Wi-Fi</string>
+    <string name="dl_wifi_desc">Waits for Wi-Fi, then carries on</string>
+    <string name="dl_keep">Keep going with the app closed</string>
+    <string name="dl_keep_desc">NuTube videos and songs show a progress notification; movies always keep going</string>
+    <string name="dl_music">Music</string>
+    <string name="dl_music_desc">Shows up in other music apps too</string>
+    <string name="dl_song_quality">Song quality</string>
+    <string name="dl_song_quality_desc">Higher uses more space</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">Back up your downloaded songs</string>
+    <string name="dl_move_to">Move to…</string>
+    <string name="dl_remove_q">Remove %1$s?</string>
+    <string name="dl_remove_body">The video file is deleted from this phone.</string>
+</resources>

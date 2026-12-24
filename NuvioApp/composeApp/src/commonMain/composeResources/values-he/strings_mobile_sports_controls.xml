@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">הצגת תוצאות</string>
+    <string name="livetv_channel_order_settings">מיון ערוצים</string>
+    <string name="livetv_backup_order_groups">קבוצות מועדפות</string>
+    <string name="livetv_backup_order_groups_hint">שימוש בסדר הקבוצות כשלערוצים אותו מקור ואותה איכות.</string>
+    <string name="livetv_backup_order_add_group">הוספת קבוצה מועדפת</string>
+    <string name="livetv_backup_order_remove_group">הסרת %1$s</string>
+    <string name="livetv_backup_order_groups_search">חיפוש קבוצות</string>
+    <string name="livetv_backup_order_groups_empty">אין קבוצות תואמות ברשימה הזו</string>
+    <string name="livetv_sports_add_pane">הוספת חלונית</string>
+    <string name="livetv_sports_remove_selected_pane">הסרת החלונית הנבחרת</string>
+    <string name="livetv_sports_close_controls">סגירת פקדי הספורט</string>
+    <string name="livetv_sports_tap_game_hint">הקישו על משחק כדי להפעיל אותו · לחצו לחיצה ארוכה לשאר הזרמים שלו</string>
+    <string name="livetv_sports_no_streams_title">עדיין אין זרמים זמינים</string>
+    <string name="livetv_sports_no_streams_detail">בחרו משחק אחר או בדקו את השידורים שלו בעמוד הספורט.</string>
+    <string name="livetv_sports_no_live_games_title">אין משחקים חיים זמינים</string>
+    <string name="livetv_sports_no_live_games_detail">שורות הספורט שלכם מופיעות כאן כשמשחקים חיים או עומדים להתחיל.</string>
+    <string name="livetv_sports_no_stream_toast">אין כרגע זרם למשחק הזה. לחצו עליו לחיצה ארוכה כדי לראות את השידורים שלו.</string>
+    <string name="livetv_sports_no_broadcast_toast">אין כרגע שידור זמין למשחק הזה.</string>
+    <string name="livetv_sports_check_broadcasts">בדיקת שידורים</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+זרם אחד</item>
+        <item quantity="two">+שני זרמים</item>
+        <item quantity="other">+%1$d זרמים</item>
+    </plurals>
+</resources>

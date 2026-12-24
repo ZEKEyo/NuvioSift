@@ -45,3 +45,10 @@ expect suspend fun httpRequestRaw(
     /** When present, sends these bytes verbatim instead of UTF-8 encoding [body]. */
     bodyBytes: ByteArray? = null,
 ): RawHttpResponse
+
+/** Fetches an imported Live TV catalog or guide using the platform's playlist refresh route. */
+internal expect suspend fun httpGetRawForPlaylistRefresh(
+    url: String,
+    headers: Map<String, String>,
+    maxResponseBodyBytes: Int,
+): RawHttpResponse

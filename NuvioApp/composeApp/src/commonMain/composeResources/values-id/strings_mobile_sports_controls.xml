@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Tampilkan skor</string>
+    <string name="livetv_channel_order_settings">Urutkan saluran</string>
+    <string name="livetv_backup_order_groups">Grup pilihan</string>
+    <string name="livetv_backup_order_groups_hint">Pakai urutan grup saat saluran punya sumber dan kualitas yang sama.</string>
+    <string name="livetv_backup_order_add_group">Tambah grup pilihan</string>
+    <string name="livetv_backup_order_remove_group">Hapus %1$s</string>
+    <string name="livetv_backup_order_groups_search">Cari grup</string>
+    <string name="livetv_backup_order_groups_empty">Tidak ada grup yang cocok di playlist ini</string>
+    <string name="livetv_sports_add_pane">Tambah panel</string>
+    <string name="livetv_sports_remove_selected_pane">Hapus panel yang dipilih</string>
+    <string name="livetv_sports_close_controls">Tutup kontrol Olahraga</string>
+    <string name="livetv_sports_tap_game_hint">Ketuk pertandingan untuk memutarnya · tahan untuk stream lainnya</string>
+    <string name="livetv_sports_no_streams_title">Belum ada stream yang tersedia</string>
+    <string name="livetv_sports_no_streams_detail">Pilih pertandingan lain atau periksa siarannya di halaman Olahraga.</string>
+    <string name="livetv_sports_no_live_games_title">Tidak ada pertandingan live yang tersedia</string>
+    <string name="livetv_sports_no_live_games_detail">Baris Olahraga kamu muncul di sini saat pertandingan live atau akan segera mulai.</string>
+    <string name="livetv_sports_no_stream_toast">Tidak ada stream untuk pertandingan ini sekarang. Tahan untuk melihat siarannya.</string>
+    <string name="livetv_sports_no_broadcast_toast">Tidak ada siaran yang tersedia untuk pertandingan ini sekarang.</string>
+    <string name="livetv_sports_check_broadcasts">Periksa siaran</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="other">+%1$d stream</item>
+    </plurals>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">ダウンロード設定</string>
+    <string name="dlp_settings_desc">保存先、画質、Wi-Fi</string>
+    <string name="dlp_where">保存先</string>
+    <string name="dlp_quality">画質</string>
+    <string name="dlp_when">タイミング</string>
+    <string name="dlp_backup">バックアップ</string>
+    <string name="dlp_movies">映画とドラマ</string>
+    <string name="dlp_movies_desc">オンデマンドのダウンロードはここに保存。アドオンと debrid はアプリ内</string>
+    <string name="dlp_videos">動画</string>
+    <string name="dlp_music">ミュージック</string>
+    <string name="dlp_open_music">ミュージックで開く</string>
+    <string name="dlp_filter_all">すべて</string>
+    <string name="dlp_storage_used_free">使用 %1$s · 空き %2$s</string>
+    <string name="dlp_storage_used">使用 %1$s</string>
+    <string name="dlp_this_phone">このスマホ</string>
+    <string name="dlp_downloading">ダウンロード中 · %1$d</string>
+    <string name="dlp_waiting">待機中</string>
+    <string name="dlp_waiting_wifi">Wi-Fi 待ち</string>
+    <string name="dlp_paused">一時停止</string>
+    <string name="dlp_remove">削除</string>
+    <string name="dlp_album_songs">%1$d 曲</string>
+</resources>

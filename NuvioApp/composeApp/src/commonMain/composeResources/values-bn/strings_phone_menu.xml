@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">মেনু ও ফিচার</string>
+    <string name="phone_menu_description">কোন পেজ বারে আর কোনগুলো আরও-তে থাকবে</string>
+    <string name="phone_menu_more">আরও</string>
+    <string name="phone_menu_bar">বার</string>
+    <string name="phone_menu_off">বন্ধ</string>
+    <string name="phone_menu_pages">পেজ</string>
+    <string name="phone_menu_section_app">অ্যাপ</string>
+    <string name="phone_menu_edit">মেনু সম্পাদনা</string>
+    <string name="phone_menu_reset">রিসেট</string>
+    <string name="phone_menu_hint">প্রতিটি পেজ কোথায় থাকবে বেছে নিন। বারে সর্বোচ্চ %1$dটি পেজ ধরে; বাকিগুলো আরও-তে থাকে। ক্রম বদলাতে টেনে আনুন।</string>
+    <string name="phone_menu_moved">জায়গা করতে %1$s আরও-তে সরানো হয়েছে</string>
+    <string name="phone_menu_drag">পুনর্বিন্যাস করতে টেনে আনুন</string>
+    <string name="settings_root_nutube_description">ভিডিও, সাবস্ক্রিপশন ও ডাউনলোড</string>
+    <string name="settings_root_music_description">আপনার মিউজিক লাইব্রেরি ও প্লেব্যাক</string>
+    <string name="settings_media_open">%1$s খুলুন</string>
+    <string name="settings_media_open_desc">অ্যাকাউন্ট, সোর্স ও আরও অনেক কিছু পেজের ভেতরেই আছে</string>
+</resources>

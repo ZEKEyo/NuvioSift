@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">אותו ערוץ</string>
+    <string name="livetv_backups_addon_tag">תוסף</string>
+    <string name="livetv_backups_playlist_tag">רשימת השמעה</string>
+    <string name="livetv_backups_quality_other">איכות אחרת</string>
+    <string name="livetv_backup_order_title">סדר הערוצים</string>
+    <string name="livetv_backup_order_group_by">קיבוץ לפי</string>
+    <string name="livetv_backup_order_by_source">רשימה / תוסף</string>
+    <string name="livetv_backup_order_by_quality">איכות</string>
+    <string name="livetv_backup_order_no_headings">ללא כותרות</string>
+    <string name="livetv_backup_order_sources">סדר רשימות ותוספים</string>
+    <string name="livetv_backup_order_sources_hint">החצים מזיזים פריט; חדשים נכנסים בסוף</string>
+    <string name="livetv_backup_order_qualities">סדר איכות</string>
+    <string name="livetv_backup_order_quality_unknown">האיכות לא מופיעה בשם</string>
+    <string name="livetv_backup_order_reset">חזרה לסדר ברירת המחדל</string>
+    <string name="livetv_backup_order_no_sources">אין עדיין רשימות או תוספים</string>
+    <string name="livetv_backup_order_row_subtitle">קיבוץ גיבויים והגדרת סדר רשימות ותוספים לערוצי משחקים ב-Sports Hub</string>
+    <string name="livetv_backup_order_group_by_hint">בתוך כל כותרת, הערוצים עוקבים אחר הסדר האחר שלמטה</string>
+    <string name="livetv_backup_order_qualities_hint">שימו את FHD מעל 4K אם 4K מתקשה במכשיר הזה</string>
+    <string name="livetv_game_sort_sources">מיון מקורות</string>
+    <string name="livetv_game_sort_sources_hint">הזיזו את המקור שאתם רוצים ראשון לראש הרשימה. שמירת הסדר הזה מקבצת ערוצי משחקים וגיבויי נגן לפי רשימת השמעה או תוסף.</string>
+    <string name="livetv_game_sort_apply">השתמשו בסדר הזה</string>
+    <string name="livetv_game_sort_reset">איפוס סדר המקורות</string>
+    <string name="livetv_source_move_up">הזזת %1$s למעלה</string>
+    <string name="livetv_source_move_down">הזזת %1$s למטה</string>
+</resources>

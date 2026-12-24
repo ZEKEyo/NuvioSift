@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Reprodução Automática de Jogos</string>
+    <string name="livetv_sports_autoplay_hint">O que acontece quando você toca em um jogo ao vivo.</string>
+    <string name="livetv_sports_autoplay_off">Desativado</string>
+    <string name="livetv_sports_autoplay_off_hint">Abra o jogo e escolha Assistir ou um canal.</string>
+    <string name="livetv_sports_autoplay_immediate">Reproduzir imediatamente</string>
+    <string name="livetv_sports_autoplay_immediate_hint">Reproduzir a fonte mais bem classificada.</string>
+    <string name="livetv_sports_autoplay_check">Verificar streams antes</string>
+    <string name="livetv_sports_autoplay_check_hint">Reproduzir a melhor fonte funcionando. Se uma verificação não puder confirmar uma transmissão, escolha entre os canais do jogo.</string>
+    <string name="livetv_sports_autoplay_limit">Streams para Verificar</string>
+    <string name="livetv_sports_autoplay_limit_hint">Número máximo de streams que a reprodução automática verifica antes de escolher uma fonte.</string>
+    <string name="livetv_sports_autoplay_checking">Verificando transmissões…</string>
+    <string name="livetv_sports_autoplay_pick_source">Escolha um stream dos canais deste jogo.</string>
+</resources>

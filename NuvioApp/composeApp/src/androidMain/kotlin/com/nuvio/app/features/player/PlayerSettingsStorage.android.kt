@@ -30,6 +30,7 @@ actual object PlayerSettingsStorage {
     private const val holdToSpeedEnabledKey = "hold_to_speed_enabled"
     private const val holdToSpeedValueKey = "hold_to_speed_value"
     private const val touchGesturesEnabledKey = "touch_gestures_enabled"
+    private const val rememberBrightnessKey = "remember_brightness"
     private const val externalPlayerEnabledKey = "external_player_enabled"
     private const val externalPlayerForwardSubtitlesKey = "external_player_forward_subtitles"
     private const val externalPlayerSendSkipSegmentsKey = "external_player_send_skip_segments"
@@ -78,6 +79,7 @@ actual object PlayerSettingsStorage {
     private const val vodCacheEnabledKey = "vod_cache_enabled"
     private const val vodCacheSizeModeKey = "vod_cache_size_mode"
     private const val vodCacheSizeMbKey = "vod_cache_size_mb"
+    private const val adaptiveVodBufferEnabledKey = "adaptive_vod_buffer_enabled"
     private const val bufferEngineEnabledKey = "buffer_engine_enabled"
     private const val minBufferMsKey = "min_buffer_ms"
     private const val maxBufferMsKey = "max_buffer_ms"
@@ -142,6 +144,7 @@ actual object PlayerSettingsStorage {
         nvidiaRtxHdrEnabledKey,
 
         touchGesturesEnabledKey,
+        rememberBrightnessKey,
         externalPlayerEnabledKey,
         externalPlayerForwardSubtitlesKey,
         externalPlayerSendSkipSegmentsKey,
@@ -232,7 +235,7 @@ actual object PlayerSettingsStorage {
 
     fun initialize(context: Context) {
         appContext = context.applicationContext
-        preferences = context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
+        preferences = com.nuvio.app.features.sharing.SharingPreferences("native:nuvio_player_settings", context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE))
     }
 
     internal fun applicationContext(): Context? = appContext
@@ -390,6 +393,16 @@ actual object PlayerSettingsStorage {
             ?.edit()
             ?.putBoolean(ProfileScopedKey.of(touchGesturesEnabledKey), enabled)
             ?.apply()
+    }
+
+    actual fun loadRememberBrightness(): Boolean? =
+        preferences?.let { sharedPreferences ->
+            val key = ProfileScopedKey.of(rememberBrightnessKey)
+            if (sharedPreferences.contains(key)) sharedPreferences.getBoolean(key, false) else null
+        }
+
+    actual fun saveRememberBrightness(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(rememberBrightnessKey), enabled)?.apply()
     }
 
     actual fun loadExternalPlayerEnabled(): Boolean? =
@@ -1099,6 +1112,13 @@ actual object PlayerSettingsStorage {
             ?.apply()
     }
 
+    actual fun loadAdaptiveVodBufferEnabled(): Boolean =
+        preferences?.getBoolean(ProfileScopedKey.of(adaptiveVodBufferEnabledKey), false) ?: false
+
+    actual fun saveAdaptiveVodBufferEnabled(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(adaptiveVodBufferEnabledKey), enabled)?.apply()
+    }
+
     actual fun loadBufferEngineEnabled(): Boolean? =
         preferences?.let { sharedPreferences ->
             val key = ProfileScopedKey.of(bufferEngineEnabledKey)
@@ -1702,6 +1722,7 @@ actual object PlayerSettingsStorage {
         loadHoldToSpeedEnabled()?.let { put(holdToSpeedEnabledKey, encodeSyncBoolean(it)) }
         loadHoldToSpeedValue()?.let { put(holdToSpeedValueKey, encodeSyncFloat(it)) }
         loadTouchGesturesEnabled()?.let { put(touchGesturesEnabledKey, encodeSyncBoolean(it)) }
+        loadRememberBrightness()?.let { put(rememberBrightnessKey, encodeSyncBoolean(it)) }
         loadExternalPlayerEnabled()?.let { put(externalPlayerEnabledKey, encodeSyncBoolean(it)) }
         loadExternalPlayerForwardSubtitles()?.let { put(externalPlayerForwardSubtitlesKey, encodeSyncBoolean(it)) }
         loadExternalPlayerSendSkipSegments()?.let { put(externalPlayerSendSkipSegmentsKey, encodeSyncBoolean(it)) }
@@ -1812,6 +1833,7 @@ actual object PlayerSettingsStorage {
         payload.decodeSyncBoolean(holdToSpeedEnabledKey)?.let(::saveHoldToSpeedEnabled)
         payload.decodeSyncFloat(holdToSpeedValueKey)?.let(::saveHoldToSpeedValue)
         payload.decodeSyncBoolean(touchGesturesEnabledKey)?.let(::saveTouchGesturesEnabled)
+        payload.decodeSyncBoolean(rememberBrightnessKey)?.let(::saveRememberBrightness)
         payload.decodeSyncBoolean(externalPlayerEnabledKey)?.let(::saveExternalPlayerEnabled)
         payload.decodeSyncBoolean(externalPlayerForwardSubtitlesKey)?.let(::saveExternalPlayerForwardSubtitles)
         payload.decodeSyncBoolean(externalPlayerSendSkipSegmentsKey)?.let(::saveExternalPlayerSendSkipSegments)

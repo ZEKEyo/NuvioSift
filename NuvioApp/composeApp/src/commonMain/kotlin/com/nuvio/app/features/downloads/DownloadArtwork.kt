@@ -93,14 +93,14 @@ internal fun DownloadThumbnail(
 }
 
 @Composable
-private fun rememberLibraryPosterPattern(): String {
+internal fun rememberLibraryPosterPattern(): String {
     CustomPosterUrlRepository.ensureLoaded()
     val pattern by CustomPosterUrlRepository.pattern.collectAsStateWithLifecycle()
     val screens by CustomPosterUrlRepository.enabledScreens.collectAsStateWithLifecycle()
     return if (CustomPosterScreen.LIBRARY in screens) pattern else ""
 }
 
-private fun DownloadItem.customPosterUrl(pattern: String): String? {
+internal fun DownloadItem.customPosterUrl(pattern: String): String? {
     if (pattern.isBlank()) return null
     return CustomPosterUrlResolver.resolve(
         pattern = pattern,

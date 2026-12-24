@@ -16,6 +16,8 @@ internal class FloatingNavigationItem(
     val icon: ImageVector? = null,
     val drawable: DrawableResource? = null,
     val content: (@Composable (onClick: () -> Unit) -> Unit)? = null,
+    /** What the game controller calls this item ("home" is reached as "top_nav_home"). */
+    val focusName: String? = null,
 )
 
 internal expect val floatingNavigationGlowSupported: Boolean

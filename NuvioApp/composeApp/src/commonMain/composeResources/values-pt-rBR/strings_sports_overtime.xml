@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Assistir canal ao vivo</string>
+    <string name="livetv_sports_final_tune_hint">O jogo está listado como encerrado. Escolha um canal para ver o que está passando agora.</string>
+    <string name="livetv_sports_choose_another_channel">Escolher outro canal</string>
+    <string name="livetv_sports_no_live_channels">Nenhum canal ao vivo encontrado para este jogo.</string>
+</resources>

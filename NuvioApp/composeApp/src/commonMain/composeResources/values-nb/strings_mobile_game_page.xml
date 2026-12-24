@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Hele kampen</string>
+    <string name="mgp_catchup_from">%1$s i opptak</string>
+    <string name="mgp_your_recording">Ditt opptak</string>
+    <string name="mgp_recorded_on">Tatt opp %1$s</string>
+    <string name="mgp_get_nuvio_sports">Hent Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Ingenting å se igjen i spillelistene dine. Tillegget Nuvio Live Sports har reprise av mange kamper.</string>
+    <string name="mgp_tag_recorded">Tatt opp</string>
+    <string name="mgp_leagues_hold_to_move">Trykk og hold på en liga for å flytte den.</string>
+</resources>

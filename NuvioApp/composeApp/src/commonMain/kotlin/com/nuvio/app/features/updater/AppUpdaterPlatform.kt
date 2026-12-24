@@ -19,6 +19,7 @@ data class AppUpdateAssetSelector(
 )
 
 expect object AppUpdaterPlatform {
+    internal val installedCode: Int
     val isSupported: Boolean
     val isDebugBuild: Boolean
     val hasSingleUpdateChannel: Boolean
@@ -44,6 +45,7 @@ expect object AppUpdaterPlatform {
     suspend fun downloadUpdateAsset(
         assetUrl: String,
         assetName: String,
+        expectedSha256: String?,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
     ): Result<String>
 

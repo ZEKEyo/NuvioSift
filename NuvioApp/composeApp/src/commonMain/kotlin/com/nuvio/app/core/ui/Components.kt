@@ -9,6 +9,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -87,10 +90,15 @@ fun NuvioScreen(
     onReorder: ((fromKey: Any, toKey: Any) -> Boolean)? = null,
     startPadding: Dp = horizontalPadding,
     backdrop: (@Composable () -> Unit)? = null,
+    titleAddsStatusBar: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    // Pages that open with a pinned NuvioScreenHeader: the title already keeps clear of the status bar
+    // (it needs to once pinned), so the list doesn't add it again (that doubled the gap above titles).
+    // iOS with SwiftUI navigation keeps its own spacing.
+    val listStatusBarTop = if (titleAddsStatusBar && !LocalUseNativeNavigation.current) 0.dp else statusBarTop
     val scrollViewportModifier = if (isDesktop) {
         com.nuvio.app.controller.RegisterControllerVerticalScroll(lazyListState = listState)
     } else {
@@ -112,7 +120,7 @@ fun NuvioScreen(
                 .nuvioDesktopDragScroll(listState, Orientation.Vertical),
             contentPadding = PaddingValues(
                 start = startPadding,
-                top = topPadding ?: tokens.spacing.screenTop + statusBarTop + nuvioPlatformExtraTopPadding,
+                top = topPadding ?: tokens.spacing.screenTop + listStatusBarTop + nuvioPlatformExtraTopPadding,
                 end = horizontalPadding,
                 bottom = nuvioSafeBottomPadding(tokens.spacing.screenBottom),
             ).withVerticalBar(),
@@ -172,6 +180,7 @@ fun NuvioScreenHeader(
     includeStatusBarPadding: Boolean = true,
     topPadding: Dp? = null,
     onBack: (() -> Unit)? = null,
+    singleLineTitle: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val tokens = MaterialTheme.nuvio
@@ -227,7 +236,19 @@ fun NuvioScreenHeader(
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                     label = "screen_header_title",
                 ) { currentTitle ->
-                    Text(
+                    if (singleLineTitle) {
+                        // Shrinks to fit beside the action buttons instead of wrapping onto a second line.
+                        val style = MaterialTheme.typography.displayLarge
+                        BasicText(
+                            text = currentTitle,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = style.copy(color = tokens.colors.textPrimary, textAlign = TextAlign.Start),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = style.fontSize),
+                        )
+                    } else Text(
                         text = currentTitle,
                         modifier = Modifier.fillMaxWidth(),
                         style = MaterialTheme.typography.displayLarge,

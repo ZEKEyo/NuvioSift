@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Jogo completo</string>
+    <string name="mgp_catchup_from">Catch-up de %1$s</string>
+    <string name="mgp_your_recording">A sua gravação</string>
+    <string name="mgp_recorded_on">Gravado %1$s</string>
+    <string name="mgp_get_nuvio_sports">Obter Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Nada para ver de novo nas suas listas. O extra Nuvio Live Sports tem repetições de muitos jogos.</string>
+    <string name="mgp_tag_recorded">Gravado</string>
+    <string name="mgp_leagues_hold_to_move">Mantém premida uma liga para a mover.</string>
+</resources>

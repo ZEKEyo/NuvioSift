@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">ডাউনলোড সেটিংস</string>
+    <string name="dlp_settings_desc">কোথায় সেভ হবে, মান ও Wi-Fi</string>
+    <string name="dlp_where">কোথায় সেভ হবে</string>
+    <string name="dlp_quality">মান</string>
+    <string name="dlp_when">কখন</string>
+    <string name="dlp_backup">ব্যাকআপ</string>
+    <string name="dlp_movies">মুভি ও টিভি</string>
+    <string name="dlp_movies_desc">On Demand ডাউনলোড এখানে সেভ হয়; অ্যাড-অন ও debrid অ্যাপেই থাকে</string>
+    <string name="dlp_videos">ভিডিও</string>
+    <string name="dlp_music">মিউজিক</string>
+    <string name="dlp_open_music">মিউজিকে খুলুন</string>
+    <string name="dlp_filter_all">সব</string>
+    <string name="dlp_storage_used_free">%1$s ব্যবহৃত · %2$s খালি</string>
+    <string name="dlp_storage_used">%1$s ব্যবহৃত</string>
+    <string name="dlp_this_phone">এই ফোন</string>
+    <string name="dlp_downloading">ডাউনলোড হচ্ছে · %1$d</string>
+    <string name="dlp_waiting">অপেক্ষমাণ</string>
+    <string name="dlp_waiting_wifi">Wi-Fi-এর অপেক্ষায়</string>
+    <string name="dlp_paused">বিরতিতে</string>
+    <string name="dlp_remove">সরান</string>
+    <string name="dlp_album_songs">%1$dটি গান</string>
+</resources>

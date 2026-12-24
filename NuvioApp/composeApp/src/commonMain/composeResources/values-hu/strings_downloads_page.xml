@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Letöltési beállítások</string>
+    <string name="dlp_settings_desc">Mentés helye, minőség és Wi-Fi</string>
+    <string name="dlp_where">Mentés helye</string>
+    <string name="dlp_quality">Minőség</string>
+    <string name="dlp_when">Mikor</string>
+    <string name="dlp_backup">Biztonsági mentés</string>
+    <string name="dlp_movies">Filmek és sorozatok</string>
+    <string name="dlp_movies_desc">Az On Demand letöltések ide kerülnek; a kiegészítők és a debrid az appban maradnak</string>
+    <string name="dlp_videos">Videók</string>
+    <string name="dlp_music">Zene</string>
+    <string name="dlp_open_music">Megnyitás a Zenében</string>
+    <string name="dlp_filter_all">Mind</string>
+    <string name="dlp_storage_used_free">%1$s foglalt · %2$s szabad</string>
+    <string name="dlp_storage_used">%1$s foglalt</string>
+    <string name="dlp_this_phone">Ez a telefon</string>
+    <string name="dlp_downloading">Letöltés · %1$d</string>
+    <string name="dlp_waiting">Várakozik</string>
+    <string name="dlp_waiting_wifi">Wi-Fire vár</string>
+    <string name="dlp_paused">Szüneteltetve</string>
+    <string name="dlp_remove">Eltávolítás</string>
+    <string name="dlp_album_songs">%1$d dal</string>
+</resources>

@@ -59,7 +59,7 @@ class DesktopDownloadProgressTest {
                 ),
                 onProgress = { bytes, _ -> synchronized(reported) { reported += bytes } },
                 onSuccess = { _, _ -> completed.countDown() },
-                onFailure = { message ->
+                onFailure = { message, _ ->
                     failureMessage = message
                     completed.countDown()
                 },

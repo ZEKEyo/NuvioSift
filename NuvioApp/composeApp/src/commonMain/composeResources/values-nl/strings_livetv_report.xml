@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Hulp</string>
+    <string name="livetv_report_title">Opstartrapport</string>
+    <string name="livetv_report_description">Wat Live TV deed sinds de app startte: laden, gids, Sports, On Demand, opnames en afspeelproblemen</string>
+    <string name="livetv_report_subtitle">Sinds de app startte. Stuur dit als iets niet werkt, zodat duidelijk is wat er gebeurde.</string>
+    <string name="livetv_report_empty">Nog niets: open eerst live tv.</string>
+    <string name="livetv_report_copy_short">Kopieer kort</string>
+    <string name="livetv_report_copy_full">Kopieer alles</string>
+    <string name="livetv_report_share">Delen</string>
+    <string name="livetv_report_copied_short">Kort rapport gekopieerd: past in één Discord-bericht</string>
+    <string name="livetv_report_copied_full">Hele rapport gekopieerd</string>
+</resources>

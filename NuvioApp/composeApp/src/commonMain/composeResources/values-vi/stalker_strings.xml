@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Thêm cổng Stalker</string>
+    <string name="livetv_add_stalker_description">Cổng Stalker / Ministra và địa chỉ MAC đã đăng ký</string>
+    <string name="livetv_stalker_portal">URL cổng</string>
+    <string name="livetv_stalker_mac">Địa chỉ MAC đã đăng ký</string>
+    <string name="livetv_stalker_load_guide">Tải lịch phát sóng cổng</string>
+    <string name="livetv_stalker_device_options">Tùy chọn thiết bị nhà cung cấp</string>
+    <string name="livetv_stalker_device_options_description">Chỉ nhập thông tin định danh do nhà cung cấp của bạn cung cấp.</string>
+    <string name="livetv_stalker_serial">Số sê-ri (tùy chọn)</string>
+    <string name="livetv_stalker_device_id">ID thiết bị (tùy chọn)</string>
+    <string name="livetv_stalker_device_id2">ID thiết bị 2 (tùy chọn)</string>
+    <string name="livetv_stalker_signature">Chữ ký (tùy chọn)</string>
+    <string name="livetv_stalker_timezone">Múi giờ cổng (ví dụ: Europe/London)</string>
+    <string name="livetv_stalker_language">Mã ngôn ngữ</string>
+    <string name="livetv_stalker_optional_login">Tên đăng nhập nhà cung cấp (tùy chọn)</string>
+    <string name="livetv_stalker_device_binding">Dùng tài khoản và địa chỉ MAC được nhà cung cấp của bạn ủy quyền. Một số cổng yêu cầu nhà cung cấp kích hoạt hoặc thêm thông tin thiết bị.</string>
+    <string name="livetv_stalker_playback_limits">Cổng Stalker luôn phát trong trình phát tích hợp.</string>
+</resources>

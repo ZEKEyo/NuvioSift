@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Zobrazit skóre</string>
+    <string name="livetv_channel_order_settings">Seřadit kanály</string>
+    <string name="livetv_backup_order_groups">Preferované skupiny</string>
+    <string name="livetv_backup_order_groups_hint">Použít pořadí skupin, když mají kanály stejný zdroj a kvalitu.</string>
+    <string name="livetv_backup_order_add_group">Přidat preferovanou skupinu</string>
+    <string name="livetv_backup_order_remove_group">Odebrat %1$s</string>
+    <string name="livetv_backup_order_groups_search">Hledat skupiny</string>
+    <string name="livetv_backup_order_groups_empty">V tomto playlistu nejsou odpovídající skupiny</string>
+    <string name="livetv_sports_add_pane">Přidat panel</string>
+    <string name="livetv_sports_remove_selected_pane">Odebrat vybraný panel</string>
+    <string name="livetv_sports_close_controls">Zavřít ovládání Sportu</string>
+    <string name="livetv_sports_tap_game_hint">Klepnutím na zápas ho přehrajete · podržením zobrazíte jeho další streamy</string>
+    <string name="livetv_sports_no_streams_title">Zatím nejsou k dispozici žádné streamy</string>
+    <string name="livetv_sports_no_streams_detail">Vyberte jiný zápas nebo zkontrolujte jeho vysílání na stránce Sport.</string>
+    <string name="livetv_sports_no_live_games_title">Nejsou k dispozici žádné živé zápasy</string>
+    <string name="livetv_sports_no_live_games_detail">Vaše sportovní řádky se tady objeví, když jsou zápasy živé nebo brzy začínají.</string>
+    <string name="livetv_sports_no_stream_toast">Pro tento zápas teď není žádný stream. Podržením zobrazíte jeho vysílání.</string>
+    <string name="livetv_sports_no_broadcast_toast">Pro tento zápas teď není žádné dostupné vysílání.</string>
+    <string name="livetv_sports_check_broadcasts">Zkontrolovat vysílání</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 stream</item>
+        <item quantity="few">+%1$d streamy</item>
+        <item quantity="many">+%1$d streamů</item>
+        <item quantity="other">+%1$d streamů</item>
+    </plurals>
+</resources>

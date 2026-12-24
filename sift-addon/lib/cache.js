@@ -1,13 +1,13 @@
-// Shared Sift AI Dubtitle Cache backed by Vercel Blob REST API (zero npm dependencies).
-// Falls back to an in-memory map during local tests when BLOB_READ_WRITE_TOKEN is unset.
+// What Sift apps share with each other: AI captions of a title, and the times of its adult scenes.
+// Kept in the free stores of store.js, so writes are few: a title's captions are saved in big steps
+// (not every few lines), and its other names only point to the one saved copy.
 
 const crypto = require('crypto');
+const { readFile, writeFile, readDoc, writeDoc, _memFiles } = require('./store.js');
 
-const BLOB_API = 'https://blob.vercel-storage.com';
-const BLOB_API_VERSION = '7';
 const MAX_SRT_BYTES = 600_000;
 const MIN_CUES = 15;
-const memCache = new Map();
+const CAPTION_STEP_MS = 15 * 60_000;
 
 function sanitizeKey(key) {
   if (!key || typeof key !== 'string') return null;
@@ -22,71 +22,35 @@ function countSrtCues(srt) {
   return matches ? matches.length : 0;
 }
 
-async function blobGet(pathname) {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) return memCache.get(pathname) || null;
-  try {
-    const listUrl = `${BLOB_API}?prefix=${encodeURIComponent(pathname)}&limit=5`;
-    const listRes = await fetch(listUrl, {
-      headers: { authorization: `Bearer ${token}`, 'x-api-version': BLOB_API_VERSION },
-    });
-    if (!listRes.ok) return null;
-    const data = await listRes.json();
-    const match = (data.blobs || []).find((b) => b.pathname === pathname);
-    if (!match || !match.url) return null;
-    const itemRes = await fetch(match.url);
-    if (!itemRes.ok) return null;
-    return await itemRes.json();
-  } catch (e) {
-    console.warn('dubtitle cache get failed:', e.message);
-    return null;
+const parse = (body) => {
+  try { return JSON.parse(body.toString('utf8')); } catch { return null; }
+};
+
+const captionFile = (safe) => `dubtitles/${safe}.json`;
+
+/** The captions saved under a name, following a pointer to the title's main name. */
+async function readCaptions(safe) {
+  let file = await readFile(captionFile(safe));
+  let entry = file.status === 'found' ? parse(file.body) : null;
+  if (entry?.sameAs) {
+    safe = entry.sameAs;
+    file = await readFile(captionFile(safe));
+    entry = file.status === 'found' ? parse(file.body) : null;
   }
+  return entry && typeof entry.srt === 'string' && entry.srt.length > 0 ? { ...entry, safeKey: safe, etag: file.etag } : null;
 }
 
-async function blobPut(pathname, payload) {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) {
-    memCache.set(pathname, payload);
-    return true;
-  }
-  try {
-    const res = await fetch(`${BLOB_API}/${pathname}`, {
-      method: 'PUT',
-      headers: {
-        authorization: `Bearer ${token}`,
-        'x-api-version': BLOB_API_VERSION,
-        'x-content-type': 'application/json',
-        'x-add-random-suffix': '0',
-        'x-allow-overwrite': '1',
-      },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      console.warn('dubtitle cache put failed:', res.status, await res.text());
-      return false;
-    }
-    return true;
-  } catch (e) {
-    console.warn('dubtitle cache put error:', e.message);
-    return false;
-  }
-}
+const safeKeys = (keys) => Array.from(new Set((keys || []).map(sanitizeKey).filter(Boolean)));
 
 async function getCachedDubtitle(keys) {
-  const seen = new Set();
-  for (const raw of keys || []) {
-    const safe = sanitizeKey(raw);
-    if (!safe || seen.has(safe)) continue;
-    seen.add(safe);
-    const entry = await blobGet(`dubtitles/${safe}.json`);
-    if (entry && typeof entry.srt === 'string' && entry.srt.length > 0) {
-      return { ...entry, safeKey: safe };
-    }
-  }
-  return null;
+  const found = await Promise.all(safeKeys(keys).map((safe) => readCaptions(safe).catch((e) => {
+    console.warn('caption cache read failed:', e.message);
+    return null;
+  })));
+  return found.find(Boolean) || null;
 }
 
-async function saveCachedDubtitle({ contentKey, altKeys = [], srt, cueCount, wordCount = 0, durationMs = 0 }) {
+async function saveCachedDubtitle({ contentKey, altKeys = [], srt, cueCount, wordCount = 0, durationMs = 0, final = false }) {
   const primary = sanitizeKey(contentKey);
   if (!primary) return { ok: false, status: 400, error: 'invalid contentKey' };
   if (typeof srt !== 'string' || !srt.trim()) return { ok: false, status: 400, error: 'empty srt' };
@@ -97,28 +61,35 @@ async function saveCachedDubtitle({ contentKey, altKeys = [], srt, cueCount, wor
     return { ok: false, status: 400, error: `too few cues (${actualCues} < ${MIN_CUES})` };
   }
 
-  const allSafe = Array.from(new Set([primary, ...altKeys.map(sanitizeKey).filter(Boolean)]));
-  const existing = await getCachedDubtitle([contentKey, ...altKeys]);
-  if (existing && (existing.cueCount || 0) > actualCues) {
-    return { ok: true, status: 200, keptExisting: true, cueCount: existing.cueCount };
+  const names = safeKeys([contentKey, ...(Array.isArray(altKeys) ? altKeys.slice(0, 6) : [])]);
+  const copies = await Promise.all(names.map(readCaptions)); // a failed read must not look like "nothing saved"
+  const existing = copies.filter(Boolean).sort((a, b) => (b.cueCount || 0) - (a.cueCount || 0))[0] || null;
+  if (existing) {
+    // Apps send the captions again and again while they grow. Each save counts, so take the big steps only.
+    const known = existing.cueCount || 0;
+    const recent = Date.now() - Date.parse(existing.updatedAt || 0) < CAPTION_STEP_MS;
+    if (actualCues <= known || (recent && !final && actualCues < known * 2)) {
+      return { ok: true, status: 200, keptExisting: true, cueCount: known };
+    }
   }
 
+  const main = existing ? existing.safeKey : primary;
   const payload = {
     contentKey,
-    cueCount: Math.max(actualCues, Number(cueCount) || 0),
+    cueCount: actualCues,
     wordCount: Number(wordCount) || 0,
     durationMs: Number(durationMs) || 0,
-    updatedAt: new Date().toISOString(),
+    updatedAt: new Date(Date.now()).toISOString(),
     srt,
   };
-
-  let savedAny = false;
-  for (const safe of allSafe) {
-    if (await blobPut(`dubtitles/${safe}.json`, payload)) savedAny = true;
+  const saved = await writeFile(captionFile(main), JSON.stringify(payload), { ifMatch: existing?.etag, onlyNew: !existing });
+  if (saved.status === 'conflict') return { ok: true, status: 200, keptExisting: true, cueCount: existing?.cueCount || 0 };
+  for (let i = 0; i < names.length; i++) {
+    if (names[i] !== main && copies[i]?.safeKey !== main) {
+      await writeFile(captionFile(names[i]), JSON.stringify({ sameAs: main }));
+    }
   }
-  return savedAny
-    ? { ok: true, status: 200, saved: true, cueCount: payload.cueCount, keys: allSafe }
-    : { ok: false, status: 502, error: 'storage write failed' };
+  return { ok: true, status: 200, saved: true, cueCount: payload.cueCount, keys: names };
 }
 
 const MAX_SCENES_PER_TITLE = 40;
@@ -127,12 +98,9 @@ const VALID_SCENE_CATEGORIES = new Set(['nudity', 'sex', 'intimate']);
 async function getCommunityScenes(contentKey) {
   const safe = sanitizeKey(contentKey);
   if (!safe) return { contentKey: '', segments: [] };
-  const entry = await blobGet(`scenes/${safe}.json`);
-  if (!entry || !Array.isArray(entry.segments)) {
-    return { contentKey, segments: [] };
-  }
+  const { segments } = await readScenes(safe);
   // Voter hashes stay on the server.
-  return { contentKey, segments: entry.segments.map(({ voters, ...seg }) => seg) };
+  return { contentKey, segments: segments.map(({ voters, ...seg }) => seg) };
 }
 
 const MAX_VOTERS_PER_SCENE = 200;
@@ -146,9 +114,13 @@ function voterHash(voter) {
   return crypto.createHash('sha256').update(`${salt}:${raw}`).digest('hex').slice(0, 16);
 }
 
-async function readSceneEntry(safe) {
-  const entry = await blobGet(`scenes/${safe}.json`);
-  return entry && Array.isArray(entry.segments) ? entry.segments : [];
+const sceneDoc = (safe) => `scenes/${safe}.json`;
+
+/** Throws when the store can't be reached: saving on top of "no scenes" would wipe the title's list. */
+async function readScenes(safe) {
+  const doc = await readDoc(sceneDoc(safe), { orFile: true });
+  const entry = doc.status === 'found' ? parse(doc.body) : null;
+  return { etag: doc.etag || null, segments: Array.isArray(entry?.segments) ? entry.segments : [] };
 }
 
 async function addCommunityScene({ contentKey, startMs, endMs, category = 'sex', note = null, voterId = null }, senderIp = null) {
@@ -165,7 +137,7 @@ async function addCommunityScene({ contentKey, startMs, endMs, category = 'sex',
   const cleanNote = typeof note === 'string' ? note.trim().slice(0, 120) : null;
 
   const voter = voterHash(voterId) || voterHash(senderIp);
-  const list = (await readSceneEntry(safe)).slice();
+  const { etag, segments: list } = await readScenes(safe);
 
   // A submission within ±8 s of a known scene is a vote for it. Each device votes once per scene,
   // so a PC that syncs the same scenes again doesn't add votes.
@@ -208,10 +180,10 @@ async function addCommunityScene({ contentKey, startMs, endMs, category = 'sex',
   }
   list.sort((a, b) => a.startMs - b.startMs);
   const payload = { contentKey, updatedAt: new Date().toISOString(), segments: list };
-  const ok = await blobPut(`scenes/${safe}.json`, payload);
-  return ok
-    ? { ok: true, status: 200, saved: true, count: list.length, segments: list.map(({ voters, ...seg }) => seg) }
-    : { ok: false, status: 502, error: 'storage write failed' };
+  if (!(await writeDoc(sceneDoc(safe), JSON.stringify(payload), etag))) {
+    return { ok: false, status: 409, error: 'somebody else just changed this title, try again in a minute' };
+  }
+  return { ok: true, status: 200, saved: true, count: list.length, segments: list.map(({ voters, ...seg }) => seg) };
 }
 
 module.exports = {
@@ -221,5 +193,5 @@ module.exports = {
   addCommunityScene,
   sanitizeKey,
   countSrtCues,
-  _memCache: memCache,
+  _memFiles,
 };

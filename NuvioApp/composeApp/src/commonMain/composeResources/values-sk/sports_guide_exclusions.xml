@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">Vylúčiť názov…</string>
+    <string name="livetv_sports_exclude_title_hint">Skryť športové záznamy, keď ich názov v TV sprievodcovi obsahuje tieto slová.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">Vylúčené názvy</string>
+    <string name="livetv_sports_remove_excluded_title">Odstrániť %1$s</string>
+</resources>

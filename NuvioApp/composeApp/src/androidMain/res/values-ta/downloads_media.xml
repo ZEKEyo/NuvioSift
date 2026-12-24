@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">இந்த வீடியோ ஏற்கனவே பதிவிறக்கங்களில் காத்திருக்கிறது.</string>
+    <string name="nt_download_queued">பதிவிறக்கங்களில் சேர்க்கப்பட்டது</string>
+    <string name="dl_waiting_wifi">Wi-Fi-க்கு காத்திருக்கிறது</string>
+    <string name="dl_videos">NuTube வீடியோக்கள்</string>
+    <string name="dl_videos_desc">கோப்புறை தேர்ந்தெடுக்காவிட்டால் திரைப்படங்கள் &amp; டிவி போலவே</string>
+    <string name="dl_same_as_movies">திரைப்படங்கள் போலவே</string>
+    <string name="dl_pick_folder">கோப்புறையைத் தேர்ந்தெடு…</string>
+    <string name="dl_with_downloads">மற்ற பதிவிறக்கங்களுடன்</string>
+    <string name="dl_inside_app">ஆப்பிற்குள்</string>
+    <string name="dl_video_quality">NuTube வீடியோ தரம்</string>
+    <string name="dl_video_quality_desc">\"ஒவ்வொரு முறையும் கேள்\" பதிவிறக்கும் முன் தேர்வு செய்ய உதவும்</string>
+    <string name="dl_ask">ஒவ்வொரு முறையும் கேள்</string>
+    <string name="dl_wifi">Wi-Fi-இல் மட்டும்</string>
+    <string name="dl_wifi_desc">Wi-Fi-க்கு காத்திருந்து பின் தொடரும்</string>
+    <string name="dl_keep">ஆப் மூடியிருந்தாலும் தொடரவும்</string>
+    <string name="dl_keep_desc">NuTube வீடியோக்களும் பாடல்களும் முன்னேற்ற அறிவிப்பைக் காட்டும்; திரைப்படங்கள் எப்போதும் தொடரும்</string>
+    <string name="dl_music">இசை</string>
+    <string name="dl_music_desc">மற்ற இசை ஆப்களிலும் தெரியும்</string>
+    <string name="dl_song_quality">பாடல் தரம்</string>
+    <string name="dl_song_quality_desc">அதிகமானால் அதிக இடம்</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">பதிவிறக்கிய பாடல்களை காப்புப்பிரதி எடு</string>
+    <string name="dl_move_to">இங்கே நகர்த்து…</string>
+    <string name="dl_remove_q">%1$s ஐ அகற்றவா?</string>
+    <string name="dl_remove_body">வீடியோ கோப்பு இந்த போனிலிருந்து நீக்கப்படும்.</string>
+</resources>

@@ -18,7 +18,6 @@ import javax.net.ssl.X509TrustManager
 import kotlin.concurrent.thread
 
 class SubtitleCredentialScopeTest {
-
     private val streamHeaders = mapOf(
         "Authorization" to "Bearer token",
         "Cookie" to "session=1",

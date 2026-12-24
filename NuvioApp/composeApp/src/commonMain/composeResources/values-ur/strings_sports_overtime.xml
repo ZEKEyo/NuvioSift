@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">لائیو چینل دیکھیں</string>
+    <string name="livetv_sports_final_tune_hint">میچ فائنل درج ہے۔ اب کیا چل رہا ہے دیکھنے کے لیے چینل منتخب کریں۔</string>
+    <string name="livetv_sports_choose_another_channel">دوسرا چینل منتخب کریں</string>
+    <string name="livetv_sports_no_live_channels">اس میچ کے لیے کوئی لائیو چینل نہیں ملا۔</string>
+</resources>

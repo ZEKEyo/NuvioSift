@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">وہی چینل</string>
+    <string name="livetv_backups_addon_tag">Add-on</string>
+    <string name="livetv_backups_playlist_tag">پلے لسٹ</string>
+    <string name="livetv_backups_quality_other">دیگر معیار</string>
+    <string name="livetv_backup_order_title">چینلز کی ترتیب</string>
+    <string name="livetv_backup_order_row_subtitle">بیک اپس کو گروپ کریں اور Sports Hub کے میچ چینلز کے لیے پلے لسٹ اور add-on کی ترتیب مقرر کریں</string>
+    <string name="livetv_backup_order_group_by">اس کے مطابق گروپ کریں</string>
+    <string name="livetv_backup_order_group_by_hint">ہر عنوان کے اندر چینلز نیچے والی دوسری ترتیب پر چلتے ہیں</string>
+    <string name="livetv_backup_order_by_source">پلے لسٹ / add-on</string>
+    <string name="livetv_backup_order_by_quality">معیار</string>
+    <string name="livetv_backup_order_no_headings">کوئی عنوان نہیں</string>
+    <string name="livetv_backup_order_sources">پلے لسٹ اور add-on کی ترتیب</string>
+    <string name="livetv_backup_order_sources_hint">تیروں سے ایک ایک کرکے حرکت دیں؛ نئے سب سے نیچے جاتے ہیں</string>
+    <string name="livetv_backup_order_qualities">معیار کی ترتیب</string>
+    <string name="livetv_backup_order_qualities_hint">اگر اس ڈیوائس پر 4K میں دشواری ہو تو FHD کو 4K سے اوپر رکھیں</string>
+    <string name="livetv_backup_order_quality_unknown">نام میں معیار نہیں</string>
+    <string name="livetv_backup_order_reset">ڈیفالٹ ترتیب پر واپس</string>
+    <string name="livetv_backup_order_no_sources">ابھی کوئی پلے لسٹ یا add-on نہیں</string>
+    <string name="livetv_game_sort_sources">ذرائع ترتیب دیں</string>
+    <string name="livetv_game_sort_sources_hint">جس ذریعے کو پہلے چاہتے ہیں اسے اوپر لے جائیں۔ یہ ترتیب محفوظ کرنے سے میچ چینلز اور پلیئر بیک اپس پلے لسٹ یا add-on کے مطابق گروپ ہو جاتے ہیں۔</string>
+    <string name="livetv_game_sort_apply">یہ ترتیب استعمال کریں</string>
+    <string name="livetv_game_sort_reset">ذریعے کی ترتیب ری سیٹ کریں</string>
+    <string name="livetv_source_move_up">%1$s اوپر کریں</string>
+    <string name="livetv_source_move_down">%1$s نیچے کریں</string>
+</resources>

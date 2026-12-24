@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Afișează din nou canalele în Live TV</string>
+    <string name="mobile_sports_only">Folosește canalele live doar în Sports Hub</string>
+    <string name="mobile_sports_label">Doar Sports Hub</string>
+    <string name="mobile_compact_rows">Ghid compact</string>
+    <string name="mobile_compact_rows_desc">Încap mai multe canale pe ecran.</string>
+    <string name="mobile_detailed_guide_rows">Rânduri de ghid detaliate</string>
+    <string name="mobile_detailed_guide_rows_desc">Afișează mai multe informații despre emisiuni în rânduri mai înalte.</string>
+    <string name="mobile_two_line_channel_names">Nume de canale pe două rânduri</string>
+    <string name="mobile_two_line_channel_names_desc">Încadrează numele lungi în lista de canale și în ghid.</string>
+    <string name="mobile_show_episode_numbers">Numere de episod</string>
+    <string name="mobile_show_episode_numbers_desc">Include numerele episoadelor când sunt disponibile.</string>
+    <string name="mobile_show_program_times">Orele emisiunilor</string>
+    <string name="mobile_show_program_times_desc">Afișează ora de început și de sfârșit lângă emisiunea curentă în listele de canale.</string>
+    <string name="mobile_show_quality_badges_desc">Afișează în ghid ultima calitate redată sau calitatea din numele canalului ori al grupului.</string>
+    <string name="mobile_show_group_counts">Număr de canale</string>
+    <string name="mobile_show_group_counts_desc">Afișează câte canale conține fiecare grup.</string>
+    <string name="mobile_group_icons">Pictograme de grup</string>
+    <string name="mobile_group_icons_desc">Afișează pictograme lângă grupurile de canale. Grupurile blocate își păstrează mereu lacătul.</string>
+    <string name="mobile_show_all_channels_group">Scurtătură Toate canalele</string>
+    <string name="mobile_show_all_channels_group_desc">Include în ghid o scurtătură către toate canalele disponibile.</string>
+    <string name="mobile_remember_last_group">Ține minte grupul din ghid</string>
+    <string name="mobile_remember_last_group_desc">Redeschide ultimul grup de canale ales.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Caută, redă și descarcă videoclipuri.</string>
+    <string name="mobile_music_enabled">Muzică</string>
+    <string name="mobile_music_enabled_desc">Redă muzică din propria bibliotecă.</string>
+    <string name="mobile_music_while_browsing">Muzică în timpul navigării</string>
+    <string name="mobile_music_while_browsing_desc">Continuă ascultarea când părăsești Muzică.</string>
+    <string name="mobile_music_background_play">Muzică în fundal</string>
+    <string name="mobile_music_background_play_desc">Continuă redarea când părăsești aplicația sau oprești ecranul.</string>
+    <string name="mobile_auto_clean">Curățare automată a numelor de canale</string>
+    <string name="mobile_auto_clean_desc">Elimină etichetele izolate de țară și limbă. Numele editate de tine rămân neschimbate.</string>
+    <string name="mobile_clean_terms">Cuvinte de eliminat</string>
+    <string name="mobile_clean_terms_desc">Separă etichetele prin virgule. Prefixele și sufixele potrivite sunt ascunse fără a schimba ID-urile canalelor.</string>
+    <string name="mobile_card_design">Stilul cardului de meci</string>
+    <string name="mobile_card_design_desc">Alege cum apar culorile echipelor în spatele meciurilor.</string>
+</resources>

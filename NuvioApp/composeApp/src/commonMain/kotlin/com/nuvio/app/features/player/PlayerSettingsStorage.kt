@@ -33,6 +33,8 @@ internal expect object PlayerSettingsStorage {
     fun saveHoldToSpeedValue(speed: Float)
     fun loadTouchGesturesEnabled(): Boolean?
     fun saveTouchGesturesEnabled(enabled: Boolean)
+    fun loadRememberBrightness(): Boolean?
+    fun saveRememberBrightness(enabled: Boolean)
     fun loadExternalPlayerEnabled(): Boolean?
     fun saveExternalPlayerEnabled(enabled: Boolean)
     fun loadExternalPlayerForwardSubtitles(): Boolean?
@@ -121,6 +123,8 @@ internal expect object PlayerSettingsStorage {
     fun saveVodCacheSizeMode(mode: String)
     fun loadVodCacheSizeMb(): Int?
     fun saveVodCacheSizeMb(sizeMb: Int)
+    fun loadAdaptiveVodBufferEnabled(): Boolean
+    fun saveAdaptiveVodBufferEnabled(enabled: Boolean)
     fun loadBufferEngineEnabled(): Boolean?
     fun saveBufferEngineEnabled(enabled: Boolean)
     fun loadMinBufferMs(): Int?

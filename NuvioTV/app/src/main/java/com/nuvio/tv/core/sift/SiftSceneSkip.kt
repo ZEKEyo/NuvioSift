@@ -1,12 +1,13 @@
 package com.nuvio.tv.core.sift
 
+import com.nuvio.sift.core.SiftSceneHub
 import com.nuvio.sift.core.SiftSceneRules
+import com.nuvio.sift.core.SiftSubtitleScenes
 import android.content.Context
 import com.nuvio.tv.ui.screens.player.sift.CleanCue
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.CoroutineScope
@@ -118,23 +119,21 @@ object SiftSceneSkip {
 
     private var storeLoaded = false
     private val userStore = LinkedHashMap<String, List<SceneSkipSegment>>()
-    private val communityCache = HashMap<String, List<SceneSkipSegment>>()
-    // Scenes pushed from the PC over the LAN (POST /scenes). Kept apart from communityCache so a
+    private val hub = SiftSceneHub<SceneSkipSegment>()
+    // Scenes pushed from the PC over the LAN (POST /scenes). Kept apart from the hub so a
     // community-hub fetch that finishes later can't overwrite them.
     private val lanCache = HashMap<String, List<SceneSkipSegment>>()
-    private val fetchedKeys = HashSet<String>()
 
     private var activeContentKey: String? = null
     private var subtitleCues: List<CleanCue> = emptyList()
     private var subtitleSegments: List<SceneSkipSegment> = emptyList()
-    private var communitySegments: List<SceneSkipSegment> = emptyList()
     private var lanSegments: List<SceneSkipSegment> = emptyList()
     private var userSegments: List<SceneSkipSegment> = emptyList()
     private var mergedSegments: List<SceneSkipSegment> = emptyList()
 
     private val dismissedIds = HashSet<String>()
     private val forcedHideIds = HashSet<String>()
-    private val autoSkippedIds = HashSet<String>()
+    private val autoSkippedEndMs = HashMap<String, Long>()
     private var flaggingStartMs: Long? = null
     private var activeSkippedCard: SkippedSceneSummary? = null
     private var pendingAutoSeek: Long? = null
@@ -145,44 +144,34 @@ object SiftSceneSkip {
     fun prepareForContent(context: Context, contentKey: String?, fetchCommunity: Boolean) {
         val normalized = contentKey?.trim()?.takeIf { it.isNotBlank() }
         val appCtx = context.applicationContext
-        var shouldFetch = false
         var contentChanged = false
-        synchronized(lock) {
-            if (activeContentKey == normalized && normalized != null) {
-                // Same title again (e.g. a source switch): keep the on-screen state, but fetch the
-                // community hub if that hasn't happened yet for this title.
-                if (fetchCommunity && normalized !in fetchedKeys) {
-                    fetchedKeys.add(normalized)
-                    shouldFetch = true
-                }
-            } else {
+        val request = synchronized(lock) {
+            val previous = hub.segments
+            val lookup = hub.select(normalized.takeIf { fetchCommunity }, System.currentTimeMillis())
+            if (activeContentKey != normalized || normalized == null) {
                 contentChanged = true
                 activeContentKey = normalized
                 subtitleCues = emptyList()
                 subtitleSegments = emptyList()
                 dismissedIds.clear()
                 forcedHideIds.clear()
-                autoSkippedIds.clear()
+                autoSkippedEndMs.clear()
                 flaggingStartMs = null
                 activeSkippedCard = null
                 pendingAutoSeek = null
                 ensureStoreLoadedLocked(appCtx)
                 userSegments = normalized?.let { userStore[it] }.orEmpty()
-                communitySegments = normalized?.let { communityCache[it] }.orEmpty()
                 lanSegments = normalized?.let { lanCache[it] }.orEmpty()
-                rebuildMergedLocked()
-                if (fetchCommunity && normalized != null && normalized !in fetchedKeys) {
-                    fetchedKeys.add(normalized)
-                    shouldFetch = true
-                }
             }
+            if (contentChanged || hub.segments !== previous) rebuildMergedLocked()
+            lookup
         }
         if (contentChanged) {
-            _state.value = SceneSkipUiState(segmentCount = synchronized(lock) { mergedSegments.size })
+            _state.value = SceneSkipUiState(
+                segmentCount = synchronized(lock) { mergedSegments.size },
+            )
         }
-        if (shouldFetch && normalized != null) {
-            fetchCommunityScenesAsync(normalized)
-        }
+        if (request != null) fetchCommunityScenesAsync(request)
     }
 
     fun importLanScenes(contentKey: String, jsonBody: String): Int {
@@ -297,7 +286,7 @@ object SiftSceneSkip {
     fun recordManualSkip(segment: SceneSkipSegment, censorFn: ((String) -> String)?) {
         val dialogue = synchronized(lock) { extractMissedDialogueLocked(segment, censorFn) }
         synchronized(lock) {
-            autoSkippedIds.add(segment.id)
+            autoSkippedEndMs[segment.id] = segment.endMs
             forcedHideIds.remove(segment.id)
             activeSkippedCard = SkippedSceneSummary(
                 segment = segment,
@@ -325,6 +314,10 @@ object SiftSceneSkip {
         censorFn: ((String) -> String)? = null,
     ): SceneSkipUiState {
         if (!enabled) {
+            synchronized(lock) {
+                pendingAutoSeek = null
+                autoSkippedEndMs.clear()
+            }
             val off = SceneSkipUiState(enabled = false, positionMs = posMs)
             _state.value = off
             return off
@@ -349,12 +342,12 @@ object SiftSceneSkip {
                 }
             }
 
-            // Re-arm auto-skip once the playhead is back before a skipped scene (rewind or replay),
-            // so it skips again instead of staying hidden for its whole length.
-            if (autoSkippedIds.isNotEmpty()) {
+            // Once the seek lands, a rewind directly into this scene should skip it again.
+            // Until then keep the shield up and avoid issuing the same seek on every tick.
+            if (autoSkippedEndMs.isNotEmpty()) {
                 mergedSegments.forEach { seg ->
-                    if (seg.id in autoSkippedIds && posMs < seg.startMs - PRE_TRIGGER_AUTO_SKIP_MS - REARM_MARGIN_MS) {
-                        autoSkippedIds.remove(seg.id)
+                    if (posMs >= seg.endMs || posMs < seg.startMs - PRE_TRIGGER_AUTO_SKIP_MS - REARM_MARGIN_MS) {
+                        autoSkippedEndMs.remove(seg.id)
                     }
                 }
             }
@@ -369,6 +362,9 @@ object SiftSceneSkip {
                 val postMs = if (seg.id in forcedHideIds || action == SceneSkipAction.HIDE_MUTE) POST_HIDE_PAD_MS else 0L
                 posMs >= (seg.startMs - preMs).coerceAtLeast(0L) && posMs < (seg.endMs + postMs)
             }
+            if (activeSeg == null || action != SceneSkipAction.AUTO_SKIP || activeSeg.id in forcedHideIds ||
+                pendingAutoSeek != activeSeg.endMs + AUTO_SKIP_PAD_MS
+            ) pendingAutoSeek = null
             val leadSeg = activeSeg ?: mergedSegments.firstOrNull { seg ->
                 seg.id !in dismissedIds && posMs >= (seg.startMs - LEAD_IN_PROMPT_MS) && posMs < seg.startMs
             }
@@ -383,8 +379,9 @@ object SiftSceneSkip {
                     action == SceneSkipAction.AUTO_SKIP -> {
                         hidden = activeSeg
                         dialogue = extractMissedDialogueLocked(activeSeg, censorFn)
-                        if (activeSeg.id !in autoSkippedIds) {
-                            autoSkippedIds.add(activeSeg.id)
+                        val prevSkippedEnd = autoSkippedEndMs[activeSeg.id] ?: -1L
+                        if (prevSkippedEnd < activeSeg.endMs - 1_000L) {
+                            autoSkippedEndMs[activeSeg.id] = activeSeg.endMs
                             val jumpTo = activeSeg.endMs + AUTO_SKIP_PAD_MS
                             pendingAutoSeek = jumpTo
                             autoSeekTarget = jumpTo
@@ -472,9 +469,10 @@ object SiftSceneSkip {
         return out
     }
 
-    private fun fetchCommunityScenesAsync(contentKey: String) {
+    private fun fetchCommunityScenesAsync(request: SiftSceneHub.Request) {
         bgScope.launch {
-            runCatching {
+            val contentKey = request.key
+            val result = runCatching {
                 val url = "$HUB_ENDPOINT?id=${URLEncoder.encode(contentKey, "UTF-8")}"
                 val conn = (URL(url).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
@@ -482,12 +480,12 @@ object SiftSceneSkip {
                     readTimeout = 8_000
                 }
                 val body = try {
-                    if (conn.responseCode !in 200..299) return@runCatching
+                    if (conn.responseCode !in 200..299) return@runCatching null
                     conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                 } finally {
                     conn.disconnect()
                 }
-                val arr = JSONObject(body).optJSONArray("segments") ?: return@runCatching
+                val arr = JSONObject(body).optJSONArray("segments") ?: return@runCatching null
                 val valid = ArrayList<SceneSkipSegment>(arr.length())
                 for (i in 0 until arr.length()) {
                     val o = arr.optJSONObject(i) ?: continue
@@ -507,16 +505,15 @@ object SiftSceneSkip {
                         ),
                     )
                 }
-                synchronized(lock) {
-                    communityCache[contentKey] = valid
-                    if (activeContentKey == contentKey) {
-                        communitySegments = valid
-                        rebuildMergedLocked()
-                    }
-                }
-                if (valid.isNotEmpty()) {
-                    SiftDiagnostics.record("SceneSkip", "loaded ${valid.size} community scene(s) for $contentKey")
-                }
+                valid
+            }.getOrNull()
+            synchronized(lock) {
+                if (hub.finish(request, result, System.currentTimeMillis())) rebuildMergedLocked()
+            }
+            if (result == null) {
+                SiftDiagnostics.record("SceneSkip", "community lookup failed for $contentKey, will retry during playback")
+            } else if (result.isNotEmpty()) {
+                SiftDiagnostics.record("SceneSkip", "loaded ${result.size} community scene(s) for $contentKey")
             }
         }
     }
@@ -550,7 +547,7 @@ object SiftSceneSkip {
     }
 
     private fun rebuildMergedLocked() {
-        mergedSegments = mergeSegments(userSegments + communitySegments + lanSegments + subtitleSegments)
+        mergedSegments = mergeSegments(userSegments + hub.segments + lanSegments + subtitleSegments)
     }
 
     private fun ensureStoreLoadedLocked(appCtx: Context) {
@@ -609,80 +606,23 @@ object SiftSceneSkip {
     }
 
     internal fun detectFromSubtitles(cues: List<CleanCue>): List<SceneSkipSegment> {
-        if (cues.isEmpty()) return emptyList()
-        data class ClueHit(val startMs: Long, val endMs: Long, val strong: Boolean)
-        val hits = ArrayList<ClueHit>()
-
-        for (i in cues.indices) {
-            val text = cues[i].text.trim()
-            if (text.isEmpty()) continue
-            val lower = text.lowercase()
-            if (STRONG_SEXUAL_SDH.any { lower.contains(it) }) {
-                hits.add(ClueHit(cues[i].startUs / 1_000L, cues[i].endUs / 1_000L, strong = true))
-                continue
+        val scenes = SiftSubtitleScenes.detect(cues, { it.startUs }, { it.endUs }, { it.text })
+        return mergeSegments(scenes.map { scene ->
+            val category = when (scene.kind) {
+                SiftSubtitleScenes.Kind.NUDITY -> SceneSkipCategory.NUDITY
+                SiftSubtitleScenes.Kind.SEX -> SceneSkipCategory.SEX
+                SiftSubtitleScenes.Kind.INTIMATE -> SceneSkipCategory.INTIMATE
             }
-            if (SOFT_INTIMATE_SDH.any { lower.contains(it) }) {
-                val centerUs = cues[i].startUs
-                var hasCombatContext = false
-                var j = (i - 6).coerceAtLeast(0)
-                val maxJ = (i + 6).coerceAtMost(cues.lastIndex)
-                while (j <= maxJ) {
-                    if (abs(cues[j].startUs - centerUs) <= 20_000_000L) {
-                        val nearbyLower = cues[j].text.lowercase()
-                        if (COMBAT_OR_INJURY_WORDS.any { containsWord(nearbyLower, it) }) {
-                            hasCombatContext = true
-                            break
-                        }
-                    }
-                    j++
-                }
-                if (!hasCombatContext) {
-                    hits.add(ClueHit(cues[i].startUs / 1_000L, cues[i].endUs / 1_000L, strong = false))
-                }
-            }
-        }
-        if (hits.isEmpty()) return emptyList()
-
-        val segments = ArrayList<SceneSkipSegment>()
-        var clusterStart = hits[0].startMs
-        var clusterEnd = hits[0].endMs
-        var hasStrong = hits[0].strong
-        var hitCount = 1
-
-        fun flushCluster() {
-            if (hasStrong || hitCount >= 2) {
-                val paddedStart = (clusterStart - 2_000L).coerceAtLeast(0L)
-                val paddedEnd = max(clusterEnd + 3_000L, paddedStart + 6_000L)
-                segments.add(
-                    SceneSkipSegment(
-                        id = "sub_${paddedStart / 1000}_${paddedEnd / 1000}",
-                        startMs = paddedStart,
-                        endMs = paddedEnd,
-                        category = if (hasStrong) SceneSkipCategory.SEX.id else SceneSkipCategory.INTIMATE.id,
-                        source = SceneSkipSource.SUBTITLE_CLUE.id,
-                        confidence = if (hasStrong) 0.90f else 0.72f,
-                        note = "Detected from subtitle cues",
-                    ),
-                )
-            }
-        }
-
-        for (k in 1 until hits.size) {
-            val h = hits[k]
-            if (h.startMs - clusterEnd <= 18_000L) {
-                clusterEnd = max(clusterEnd, h.endMs)
-                if (h.strong) hasStrong = true
-                hitCount++
-            } else {
-                flushCluster()
-                clusterStart = h.startMs
-                clusterEnd = h.endMs
-                hasStrong = h.strong
-                hitCount = 1
-            }
-        }
-        flushCluster()
-        return mergeSegments(segments)
+            SceneSkipSegment(
+                id = "sub_${scene.startMs / 1000}_${scene.endMs / 1000}",
+                startMs = scene.startMs,
+                endMs = scene.endMs,
+                category = category.id,
+                source = SceneSkipSource.SUBTITLE_CLUE.id,
+                confidence = if (category == SceneSkipCategory.INTIMATE) 0.72f else 0.90f,
+                note = "Detected from subtitle cues",
+            )
+        })
     }
 
     internal fun parseSkipFile(raw: String): List<SceneSkipSegment> {
@@ -765,48 +705,9 @@ object SiftSceneSkip {
         }
     }
 
-    private fun containsWord(text: String, word: String): Boolean {
-        var from = 0
-        while (true) {
-            val i = text.indexOf(word, from)
-            if (i < 0) return false
-            val startOk = i == 0 || !text[i - 1].isLetterOrDigit()
-            val end = i + word.length
-            val endOk = end >= text.length || !text[end].isLetterOrDigit()
-            if (startOk && endOk) return true
-            from = i + 1
-        }
-    }
-
     private val SKIP_LINE_TIMESTAMP_REGEX = Regex(
         "(\\d{1,2}:\\d{2}(?::\\d{2})?(?:[.,]\\d{1,3})?)\\s*(?:-->|->|-|to)\\s*(\\d{1,2}:\\d{2}(?::\\d{2})?(?:[.,]\\d{1,3})?)",
         RegexOption.IGNORE_CASE,
     )
 
-    private val STRONG_SEXUAL_SDH = listOf(
-        "[moaning]", "(moaning)", "[moans]", "(moans)",
-        "[sexual moaning]", "(sexual moaning)", "[sensual moaning]", "(sensual moaning)",
-        "[ecstatic moaning]", "[soft moaning]", "(soft moaning)", "[heavy moaning]", "(heavy moaning)",
-        "[groaning passionately]", "[panting passionately]", "[kissing passionately]", "(kissing passionately)",
-        "[bed squeaking]", "(bed squeaking)", "[bedsqueaking]", "[beds creaking]", "[bed creaking]",
-        "[lovemaking]", "(lovemaking)", "[making love]", "(making love)",
-        "[orgasm]", "(orgasm)", "[climaxing]", "[sighs passionately]", "[moaning softly]",
-        "(moaning softly)", "[moaning loudly]", "(moaning loudly)", "[rhythmic thumping]",
-        "[sensual music]", "(sensual music)", "[erotic moaning]", "[sexual grunting]",
-    )
-
-    private val SOFT_INTIMATE_SDH = listOf(
-        "[panting]", "(panting)", "[heavy breathing]", "(heavy breathing)",
-        "[kissing]", "(kissing)", "[smooching]", "[breathless]", "[gasping softly]",
-        "[whispering intimately]", "[sighing softly]", "(sighing softly)", "[clothes rustling]",
-        "[zipper]", "(zipper)", "[unzipping]", "[grunting softly]",
-    )
-
-    private val COMBAT_OR_INJURY_WORDS = listOf(
-        "fight", "fighting", "punch", "kick", "shoot", "shot", "gun", "bullet", "sword", "knife",
-        "blood", "bleeding", "hurt", "wound", "doctor", "hospital", "ambulance", "medic",
-        "run", "running", "chase", "chasing", "monster", "attack", "kill", "killing", "dying",
-        "battle", "enemy", "enemies", "army", "soldier", "police", "bomb", "explosion", "fire",
-        "train", "training", "workout", "race", "finish line", "cpr", "breathe", "inhaler",
-    )
 }

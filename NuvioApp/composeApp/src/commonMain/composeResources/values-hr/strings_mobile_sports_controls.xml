@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Prikaži rezultate</string>
+    <string name="livetv_channel_order_settings">Poredaj kanale</string>
+    <string name="livetv_backup_order_groups">Željene grupe</string>
+    <string name="livetv_backup_order_groups_hint">Koristi redoslijed grupa kad kanali imaju isti izvor i kvalitetu.</string>
+    <string name="livetv_backup_order_add_group">Dodaj željenu grupu</string>
+    <string name="livetv_backup_order_remove_group">Ukloni %1$s</string>
+    <string name="livetv_backup_order_groups_search">Traži grupe</string>
+    <string name="livetv_backup_order_groups_empty">Nema odgovarajućih grupa na ovoj playlisti</string>
+    <string name="livetv_sports_add_pane">Dodaj okvir</string>
+    <string name="livetv_sports_remove_selected_pane">Ukloni odabrani okvir</string>
+    <string name="livetv_sports_close_controls">Zatvori kontrole Sporta</string>
+    <string name="livetv_sports_tap_game_hint">Dodirnite utakmicu za reprodukciju · držite za ostale njezine streamove</string>
+    <string name="livetv_sports_no_streams_title">Još nema dostupnih streamova</string>
+    <string name="livetv_sports_no_streams_detail">Odaberite drugu utakmicu ili provjerite njezina emitiranja na stranici Sports.</string>
+    <string name="livetv_sports_no_live_games_title">Nema dostupnih utakmica uživo</string>
+    <string name="livetv_sports_no_live_games_detail">Vaši redci Sports pojavljuju se ovdje kad su utakmice uživo ili uskoro počinju.</string>
+    <string name="livetv_sports_no_stream_toast">Trenutačno nema streama za ovu utakmicu. Držite je da biste vidjeli njezina emitiranja.</string>
+    <string name="livetv_sports_no_broadcast_toast">Trenutačno nema dostupnog emitiranja za ovu utakmicu.</string>
+    <string name="livetv_sports_check_broadcasts">Provjeri emitiranja</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 stream</item>
+        <item quantity="few">+%1$d streama</item>
+        <item quantity="other">+%1$d streamova</item>
+    </plurals>
+</resources>

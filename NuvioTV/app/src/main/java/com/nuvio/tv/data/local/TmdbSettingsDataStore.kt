@@ -12,6 +12,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -28,8 +30,10 @@ class TmdbSettingsDataStore @Inject constructor(
     companion object {
         private const val FEATURE = "tmdb_settings"
 
-        // Kept out of the account settings sync (see credentialProfileSettingsKeys).
+        // Kept out of the account settings sync (see credentialProfileSettingsKeys): the key itself travels
+        // with the other services' keys (ProviderCredentialSyncService).
         internal const val API_KEY = "tmdb_api_key"
+        internal const val API_KEY_ACCOUNT = "tmdb_api_key_account"
         internal const val USE_KEY_FOR_SEARCH = "tmdb_use_key_for_search"
     }
 
@@ -42,6 +46,7 @@ class TmdbSettingsDataStore @Inject constructor(
     private val modernHomeEnabledKey = booleanPreferencesKey("tmdb_modern_home_enabled")
     private val enrichContinueWatchingKey = booleanPreferencesKey("tmdb_enrich_continue_watching")
     private val apiKeyKey = stringPreferencesKey(API_KEY)
+    private val apiKeyAccountKey = stringPreferencesKey(API_KEY_ACCOUNT)
     private val useKeyForSearchKey = booleanPreferencesKey(USE_KEY_FOR_SEARCH)
     private val languageKey = stringPreferencesKey("tmdb_language")
     private val useArtworkKey = booleanPreferencesKey("tmdb_use_artwork")
@@ -79,6 +84,18 @@ class TmdbSettingsDataStore @Inject constructor(
             )
         }
     }.onEach { TmdbApiKeys.update(it.apiKey, it.useKeyForSearch) }.stateIn(scope, SharingStarted.Eagerly, TmdbSettings())
+
+    /** The active profile's key as it is stored ([settings] starts with the defaults until that is read). */
+    val apiKey: Flow<String> = profileManager.activeProfileId
+        .flatMapLatest { pid -> factory.get(pid, FEATURE).data.map { it[apiKeyKey].orEmpty() } }
+        .distinctUntilChanged()
+
+    /** The account this profile's key is shared with already, or null. */
+    suspend fun apiKeyAccount(profileId: Int): String? = store(profileId).data.first()[apiKeyAccountKey]
+
+    suspend fun setApiKeyAccount(profileId: Int, userId: String) {
+        store(profileId).edit { it[apiKeyAccountKey] = userId }
+    }
 
     suspend fun setEnabled(enabled: Boolean) {
         store().edit { it[enabledKey] = enabled }

@@ -36,6 +36,7 @@ import com.nuvio.app.features.player.SubtitleRequestExtras
 import com.nuvio.app.features.player.resolveContentLanguage
 import com.nuvio.app.features.player.sanitizePlaybackHeaders
 import com.nuvio.app.features.player.sanitizePlaybackResponseHeaders
+import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.servers.ServerPlayback
 import com.nuvio.app.features.servers.serverPlaybackMessage
 import com.nuvio.app.features.usenet.BUILT_IN_USENET_GROUP_ID
@@ -93,8 +94,13 @@ internal fun StreamDestination(
         }
         return
     }
+    if (launch.downloadMode && launch.profileId != ProfileRepository.activeProfileId) {
+        LaunchedEffect(route.launchId) { onBack() }
+        return
+    }
     val pauseDescription = launch.pauseDescription
     val streamRouteScope = rememberCoroutineScope()
+    var stalkerResolveJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var autoPlayNavigationStarted by remember(route.launchId) { mutableStateOf(false) }
     var resolvingDebridStream by rememberSaveable(route.launchId) { mutableStateOf(false) }
     var resolvingYouTubeStream by rememberSaveable(route.launchId) { mutableStateOf(false) }
@@ -105,7 +111,10 @@ internal fun StreamDestination(
     val shouldResolveEpisodeVideoId =
         launch.parentMetaId != null &&
             launch.seasonNumber != null &&
-            launch.episodeNumber != null
+            launch.episodeNumber != null &&
+            (!launch.downloadMode ||
+                launch.videoId == "${launch.parentMetaId}:${launch.seasonNumber}:${launch.episodeNumber}")
+    val shouldLoadDownloadMovieMetadata = launch.downloadMode && launch.type.equals("movie", ignoreCase = true)
     var effectiveVideoId by rememberSaveable(
         launch.videoId,
         launch.parentMetaId,
@@ -120,7 +129,7 @@ internal fun StreamDestination(
         launch.seasonNumber,
         launch.episodeNumber,
     ) {
-        mutableStateOf(!shouldResolveEpisodeVideoId)
+        mutableStateOf(!shouldResolveEpisodeVideoId && !shouldLoadDownloadMovieMetadata)
     }
 
     LaunchedEffect(
@@ -130,29 +139,73 @@ internal fun StreamDestination(
         launch.type,
         launch.seasonNumber,
         launch.episodeNumber,
+        launch.downloadMode,
     ) {
         effectiveVideoId = launch.videoId
-        if (!shouldResolveEpisodeVideoId) {
+        if (!shouldResolveEpisodeVideoId && !shouldLoadDownloadMovieMetadata) {
             hasResolvedVideoId = true
             return@LaunchedEffect
         }
 
         hasResolvedVideoId = false
         val metaType = launch.parentMetaType ?: launch.type
-        val metaId = launch.parentMetaId ?: return@LaunchedEffect
-        val resolvedVideoId = runCatching {
+        val metaId = launch.parentMetaId ?: launch.videoId
+        // Home can open a movie without first caching metadata and its embedded streams in Details.
+        val meta = runCatching {
             MetaDetailsRepository.fetch(metaType, metaId)
-        }.getOrNull()
-            ?.videos
-            ?.firstOrNull { video ->
+        }.onFailure { if (it is CancellationException) throw it }
+            .getOrNull()
+        if (shouldLoadDownloadMovieMetadata) {
+            hasResolvedVideoId = true
+            return@LaunchedEffect
+        }
+        val matchingVideos = meta?.videos
+            .orEmpty()
+            .asSequence()
+            .filter { video ->
                 video.season == launch.seasonNumber &&
                     video.episode == launch.episodeNumber
             }
-            ?.id
-            ?.takeIf { it.isNotBlank() }
+        val resolvedVideoId = if (launch.downloadMode) {
+            val ids = matchingVideos.map { it.id }.filter { it.isNotBlank() }.distinct().toList()
+            launch.videoId.takeIf { it in ids } ?: ids.singleOrNull()
+        } else {
+            matchingVideos.firstOrNull()?.id?.takeIf { it.isNotBlank() }
+        }
 
         effectiveVideoId = resolvedVideoId ?: launch.videoId
         hasResolvedVideoId = true
+    }
+
+    if (launch.downloadMode) {
+        SideEffect { onLandscapeLoadingChanged(false) }
+        if (hasResolvedVideoId) {
+            StreamsScreen(
+                type = launch.type,
+                videoId = effectiveVideoId,
+                parentMetaId = launch.parentMetaId ?: effectiveVideoId,
+                parentMetaType = launch.parentMetaType ?: launch.type,
+                title = launch.title,
+                logo = launch.logo,
+                poster = launch.poster,
+                background = launch.background,
+                seasonNumber = launch.seasonNumber,
+                episodeNumber = launch.episodeNumber,
+                episodeTitle = launch.episodeTitle,
+                episodeThumbnail = launch.episodeThumbnail,
+                downloadMode = true,
+                onBack = onBack,
+            )
+        } else {
+            StreamLoadingScreen(
+                launch = launch,
+                state = StreamsUiState(),
+                showStatus = true,
+                resolvingDebridStream = false,
+                onBack = onBack,
+            )
+        }
+        return
     }
 
     val playerSettings by PlayerSettingsRepository.uiState.collectAsStateWithLifecycle()
@@ -216,6 +269,8 @@ internal fun StreamDestination(
                 contentLanguage = resolveLaunchContentLanguage(),
                 addonLogo = stream.addonLogo,
                 streamDescription = stream.streamSubtitle,
+                stalkerSourceId = stream.stalkerSourceId,
+                stalkerStreamJson = stream.stalkerStream?.encode(),
             )
         }
         val playerLaunch = PlayerLaunch(
@@ -421,14 +476,32 @@ internal fun StreamDestination(
                 reuseNavigated = true
                 return@LaunchedEffect
             }
+            val cachedStream = try {
+                com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.resolveStreamForPlayback(StreamItem(
+                    name = cached.streamName, description = cached.streamDescription, url = cached.url,
+                    infoHash = cached.infoHash, fileIdx = cached.fileIdx,
+                    addonName = cached.addonName, addonId = cached.addonId, addonLogo = cached.addonLogo,
+                    streamType = cached.streamType,
+                    stalkerSourceId = cached.stalkerSourceId,
+                    stalkerStream = cached.stalkerStreamJson?.let(com.nuvio.stalker.StalkerStreamRef::decode),
+                    behaviorHints = StreamBehaviorHints(filename = cached.filename, videoSize = cached.videoSize,
+                        bingeGroup = cached.bingeGroup, clearKeys = cached.clearKeys, proxyHeaders = com.nuvio.app.features.streams.StreamProxyHeaders(request = cached.requestHeaders, response = cached.responseHeaders)),
+                ), effectiveVideoId)
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (failure: Exception) {
+                StreamLinkCacheRepository.remove(cacheKey)
+                NuvioToastController.show(com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.resolutionError(failure))
+                return@LaunchedEffect
+            }
             val playerLaunch = PlayerLaunch(
                 profileId = launch.profileId,
                 title = launch.title,
-                sourceUrl = cached.url,
-                sourceHeaders = sanitizePlaybackHeaders(cached.requestHeaders),
+                sourceUrl = cachedStream.playableDirectUrl ?: return@LaunchedEffect,
+                sourceHeaders = sanitizePlaybackHeaders(cachedStream.behaviorHints.proxyHeaders?.request),
+                stalkerMediaPolicy = cachedStream.stalkerMediaPolicy,
                 sourceResponseHeaders = sanitizePlaybackResponseHeaders(cached.responseHeaders),
                 externalSubtitles = emptyList(),
-                streamType = cached.streamType,
+                streamType = cachedStream.streamType,
                 logo = launch.logo,
                 poster = launch.poster,
                 background = launch.background,
@@ -453,23 +526,7 @@ internal fun StreamDestination(
                 ),
                 contentLanguage = resolveLaunchContentLanguage(cached.contentLanguage),
                 sourceFilename = cached.filename,
-                stream = StreamItem(
-                    name = cached.streamName,
-                    description = cached.streamDescription,
-                    url = cached.url,
-                    infoHash = cached.infoHash,
-                    fileIdx = cached.fileIdx,
-                    addonName = cached.addonName,
-                    addonId = cached.addonId,
-                    addonLogo = cached.addonLogo,
-                    streamType = cached.streamType,
-                    behaviorHints = StreamBehaviorHints(
-                        filename = cached.filename,
-                        videoSize = cached.videoSize,
-                        bingeGroup = cached.bingeGroup,
-                        clearKeys = cached.clearKeys,
-                    ),
-                ),
+                stream = cachedStream,
                 sourceFromLinkCache = true,
                 sourceAutoSelected = true,
             )
@@ -550,7 +607,7 @@ internal fun StreamDestination(
         if (autoPlayHandled) return@LaunchedEffect
         if (streamsUiState.requestToken != expectedStreamsRequestToken) return@LaunchedEffect
         val selectedStream = streamsUiState.autoPlayStream ?: return@LaunchedEffect
-        val stream = if (selectedStream.needsUsenetPreparation) {
+        var stream = if (selectedStream.needsUsenetPreparation) {
             StreamsRepository.setOverlayVisible(true, getString(Res.string.usenet_opening))
             runCatching { UsenetPlayback.prepare(selectedStream, launch.seasonNumber, launch.episodeNumber) }
                 .onFailure { if (it is CancellationException) throw it }
@@ -600,6 +657,13 @@ internal fun StreamDestination(
             }
         } else {
             selectedStream
+        }
+        stream = try { com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.resolveStreamForPlayback(stream, effectiveVideoId) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (failure: Exception) {
+            NuvioToastController.show(com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.resolutionError(failure))
+            StreamsRepository.skipAutoPlayStream(selectedStream)
+            return@LaunchedEffect
         }
         val sourceUrl = stream.playableDirectUrl
         if (sourceUrl == null && stream.needsLocalDebridResolve && stream.p2pInfoHash != null) {
@@ -659,6 +723,8 @@ internal fun StreamDestination(
                 contentLanguage = resolveLaunchContentLanguage(),
                 addonLogo = stream.addonLogo,
                 streamDescription = stream.streamSubtitle,
+                stalkerSourceId = stream.stalkerSourceId,
+                stalkerStreamJson = stream.stalkerStream?.encode(),
                 clearKeys = stream.behaviorHints.clearKeys,
             )
         }
@@ -667,6 +733,7 @@ internal fun StreamDestination(
             title = launch.title,
             sourceUrl = sourceUrl,
             sourceHeaders = sanitizePlaybackHeaders(stream.behaviorHints.proxyHeaders?.request),
+            stalkerMediaPolicy = stream.stalkerMediaPolicy,
             sourceResponseHeaders = sanitizePlaybackResponseHeaders(stream.behaviorHints.proxyHeaders?.response),
             externalSubtitles = stream.externalSubtitles,
             streamType = stream.streamType,
@@ -740,6 +807,18 @@ internal fun StreamDestination(
         forceInternal: Boolean,
         saveForReuse: Boolean = true,
     ) {
+        StreamsRepository.consumeAutoPlay()
+        if (stream.stalkerMediaPolicy == null) { stalkerResolveJob?.cancel(); stalkerResolveJob = null }
+        if (stream.stalkerStream != null && stream.stalkerMediaPolicy == null) {
+            stalkerResolveJob = streamRouteScope.launch {
+                try {
+                    val resolved = com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.resolveStreamForPlayback(stream, effectiveVideoId)
+                    openSelectedStream(resolved, resolvedResumePositionMs, resolvedResumeProgressFraction, forceExternal, forceInternal, saveForReuse)
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (failure: Exception) { NuvioToastController.show(com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.resolutionError(failure)) }
+            }
+            return
+        }
         if (stream.needsUsenetPreparation) {
             if (preparingServerStream) return
             streamRouteScope.launch {
@@ -882,6 +961,10 @@ internal fun StreamDestination(
             return
         }
         val sourceUrl = stream.playableDirectUrl ?: return
+        if (com.nuvio.app.features.livetv.stalker.StalkerGateway.isLocator(sourceUrl)) {
+            NuvioToastController.show("This Stalker stream needs to be refreshed from its provider.")
+            return
+        }
         if (saveForReuse && playerSettings.streamReuseLastLinkEnabled && stream.serverTarget == null) {
             val cacheKey = StreamLinkCacheRepository.contentKey(
                 type = launch.type,
@@ -908,6 +991,8 @@ internal fun StreamDestination(
                 contentLanguage = resolveLaunchContentLanguage(),
                 addonLogo = stream.addonLogo,
                 streamDescription = stream.streamSubtitle,
+                stalkerSourceId = stream.stalkerSourceId,
+                stalkerStreamJson = stream.stalkerStream?.encode(),
                 clearKeys = stream.behaviorHints.clearKeys,
             )
         }
@@ -916,6 +1001,7 @@ internal fun StreamDestination(
             title = launch.title,
             sourceUrl = sourceUrl,
             sourceHeaders = sanitizePlaybackHeaders(stream.behaviorHints.proxyHeaders?.request),
+            stalkerMediaPolicy = stream.stalkerMediaPolicy,
             sourceResponseHeaders = sanitizePlaybackResponseHeaders(stream.behaviorHints.proxyHeaders?.response),
             externalSubtitles = stream.externalSubtitles,
             streamType = stream.streamType,

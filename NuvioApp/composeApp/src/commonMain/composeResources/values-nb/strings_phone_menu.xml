@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Meny og funksjoner</string>
+    <string name="phone_menu_description">Hvilke sider som er i linjen eller under Mer</string>
+    <string name="phone_menu_more">Mer</string>
+    <string name="phone_menu_bar">Linje</string>
+    <string name="phone_menu_off">Av</string>
+    <string name="phone_menu_pages">Sider</string>
+    <string name="phone_menu_section_app">App</string>
+    <string name="phone_menu_edit">Rediger meny</string>
+    <string name="phone_menu_reset">Tilbakestill</string>
+    <string name="phone_menu_hint">Velg hvor hver side skal være. Opptil %1$d sider får plass i linjen; resten er under Mer. Dra for å endre rekkefølgen.</string>
+    <string name="phone_menu_moved">%1$s ble flyttet til Mer for å gi plass</string>
+    <string name="phone_menu_drag">Dra for å endre rekkefølge</string>
+    <string name="settings_root_nutube_description">Videoer, abonnementer og nedlastinger</string>
+    <string name="settings_root_music_description">Musikkbiblioteket ditt og avspilling</string>
+    <string name="settings_media_open">Åpne %1$s</string>
+    <string name="settings_media_open_desc">Konto, kilder og mer finner du inne på siden</string>
+</resources>

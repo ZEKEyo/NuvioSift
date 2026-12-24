@@ -159,9 +159,15 @@ internal object AutoDubtitle {
     var lastExportedSrt: String? = null
         private set
 
+    private var transcripts = 0
+
+    /** Changes when a new, empty transcript starts ([clearTranscript]). */
+    fun transcriptNumber(): Int = synchronized(transcriptLock) { transcripts }
+
     fun clearTranscript() {
         synchronized(transcriptLock) {
             recordedCues.clear()
+            transcripts++
         }
         synchronized(buildLock) {
             committedCues.clear()

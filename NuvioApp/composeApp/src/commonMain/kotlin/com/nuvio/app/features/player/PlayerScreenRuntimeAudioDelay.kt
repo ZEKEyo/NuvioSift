@@ -11,11 +11,19 @@ import androidx.compose.runtime.LaunchedEffect
 @Composable
 internal fun PlayerScreenRuntime.BindAudioDelayEffects() {
     val outputKey = rememberAudioOutputKey(enabled = playerSettingsUiState.rememberAudioDelayPerDevice)
+    // Live TV fork: a channel remembers its own audio delay (some channels' sound runs ahead of or
+    // behind the picture); channels without one use the device's as before.
+    val liveChannelKey = if (isLiveTv) activeVideoId?.takeIf { it.isNotBlank() } else null
 
-    LaunchedEffect(outputKey) {
+    LaunchedEffect(outputKey, liveChannelKey) {
         audioOutputKey = outputKey
-        if (outputKey != null) {
+        val channelDelay = liveChannelKey?.let { com.nuvio.app.features.livetv.data.LiveTvPreferences.channelAudioSyncMs(it) }
+        if (channelDelay != null) {
+            audioDelayMs = channelDelay
+        } else if (outputKey != null) {
             audioDelayMs = PlayerTrackPreferenceStorage.loadAudioDelayMs(outputKey) ?: 0
+        } else if (liveChannelKey != null) {
+            audioDelayMs = 0
         }
     }
 
@@ -27,6 +35,9 @@ internal fun PlayerScreenRuntime.BindAudioDelayEffects() {
 internal fun PlayerScreenRuntime.setAudioDelay(delayMs: Int) {
     val clamped = delayMs.coerceIn(AUDIO_DELAY_MIN_MS, AUDIO_DELAY_MAX_MS)
     audioDelayMs = clamped
-    audioOutputKey?.let { PlayerTrackPreferenceStorage.saveAudioDelayMs(it, clamped) }
+    // Live TV fork: on a channel, kept for that channel instead of for the whole device.
+    val liveChannelKey = if (isLiveTv) activeVideoId?.takeIf { it.isNotBlank() } else null
+    if (liveChannelKey != null) com.nuvio.app.features.livetv.data.LiveTvPreferences.setChannelAudioSync(liveChannelKey, clamped)
+    else audioOutputKey?.let { PlayerTrackPreferenceStorage.saveAudioDelayMs(it, clamped) }
     playerController?.setAudioDelayMs(clamped)
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">Cím kizárása…</string>
+    <string name="livetv_sports_exclude_title_hint">Rejtsd el a Sports listákat, ha a TV-műsor címük tartalmazza ezeket a szavakat.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">Kizárt címek</string>
+    <string name="livetv_sports_remove_excluded_title">%1$s eltávolítása</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">Video này đã đang chờ trong Tải xuống.</string>
+    <string name="nt_download_queued">Đã thêm vào Tải xuống</string>
+    <string name="dl_waiting_wifi">Đang chờ Wi-Fi</string>
+    <string name="dl_videos">Video NuTube</string>
+    <string name="dl_videos_desc">Giống Phim &amp; TV trừ khi bạn chọn thư mục</string>
+    <string name="dl_same_as_movies">Giống phim</string>
+    <string name="dl_pick_folder">Chọn thư mục…</string>
+    <string name="dl_with_downloads">Cùng các tải xuống khác</string>
+    <string name="dl_inside_app">Trong ứng dụng</string>
+    <string name="dl_video_quality">Chất lượng video NuTube</string>
+    <string name="dl_video_quality_desc">\"Hỏi mỗi lần\" cho bạn chọn trước khi tải</string>
+    <string name="dl_ask">Hỏi mỗi lần</string>
+    <string name="dl_wifi">Chỉ qua Wi-Fi</string>
+    <string name="dl_wifi_desc">Chờ Wi-Fi rồi tiếp tục</string>
+    <string name="dl_keep">Tiếp tục khi đóng ứng dụng</string>
+    <string name="dl_keep_desc">Video NuTube và bài hát hiện thông báo tiến độ; phim luôn tiếp tục</string>
+    <string name="dl_music">Âm nhạc</string>
+    <string name="dl_music_desc">Cũng hiện trong ứng dụng nhạc khác</string>
+    <string name="dl_song_quality">Chất lượng bài hát</string>
+    <string name="dl_song_quality_desc">Cao hơn tốn nhiều dung lượng hơn</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">Sao lưu bài hát đã tải</string>
+    <string name="dl_move_to">Chuyển đến…</string>
+    <string name="dl_remove_q">Xóa %1$s?</string>
+    <string name="dl_remove_body">Tệp video sẽ bị xóa khỏi điện thoại này.</string>
+</resources>

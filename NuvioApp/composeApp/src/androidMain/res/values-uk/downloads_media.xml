@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">Це відео вже чекає в Завантаженнях.</string>
+    <string name="nt_download_queued">Додано до Завантажень</string>
+    <string name="dl_waiting_wifi">Чекає на Wi-Fi</string>
+    <string name="dl_videos">Відео NuTube</string>
+    <string name="dl_videos_desc">Як Фільми й серіали, якщо не вибрати теку</string>
+    <string name="dl_same_as_movies">Як фільми</string>
+    <string name="dl_pick_folder">Вибрати теку…</string>
+    <string name="dl_with_downloads">Разом з іншими завантаженнями</string>
+    <string name="dl_inside_app">У застосунку</string>
+    <string name="dl_video_quality">Якість відео NuTube</string>
+    <string name="dl_video_quality_desc">«Питати щоразу» дає вибрати перед завантаженням</string>
+    <string name="dl_ask">Питати щоразу</string>
+    <string name="dl_wifi">Лише через Wi-Fi</string>
+    <string name="dl_wifi_desc">Чекає на Wi-Fi, потім продовжує</string>
+    <string name="dl_keep">Продовжувати із закритим застосунком</string>
+    <string name="dl_keep_desc">Відео NuTube і треки показують сповіщення про перебіг; фільми завантажуються завжди</string>
+    <string name="dl_music">Музика</string>
+    <string name="dl_music_desc">Видно і в інших музичних застосунках</string>
+    <string name="dl_song_quality">Якість треків</string>
+    <string name="dl_song_quality_desc">Вища займає більше місця</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">Збережіть копію завантажених треків</string>
+    <string name="dl_move_to">Перемістити в…</string>
+    <string name="dl_remove_q">Видалити %1$s?</string>
+    <string name="dl_remove_body">Відеофайл буде видалено з цього телефона.</string>
+</resources>

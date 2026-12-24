@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Eseménylisták</string>
+    <string name="livetv_sports_listing_schedule">Ütemezett események</string>
+    <string name="livetv_sports_listing_guide">TV-műsorlisták</string>
+    <string name="livetv_sports_listing_both">Mindkettő</string>
+    <string name="livetv_sports_listing_help">A TV-műsorod továbbra is segít csatornákat találni az ütemezett eseményekhez.</string>
+</resources>

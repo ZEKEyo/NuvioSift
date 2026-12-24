@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">Isključite naslov…</string>
+    <string name="livetv_sports_exclude_title_hint">Sakrijte popise za Sport kada njihov naslov u TV vodiču sadrži ove riječi.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">Isključeni naslovi</string>
+    <string name="livetv_sports_remove_excluded_title">Ukloni %1$s</string>
+</resources>

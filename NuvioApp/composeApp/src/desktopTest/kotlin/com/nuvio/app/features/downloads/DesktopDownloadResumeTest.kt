@@ -67,7 +67,7 @@ class DesktopDownloadResumeTest {
                     successUri = uri
                     completed.countDown()
                 },
-                onFailure = { message ->
+                onFailure = { message, _ ->
                     failureMessage = message
                     completed.countDown()
                 },
@@ -113,7 +113,7 @@ class DesktopDownloadResumeTest {
                 ),
                 onProgress = { _, _ -> headersReceived.countDown() },
                 onSuccess = { _, _ -> },
-                onFailure = {},
+                onFailure = { _, _ -> },
                 onPaused = { paused.countDown() },
             )
             assertTrue(headersReceived.await(5, TimeUnit.SECONDS))
@@ -122,7 +122,7 @@ class DesktopDownloadResumeTest {
         } finally {
             release.countDown()
             server.stop(0)
-            DownloadsPlatformDownloader.removePartialFile(fileName)
+            DownloadsPlatformDownloader.removePartialFile(testItem("http://127.0.0.1/video.mkv", fileName))
         }
     }
 
@@ -157,7 +157,7 @@ class DesktopDownloadResumeTest {
                 ),
                 onProgress = { _, _ -> },
                 onSuccess = { _, _ -> completed.countDown() },
-                onFailure = { message ->
+                onFailure = { message, _ ->
                     failureMessage = message
                     completed.countDown()
                 },
@@ -212,7 +212,7 @@ class DesktopDownloadResumeTest {
                 ),
                 onProgress = { _, _ -> },
                 onSuccess = { _, _ -> completed.countDown() },
-                onFailure = { message ->
+                onFailure = { message, _ ->
                     failureMessage = message
                     completed.countDown()
                 },

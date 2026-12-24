@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Zobraziť skóre</string>
+    <string name="livetv_channel_order_settings">Zoradiť kanály</string>
+    <string name="livetv_backup_order_groups">Preferované skupiny</string>
+    <string name="livetv_backup_order_groups_hint">Použiť poradie skupín, keď majú kanály rovnaký zdroj a kvalitu.</string>
+    <string name="livetv_backup_order_add_group">Pridať preferovanú skupinu</string>
+    <string name="livetv_backup_order_remove_group">Odstrániť %1$s</string>
+    <string name="livetv_backup_order_groups_search">Hľadať skupiny</string>
+    <string name="livetv_backup_order_groups_empty">V tomto playliste nie sú zodpovedajúce skupiny</string>
+    <string name="livetv_sports_add_pane">Pridať okno</string>
+    <string name="livetv_sports_remove_selected_pane">Odstrániť vybrané okno</string>
+    <string name="livetv_sports_close_controls">Zavrieť ovládanie športu</string>
+    <string name="livetv_sports_tap_game_hint">Klepnutím na zápas ho prehráte · podržaním zobrazíte jeho ďalšie streamy</string>
+    <string name="livetv_sports_no_streams_title">Zatiaľ nie sú k dispozícii žiadne streamy</string>
+    <string name="livetv_sports_no_streams_detail">Vyberte iný zápas alebo skontrolujte jeho vysielania na stránke Šport.</string>
+    <string name="livetv_sports_no_live_games_title">Nie sú k dispozícii žiadne živé zápasy</string>
+    <string name="livetv_sports_no_live_games_detail">Vaše športové riadky sa tu zobrazia, keď sú zápasy naživo alebo sa čoskoro začnú.</string>
+    <string name="livetv_sports_no_stream_toast">Pre tento zápas momentálne nie je žiadny stream. Podržte ho, aby ste videli jeho vysielania.</string>
+    <string name="livetv_sports_no_broadcast_toast">Pre tento zápas momentálne nie je k dispozícii žiadne vysielanie.</string>
+    <string name="livetv_sports_check_broadcasts">Skontrolovať vysielania</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 stream</item>
+        <item quantity="few">+%1$d streamy</item>
+        <item quantity="many">+%1$d streamov</item>
+        <item quantity="other">+%1$d streamov</item>
+    </plurals>
+</resources>

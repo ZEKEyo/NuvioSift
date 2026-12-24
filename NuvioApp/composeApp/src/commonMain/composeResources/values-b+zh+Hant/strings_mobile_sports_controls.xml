@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">顯示比分</string>
+    <string name="livetv_channel_order_settings">排序頻道</string>
+    <string name="livetv_backup_order_groups">優先群組</string>
+    <string name="livetv_backup_order_groups_hint">頻道來源和畫質相同時依群組順序排列。</string>
+    <string name="livetv_backup_order_add_group">新增優先群組</string>
+    <string name="livetv_backup_order_remove_group">移除 %1$s</string>
+    <string name="livetv_backup_order_groups_search">搜尋群組</string>
+    <string name="livetv_backup_order_groups_empty">此播放清單中沒有相符的群組</string>
+    <string name="livetv_sports_add_pane">新增窗格</string>
+    <string name="livetv_sports_remove_selected_pane">移除所選窗格</string>
+    <string name="livetv_sports_close_controls">關閉體育控制</string>
+    <string name="livetv_sports_tap_game_hint">點按比賽即可播放 · 長按檢視其其他訊號源</string>
+    <string name="livetv_sports_no_streams_title">暫無可用訊號源</string>
+    <string name="livetv_sports_no_streams_detail">請選擇另一場比賽，或在體育頁面上檢視其轉播。</string>
+    <string name="livetv_sports_no_live_games_title">暫無直播比賽</string>
+    <string name="livetv_sports_no_live_games_detail">當有比賽正在直播或即將開始時，你的體育行將顯示在這裡。</string>
+    <string name="livetv_sports_no_stream_toast">這場比賽目前沒有訊號源。長按可檢視其轉播。</string>
+    <string name="livetv_sports_no_broadcast_toast">這場比賽目前沒有可用的轉播。</string>
+    <string name="livetv_sports_check_broadcasts">檢視轉播</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="other">+%1$d 個訊號源</item>
+    </plurals>
+</resources>

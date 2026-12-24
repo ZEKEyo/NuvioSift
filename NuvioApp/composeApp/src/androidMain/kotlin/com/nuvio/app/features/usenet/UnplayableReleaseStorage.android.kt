@@ -18,4 +18,3 @@ internal class SharedPreferencesUnplayableReleaseStorage(context: Context) : Unp
 
     private companion object { const val KEY = "releases" }
 }
-

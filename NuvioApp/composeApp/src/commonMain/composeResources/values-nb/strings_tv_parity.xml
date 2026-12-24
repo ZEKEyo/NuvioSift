@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Vis kanaler i Live TV igjen</string>
+    <string name="mobile_sports_only">Bruk direktekanaler bare i Sports Hub</string>
+    <string name="mobile_sports_label">Bare Sports Hub</string>
+    <string name="mobile_compact_rows">Kompakt guide</string>
+    <string name="mobile_compact_rows_desc">Få plass til flere kanaler på skjermen.</string>
+    <string name="mobile_detailed_guide_rows">Detaljerte guiderader</string>
+    <string name="mobile_detailed_guide_rows_desc">Vis mer programinformasjon i høyere rader.</string>
+    <string name="mobile_two_line_channel_names">Kanalnavn på to linjer</string>
+    <string name="mobile_two_line_channel_names_desc">Bryt lange navn i kanallisten og guiden.</string>
+    <string name="mobile_show_episode_numbers">Episodenumre</string>
+    <string name="mobile_show_episode_numbers_desc">Ta med episodenumre når de er tilgjengelige.</string>
+    <string name="mobile_show_program_times">Programtider</string>
+    <string name="mobile_show_program_times_desc">Vis start- og sluttid ved siden av gjeldende program i kanallister.</string>
+    <string name="mobile_show_quality_badges_desc">Vis sist avspilte kvalitet i guiden, eller kvaliteten som står i kanal- eller gruppenavnet.</string>
+    <string name="mobile_show_group_counts">Antall kanaler</string>
+    <string name="mobile_show_group_counts_desc">Vis hvor mange kanaler hver gruppe har.</string>
+    <string name="mobile_group_icons">Gruppeikoner</string>
+    <string name="mobile_group_icons_desc">Vis ikoner ved siden av kanalgrupper. Låste grupper beholder alltid låsen.</string>
+    <string name="mobile_show_all_channels_group">Snarvei til alle kanaler</string>
+    <string name="mobile_show_all_channels_group_desc">Ta med en snarvei til alle tilgjengelige kanaler i guiden.</string>
+    <string name="mobile_remember_last_group">Husk guidegruppe</string>
+    <string name="mobile_remember_last_group_desc">Åpne den sist valgte kanalgruppen igjen.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Søk etter, spill av og last ned videoer.</string>
+    <string name="mobile_music_enabled">Musikk</string>
+    <string name="mobile_music_enabled_desc">Spill av musikk fra ditt eget bibliotek.</string>
+    <string name="mobile_music_while_browsing">Spill musikk mens du blar</string>
+    <string name="mobile_music_while_browsing_desc">Fortsett å lytte når du forlater Musikk.</string>
+    <string name="mobile_music_background_play">Bakgrunnsmusikk</string>
+    <string name="mobile_music_background_play_desc">Fortsett avspillingen når du forlater appen eller slår av skjermen.</string>
+    <string name="mobile_auto_clean">Automatisk opprydding av kanalnavn</string>
+    <string name="mobile_auto_clean_desc">Fjern frittstående land- og språkkoder. Navn du har redigert selv, beholdes.</string>
+    <string name="mobile_clean_terms">Ord som skal fjernes</string>
+    <string name="mobile_clean_terms_desc">Skill etiketter med komma. Samsvarende prefikser og suffikser skjules uten å endre kanal-ID-er.</string>
+    <string name="mobile_card_design">Stil på kampkort</string>
+    <string name="mobile_card_design_desc">Velg hvordan lagfarger vises bak kampene.</string>
+</resources>

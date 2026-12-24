@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">المباراة كاملة</string>
+    <string name="mgp_catchup_from">إعادة من %1$s</string>
+    <string name="mgp_your_recording">تسجيلك</string>
+    <string name="mgp_recorded_on">سُجّل %1$s</string>
+    <string name="mgp_get_nuvio_sports">احصل على Nuvio Live Sports</string>
+    <string name="mgp_no_replays">لا يوجد ما تعيد مشاهدته في قوائمك. إضافة Nuvio Live Sports فيها إعادات لمباريات كثيرة.</string>
+    <string name="mgp_tag_recorded">مسجّل</string>
+    <string name="mgp_leagues_hold_to_move">اضغط مطولاً على دوري لنقله.</string>
+</resources>

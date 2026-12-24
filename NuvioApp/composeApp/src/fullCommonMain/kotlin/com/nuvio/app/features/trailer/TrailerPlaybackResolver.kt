@@ -10,14 +10,20 @@ actual object TrailerPlaybackResolver {
     private val cacheMutex = Mutex()
     private var playbackCache = emptyMap<String, CachedPlaybackSource>()
 
-    actual suspend fun resolveFromYouTubeUrl(youtubeUrl: String): TrailerPlaybackSource? {
+    actual suspend fun resolveFromYouTubeUrl(
+        youtubeUrl: String,
+        maxAudioBitrateKbps: Int?,
+        preferredVideoHeight: Int?,
+        preferredVideoCodec: String?,
+    ): TrailerPlaybackSource? {
         if (youtubeUrl.isBlank()) return null
+        val cacheKey = "$youtubeUrl|$maxAudioBitrateKbps|$preferredVideoHeight|$preferredVideoCodec"
         cacheMutex.lock()
         try {
             playbackCache = playbackCache.filterValues { entry ->
                 entry.cachedAt.elapsedNow() < PlaybackCacheTtl
             }
-            playbackCache[youtubeUrl]?.let { cached ->
+            playbackCache[cacheKey]?.let { cached ->
                 TrailerExtractionPlatform.diagnostic(
                     "cache hit ageMs=${cached.cachedAt.elapsedNow().inWholeMilliseconds}",
                 )
@@ -27,12 +33,17 @@ actual object TrailerPlaybackResolver {
             cacheMutex.unlock()
         }
 
-        val source = extractor.extractPlaybackSource(youtubeUrl)
+        val source = extractor.extractPlaybackSource(
+            youtubeUrl,
+            maxAudioBitrateKbps,
+            preferredVideoHeight,
+            preferredVideoCodec,
+        )
         if (source != null) {
             cacheMutex.lock()
             try {
                 playbackCache = playbackCache + (
-                    youtubeUrl to CachedPlaybackSource(
+                    cacheKey to CachedPlaybackSource(
                         source = source,
                         cachedAt = TimeSource.Monotonic.markNow(),
                     )
@@ -47,6 +58,27 @@ actual object TrailerPlaybackResolver {
     actual suspend fun resolveSingleUrlFromYouTubeUrl(youtubeUrl: String): String? {
         if (youtubeUrl.isBlank()) return null
         return extractor.extractSingleUrl(youtubeUrl)
+    }
+
+    actual suspend fun resolveProgressiveMp4FromYouTubeUrl(youtubeUrl: String): String? {
+        if (youtubeUrl.isBlank()) return null
+        return extractor.extractProgressiveMp4Url(youtubeUrl)
+    }
+
+    actual suspend fun resolveProgressiveMp4OptionsFromYouTubeUrl(
+        youtubeUrl: String,
+    ): List<TrailerProgressiveDownloadOption> {
+        if (youtubeUrl.isBlank()) return emptyList()
+        return extractor.extractProgressiveMp4Options(youtubeUrl)
+    }
+
+    actual suspend fun resolveAudioDownloadOptionFromYouTubeUrl(
+        youtubeUrl: String,
+        excludedClients: Set<String>,
+        maxAudioBitrateKbps: Int?,
+    ): TrailerAudioDownloadOption? {
+        if (youtubeUrl.isBlank()) return null
+        return extractor.extractAudioDownloadOption(youtubeUrl, excludedClients, maxAudioBitrateKbps)
     }
 
     private data class CachedPlaybackSource(

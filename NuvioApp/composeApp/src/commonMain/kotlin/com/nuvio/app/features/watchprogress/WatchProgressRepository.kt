@@ -1,5 +1,6 @@
 package com.nuvio.app.features.watchprogress
 
+
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
@@ -19,10 +20,12 @@ import com.nuvio.app.features.tracking.TrackingProgressSnapshot
 import com.nuvio.app.features.tracking.TrackingProviderId
 import com.nuvio.app.features.tracking.TrackingProviderRegistry
 import com.nuvio.app.features.tracking.TrackingSettingsRepository
+import com.nuvio.app.features.tracking.localCompletionThresholdFor
 import com.nuvio.app.features.tracking.WatchProgressSource
 import com.nuvio.app.features.tracking.effectiveWatchProgressSource
 import com.nuvio.app.features.tracking.providerId
 import com.nuvio.app.features.watching.application.WatchingActions
+import com.nuvio.app.features.watching.domain.completionFractionFor
 import com.nuvio.app.features.watching.sync.ProgressDeltaEvent
 import com.nuvio.app.features.watching.sync.ProgressSyncRecord
 import com.nuvio.app.features.watching.sync.ProgressSyncAdapter
@@ -540,6 +543,22 @@ object WatchProgressRepository {
             log.e(error) { "Failed to refresh ${provider.providerId.storageId} watch progress" }
             false
         }
+    }
+
+    /*
+     * Only the active source has a say: with the app's own progress as the source the local bar stays
+     * the one this device decides by, whatever the connected trackers count. A source that cannot
+     * name its bar leaves the local one in place rather than failing the progress save.
+     */
+    private fun sourceCompletionThreshold(contentEndPercent: Double?): Double? {
+        val provider = activeProgressProvider() ?: return null
+        val sourcePercent = try {
+            provider.completionThresholdPercent(contentEndPercent)
+        } catch (error: Throwable) {
+            log.w(error) { "${provider.providerId.storageId} completion threshold unavailable" }
+            null
+        }
+        return localCompletionThresholdFor(sourcePercent)
     }
 
     private fun activeProgressProvider(): TrackingProgressProvider? =
@@ -1171,18 +1190,32 @@ object WatchProgressRepository {
         session: WatchProgressPlaybackSession,
         snapshot: PlayerPlaybackSnapshot,
         syncRemote: Boolean = true,
+        contentEndPercent: Double? = null,
     ) {
         ensureLoaded()
-        upsert(session = session, snapshot = snapshot, persist = true, syncRemote = syncRemote)
+        upsert(
+            session = session,
+            snapshot = snapshot,
+            persist = true,
+            syncRemote = syncRemote,
+            contentEndPercent = contentEndPercent,
+        )
     }
 
     fun flushPlaybackProgress(
         session: WatchProgressPlaybackSession,
         snapshot: PlayerPlaybackSnapshot,
         syncRemote: Boolean = true,
+        contentEndPercent: Double? = null,
     ) {
         ensureLoaded()
-        upsert(session = session, snapshot = snapshot, persist = true, syncRemote = syncRemote)
+        upsert(
+            session = session,
+            snapshot = snapshot,
+            persist = true,
+            syncRemote = syncRemote,
+            contentEndPercent = contentEndPercent,
+        )
     }
 
     fun applyExternalProgress(entries: List<WatchProgressEntry>) {
@@ -1279,6 +1312,31 @@ object WatchProgressRepository {
         pushDeleteToServer(entriesToRemove)
     }
 
+    /** Clears Live TV entries saved by older versions (or synced in from them), here and on the server. */
+    fun removeLiveTvProgress() {
+        ensureLoaded()
+        val entriesToRemove = currentEntries().filter { entry -> entry.isLiveTvEntry() }
+        if (entriesToRemove.isEmpty()) return
+
+        activeProgressProvider()?.let { provider ->
+            val locallyRemovedEntries = removeStoredLocalEntries(entriesToRemove)
+            provider.applyOptimisticRemoval(entriesToRemove)
+            if (locallyRemovedEntries.isNotEmpty()) persist()
+            publish()
+            syncScope.launch {
+                removeProviderProgress(provider, entriesToRemove, "remove live tv progress")
+            }
+            return
+        }
+
+        entriesToRemove.forEach { entry ->
+            removeLocalEntry(entry.resolvedProgressKey())
+        }
+        publish()
+        persist()
+        pushDeleteToServer(entriesToRemove)
+    }
+
     fun progressForVideo(
         videoId: String,
         parentMetaId: String? = null,
@@ -1328,14 +1386,26 @@ object WatchProgressRepository {
         snapshot: PlayerPlaybackSnapshot,
         persist: Boolean,
         syncRemote: Boolean,
+        contentEndPercent: Double? = null,
     ) {
+        // Live TV (channels, catch-up, recordings) is never recorded as watch progress.
+        if (session.contentType == LiveTvWatchProgressType || session.parentMetaType == LiveTvWatchProgressType) return
+        // Adult On Demand titles never go in Continue watching.
+        if (com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.neverSaves(session.videoId)) return
         val targetProfileId = session.profileId
         val positionMs = snapshot.positionMs.coerceAtLeast(0L)
         val durationMs = snapshot.durationMs.coerceAtLeast(0L)
+        // The credits marker says where the content really ends, and the tracker reads the same number
+        // for the same release, so the local state cannot call a playback finished before it.
+        val completionFraction = listOfNotNull(
+            completionFractionFor(contentEndPercent),
+            if (snapshot.isEnded) null else sourceCompletionThreshold(contentEndPercent),
+        ).maxOrNull()
         val isCompleted = isWatchProgressComplete(
             positionMs = positionMs,
             durationMs = durationMs,
             isEnded = snapshot.isEnded,
+            completionFraction = completionFraction,
         )
         if (!isCompleted && !shouldStoreWatchProgress(positionMs = positionMs, durationMs = durationMs)) {
             return
@@ -1370,6 +1440,7 @@ object WatchProgressRepository {
             pauseDescription = session.pauseDescription,
             lastSourceUrl = session.lastSourceUrl,
             isCompleted = isCompleted,
+            completionFraction = completionFraction?.toFloat(),
         ).normalizedCompletion()
 
         if (targetProfileId != currentProfileId || ProfileRepository.activeProfileId != targetProfileId) {

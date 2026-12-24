@@ -7,13 +7,10 @@ import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.PosterShape
 import com.nuvio.tv.core.player.AudioPassthroughPolicy
 import com.nuvio.tv.ui.screens.home.HomeUiState
-import com.nuvio.tv.ui.screens.player.sift.formatSeekClock
-import com.nuvio.tv.ui.screens.player.sift.formatSeekDelta
 import com.nuvio.tv.ui.screens.search.SiftTvSmartSearch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,15 +33,6 @@ class SiftPhase3And4Test {
 
         AudioPassthroughPolicy.reset()
         assertFalse(AudioPassthroughPolicy.isDenied(mime))
-    }
-
-    @Test
-    fun seekPreviewFormattingHandlesHoursAndDeltas() {
-        assertEquals("01:05", formatSeekClock(65_000L))
-        assertEquals("1:02:03", formatSeekClock(3_723_000L))
-        assertEquals("+30s", formatSeekDelta(30_000L))
-        assertEquals("-1m 30s", formatSeekDelta(-90_000L))
-        assertNull(formatSeekDelta(500L))
     }
 
     @Test

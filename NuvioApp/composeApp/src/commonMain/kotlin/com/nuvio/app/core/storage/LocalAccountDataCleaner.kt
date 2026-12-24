@@ -51,10 +51,14 @@ internal object LocalAccountDataCleaner {
         ProfileSettingsSync.clearAccountState()
         ContinueWatchingEnrichmentCache.clearLocalState()
         WatchProgressRepository.clearLocalState()
+        com.nuvio.app.features.watchstats.WatchStatsRepository.clearAccountData()
         WatchedRepository.clearLocalState()
         LibraryRepository.runAccountStorageWipe {
             wipePlatformStorage()
         }
+        // What's gone from this device now was not removed by anybody: sync must not delete it elsewhere.
+        com.nuvio.app.features.livetv.sync.LiveTvCloudSync.localDataCleared()
+        com.nuvio.app.features.livetv.sync.LiveTvDriveSync.localDataCleared()
 
         ProfileRepository.clearInMemory()
         MemberAccessRepository.clearLocalState()

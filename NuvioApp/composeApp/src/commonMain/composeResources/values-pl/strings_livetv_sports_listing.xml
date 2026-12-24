@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Lista wydarzeń</string>
+    <string name="livetv_sports_listing_schedule">Zaplanowane wydarzenia</string>
+    <string name="livetv_sports_listing_guide">Pozycje przewodnika TV</string>
+    <string name="livetv_sports_listing_both">Oba</string>
+    <string name="livetv_sports_listing_help">Twój przewodnik TV nadal pomaga znaleźć kanały dla zaplanowanych wydarzeń.</string>
+</resources>

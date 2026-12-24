@@ -67,6 +67,10 @@ internal object AppIconRepository {
         _state.value = current.copy(changeFailed = false)
     }
 
+    internal fun onLauncherIconRestored(icon: AppIconOption) {
+        hasLoaded = true
+        _state.value = AppIconSettingsState(selected = icon)
+    }
     private suspend fun revertWhenEntitlementLost() {
         MemberAccessRepository.verifiedAccess.filterNotNull().collect { access ->
             if (isEntitled(access)) return@collect

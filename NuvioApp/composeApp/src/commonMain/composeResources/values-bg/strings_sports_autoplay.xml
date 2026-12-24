@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Автоматично възпроизвеждане на мача</string>
+    <string name="livetv_sports_autoplay_hint">Какво се случва, когато докоснете мач на живо.</string>
+    <string name="livetv_sports_autoplay_off">Изключено</string>
+    <string name="livetv_sports_autoplay_off_hint">Отворете мача и изберете „Гледай“ или канал.</string>
+    <string name="livetv_sports_autoplay_immediate">Възпроизвеждане веднага</string>
+    <string name="livetv_sports_autoplay_immediate_hint">Пусни източника с най-висок рейтинг.</string>
+    <string name="livetv_sports_autoplay_check">Първо проверка на потоците</string>
+    <string name="livetv_sports_autoplay_check_hint">Пуснете най-добрия работещ източник. Ако проверка не може да потвърди поток, изберете от каналите на мача.</string>
+    <string name="livetv_sports_autoplay_limit">Потоци за проверка</string>
+    <string name="livetv_sports_autoplay_limit_hint">Максимален брой потоци, които автоматичното възпроизвеждане проверява, преди да избере източник.</string>
+    <string name="livetv_sports_autoplay_checking">Проверка на потоците…</string>
+    <string name="livetv_sports_autoplay_pick_source">Изберете поток от каналите за този мач.</string>
+</resources>

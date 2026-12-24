@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">メニューと機能</string>
+    <string name="phone_menu_description">バーに置くページと「その他」に入れるページ</string>
+    <string name="phone_menu_more">その他</string>
+    <string name="phone_menu_bar">バー</string>
+    <string name="phone_menu_off">オフ</string>
+    <string name="phone_menu_pages">ページ</string>
+    <string name="phone_menu_section_app">アプリ</string>
+    <string name="phone_menu_edit">メニューを編集</string>
+    <string name="phone_menu_reset">リセット</string>
+    <string name="phone_menu_hint">各ページの場所を選びます。バーには最大%1$dページまで入り、残りは「その他」に入ります。ドラッグで順番を変更できます。</string>
+    <string name="phone_menu_moved">スペースを空けるため、%1$sを「その他」に移動しました</string>
+    <string name="phone_menu_drag">ドラッグして並べ替え</string>
+    <string name="settings_root_nutube_description">動画、登録チャンネル、ダウンロード</string>
+    <string name="settings_root_music_description">音楽ライブラリと再生</string>
+    <string name="settings_media_open">%1$sを開く</string>
+    <string name="settings_media_open_desc">アカウントやソースなどはページ内にあります</string>
+</resources>

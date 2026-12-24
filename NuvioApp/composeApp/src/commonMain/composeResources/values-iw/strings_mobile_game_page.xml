@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">המשחק המלא</string>
+    <string name="mgp_catchup_from">צפייה חוזרת ב־%1$s</string>
+    <string name="mgp_your_recording">ההקלטה שלך</string>
+    <string name="mgp_recorded_on">הוקלט %1$s</string>
+    <string name="mgp_get_nuvio_sports">להשיג את Nuvio Live Sports</string>
+    <string name="mgp_no_replays">אין מה לצפות שוב ברשימות שלך. בתוסף Nuvio Live Sports יש שידורים חוזרים של משחקים רבים.</string>
+    <string name="mgp_tag_recorded">מוקלט</string>
+    <string name="mgp_leagues_hold_to_move">לחצו לחיצה ארוכה על ליגה כדי להזיז אותה.</string>
+</resources>

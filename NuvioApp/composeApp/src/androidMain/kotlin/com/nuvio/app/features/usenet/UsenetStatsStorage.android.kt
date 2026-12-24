@@ -21,4 +21,3 @@ internal class SharedPreferencesUsenetStatsStorage(context: Context) : UsenetSta
 
     private companion object { const val KEY = "stats" }
 }
-

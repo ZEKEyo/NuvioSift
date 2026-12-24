@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Μενού και λειτουργίες</string>
+    <string name="phone_menu_description">Ποιες σελίδες είναι στη γραμμή ή στο Περισσότερα</string>
+    <string name="phone_menu_more">Περισσότερα</string>
+    <string name="phone_menu_bar">Γραμμή</string>
+    <string name="phone_menu_off">Ανενεργό</string>
+    <string name="phone_menu_pages">Σελίδες</string>
+    <string name="phone_menu_section_app">Εφαρμογή</string>
+    <string name="phone_menu_edit">Επεξεργασία μενού</string>
+    <string name="phone_menu_reset">Επαναφορά</string>
+    <string name="phone_menu_hint">Επιλέξτε πού θα μπει κάθε σελίδα. Στη γραμμή χωρούν έως %1$d σελίδες· οι υπόλοιπες είναι στο Περισσότερα. Σύρετε για να αλλάξετε τη σειρά.</string>
+    <string name="phone_menu_moved">Το %1$s μετακινήθηκε στο Περισσότερα για να ελευθερωθεί χώρος</string>
+    <string name="phone_menu_drag">Σύρετε για αναδιάταξη</string>
+    <string name="settings_root_nutube_description">Βίντεο, συνδρομές και λήψεις</string>
+    <string name="settings_root_music_description">Η μουσική σας βιβλιοθήκη και η αναπαραγωγή</string>
+    <string name="settings_media_open">Άνοιγμα %1$s</string>
+    <string name="settings_media_open_desc">Λογαριασμός, πηγές και άλλα βρίσκονται μέσα στη σελίδα</string>
+</resources>

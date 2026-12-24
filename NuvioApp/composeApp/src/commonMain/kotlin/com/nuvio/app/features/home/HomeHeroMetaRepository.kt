@@ -32,6 +32,7 @@ internal data class HomeHeroState(
     val items: List<MetaPreview>,
     val showImdbRating: Boolean,
     val showMdbListRatings: Boolean,
+    val ratingOrder: List<String> = MdbListMetadataService.PROVIDER_PRIORITY_ORDER,
 )
 
 internal data class HomeHeroMeta(
@@ -60,6 +61,7 @@ internal object HomeHeroMetaRepository {
         ratingSettings: MdbListSettings?,
         permits: Semaphore,
     ) {
+        com.nuvio.app.core.concurrent.PlaybackMemory.awaitBackgroundSlot()
         val key = item.stableKey()
         coroutineScope {
             val details = async { permits.withPermit { fetchDetails(item) } }
@@ -163,6 +165,7 @@ internal fun rememberHomeHeroState(items: List<MetaPreview>): HomeHeroState {
         items = heroItems,
         showImdbRating = metaScreenSettings.showOverallRatings,
         showMdbListRatings = showMdbListRatings,
+        ratingOrder = mdbListSettings.ratingOrder,
     )
 }
 

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Live TVにチャンネルを再表示</string>
+    <string name="mobile_sports_only">ライブチャンネルをSports Hubでのみ使用</string>
+    <string name="mobile_sports_label">Sports Hubのみ</string>
+    <string name="mobile_compact_rows">コンパクトガイド</string>
+    <string name="mobile_compact_rows_desc">画面により多くのチャンネルを表示します。</string>
+    <string name="mobile_detailed_guide_rows">詳細なガイド行</string>
+    <string name="mobile_detailed_guide_rows_desc">行を高くして番組情報を詳しく表示します。</string>
+    <string name="mobile_two_line_channel_names">チャンネル名を2行表示</string>
+    <string name="mobile_two_line_channel_names_desc">チャンネルリストとガイドで長い名前を折り返します。</string>
+    <string name="mobile_show_episode_numbers">エピソード番号</string>
+    <string name="mobile_show_episode_numbers_desc">利用可能な場合はエピソード番号を表示します。</string>
+    <string name="mobile_show_program_times">番組の時間</string>
+    <string name="mobile_show_program_times_desc">チャンネルリストで現在の番組の横に開始・終了時刻を表示します。</string>
+    <string name="mobile_show_quality_badges_desc">ガイドに最後に再生した画質、またはチャンネル名やグループ名に含まれる画質を表示します。</string>
+    <string name="mobile_show_group_counts">チャンネル数</string>
+    <string name="mobile_show_group_counts_desc">各グループのチャンネル数を表示します。</string>
+    <string name="mobile_group_icons">グループアイコン</string>
+    <string name="mobile_group_icons_desc">チャンネルグループの横にアイコンを表示します。ロックされたグループには常に鍵が表示されます。</string>
+    <string name="mobile_show_all_channels_group">すべてのチャンネルへのショートカット</string>
+    <string name="mobile_show_all_channels_group_desc">ガイドに利用可能なすべてのチャンネルへのショートカットを表示します。</string>
+    <string name="mobile_remember_last_group">ガイドのグループを記憶</string>
+    <string name="mobile_remember_last_group_desc">最後に選んだチャンネルグループを再び開きます。</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">動画を検索、再生、ダウンロードします。</string>
+    <string name="mobile_music_enabled">音楽</string>
+    <string name="mobile_music_enabled_desc">自分のライブラリの音楽を再生します。</string>
+    <string name="mobile_music_while_browsing">閲覧中も音楽を再生</string>
+    <string name="mobile_music_while_browsing_desc">音楽を離れても再生を続けます。</string>
+    <string name="mobile_music_background_play">バックグラウンド再生</string>
+    <string name="mobile_music_background_play_desc">アプリを離れたり画面をオフにしても再生を続けます。</string>
+    <string name="mobile_auto_clean">チャンネル名の自動クリーンアップ</string>
+    <string name="mobile_auto_clean_desc">単独の国・言語タグを削除します。自分で編集した名前はそのまま残ります。</string>
+    <string name="mobile_clean_terms">削除する語句</string>
+    <string name="mobile_clean_terms_desc">ラベルはカンマで区切ります。一致する接頭辞・接尾辞はチャンネルIDを変えずに非表示になります。</string>
+    <string name="mobile_card_design">試合カードのスタイル</string>
+    <string name="mobile_card_design_desc">試合の背景にチームカラーをどう表示するかを選びます。</string>
+</resources>

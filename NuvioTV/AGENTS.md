@@ -6,6 +6,9 @@
 1. **Read `HANDOFF.md` first** — it holds the Android TV architecture map (`sift/`, `audiosync/`, `dubtitle/`, `sift-addon/`) and CI details. The live release state and priorities are in the root `HANDOFF.md`.
 2. When making changes that also affect iPhone or Windows parity, change `../NuvioApp/` (iPhone and Windows) too, or put the logic in `../sift-core/`.
 
+## Live TV and account sync
+The Android TV implementation lives in `app/src/main/java/com/nuvio/tv/livetv/`. See `sync/LiveTvCloudSync.kt` for Setup Sync and `sync/SiftSettingsSync.kt` for Sift's per-profile choices. The shared wire format and supported key names live in the monorepo's `sift-core/`. Test the TV client with `:app:testFullReleaseUnitTest --tests "com.nuvio.tv.livetv.sync.*"`.
+
 ## Core Working Rules
 - **Batch, then push:** Keep fixes batched locally; commit and push only when the owner asks to push.
 - **Keep `HANDOFF.md` & `AGENTS.md` updated:** Update `HANDOFF.md` whenever release state, architecture, or priorities change, and update `AGENTS.md` whenever a major new feature, folder, or build/release rule is added (skip for small bugfixes or routine version bumps).

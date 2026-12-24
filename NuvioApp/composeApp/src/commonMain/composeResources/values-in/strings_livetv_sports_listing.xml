@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Daftar acara</string>
+    <string name="livetv_sports_listing_schedule">Acara terjadwal</string>
+    <string name="livetv_sports_listing_guide">Daftar panduan TV</string>
+    <string name="livetv_sports_listing_both">Keduanya</string>
+    <string name="livetv_sports_listing_help">Panduan TV Anda tetap membantu menemukan saluran untuk acara terjadwal.</string>
+</resources>

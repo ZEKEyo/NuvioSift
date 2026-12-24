@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Live-Sender ansehen</string>
+    <string name="livetv_sports_final_tune_hint">Das Spiel ist als beendet eingetragen. Wähle einen Sender, um zu sehen, was jetzt läuft.</string>
+    <string name="livetv_sports_choose_another_channel">Anderen Sender wählen</string>
+    <string name="livetv_sports_no_live_channels">Keine Live-Sender für dieses Spiel gefunden.</string>
+</resources>

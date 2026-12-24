@@ -5,6 +5,9 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import com.nuvio.app.controller.ControllerFocusEngine
 import com.nuvio.app.controller.ControllerManager
+import com.nuvio.app.features.livetv.ui.musicSettingsContent
+import com.nuvio.app.features.livetv.ui.nuTubeSettingsContent
+import com.nuvio.app.phoneMenuSettingsContent
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.ui.FocusPresence
 import com.nuvio.app.core.ui.nuvioDesktopDragScroll
@@ -35,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,6 +93,7 @@ import com.nuvio.app.features.debrid.DebridSettings
 import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.home.HomeCatalogSettingsItem
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
+import com.nuvio.app.features.livetv.ui.liveTvSettingsContent
 import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
 import com.nuvio.app.features.mdblist.MdbListSettings
 import com.nuvio.app.features.mdblist.MdbListSettingsRepository
@@ -113,6 +118,7 @@ import com.nuvio.app.navigation.LocalUseNativeNavigation
 import com.nuvio.app.features.party.PartyRepository
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.isIos
+import com.nuvio.app.features.downloads.downloadsSettingsContent
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_root
 import kotlinx.coroutines.delay
@@ -140,6 +146,15 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
             UsenetRepository.isSupported
         SettingsPage.PlaybackPlayer -> playerSelectionAvailable
         SettingsPage.Notifications -> AppFeaturePolicy.notificationsEnabled
+        SettingsPage.NuTube -> com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable
+        SettingsPage.Music -> com.nuvio.app.features.livetv.ui.MediaPages.available
+        SettingsPage.Downloads -> if (isIos) {
+            com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions != null
+        } else {
+            AppFeaturePolicy.downloadsEnabled
+        }
+        SettingsPage.PhoneMenu -> com.nuvio.app.PhoneMenu.supported
+        SettingsPage.IosAvailability -> isIos
         else -> true
     }
 
@@ -162,7 +177,8 @@ fun SettingsScreen(
     onRequestedPageConsumed: () -> Unit = {},
     rootActionsEnabled: Boolean = true,
     isSelectedTab: Boolean = true,
-    onNavigatePage: ((pageName: String, title: String) -> Unit)? = null,
+    onNavigatePage: ((pageName: String, title: String, settingTitle: String?) -> Unit)? = null,
+    initialSettingTitle: String? = null,
     onExternalBack: (() -> Unit)? = null,
     showInternalHeader: Boolean = true,
     onSwitchProfile: (() -> Unit)? = null,
@@ -322,11 +338,13 @@ fun SettingsScreen(
             if (!ContentEntry.request()) focusManager.moveFocus(FocusDirection.Next)
         }
 
-        fun openPage(targetPage: SettingsPage) {
+        var settingTitle by rememberSaveable(initialPageName, initialSettingTitle) { mutableStateOf(initialSettingTitle) }
+        fun openPage(targetPage: SettingsPage, rowTitle: String? = null) {
             if (!targetPage.isEnabledByPolicy()) return
             val externalNavigator = onNavigatePage
             if (externalNavigator == null) {
                 if (searching && targetPage != SettingsPage.Root) searchResultPage = targetPage.name
+                settingTitle = rowTitle
                 currentPage = targetPage.name
                 return
             }
@@ -337,7 +355,15 @@ fun SettingsScreen(
             externalNavigator(
                 targetPage.name,
                 pageTitles.getValue(targetPage),
+                rowTitle,
             )
+        }
+        val sharingLaunch by com.nuvio.app.features.sharing.SharingLaunch.pending.collectAsState()
+        LaunchedEffect(sharingLaunch) {
+            if (sharingLaunch) {
+                com.nuvio.app.features.sharing.SharingLaunch.pending.value = false
+                openPage(SettingsPage.Sharing)
+            }
         }
 
         fun navigateBack() {
@@ -349,7 +375,8 @@ fun SettingsScreen(
             if (onNavigatePage != null && onExternalBack != null) {
                 onExternalBack()
             } else {
-                currentPage = parentPage.name
+                currentPage = if (settingTitle == null) parentPage.name else SettingsPage.Root.name
+                settingTitle = null
             }
         }
 
@@ -447,7 +474,9 @@ fun SettingsScreen(
                         scrollToTopRequests = scrollToTopRequests,
                         settingsSearchQuery = searchQuery,
                         onSearchQueryChange = { searchQuery = it },
-                        onPageChange = ::openPage,
+                        onPageChange = { openPage(it) },
+                        onSearchRow = { openPage(it.page, it.title) },
+                        settingTitle = settingTitle,
                         onNavigateBack = ::navigateBack,
                         showInternalHeader = showInternalHeader,
                         rememberLastProfileEnabled = profileSettingsState.rememberLastProfileEnabled,
@@ -497,7 +526,9 @@ fun SettingsScreen(
                         scrollToTopRequests = scrollToTopRequests,
                         settingsSearchQuery = searchQuery,
                         onSearchQueryChange = { searchQuery = it },
-                        onPageChange = ::openPage,
+                        onPageChange = { openPage(it) },
+                        onSearchRow = { openPage(it.page, it.title) },
+                        settingTitle = settingTitle,
                         onNavigateBack = ::navigateBack,
                         showInternalHeader = showInternalHeader,
                         rememberLastProfileEnabled = profileSettingsState.rememberLastProfileEnabled,
@@ -561,6 +592,8 @@ private fun MobileSettingsScreen(
     settingsSearchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onPageChange: (SettingsPage) -> Unit,
+    onSearchRow: (SettingsSearchTarget.Row) -> Unit,
+    settingTitle: String?,
     onNavigateBack: () -> Unit,
     showInternalHeader: Boolean,
     rememberLastProfileEnabled: Boolean,
@@ -609,11 +642,13 @@ private fun MobileSettingsScreen(
     onCollectionsClick: () -> Unit = {},
     onWatchPartyClick: () -> Unit = {},
 ) {
+    val sharingState=rememberSharingUiState(page==SettingsPage.Sharing)
     val saveableStateHolder = rememberSaveableStateHolder()
     saveableStateHolder.SaveableStateProvider(page.name) {
         var rootSearchVisible by rememberSaveable { mutableStateOf(true) }
         var rootSearchRevealAnimating by rememberSaveable { mutableStateOf(false) }
-        val listState = rememberLazyListState()
+        val sharingLists=remember { mutableMapOf<String,androidx.compose.foundation.lazy.LazyListState>() }
+        val listState = if(page==SettingsPage.Sharing) remember(sharingState.route) {sharingLists.getOrPut(sharingState.route) {androidx.compose.foundation.lazy.LazyListState()}} else rememberLazyListState()
         ScreenActivityEffect(listState) { screenActive ->
             if (!screenActive) listState.stopScroll()
         }
@@ -634,6 +669,7 @@ private fun MobileSettingsScreen(
         }
         fun openSearchTarget(target: SettingsSearchTarget) {
             when (target) {
+                is SettingsSearchTarget.Row -> onSearchRow(target)
                 is SettingsSearchTarget.Page -> when (target.page) {
                     SettingsPage.Account -> onAccountClick()
                     SettingsPage.SupportersContributors -> {
@@ -674,7 +710,9 @@ private fun MobileSettingsScreen(
         }
 
         val watchPartyRowClick = watchPartyRow(onWatchPartyClick)
+        SettingsSearchLanding(settingTitle, listState, headerPadding = if (showInternalHeader) 68.dp else 0.dp) {
         NuvioScreen(
+            titleAddsStatusBar = showInternalHeader,
             modifier = Modifier.nestedScroll(rootSearchRevealConnection),
             topPadding = if (topChromePadding != null) 0.dp else null,
             listState = listState,
@@ -684,9 +722,9 @@ private fun MobileSettingsScreen(
                 stickyHeader {
                     val previousPage = page.previousPage()
                     NuvioScreenHeader(
-                        title = stringResource(page.titleRes),
+                        title = if(page==SettingsPage.Sharing) sharingState.title() else stringResource(page.titleRes),
                         topPadding = topChromePadding,
-                        onBack = previousPage?.let { { onNavigateBack() } },
+                        onBack = previousPage?.let { { if(page==SettingsPage.Sharing && sharingState.busy) Unit else if(page==SettingsPage.Sharing && sharingState.canBack) sharingState.back() else onNavigateBack() } },
                     )
                 }
             } else {
@@ -727,6 +765,7 @@ private fun MobileSettingsScreen(
                         )
                     }
                 }
+                SettingsPage.Sharing -> sharingSettingsContent(sharingState,isTablet=false,onSwitchProfile=onSwitchProfile)
                 SettingsPage.Account -> accountSettingsContent(
                     isTablet = false,
                 )
@@ -787,10 +826,12 @@ private fun MobileSettingsScreen(
                     isTablet = false,
                     onSupportersContributorsClick = onSupportersContributorsClick,
                     onLicensesAttributionsClick = onLicensesAttributionsClick,
+                    onIosAvailabilityClick = { onPageChange(SettingsPage.IosAvailability) },
                     onCheckForUpdatesClick = onCheckForUpdatesClick,
                     onTestUpdateBannerClick = onTestUpdateBannerClick,
                     showSupportersContributorsPage = AppFeaturePolicy.supportersContributorsPageEnabled,
                 )
+                SettingsPage.IosAvailability -> iosAvailabilityContent(isTablet = false)
                 SettingsPage.Advanced -> advancedSettingsContent(
                     isTablet = false,
                     rememberLastProfileEnabled = rememberLastProfileEnabled,
@@ -890,7 +931,21 @@ private fun MobileSettingsScreen(
                     mdbListConnected = mdbListConnected,
                     onCommentsEnabledChange = TraktCommentsSettings::setEnabled,
                 )
+                SettingsPage.LiveTv -> liveTvSettingsContent(
+                    isTablet = false,
+                    onOpenSync = { com.nuvio.app.features.sharing.SharingLaunch.openSection.value = SHARING_SYNC; com.nuvio.app.features.sharing.SharingLaunch.pending.value = true },
+                    onIosAvailabilityClick = { onPageChange(SettingsPage.IosAvailability) },
+                )
+                SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = false)
+                SettingsPage.Music -> musicSettingsContent(isTablet = false)
+                SettingsPage.Downloads -> if (isIos) {
+                    item { com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(false) }
+                } else {
+                    downloadsSettingsContent(isTablet = false)
+                }
+                SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = false)
             }
+        }
         }
     }
 }
@@ -945,6 +1000,8 @@ private fun TabletSettingsScreen(
     settingsSearchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onPageChange: (SettingsPage) -> Unit,
+    onSearchRow: (SettingsSearchTarget.Row) -> Unit,
+    settingTitle: String?,
     onNavigateBack: () -> Unit,
     showInternalHeader: Boolean,
     rememberLastProfileEnabled: Boolean,
@@ -986,6 +1043,7 @@ private fun TabletSettingsScreen(
     onCollectionsClick: () -> Unit = {},
     onWatchPartyClick: () -> Unit = {},
 ) {
+    val sharingState=rememberSharingUiState(page==SettingsPage.Sharing)
     var selectedCategory by rememberSaveable { mutableStateOf(SettingsCategory.Look.name) }
     val activeCategory = settingsCategoryForName(selectedCategory)
     val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -1000,6 +1058,13 @@ private fun TabletSettingsScreen(
     fun openInlinePage(page: SettingsPage) {
         selectedCategory = page.category.name
         onPageChange(page)
+    }
+    val sharingLaunch by com.nuvio.app.features.sharing.SharingLaunch.pending.collectAsState()
+    LaunchedEffect(sharingLaunch) {
+        if (sharingLaunch) {
+            com.nuvio.app.features.sharing.SharingLaunch.pending.value = false
+            openInlinePage(SettingsPage.Sharing)
+        }
     }
 
     val saveableStateHolder = rememberSaveableStateHolder()
@@ -1071,6 +1136,7 @@ private fun TabletSettingsScreen(
             val hapticScope = rememberCoroutineScope()
             fun openSearchTarget(target: SettingsSearchTarget) {
                 when (target) {
+                    is SettingsSearchTarget.Row -> onSearchRow(target)
                     is SettingsSearchTarget.Page -> {
                         if (target.page.isEnabledByPolicy()) {
                             openInlinePage(target.page)
@@ -1082,7 +1148,8 @@ private fun TabletSettingsScreen(
                 }
             }
 
-            val listState = rememberLazyListState()
+            val sharingLists=remember { mutableMapOf<String,androidx.compose.foundation.lazy.LazyListState>() }
+    val listState = if(page==SettingsPage.Sharing) remember(sharingState.route) {sharingLists.getOrPut(sharingState.route) {androidx.compose.foundation.lazy.LazyListState()}} else rememberLazyListState()
             ScreenActivityEffect(listState) { screenActive ->
                 if (!screenActive) listState.stopScroll()
             }
@@ -1112,6 +1179,7 @@ private fun TabletSettingsScreen(
                 }
             }
             val watchPartyRowClick = watchPartyRow(onWatchPartyClick)
+            SettingsSearchLanding(settingTitle, listState, headerPadding = 0.dp) {
             Box(modifier = Modifier.fillMaxSize().nuvioContentEntry()) {
                 NuvioReorderableLazyColumn(
                     state = listState,
@@ -1133,7 +1201,9 @@ private fun TabletSettingsScreen(
                         item {
                             val previousPage = page.previousPage()
                             TabletPageHeader(
-                                title = if (page == SettingsPage.Root) {
+                                title = if (page == SettingsPage.Sharing) {
+                                    sharingState.title()
+                                } else if (page == SettingsPage.Root) {
                                     if (settingsSearchQuery.isBlank()) {
                                         stringResource(activeCategory.labelRes)
                                     } else {
@@ -1143,7 +1213,14 @@ private fun TabletSettingsScreen(
                                     stringResource(page.titleRes)
                                 },
                                 showBack = previousPage != null,
-                                onBack = onNavigateBack,
+                                onBack = {
+                                    when {
+                                        page != SettingsPage.Sharing -> onNavigateBack()
+                                        sharingState.busy -> Unit
+                                        sharingState.canBack -> sharingState.back()
+                                        else -> onNavigateBack()
+                                    }
+                                },
                             )
                         }
                     }
@@ -1182,6 +1259,7 @@ private fun TabletSettingsScreen(
                                 )
                             }
                         }
+                        SettingsPage.Sharing -> sharingSettingsContent(sharingState, isTablet = true, onSwitchProfile = onSwitchProfile)
                         SettingsPage.Account -> accountSettingsContent(
                             isTablet = true,
                         )
@@ -1242,10 +1320,12 @@ private fun TabletSettingsScreen(
                             isTablet = true,
                             onSupportersContributorsClick = { openInlinePage(SettingsPage.SupportersContributors) },
                             onLicensesAttributionsClick = { openInlinePage(SettingsPage.LicensesAttributions) },
+                            onIosAvailabilityClick = { openInlinePage(SettingsPage.IosAvailability) },
                             onCheckForUpdatesClick = onCheckForUpdatesClick,
                             onTestUpdateBannerClick = onTestUpdateBannerClick,
                             showSupportersContributorsPage = AppFeaturePolicy.supportersContributorsPageEnabled,
                         )
+                        SettingsPage.IosAvailability -> iosAvailabilityContent(isTablet = true)
                         SettingsPage.Advanced -> advancedSettingsContent(
                             isTablet = true,
                             rememberLastProfileEnabled = rememberLastProfileEnabled,
@@ -1345,6 +1425,19 @@ private fun TabletSettingsScreen(
                             mdbListConnected = mdbListConnected,
                             onCommentsEnabledChange = TraktCommentsSettings::setEnabled,
                         )
+                        SettingsPage.LiveTv -> liveTvSettingsContent(
+                            isTablet = true,
+                            onOpenSync = { com.nuvio.app.features.sharing.SharingLaunch.openSection.value = SHARING_SYNC; com.nuvio.app.features.sharing.SharingLaunch.pending.value = true },
+                            onIosAvailabilityClick = { openInlinePage(SettingsPage.IosAvailability) },
+                        )
+                        SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = true)
+                        SettingsPage.Music -> musicSettingsContent(isTablet = true)
+                        SettingsPage.Downloads -> if (isIos) {
+                            item { com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(true) }
+                        } else {
+                            downloadsSettingsContent(isTablet = true)
+                        }
+                        SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = true)
                     }
                 }
                 if (isDesktop) {
@@ -1356,6 +1449,7 @@ private fun TabletSettingsScreen(
                             .padding(top = topOffset, bottom = 8.dp, end = 4.dp),
                     )
                 }
+            }
             }
         }
     }

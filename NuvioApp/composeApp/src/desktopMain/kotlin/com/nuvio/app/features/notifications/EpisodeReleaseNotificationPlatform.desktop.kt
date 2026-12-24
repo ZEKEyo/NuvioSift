@@ -7,7 +7,10 @@ internal actual object EpisodeReleaseNotificationPlatform {
 
     actual suspend fun scheduleEpisodeReleaseNotifications(
         requests: List<EpisodeReleaseNotificationRequest>,
-    ) = Unit
+    ): EpisodeReleaseNotificationScheduleResult =
+        EpisodeReleaseNotificationScheduleResult(scheduledCount = 0, failedCount = requests.size)
 
     actual suspend fun clearScheduledEpisodeReleaseNotifications() = Unit
+
+    actual suspend fun showTestNotification(request: EpisodeReleaseNotificationRequest) = Unit
 }

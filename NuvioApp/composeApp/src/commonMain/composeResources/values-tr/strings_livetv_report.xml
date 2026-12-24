@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Yardım</string>
+    <string name="livetv_report_title">Başlangıç Raporu</string>
+    <string name="livetv_report_description">Uygulama başladığından beri Live TV'nin yaptıkları: yükleme, rehber, Sports, On Demand, kayıtlar ve oynatma sorunları</string>
+    <string name="livetv_report_subtitle">Uygulama başladığından beri. Bir şey çalışmadığında gönder, böylece ne olduğu netleşir.</string>
+    <string name="livetv_report_empty">Henüz bir şey yok: önce Canlı TV’yi aç.</string>
+    <string name="livetv_report_copy_short">Kısayı kopyala</string>
+    <string name="livetv_report_copy_full">Tümünü kopyala</string>
+    <string name="livetv_report_share">Paylaş</string>
+    <string name="livetv_report_copied_short">Kısa rapor kopyalandı: tek bir Discord mesajına sığar</string>
+    <string name="livetv_report_copied_full">Raporun tamamı kopyalandı</string>
+</resources>

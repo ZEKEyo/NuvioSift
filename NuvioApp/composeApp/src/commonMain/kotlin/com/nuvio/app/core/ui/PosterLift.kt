@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.unit.Dp
 import com.nuvio.app.controller.controllerFocusable
 import com.nuvio.app.isDesktop
+import com.nuvio.app.isLowMemoryIosDevice
 
 internal val LocalPosterClickAnchor = staticCompositionLocalOf<((PosterZoomAnchor) -> Unit)?> { null }
 
@@ -162,8 +163,21 @@ internal fun Modifier.posterCardClickable(
     hoverScaleEnabled: Boolean = true,
     focusId: String? = null,
 ): Modifier {
-    val graphicsContext = LocalGraphicsContext.current
+    if (onClick == null && onLongClick == null) return this
+
     val onPosterClickAnchor = LocalPosterClickAnchor.current
+    // On small iOS devices the long-press overlay can load its own preview.
+    // Avoid recording an extra graphics layer for every poster on every draw.
+    if (!isDesktop && onPosterClickAnchor == null && (onLongClick == null || isLowMemoryIosDevice)) {
+        return this.combinedClickable(
+            interactionSource = null,
+            indication = LocalIndication.current,
+            onClick = onClick ?: {},
+            onLongClick = onLongClick,
+        )
+    }
+
+    val graphicsContext = LocalGraphicsContext.current
     val eagerLayerRecording = onPosterClickAnchor != null
     val source = remember(graphicsContext, zoomImageUrl, eagerLayerRecording) {
         PosterLiftSource(graphicsContext, eagerLayerRecording = eagerLayerRecording)
@@ -195,7 +209,6 @@ internal fun Modifier.posterCardClickable(
             source.updateCoordinates(coordinates)
         }
         .then(this)
-    if (onClick == null && onLongClick == null) return posterModifier
     val interactionSource = remember { MutableInteractionSource() }
     val handleClick: () -> Unit = {
         if (onClick != null) {

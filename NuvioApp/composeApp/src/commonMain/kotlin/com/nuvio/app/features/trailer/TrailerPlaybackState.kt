@@ -15,7 +15,7 @@ internal class TrailerPlaybackState {
         private set
     var error by mutableStateOf<String?>(null)
     var scrubPositionMs by mutableStateOf<Long?>(null)
-    var controller: PlayerEngineController? = null
+    var controller by mutableStateOf<PlayerEngineController?>(null)
     var presentationId by mutableIntStateOf(0)
         private set
 
@@ -36,6 +36,12 @@ internal class TrailerPlaybackState {
             playWhenReady = if (snapshot.isLoading) !playWhenReady else !snapshot.isPlaying
             if (playWhenReady) controller?.play() else controller?.pause()
         }
+    }
+
+    fun play() {
+        playWhenReady = true
+        snapshot = snapshot.copy(isEnded = false)
+        controller?.play()
     }
 
     fun seekTo(positionMs: Long) {

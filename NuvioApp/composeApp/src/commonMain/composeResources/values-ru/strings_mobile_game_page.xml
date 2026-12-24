@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Весь матч</string>
+    <string name="mgp_catchup_from">Архив %1$s</string>
+    <string name="mgp_your_recording">Ваша запись</string>
+    <string name="mgp_recorded_on">Записано %1$s</string>
+    <string name="mgp_get_nuvio_sports">Получить Nuvio Live Sports</string>
+    <string name="mgp_no_replays">В ваших плейлистах нечего пересмотреть. В дополнении Nuvio Live Sports есть повторы многих матчей.</string>
+    <string name="mgp_tag_recorded">Записано</string>
+    <string name="mgp_leagues_hold_to_move">Нажмите и удерживайте лигу, чтобы переместить её.</string>
+</resources>

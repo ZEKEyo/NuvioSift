@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playlist_download_movie">Λήψη ταινίας</string>
+    <string name="playlist_download_episode">Λήψη επεισοδίου %1$d</string>
+    <string name="playlist_download_confirmation">Λήψη;</string>
+    <string name="playlist_download_confirm">Λήψη</string>
+    <string name="playlist_download_checking_size">Έλεγχος μεγέθους…</string>
+    <string name="playlist_download_size_exact">Μέγεθος · %1$s</string>
+    <string name="playlist_download_size_estimate">Εκτιμώμενο μέγεθος · %1$s</string>
+    <string name="playlist_download_size_unavailable">Άγνωστο μέγεθος</string>
+    <string name="playlist_download_folder">Φάκελος λήψεων λιστών</string>
+    <string name="playlist_download_choose">Επιλογή φακέλου</string>
+    <string name="playlist_download_picker_failed">Η συσκευή δεν μπόρεσε να ανοίξει την επιλογή φακέλου.</string>
+    <string name="playlist_download_folder_denied">Επιλέξτε φάκελο όπου το Nuvio μπορεί να αποθηκεύει αρχεία.</string>
+    <string name="playlist_download_unavailable">Αυτός ο τίτλος της λίστας δεν μπορεί να ληφθεί.</string>
+    <string name="playlist_download_protected">Αυτός ο τίτλος προστατεύεται από γονικό έλεγχο.</string>
+    <string name="playlist_download_reconnect">Δεν ανοίγει το αποθηκευμένο αρχείο. Συνδέστε ξανά το %1$s και δοκιμάστε πάλι.</string>
+    <string name="downloads_playlist_already_saved">Αυτός ο τίτλος είναι ήδη στις λήψεις.</string>
+    <string name="playlist_download_folder_unavailable">Ο φάκελος λήψης δεν είναι διαθέσιμος. Επανασυνδέστε τη μονάδα δίσκου και παραχωρήστε πρόσβαση στον ίδιο φάκελο.</string>
+    <string name="playlist_download_name_conflict">Υπάρχει ήδη ένα αρχείο με αυτό το όνομα στον φάκελο λήψης.</string>
+    <string name="playlist_download_no_video">Αυτή η καταχώριση λίστας δεν επέστρεψε αρχείο βίντεο για λήψη.</string>
+    <string name="playlist_download_could_not_start">Το Android δεν μπόρεσε να ξεκινήσει τη λήψη. Ανοίξτε την εφαρμογή και δοκιμάστε ξανά.</string>
+</resources>

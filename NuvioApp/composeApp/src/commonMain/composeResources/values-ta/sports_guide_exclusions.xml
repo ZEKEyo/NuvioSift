@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">தலைப்பை விலக்கு…</string>
+    <string name="livetv_sports_exclude_title_hint">TV வழிகாட்டித் தலைப்பில் இந்த வார்த்தைகள் இருக்கும்போது Sports பட்டியல்களை மறைக்கவும்.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">விலக்கப்பட்ட தலைப்புகள்</string>
+    <string name="livetv_sports_remove_excluded_title">%1$s-ஐ அகற்று</string>
+</resources>

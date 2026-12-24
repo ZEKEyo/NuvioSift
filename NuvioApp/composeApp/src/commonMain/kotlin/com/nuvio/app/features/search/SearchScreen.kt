@@ -77,6 +77,8 @@ import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.core.ui.posterGridColumnCountForCatalogWidth
 import com.nuvio.app.features.home.components.posterGridColumnCountForWidth
 import com.nuvio.app.isDesktop
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.ui.liveTvSearchSections
 import com.nuvio.app.features.watched.WatchedRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -161,8 +163,12 @@ fun SearchScreen(
     val watchedUiState by WatchedRepository.uiState.collectAsStateWithLifecycle()
     val fullyWatchedSeriesKeys by WatchedRepository.fullyWatchedSeriesKeys.collectAsStateWithLifecycle()
     val networkStatusUiState by NetworkStatusRepository.uiState.collectAsStateWithLifecycle()
+    val keyedSections = remember(uiState.sections) {
+        uiState.sections.withDuplicateSafeLazyKeys { section -> section.key }
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var exactTitleOnly by rememberSaveable { mutableStateOf(false) }
+    val liveTvSettings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     var lastRequestedQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var observedOfflineState by remember { mutableStateOf(false) }
     var advancedExpanded by rememberSaveable { mutableStateOf(false) }
@@ -320,6 +326,7 @@ fun SearchScreen(
         }
 
         NuvioScreen(
+            titleAddsStatusBar = true,
             horizontalPadding = 0.dp,
             topPadding = if (topChromePadding != null) 0.dp else null,
             listState = listState,
@@ -551,6 +558,7 @@ fun SearchScreen(
             } else {
                 val normalizedQuery = query.trim()
                 val isWaitingForSearch = normalizedQuery.isNotBlank() && lastRequestedQuery != normalizedQuery
+                liveTvSearchSections(normalizedQuery, liveTvSettings, beforeCatalog = true)
                 when {
                     isWaitingForSearch -> {
                         items(2) {
@@ -595,7 +603,7 @@ fun SearchScreen(
 
                     else -> {
                         items(
-                            items = uiState.sections.withDuplicateSafeLazyKeys { section -> section.key },
+                            items = keyedSections,
                             key = { section -> section.lazyKey },
                         ) { keyedSection ->
                             val section = keyedSection.value
@@ -617,6 +625,7 @@ fun SearchScreen(
                         }
                     }
                 }
+                liveTvSearchSections(normalizedQuery, liveTvSettings, beforeCatalog = false)
             }
         }
     }

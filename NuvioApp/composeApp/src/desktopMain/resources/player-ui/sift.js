@@ -148,6 +148,9 @@ const renderSiftSegmentsList = () => {
       siftSourceBreakdownEl.appendChild(p);
     });
   }
+  if (siftPcScanFullBtn) {
+    siftPcScanFullBtn.textContent = s.pcFullScanRunning ? "Stop Scan" : "Scan Full Title (PC AI)";
+  }
   if (siftPcScanStatusEl) {
     const st = String(s.pcAiScanStatus || "");
     siftPcScanStatusEl.hidden = !st;

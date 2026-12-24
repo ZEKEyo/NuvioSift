@@ -3,6 +3,9 @@ package com.nuvio.app.features.updater
 import com.nuvio.app.core.build.AppVersionConfig
 
 actual object AppUpdaterPlatform {
+    internal actual val installedCode: Int
+        get() = AndroidAppUpdaterPlatform.installedCode()
+
     actual val isSupported: Boolean = true
     actual val isDebugBuild: Boolean
         get() = AndroidAppUpdaterPlatform.isDebugBuild()
@@ -46,6 +49,7 @@ actual object AppUpdaterPlatform {
     actual suspend fun downloadUpdateAsset(
         assetUrl: String,
         assetName: String,
+        expectedSha256: String?,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
     ): Result<String> = AndroidAppUpdaterPlatform.downloadUpdateAsset(assetUrl, assetName, onProgress)
 

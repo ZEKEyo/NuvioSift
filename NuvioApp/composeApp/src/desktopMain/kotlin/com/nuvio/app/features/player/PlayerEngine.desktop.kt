@@ -85,9 +85,14 @@ actual fun PlatformPlayerSurface(
     sourceAudioUrl: String?,
     sourceHeaders: Map<String, String>,
     sourceResponseHeaders: Map<String, String>,
+    stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy?,
     clearKeys: String?,
     externalSubtitles: List<com.nuvio.app.features.streams.StreamSubtitle>,
     streamType: String?,
+    continuousLive: Boolean,
+    singleConnection: Boolean,
+    movieOrEpisode: Boolean,
+    correctIptvPixelAspect: Boolean,
     useYoutubeChunkedPlayback: Boolean,
     modifier: Modifier,
     playWhenReady: Boolean,
@@ -119,6 +124,7 @@ actual fun PlatformPlayerSurface(
             sourceHeaders = sourceHeaders,
             clearKeys = clearKeys,
             externalSubtitles = externalSubtitles,
+            singleConnection = singleConnection,
             modifier = modifier,
             playWhenReady = playWhenReady,
             resizeMode = resizeMode,
@@ -155,6 +161,7 @@ private fun NativePlayerSurface(
     sourceHeaders: Map<String, String>,
     clearKeys: String?,
     externalSubtitles: List<com.nuvio.app.features.streams.StreamSubtitle>,
+    singleConnection: Boolean,
     modifier: Modifier,
     playWhenReady: Boolean,
     resizeMode: PlayerResizeMode,
@@ -271,8 +278,10 @@ private fun NativePlayerSurface(
         }
     }
 
-    val siftAudioListener = remember(sourceUrl, playbackHeaders, siftEngine, dubtitleCoordinator) {
-        if (!(sourceUrl.startsWith("http://", ignoreCase = true) || sourceUrl.startsWith("https://", ignoreCase = true))) {
+    val siftAudioListener = remember(sourceUrl, singleConnection, playbackHeaders, siftEngine, dubtitleCoordinator) {
+        // Reading ahead opens the video a second time, which an IPTV provider may answer by cutting
+        // off the picture. Swears are then muted from the subtitles alone.
+        if (singleConnection || !(sourceUrl.startsWith("http://", ignoreCase = true) || sourceUrl.startsWith("https://", ignoreCase = true))) {
             null
         } else {
             SiftAudioListener(
@@ -304,15 +313,17 @@ private fun NativePlayerSurface(
             siftAudioListener?.release()
             controller.setSiftMuted(false)
             AutoDubtitle.active = false
+            SiftDubtitleCacheUploader.onFinished()
             AutoDubtitle.clearReference()
             AutoDubtitle.clearTranscript()
         }
     }
 
     // Pre-warm persistent Desktop thumbnail grabber & run PC NudeNet AI visual look-ahead scanner
-    DisposableEffect(sourceUrl, playbackHeaders) {
+    DisposableEffect(sourceUrl, playbackHeaders, singleConnection) {
+        if (singleConnection) return@DisposableEffect onDispose {}
         DesktopSiftSeekPreviewChannel.onFullTitlePcScanRequested = {
-            com.nuvio.app.features.sift.DesktopNudeNetScanner.startFullTitleScan(
+            com.nuvio.app.features.sift.DesktopNudeNetScanner.toggleFullTitleScan(
                 sourceUrl = sourceUrl,
                 sourceHeaders = playbackHeaders,
                 durationMs = lastSnapshotHolder[0].durationMs,
@@ -344,8 +355,10 @@ private fun NativePlayerSurface(
         siftSettings.sceneSkipEnabled,
         siftSettings.sceneSkipDisableOnAnime,
         siftSettings.sceneSkipVisualExperimental,
+        singleConnection,
     ) {
         if (
+            !singleConnection &&
             siftSettings.effectiveSceneSkip(siftIsAnime.value) &&
             siftSettings.sceneSkipVisualExperimental &&
             sourceUrl.isNotBlank()
@@ -461,7 +474,9 @@ private fun NativePlayerSurface(
     DisposableEffect(autoSyncCoordinator) {
         onDispose { autoSyncCoordinator.dispose() }
     }
-    val readyController = remember(siftWrappedController, autoSyncCoordinator) {
+    val readyController = remember(siftWrappedController, autoSyncCoordinator, singleConnection) {
+        // Subtitle timing is measured from a second read of the video, so not on a one-connection source.
+        if (singleConnection) return@remember siftWrappedController
         // setSubtitleUri replaces the external subtitles, so the retimed copy takes the original's place.
         autoSyncCoordinator.wrap(siftWrappedController) { _, path ->
             runCatching {
@@ -498,6 +513,7 @@ private fun NativePlayerSurface(
     val latestOnPlayerControlsScrubFinished = rememberUpdatedState(onPlayerControlsScrubFinished)
     val latestOnInitialPositionHandled = rememberUpdatedState(onInitialPositionHandled)
     val latestOnError = rememberUpdatedState(onError)
+    val latestOnSnapshot = rememberUpdatedState(onSnapshot)
     val playerSettings by PlayerSettingsRepository.uiState.collectAsState()
     val decoderPriority = playerSettings.decoderPriority
     val nvidiaRtxSuperResolutionEnabled = playerSettings.nvidiaRtxSuperResolutionEnabled
@@ -664,7 +680,7 @@ private fun NativePlayerSurface(
                     controller.snapshot() to controller.isPausedForMediaControls()
                 }
                 lastSnapshotHolder[0] = snapshot
-                onSnapshot(snapshot)
+                latestOnSnapshot.value(snapshot)
                 mprisPlayer?.setPlaying(!paused)
 
                 val posMs = snapshot.positionMs.coerceAtLeast(0L)
@@ -720,12 +736,7 @@ private fun NativePlayerSurface(
                         censor = censorFn,
                         coveredUntilUs = siftAudioListener?.coveredUntilUs ?: Long.MAX_VALUE,
                     )
-                    SiftDubtitleCacheUploader.maybeUpload(
-                        scope = autoSyncScope,
-                        contentKey = DubtitleStatus.currentContentKey,
-                        durationMs = snapshot.durationMs,
-                        forceFinal = false,
-                    )
+                    SiftDubtitleCacheUploader.onProgress(DubtitleStatus.currentContentKey, snapshot.durationMs)
                 }
 
                 if (sNow.effectiveMuteProfanity(nextIsAnime)) {

@@ -58,6 +58,9 @@ interface NuvioPlayerBridge {
         parallelChunkSizeKb: Int,
     )
     fun setPlaybackSpeed(speed: Float)
+    fun setOutputVolumeMultiplier(multiplier: Float)
+    fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String)
+    fun setMusicFadeVolume(multiplier: Float)
     fun setMuted(muted: Boolean)
     fun setResizeMode(mode: Int) // 0=Fit, 1=Fill, 2=Zoom
     fun syncVideoSurfaceLayout(width: Double, height: Double)

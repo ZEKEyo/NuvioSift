@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Laga penuh</string>
+    <string name="mgp_catchup_from">Tayangan ulang %1$s</string>
+    <string name="mgp_your_recording">Rekamanmu</string>
+    <string name="mgp_recorded_on">Direkam %1$s</string>
+    <string name="mgp_get_nuvio_sports">Dapatkan Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Tidak ada yang bisa ditonton lagi di daftar putarmu. Add-on Nuvio Live Sports punya tayangan ulang banyak laga.</string>
+    <string name="mgp_tag_recorded">Direkam</string>
+    <string name="mgp_leagues_hold_to_move">Tekan lama sebuah liga untuk memindahkannya.</string>
+</resources>

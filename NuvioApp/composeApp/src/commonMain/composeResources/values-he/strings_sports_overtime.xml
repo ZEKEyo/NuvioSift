@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">צפייה בערוץ חי</string>
+    <string name="livetv_sports_final_tune_hint">המשחק רשום כסופי. יש לבחור ערוץ כדי לראות מה משודר עכשיו.</string>
+    <string name="livetv_sports_choose_another_channel">בחירת ערוץ אחר</string>
+    <string name="livetv_sports_no_live_channels">לא נמצאו ערוצים חיים למשחק הזה.</string>
+</resources>

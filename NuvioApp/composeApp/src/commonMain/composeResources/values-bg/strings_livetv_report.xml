@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Помощ</string>
+    <string name="livetv_report_title">Доклад при стартиране</string>
+    <string name="livetv_report_description">Какво е направил Live TV, откакто приложението е стартирало: зареждане, програмен водач, Sports, On Demand, записи и проблеми с възпроизвеждането</string>
+    <string name="livetv_report_subtitle">От стартирането на приложението. Изпратете го, когато нещо не работи, за да е ясно какво се е случило.</string>
+    <string name="livetv_report_empty">Все още нищо: първо отворете Live TV.</string>
+    <string name="livetv_report_copy_short">Копиране на краткия</string>
+    <string name="livetv_report_copy_full">Копирай всички</string>
+    <string name="livetv_report_share">Сподели</string>
+    <string name="livetv_report_copied_short">Краткият отчет е копиран: събира се в едно съобщение в Discord</string>
+    <string name="livetv_report_copied_full">Целият доклад е копиран</string>
+</resources>

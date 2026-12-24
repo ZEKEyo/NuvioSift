@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Réafficher les chaînes dans Live TV</string>
+    <string name="mobile_sports_only">Utiliser les chaînes en direct uniquement dans Sports Hub</string>
+    <string name="mobile_sports_label">Sports Hub uniquement</string>
+    <string name="mobile_compact_rows">Guide compact</string>
+    <string name="mobile_compact_rows_desc">Afficher plus de chaînes à l’écran.</string>
+    <string name="mobile_detailed_guide_rows">Lignes de guide détaillées</string>
+    <string name="mobile_detailed_guide_rows_desc">Afficher plus d’informations sur les programmes dans des lignes plus hautes.</string>
+    <string name="mobile_two_line_channel_names">Noms de chaînes sur deux lignes</string>
+    <string name="mobile_two_line_channel_names_desc">Renvoyer à la ligne les noms longs dans la liste des chaînes et le guide.</string>
+    <string name="mobile_show_episode_numbers">Numéros d’épisode</string>
+    <string name="mobile_show_episode_numbers_desc">Inclure les numéros d’épisode lorsqu’ils sont disponibles.</string>
+    <string name="mobile_show_program_times">Horaires des programmes</string>
+    <string name="mobile_show_program_times_desc">Afficher l’heure de début et de fin à côté du programme en cours dans les listes de chaînes.</string>
+    <string name="mobile_show_quality_badges_desc">Afficher dans le guide la dernière qualité lue, ou la qualité indiquée dans le nom de la chaîne ou du groupe.</string>
+    <string name="mobile_show_group_counts">Nombre de chaînes</string>
+    <string name="mobile_show_group_counts_desc">Afficher le nombre de chaînes de chaque groupe.</string>
+    <string name="mobile_group_icons">Icônes de groupe</string>
+    <string name="mobile_group_icons_desc">Afficher des icônes à côté des groupes de chaînes. Les groupes verrouillés gardent toujours leur cadenas.</string>
+    <string name="mobile_show_all_channels_group">Raccourci Toutes les chaînes</string>
+    <string name="mobile_show_all_channels_group_desc">Ajouter au guide un raccourci vers toutes les chaînes disponibles.</string>
+    <string name="mobile_remember_last_group">Mémoriser le groupe du guide</string>
+    <string name="mobile_remember_last_group_desc">Rouvrir le dernier groupe de chaînes sélectionné.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Rechercher, lire et télécharger des vidéos.</string>
+    <string name="mobile_music_enabled">Musique</string>
+    <string name="mobile_music_enabled_desc">Écouter la musique de votre propre bibliothèque.</string>
+    <string name="mobile_music_while_browsing">Musique pendant la navigation</string>
+    <string name="mobile_music_while_browsing_desc">Continuer l’écoute en quittant Musique.</string>
+    <string name="mobile_music_background_play">Musique en arrière-plan</string>
+    <string name="mobile_music_background_play_desc">Continuer la lecture en quittant l’application ou en éteignant l’écran.</string>
+    <string name="mobile_auto_clean">Nettoyage automatique des noms de chaînes</string>
+    <string name="mobile_auto_clean_desc">Retirer les étiquettes isolées de pays et de langue. Les noms que vous avez modifiés sont conservés.</string>
+    <string name="mobile_clean_terms">Mots à retirer</string>
+    <string name="mobile_clean_terms_desc">Séparez les étiquettes par des virgules. Les préfixes et suffixes correspondants sont masqués sans modifier les ID des chaînes.</string>
+    <string name="mobile_card_design">Style des cartes de match</string>
+    <string name="mobile_card_design_desc">Choisissez comment les couleurs des équipes apparaissent derrière les matchs.</string>
+    <string name="mopt_playback">Lecture</string>
+    <string name="mopt_autoplay_next">Lecture automatique de la suivante</string>
+    <string name="mopt_autoplay">Lecture automatique</string>
+    <string name="mopt_speed">Vitesse de lecture</string>
+    <string name="mopt_seconds">%1$d s</string>
+</resources>

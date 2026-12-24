@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -45,6 +46,7 @@ import kotlin.math.roundToInt
 internal fun SubtitleAppearanceControls(
     style: SubtitleStyleState,
     spacing: Dp,
+    showPlacement: Boolean = true,
     supportsAssStyleCustomization: Boolean = false,
     onStyleChanged: (SubtitleStyleState) -> Unit,
 ) {
@@ -73,10 +75,12 @@ internal fun SubtitleAppearanceControls(
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Color.White.copy(alpha = 0.7f))
             }
         }
-        SubtitleValueControl(
-            stringResource(Res.string.compose_player_font_size), style.fontSizeSp, subtitleFontSizeRangeSp, 2,
-            display = stringResource(Res.string.compose_player_font_size_value, style.fontSizeSp),
-        ) { onStyleChanged(style.copy(fontSizeSp = it)) }
+        if (showPlacement) {
+            SubtitleValueControl(
+                stringResource(Res.string.compose_player_font_size), style.fontSizeSp, subtitleFontSizeRangeSp, 2,
+                display = stringResource(Res.string.compose_player_font_size_value, style.fontSizeSp),
+            ) { onStyleChanged(style.copy(fontSizeSp = it)) }
+        }
         SubtitleToggleControl(stringResource(Res.string.compose_player_bold), style.bold) {
             onStyleChanged(style.copy(bold = it))
         }
@@ -121,8 +125,10 @@ internal fun SubtitleAppearanceControls(
                 onStyleChanged(style.copy(appearance = style.appearance.copy(shadowSize = it)))
             }
         }
-        SubtitleValueControl(stringResource(Res.string.compose_player_bottom_offset), style.bottomOffset, 0..200, 5) {
-            onStyleChanged(style.copy(bottomOffset = it))
+        if (showPlacement) {
+            SubtitleValueControl(stringResource(Res.string.compose_player_bottom_offset), style.bottomOffset, 0..200, 5) {
+                onStyleChanged(style.copy(bottomOffset = it))
+            }
         }
     }
     if (showFonts) {
@@ -132,6 +138,38 @@ internal fun SubtitleAppearanceControls(
             onDismiss = { showFonts = false },
         )
     }
+}
+
+@Composable
+internal fun LiveSubtitlePlacementControls(
+    appearance: LiveSubtitleAppearance,
+    onChange: ((LiveSubtitleAppearance) -> LiveSubtitleAppearance) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SubtitleValueControl(
+            stringResource(Res.string.livetv_subtitle_size), appearance.sizePercent,
+            LiveSubtitleAppearance.SIZE_RANGE, LiveSubtitleAppearance.SIZE_STEP,
+            display = liveSubtitleValueLabel(appearance.sizePercent, default = 100),
+        ) { size -> onChange { it.copy(sizePercent = size) } }
+        SubtitleValueControl(
+            stringResource(Res.string.livetv_subtitle_position), appearance.verticalOffsetPercent,
+            LiveSubtitleAppearance.POSITION_RANGE, LiveSubtitleAppearance.POSITION_STEP,
+            display = liveSubtitleValueLabel(appearance.verticalOffsetPercent, default = 0),
+        ) { offset -> onChange { it.copy(verticalOffsetPercent = offset) } }
+        if (appearance != LiveSubtitleAppearance()) {
+            SubtitleTextAction(
+                label = stringResource(Res.string.compose_player_reset),
+                onClick = { onChange { LiveSubtitleAppearance() } },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun liveSubtitleValueLabel(value: Int, default: Int): String = if (value == default) {
+    stringResource(Res.string.livetv_subtitle_player_default)
+} else {
+    stringResource(Res.string.livetv_subtitle_percent, value)
 }
 
 @Composable

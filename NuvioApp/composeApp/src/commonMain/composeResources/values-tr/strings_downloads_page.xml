@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">İndirme ayarları</string>
+    <string name="dlp_settings_desc">Kayıt yeri, kalite ve Wi-Fi</string>
+    <string name="dlp_where">Kayıt yeri</string>
+    <string name="dlp_quality">Kalite</string>
+    <string name="dlp_when">Ne zaman</string>
+    <string name="dlp_backup">Yedek</string>
+    <string name="dlp_movies">Filmler ve diziler</string>
+    <string name="dlp_movies_desc">On Demand indirmeleri buraya kaydedilir; eklentiler ve debrid uygulamada kalır</string>
+    <string name="dlp_videos">Videolar</string>
+    <string name="dlp_music">Müzik</string>
+    <string name="dlp_open_music">Müzik'te aç</string>
+    <string name="dlp_filter_all">Tümü</string>
+    <string name="dlp_storage_used_free">%1$s kullanılıyor · %2$s boş</string>
+    <string name="dlp_storage_used">%1$s kullanılıyor</string>
+    <string name="dlp_this_phone">Bu telefon</string>
+    <string name="dlp_downloading">İndiriliyor · %1$d</string>
+    <string name="dlp_waiting">Bekliyor</string>
+    <string name="dlp_waiting_wifi">Wi-Fi bekleniyor</string>
+    <string name="dlp_paused">Duraklatıldı</string>
+    <string name="dlp_remove">Kaldır</string>
+    <string name="dlp_album_songs">%1$d şarkı</string>
+</resources>

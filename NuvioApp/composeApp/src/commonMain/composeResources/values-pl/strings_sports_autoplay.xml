@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Autoodtwarzanie meczów</string>
+    <string name="livetv_sports_autoplay_hint">Co się dzieje po dotknięciu meczu na żywo.</string>
+    <string name="livetv_sports_autoplay_off">Wyłączone</string>
+    <string name="livetv_sports_autoplay_off_hint">Otwórz mecz i wybierz Oglądaj lub kanał.</string>
+    <string name="livetv_sports_autoplay_immediate">Odtwarzaj od razu</string>
+    <string name="livetv_sports_autoplay_immediate_hint">Odtwórz źródło o najwyższej pozycji.</string>
+    <string name="livetv_sports_autoplay_check">Najpierw sprawdź strumienie</string>
+    <string name="livetv_sports_autoplay_check_hint">Odtwórz najlepsze działające źródło. Jeśli sprawdzenie nie potwierdzi strumienia, wybierz z kanałów meczu.</string>
+    <string name="livetv_sports_autoplay_limit">Strumienie do sprawdzenia</string>
+    <string name="livetv_sports_autoplay_limit_hint">Maksymalna liczba strumieni sprawdzanych przez autoodtwarzanie przed wyborem źródła.</string>
+    <string name="livetv_sports_autoplay_checking">Sprawdzanie strumieni…</string>
+    <string name="livetv_sports_autoplay_pick_source">Wybierz strumień spośród kanałów tego meczu.</string>
+</resources>

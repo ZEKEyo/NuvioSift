@@ -1,11 +1,39 @@
 package com.nuvio.app.features.mdblist
 
 import kotlinx.coroutines.test.runTest
+import platform.Security.errSecMissingEntitlement
+import platform.Security.errSecParam
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class MdbListPlatformPersistenceTest {
+    @Test
+    fun missingKeychainEntitlementLeavesMdbListDisconnected() {
+        val persistence = object : MdbListAuthPersistence {
+            override fun read(profileId: Int): String? {
+                check(!hasReadableMdbListKeychainItem(errSecMissingEntitlement))
+                return null
+            }
+
+            override fun write(profileId: Int, value: String?) = error("Unexpected credential write")
+            override fun clear() = error("Unexpected credential deletion")
+        }
+
+        val store = MdbListAuthStore(persistence)
+        assertFalse(store.state.value.isAuthenticated)
+        assertNull(store.authorization())
+    }
+
+    @Test
+    fun unexpectedKeychainReadErrorsStillThrow() {
+        assertFailsWith<IllegalStateException> {
+            hasReadableMdbListKeychainItem(errSecParam)
+        }
+    }
+
     @Test
     fun keychainUpdatesAndDeletesOnlyTheRequestedProfile() {
         val storage = PlatformMdbListAuthPersistence

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Listări de evenimente</string>
+    <string name="livetv_sports_listing_schedule">Evenimente programate</string>
+    <string name="livetv_sports_listing_guide">Listări din ghidul TV</string>
+    <string name="livetv_sports_listing_both">Ambele</string>
+    <string name="livetv_sports_listing_help">Ghidul dvs. TV ajută în continuare la găsirea canalelor pentru evenimentele programate.</string>
+</resources>

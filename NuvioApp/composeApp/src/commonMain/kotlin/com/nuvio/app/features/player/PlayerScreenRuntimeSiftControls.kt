@@ -34,7 +34,8 @@ import kotlin.math.abs
 
 internal object DesktopSiftSeekPreviewChannel {
     val targetMs = MutableStateFlow(-1L)
-    var onFullTitlePcScanRequested: (() -> Unit)? = null
+    val fullScanRunning = MutableStateFlow(false)
+    var onFullTitlePcScanRequested: (() -> String)? = null
 
     fun reset() {
         targetMs.value = -1L
@@ -78,6 +79,7 @@ internal fun PlayerScreenRuntime.rememberSiftControlsState(
     val sceneRevision by SiftSceneSkip.revision.collectAsStateWithLifecycle()
     val visualScanStatus by SiftSceneSkip.visualScanStatus.collectAsStateWithLifecycle()
     val visualScanActive by SiftSceneSkip.visualScanActive.collectAsStateWithLifecycle()
+    val fullScanRunning by DesktopSiftSeekPreviewChannel.fullScanRunning.collectAsState()
     val hoverTargetMs by DesktopSiftSeekPreviewChannel.targetMs.collectAsState()
     val dubProgress by DubtitleStatus.progress.collectAsStateWithLifecycle()
     val dubScores by DubtitleStatus.scores.collectAsStateWithLifecycle()
@@ -87,6 +89,7 @@ internal fun PlayerScreenRuntime.rememberSiftControlsState(
     val sourceUrl = activeSourceUrl.orEmpty()
     val sourceHeaders = activeSourceHeaders
     val durationMs = playbackSnapshot.durationMs
+    val seekPictures = siftSettings.seekThumbnails && !usesSingleConnection
 
     DisposableEffect(sourceUrl) {
         DesktopSiftSeekPreviewChannel.reset()
@@ -126,8 +129,8 @@ internal fun PlayerScreenRuntime.rememberSiftControlsState(
     }
     val previewBucketSec = if (previewTargetMs >= 0L) (previewTargetMs / 4_000L) * 4L else -1L
 
-    LaunchedEffect(sourceUrl, siftSettings.seekThumbnails, previewBucketSec, storyboardRev) {
-        if (!siftSettings.seekThumbnails || previewBucketSec < 0L || sourceUrl.isBlank()) {
+    LaunchedEffect(sourceUrl, seekPictures, previewBucketSec, storyboardRev) {
+        if (!seekPictures || previewBucketSec < 0L || sourceUrl.isBlank()) {
             if (previewBucketSec < 0L) activeThumbDataUrl = ""
             return@LaunchedEffect
         }
@@ -329,9 +332,10 @@ internal fun PlayerScreenRuntime.rememberSiftControlsState(
         sourceSummary = breakdown.summaryText(),
         pcAiScanStatus = visualScanStatus,
         pcAiScanActive = visualScanActive,
+        pcFullScanRunning = fullScanRunning,
         lanTvIp = savedLanTvIp,
         segments = activeSegments,
-        seekPreviewEnabled = siftSettings.seekThumbnails && durationMs > 0L,
+        seekPreviewEnabled = seekPictures && durationMs > 0L,
         seekPreviewTimeMs = previewTargetMs,
         seekPreviewClock = previewClock,
         seekPreviewDelta = previewDelta,
@@ -348,23 +352,7 @@ internal fun PlayerScreenRuntime.rememberSiftControlsState(
 internal fun PlayerScreenRuntime.handleSiftControlsEvent(type: String, value: Double): Boolean {
     when {
         type == "selectSiftAiSubtitle" -> {
-            if (!isSiftSpeechModelReady()) {
-                NuvioToastController.show("Download the AI speech model in Settings -> Nuvio Sift first")
-                return true
-            }
-            isUserExplicitSubtitleSelection = true
-            selectedAddonSubtitleId = AutoDubtitle.URL
-            selectedSubtitleIndex = -1
-            useCustomSubtitles = true
-            preferredSubtitleSelectionApplied = true
-            AutoDubtitle.active = true
-            playerController?.clearExternalSubtitleAndSelect(-1)
-            val msg = if (DubtitleStatus.isAnimeContent) {
-                "Auto-generated dubtitle (AI) active"
-            } else {
-                "AI Live Captions active"
-            }
-            NuvioToastController.show(msg)
+            selectSiftAiCaptionsByUser()
             return true
         }
         type == "siftSeekPreview" -> {
@@ -424,10 +412,9 @@ internal fun PlayerScreenRuntime.handleSiftControlsEvent(type: String, value: Do
         type == "siftPcScanFull" -> {
             val trigger = DesktopSiftSeekPreviewChannel.onFullTitlePcScanRequested
             if (trigger != null) {
-                trigger()
-                NuvioToastController.show("PC AI full-title scene scan started…")
+                NuvioToastController.show(trigger())
             } else {
-                NuvioToastController.show("PC AI scanner is only available during active Desktop playback")
+                NuvioToastController.show("Scene scans need a video that allows a second connection")
             }
             return true
         }
@@ -442,7 +429,7 @@ internal fun PlayerScreenRuntime.handleSiftControlsEvent(type: String, value: Do
                     hubCount > 0 && lanOk -> "Synced $hubCount scene(s) to Phone/TV Hub + LAN TV ($tvIp)"
                     hubCount > 0 -> "Synced $hubCount scene(s) to Hub for Phone & TV"
                     lanOk -> "Pushed scenes directly to LAN TV ($tvIp)"
-                    else -> "No user or AI-detected scenes to sync yet"
+                    else -> "No scenes sent. Check the connection and your saved or detected scenes."
                 }
                 NuvioToastController.show(msg)
             }

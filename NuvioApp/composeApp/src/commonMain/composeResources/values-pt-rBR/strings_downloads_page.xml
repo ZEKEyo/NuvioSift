@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Configurações de download</string>
+    <string name="dlp_settings_desc">Onde salvar, qualidade e Wi-Fi</string>
+    <string name="dlp_where">Onde salvar</string>
+    <string name="dlp_quality">Qualidade</string>
+    <string name="dlp_when">Quando</string>
+    <string name="dlp_backup">Backup</string>
+    <string name="dlp_movies">Filmes e séries</string>
+    <string name="dlp_movies_desc">Downloads On Demand ficam aqui; complementos e debrid ficam no app</string>
+    <string name="dlp_videos">Vídeos</string>
+    <string name="dlp_music">Música</string>
+    <string name="dlp_open_music">Abrir na Música</string>
+    <string name="dlp_filter_all">Tudo</string>
+    <string name="dlp_storage_used_free">%1$s usados · %2$s livres</string>
+    <string name="dlp_storage_used">%1$s usados</string>
+    <string name="dlp_this_phone">Este celular</string>
+    <string name="dlp_downloading">Baixando · %1$d</string>
+    <string name="dlp_waiting">Na fila</string>
+    <string name="dlp_waiting_wifi">Aguardando Wi-Fi</string>
+    <string name="dlp_paused">Pausado</string>
+    <string name="dlp_remove">Remover</string>
+    <string name="dlp_album_songs">%1$d músicas</string>
+</resources>

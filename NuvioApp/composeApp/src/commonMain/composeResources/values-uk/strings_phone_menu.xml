@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Меню та функції</string>
+    <string name="phone_menu_description">Які сторінки на панелі, а які в «Більше»</string>
+    <string name="phone_menu_more">Більше</string>
+    <string name="phone_menu_bar">Панель</string>
+    <string name="phone_menu_off">Вимк.</string>
+    <string name="phone_menu_pages">Сторінки</string>
+    <string name="phone_menu_section_app">Застосунок</string>
+    <string name="phone_menu_edit">Змінити меню</string>
+    <string name="phone_menu_reset">Скинути</string>
+    <string name="phone_menu_hint">Виберіть, де буде кожна сторінка. На панелі вміщується до %1$d сторінок; решта — у «Більше». Перетягніть, щоб змінити порядок.</string>
+    <string name="phone_menu_moved">%1$s переміщено в «Більше», щоб звільнити місце</string>
+    <string name="phone_menu_drag">Перетягніть, щоб змінити порядок</string>
+    <string name="settings_root_nutube_description">Відео, підписки та завантаження</string>
+    <string name="settings_root_music_description">Ваша музична бібліотека та відтворення</string>
+    <string name="settings_media_open">Відкрити %1$s</string>
+    <string name="settings_media_open_desc">Обліковий запис, джерела та інше — на самій сторінці</string>
+</resources>

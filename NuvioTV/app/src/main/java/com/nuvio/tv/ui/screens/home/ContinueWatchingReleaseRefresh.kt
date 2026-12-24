@@ -2,11 +2,31 @@ package com.nuvio.tv.ui.screens.home
 
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.util.parseEpisodeReleaseInstant
+import com.nuvio.tv.data.local.CachedNextUpItem
+import java.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+
+// The persisted epoch may come from a previous timezone or from the old UTC date-only rule.
+// Rebuild all derived fields together before either the initial render or an overlay can use them.
+internal fun CachedNextUpItem.withCurrentRelease(clock: Clock = Clock.systemDefaultZone()): CachedNextUpItem {
+    val at = parseEpisodeReleaseInstant(released, clock.zone)?.toEpochMilli() ?: releaseTimestamp ?: return this
+    val now = clock.millis()
+    val aired = now >= at
+    val alert = aired && at > lastWatched && now - at < 60L * 24 * 60 * 60 * 1000
+    return copy(
+        hasAired = aired,
+        airDateLabel = if (aired) null else airDateLabel,
+        releaseTimestamp = at,
+        sortTimestamp = if (alert) at else lastWatched,
+        isReleaseAlert = alert,
+        isNewSeasonRelease = alert && seedSeason != null && season != seedSeason
+    )
+}
 
 /**
  * The longest single wait for a release. Delays stop while the device sleeps, so waiting in steps
@@ -56,10 +76,11 @@ internal fun HomeViewModel.observeContinueWatchingReleases() {
         _uiState
             .map { it.continueWatchingItems + it.upcomingItems }
             .distinctUntilChanged()
-            .collectLatest { items ->
+            .combine(cwNoNextUpSeeds) { items, seeds -> items to seeds.values }
+            .collectLatest { (items, rechecks) ->
                 while (true) {
                     val nowMs = System.currentTimeMillis()
-                    val nextMs = nextContinueWatchingReleaseMs(items, cwNoNextUpSeeds.values, nowMs) ?: break
+                    val nextMs = nextContinueWatchingReleaseMs(items, rechecks, nowMs) ?: break
                     val waitMs = nextMs - nowMs + CW_RELEASE_REFRESH_MARGIN_MS
                     if (waitMs > CW_RELEASE_REFRESH_MAX_WAIT_MS) {
                         delay(CW_RELEASE_REFRESH_MAX_WAIT_MS)
@@ -77,7 +98,7 @@ internal fun HomeViewModel.refreshContinueWatchingIfReleased() {
     val state = _uiState.value
     val released = hasContinueWatchingReleaseSince(
         items = state.continueWatchingItems + state.upcomingItems,
-        noNextUpRecheckTimes = cwNoNextUpSeeds.values,
+        noNextUpRecheckTimes = cwNoNextUpSeeds.value.values,
         sinceMs = cwLastCycleStartedAtMs,
         nowMs = System.currentTimeMillis()
     )

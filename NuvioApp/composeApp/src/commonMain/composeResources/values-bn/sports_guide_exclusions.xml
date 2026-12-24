@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">একটি টাইটেল বাদ দিন…</string>
+    <string name="livetv_sports_exclude_title_hint">তাদের টিভি গাইড টাইটেলে এই শব্দগুলো থাকলে স্পোর্টস লিস্টিং লুকান।</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">বাদ দেওয়া টাইটেল</string>
+    <string name="livetv_sports_remove_excluded_title">%1$s সরান</string>
+</resources>

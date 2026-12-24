@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Menu i funkcje</string>
+    <string name="phone_menu_description">Które strony są na pasku, a które w Więcej</string>
+    <string name="phone_menu_more">Więcej</string>
+    <string name="phone_menu_bar">Pasek</string>
+    <string name="phone_menu_off">Wył.</string>
+    <string name="phone_menu_pages">Strony</string>
+    <string name="phone_menu_section_app">Aplikacja</string>
+    <string name="phone_menu_edit">Edytuj menu</string>
+    <string name="phone_menu_reset">Resetuj</string>
+    <string name="phone_menu_hint">Wybierz, gdzie trafia każda strona. Na pasku mieści się do %1$d stron; reszta jest w Więcej. Przeciągnij, aby zmienić kolejność.</string>
+    <string name="phone_menu_moved">%1$s przeniesiono do Więcej, aby zrobić miejsce</string>
+    <string name="phone_menu_drag">Przeciągnij, aby zmienić kolejność</string>
+    <string name="settings_root_nutube_description">Filmy, subskrypcje i pobrane</string>
+    <string name="settings_root_music_description">Twoja biblioteka muzyki i odtwarzanie</string>
+    <string name="settings_media_open">Otwórz %1$s</string>
+    <string name="settings_media_open_desc">Konto, źródła i inne opcje są na samej stronie</string>
+</resources>

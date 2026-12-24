@@ -12,7 +12,11 @@ Rules:
 - Tests live in each app (`SiftSceneSkipTest`) and run against this code.
 
 What's here now:
-- `SiftSceneRules`: scene-skip merge rule, gaps (20 s, 60 s for visual-detector hits) and the hub URL.
+- `SiftSceneRules` merges scene intervals with a 20-second gap, or 60 seconds for confirmed visual hits.
+- `SiftSubtitleScenes` identifies caption stage directions and filters out injury and action cues.
+- `SiftSceneHub` keeps the last successful lookup, schedules retries and ignores stale results.
+- `SiftSetupSync` and `SiftSyncedSettings` define account sync timing, response handling, setting names and value checks.
+- `SiftCaptionUploads` tracks which title owns each transcript and when to upload changes.
 
 Move more shared Sift logic here over time (profanity lists, dubtitle scoring, smart-search parsing)
 when its TV and app versions match.

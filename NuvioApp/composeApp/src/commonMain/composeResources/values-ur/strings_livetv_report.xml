@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">مدد</string>
+    <string name="livetv_report_title">آغاز رپورٹ</string>
+    <string name="livetv_report_description">ایپ شروع ہونے کے بعد سے Live TV نے کیا کیا: لوڈنگ، گائیڈ، اسپورٹس، On Demand، ریکارڈنگز اور پلے بیک مسائل</string>
+    <string name="livetv_report_subtitle">ایپ شروع ہونے کے بعد سے۔ جب کچھ کام نہ کر رہا ہو تو یہ بھیجیں تاکہ واضح ہو کہ کیا ہوا۔</string>
+    <string name="livetv_report_empty">ابھی کچھ نہیں: پہلے Live TV کھولیں۔</string>
+    <string name="livetv_report_copy_short">مختصر کاپی کریں</string>
+    <string name="livetv_report_copy_full">سب کاپی کریں</string>
+    <string name="livetv_report_share">شیئر کریں</string>
+    <string name="livetv_report_copied_short">مختصر رپورٹ کاپی ہو گئی: یہ ایک Discord پیغام میں آ جاتی ہے</string>
+    <string name="livetv_report_copied_full">پوری رپورٹ کاپی ہو گئی</string>
+</resources>

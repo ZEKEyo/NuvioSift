@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_channel_confirm_title">بیٹا پر جائیں؟</string>
+    <string name="updates_channel_confirm_message">آپ کو دن میں کئی ٹیسٹ بلڈز مل سکتے ہیں۔ یہ غیر مستحکم ہو سکتے ہیں، کریش ہو سکتے ہیں یا فیچرز خراب کر سکتے ہیں۔ واپس جانے پر، اگر مطابقت ہو تو آخری اسٹیبل ورژن پیش کیا جاتا ہے۔ ورنہ آپ کو اگلی اسٹیبل ریلیز ملے گی۔</string>
+    <string name="updates_channel_confirm_action">بیٹا پر جائیں</string>
+    <string name="updates_return_stable">اسٹیبل پر واپس جائیں %1$s</string>
+</resources>

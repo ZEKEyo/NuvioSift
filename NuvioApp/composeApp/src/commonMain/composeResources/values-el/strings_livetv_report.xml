@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_section_help">Βοήθεια</string>
+    <string name="livetv_report_title">Αναφορά εκκίνησης</string>
+    <string name="livetv_report_description">Τι έκανε το Live TV από τότε που ξεκίνησε η εφαρμογή: φόρτωση, οδηγός, Sports, On Demand, εγγραφές και προβλήματα αναπαραγωγής</string>
+    <string name="livetv_report_subtitle">Από τότε που ξεκίνησε η εφαρμογή. Στείλτε την όταν κάτι δεν λειτουργεί, ώστε να είναι σαφές τι συνέβη.</string>
+    <string name="livetv_report_empty">Τίποτα ακόμα: ανοίξτε πρώτα το Live TV.</string>
+    <string name="livetv_report_copy_short">Αντιγραφή σύντομης</string>
+    <string name="livetv_report_copy_full">Αντιγραφή όλων</string>
+    <string name="livetv_report_share">Κοινοποίηση</string>
+    <string name="livetv_report_copied_short">Η σύντομη αναφορά αντιγράφηκε: χωράει σε ένα μήνυμα Discord</string>
+    <string name="livetv_report_copied_full">Ολόκληρη η αναφορά αντιγράφηκε</string>
+</resources>

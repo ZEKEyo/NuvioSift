@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Списък на събитията</string>
+    <string name="livetv_sports_listing_schedule">Планирани събития</string>
+    <string name="livetv_sports_listing_guide">Програми в програмния водач</string>
+    <string name="livetv_sports_listing_both">И двете</string>
+    <string name="livetv_sports_listing_help">Вашият програмен водач все още помага да намирате канали за планирани събития.</string>
+</resources>

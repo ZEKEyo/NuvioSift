@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_exclude_title">Ekskluder en tittel…</string>
+    <string name="livetv_sports_exclude_title_hint">Skjul Sports-oppføringer når TV-guidetittelen deres inneholder disse ordene.</string>
+    <string name="livetv_sports_exclude_title_example">Paddock Live Show</string>
+    <string name="livetv_sports_excluded_titles">Ekskluderte titler</string>
+    <string name="livetv_sports_remove_excluded_title">Fjern %1$s</string>
+</resources>

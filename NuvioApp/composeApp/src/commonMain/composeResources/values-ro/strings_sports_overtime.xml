@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Vizionează canalul live</string>
+    <string name="livetv_sports_final_tune_hint">Meciul este marcat ca încheiat. Alegeți un canal pentru a vedea ce este acum.</string>
+    <string name="livetv_sports_choose_another_channel">Alege alt canal</string>
+    <string name="livetv_sports_no_live_channels">Nu s-au găsit canale live pentru acest meci.</string>
+</resources>

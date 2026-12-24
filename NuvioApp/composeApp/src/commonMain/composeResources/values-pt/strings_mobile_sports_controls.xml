@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Mostrar placares</string>
+    <string name="livetv_channel_order_settings">Ordenar canais</string>
+    <string name="livetv_backup_order_groups">Grupos preferidos</string>
+    <string name="livetv_backup_order_groups_hint">Usar a ordem dos grupos quando os canais têm a mesma fonte e qualidade.</string>
+    <string name="livetv_backup_order_add_group">Adicionar grupo preferido</string>
+    <string name="livetv_backup_order_remove_group">Remover %1$s</string>
+    <string name="livetv_backup_order_groups_search">Buscar grupos</string>
+    <string name="livetv_backup_order_groups_empty">Nenhum grupo correspondente nesta playlist</string>
+    <string name="livetv_sports_add_pane">Adicionar painel</string>
+    <string name="livetv_sports_remove_selected_pane">Remover painel selecionado</string>
+    <string name="livetv_sports_close_controls">Fechar controles de Esportes</string>
+    <string name="livetv_sports_tap_game_hint">Toque em um jogo para reproduzi-lo · segure para ver seus outros streams</string>
+    <string name="livetv_sports_no_streams_title">Ainda não há streams disponíveis</string>
+    <string name="livetv_sports_no_streams_detail">Escolha outro jogo ou veja as transmissões dele na página de Esportes.</string>
+    <string name="livetv_sports_no_live_games_title">Nenhum jogo ao vivo disponível</string>
+    <string name="livetv_sports_no_live_games_detail">Suas linhas de Esportes aparecem aqui quando há jogos ao vivo ou prestes a começar.</string>
+    <string name="livetv_sports_no_stream_toast">Nenhum stream para este jogo agora. Segure-o para ver as transmissões.</string>
+    <string name="livetv_sports_no_broadcast_toast">Nenhuma transmissão disponível para este jogo agora.</string>
+    <string name="livetv_sports_check_broadcasts">Ver transmissões</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 stream</item>
+        <item quantity="other">+%1$d streams</item>
+    </plurals>
+</resources>

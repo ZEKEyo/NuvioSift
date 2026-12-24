@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">إضافة بوابة Stalker</string>
+    <string name="livetv_add_stalker_description">بوابة Stalker / Ministra وعنوان MAC المسجّل</string>
+    <string name="livetv_stalker_portal">عنوان URL للبوابة</string>
+    <string name="livetv_stalker_mac">عنوان MAC المسجّل</string>
+    <string name="livetv_stalker_load_guide">تحميل دليل البوابة</string>
+    <string name="livetv_stalker_device_options">خيارات جهاز المزوّد</string>
+    <string name="livetv_stalker_device_options_description">أدخل فقط بيانات الهوية التي يقدّمها المزوّد.</string>
+    <string name="livetv_stalker_serial">الرقم التسلسلي (اختياري)</string>
+    <string name="livetv_stalker_device_id">معرّف الجهاز (اختياري)</string>
+    <string name="livetv_stalker_device_id2">معرّف الجهاز 2 (اختياري)</string>
+    <string name="livetv_stalker_signature">التوقيع (اختياري)</string>
+    <string name="livetv_stalker_timezone">المنطقة الزمنية للبوابة (مثال: Europe/London)</string>
+    <string name="livetv_stalker_language">رمز اللغة</string>
+    <string name="livetv_stalker_optional_login">تسجيل دخول المزوّد (اختياري)</string>
+    <string name="livetv_stalker_device_binding">استخدم حسابًا وعنوان MAC مصرّحًا بهما من المزوّد. تتطلّب بعض البوابات تفعيل المزوّد أو بيانات جهاز إضافية.</string>
+    <string name="livetv_stalker_playback_limits">يتم تشغيل بوابات Stalker دائمًا في المشغّل المدمج في التطبيق.</string>
+</resources>

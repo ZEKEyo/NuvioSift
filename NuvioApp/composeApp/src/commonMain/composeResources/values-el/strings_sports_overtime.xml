@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Παρακολούθηση ζωντανού καναλιού</string>
+    <string name="livetv_sports_final_tune_hint">Ο αγώνας έχει ολοκληρωθεί. Επιλέξτε ένα κανάλι για να δείτε τι παίζει τώρα.</string>
+    <string name="livetv_sports_choose_another_channel">Επιλογή άλλου καναλιού</string>
+    <string name="livetv_sports_no_live_channels">Δεν βρέθηκαν ζωντανά κανάλια για αυτόν τον αγώνα.</string>
+</resources>

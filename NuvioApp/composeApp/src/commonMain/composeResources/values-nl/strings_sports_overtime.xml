@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Live zender kijken</string>
+    <string name="livetv_sports_final_tune_hint">De wedstrijd staat als afgelopen vermeld. Kies een zender om te zien wat er nu op is.</string>
+    <string name="livetv_sports_choose_another_channel">Kies een andere zender</string>
+    <string name="livetv_sports_no_live_channels">Geen live zenders gevonden voor deze wedstrijd.</string>
+</resources>

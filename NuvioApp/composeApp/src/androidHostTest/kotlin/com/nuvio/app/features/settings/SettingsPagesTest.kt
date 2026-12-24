@@ -107,6 +107,7 @@ class SettingsPagesTest {
                         onHomescreenClick = { opened = "home" },
                         onMetaScreenClick = { opened = "details" },
                         onStreamsClick = { opened = "streams" },
+                        onCollectionsClick = { opened = "collections" },
                         onContinueWatchingClick = { opened = "continue" },
                         onPosterCustomizationClick = { opened = "posters" },
                     )
@@ -115,6 +116,7 @@ class SettingsPagesTest {
         }
         mapOf(
             "Home Layout" to "home",
+            "Collections" to "collections",
             "Continue Watching" to "continue",
             "Poster Card Style" to "posters",
             "Streams" to "streams",
@@ -234,14 +236,10 @@ class SettingsPagesTest {
                 "liquid-glass" to SettingsPage.Layout,
                 "navigation-bar" to SettingsPage.Layout,
                 "app-icon" to SettingsPage.Appearance,
-                "catalogs" to SettingsPage.Catalogs,
-                "catalogs-follow-addons-order" to SettingsPage.Catalogs,
             ).forEach { (key, page) ->
                 assertEquals(SettingsSearchTarget.Page(page), entries.single { it.key == key }.target)
             }
             assertEquals("Services", entries.single { it.key == "tracking" }.category)
-            assertEquals(SettingsSearchTarget.Collections, entries.single { it.key == "collections" }.target)
-            assertEquals("Content & Discovery", entries.single { it.key == "collections" }.page)
             PlayerSettingsRepository.setAndroidPlaybackEngine(AndroidPlaybackEngine.Libmpv)
         }
         compose.runOnIdle {

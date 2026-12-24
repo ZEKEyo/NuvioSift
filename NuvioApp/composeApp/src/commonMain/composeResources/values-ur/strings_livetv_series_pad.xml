@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_rec_pad_before">جلدی شروع کریں</string>
+    <string name="livetv_rec_pad_after">بعد میں بھی ریکارڈنگ جاری رکھیں</string>
+    <string name="livetv_rec_pad_default">ڈیفالٹ (%1$s)</string>
+    <string name="livetv_rec_pad_line_before">+%1$d منٹ پہلے</string>
+    <string name="livetv_rec_pad_line_after">+%1$d منٹ بعد</string>
+    <string name="livetv_rec_pad_hint">صرف اس سیریز کے لیے۔ پہلے سے مقرر اقساط بھی بدل جائیں گی۔</string>
+</resources>

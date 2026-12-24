@@ -1,5 +1,6 @@
 package com.nuvio.app.features.mdblist
 
+import co.touchlab.kermit.Logger
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.get
@@ -11,6 +12,18 @@ import kotlinx.cinterop.value
 import platform.CoreFoundation.*
 import platform.Security.*
 
+private val log = Logger.withTag("MdbListAuthPersistence")
+
+internal fun hasReadableMdbListKeychainItem(status: Int): Boolean {
+    if (status == errSecItemNotFound) return false
+    if (status == errSecMissingEntitlement) {
+        log.w { "This app lacks the entitlement to read MDBList credentials" }
+        return false
+    }
+    check(status == errSecSuccess) { "Unable to read protected credentials (OSStatus $status)" }
+    return true
+}
+
 @OptIn(ExperimentalForeignApi::class)
 internal actual object PlatformMdbListAuthPersistence : MdbListAuthPersistence {
     actual override fun read(profileId: Int): String? = query(profileId) { query ->
@@ -19,8 +32,7 @@ internal actual object PlatformMdbListAuthPersistence : MdbListAuthPersistence {
         memScoped {
             val result = alloc<CFTypeRefVar>()
             val status = SecItemCopyMatching(query, result.ptr)
-            if (status == errSecItemNotFound) return@memScoped null
-            check(status == errSecSuccess) { "Unable to read protected credentials (OSStatus $status)" }
+            if (!hasReadableMdbListKeychainItem(status)) return@memScoped null
             val data: CFDataRef = result.value?.reinterpret() ?: return@memScoped null
             try {
                 val bytes = CFDataGetBytePtr(data) ?: return@memScoped null

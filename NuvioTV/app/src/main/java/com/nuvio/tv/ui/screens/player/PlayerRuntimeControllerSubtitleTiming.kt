@@ -181,11 +181,12 @@ private fun PlayerRuntimeController.maybeLoadSubtitleAutoSyncCues(force: Boolean
                 selectedSubtitle.lang,
                 selectedSubtitle.headers
             )
-            val parsedCues = PlayerSubtitleCueParser.parseFromText(
-                rawText = rawSubtitleBody,
-                sourceUrl = selectedSubtitle.url
+            val parsedCues = PlayerSubtitleRtlFix.fixSyncCues(
+                PlayerSubtitleCueParser.parseFromText(
+                    rawText = rawSubtitleBody,
+                    sourceUrl = selectedSubtitle.url
+                ).filter { cue -> cue.text.isNotBlank() }
             )
-                .filter { cue -> cue.text.isNotBlank() }
 
             if (_uiState.value.selectedAddonSubtitle?.autoSyncTrackKey() != selectedTrackKey) {
                 return@launch
@@ -415,9 +416,9 @@ internal fun executeSubtitleRequest(
     permissive: OkHttpClient = subtitleUnvalidatedTlsHttpClient
 ): okhttp3.Response =
     try {
-        validated.newCall(request).execute()
+        com.nuvio.vpn.android.VpnHttpClient.wrap(validated).newCall(request).execute()
     } catch (e: SSLException) {
-        permissive.newCall(request.withoutCredentialHeaders()).execute()
+        com.nuvio.vpn.android.VpnHttpClient.wrap(permissive).newCall(request.withoutCredentialHeaders()).execute()
     }
 
 private fun PlayerRuntimeController.executeSubtitleDownload(

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_stalker_language">語言代碼</string>
+    <string name="livetv_add_stalker">新增 Stalker 門戶</string>
+    <string name="livetv_add_stalker_description">Stalker / Ministra 門戶和已註冊的 MAC 地址</string>
+    <string name="livetv_stalker_portal">門戶 URL</string>
+    <string name="livetv_stalker_mac">已註冊的 MAC 地址</string>
+    <string name="livetv_stalker_load_guide">載入門戶節目單</string>
+    <string name="livetv_stalker_device_options">提供商裝置選項</string>
+    <string name="livetv_stalker_device_options_description">僅輸入你的提供商提供的身份資訊。</string>
+    <string name="livetv_stalker_serial">序列號（可選）</string>
+    <string name="livetv_stalker_device_id">裝置 ID（可選）</string>
+    <string name="livetv_stalker_device_id2">裝置 ID 2（可選）</string>
+    <string name="livetv_stalker_signature">簽名（可選）</string>
+    <string name="livetv_stalker_timezone">門戶時區（例如，Europe/London）</string>
+    <string name="livetv_stalker_optional_login">提供商登入（可選）</string>
+    <string name="livetv_stalker_device_binding">使用你的提供商授權的帳號和 MAC 地址。某些門戶需要提供商啟用或其他裝置資訊。</string>
+    <string name="livetv_stalker_playback_limits">Stalker 門戶一律使用內建播放器播放。</string>
+</resources>

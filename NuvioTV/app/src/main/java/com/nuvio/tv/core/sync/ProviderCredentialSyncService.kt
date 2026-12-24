@@ -8,6 +8,7 @@ import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.local.AnimeSkipSettingsDataStore
 import com.nuvio.tv.data.local.DebridSettingsDataStore
 import com.nuvio.tv.data.local.MDBListSettingsDataStore
+import com.nuvio.tv.data.local.TmdbSettingsDataStore
 import com.nuvio.tv.data.remote.supabase.SupabaseProviderCredential
 import com.nuvio.tv.domain.model.AuthState
 import io.github.jan.supabase.postgrest.Postgrest
@@ -55,6 +56,7 @@ class ProviderCredentialSyncService @Inject constructor(
     private val debridSettingsDataStore: DebridSettingsDataStore,
     private val mdbListSettingsDataStore: MDBListSettingsDataStore,
     private val animeSkipSettingsDataStore: AnimeSkipSettingsDataStore,
+    private val tmdbSettingsDataStore: TmdbSettingsDataStore,
     private val syncClientIdentity: SyncClientIdentity
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -106,7 +108,7 @@ class ProviderCredentialSyncService @Inject constructor(
                     seedSnapshot(localSnapshot)
                 }
                 requireCurrentScope(credentialScope)
-                val remoteSnapshot = localSnapshot.mergeRemote(rows)
+                val remoteSnapshot = keepOwnTmdbKeyOnce(credentialScope, localSnapshot, localSnapshot.mergeRemote(rows))
                 val applied = remoteSnapshot != localSnapshot
                 if (applied) {
                     applySnapshot(remoteSnapshot)
@@ -130,6 +132,25 @@ class ProviderCredentialSyncService @Inject constructor(
                 Result.failure(error)
             }
         }
+    }
+
+    /**
+     * A TV kept its own TMDB key to itself until this became part of the sync, while a phone may have saved
+     * "no key" for the account long before. The first time, this TV's key is not given up for that.
+     */
+    private suspend fun keepOwnTmdbKeyOnce(
+        target: ProviderCredentialScope,
+        local: ProviderCredentialSnapshot,
+        merged: ProviderCredentialSnapshot
+    ): ProviderCredentialSnapshot {
+        if (tmdbSettingsDataStore.apiKeyAccount(target.profileId) == target.userId) return merged
+        val own = local.valueOf(ProviderCredentialIds.TMDB)
+        val result = if (own.isNotBlank() && merged.valueOf(ProviderCredentialIds.TMDB).isBlank()) {
+            merged.with(ProviderCredentialIds.TMDB, own).also { pushSnapshot(it) }
+        } else merged
+        requireCurrentScope(target)
+        tmdbSettingsDataStore.setApiKeyAccount(target.profileId, target.userId)
+        return result
     }
 
     fun requestForegroundPull(force: Boolean = false) {
@@ -193,6 +214,7 @@ class ProviderCredentialSyncService @Inject constructor(
         val debrid = debridSettingsDataStore.settings.first()
         val mdbList = mdbListSettingsDataStore.settings.first()
         val animeSkipClientId = animeSkipSettingsDataStore.clientId.first()
+        val tmdbApiKey = tmdbSettingsDataStore.apiKey.first()
         check(profileManager.activeProfileId.value == profileId)
         return ProviderCredentialSnapshot(
             profileId = profileId,
@@ -220,6 +242,7 @@ class ProviderCredentialSyncService @Inject constructor(
                         value = animeSkipClientId
                     )
                 )
+                add(ProviderCredentialValue(ProviderCredentialIds.TMDB, API_KEY_FIELD, tmdbApiKey))
             }
         )
     }
@@ -237,6 +260,9 @@ class ProviderCredentialSyncService @Inject constructor(
                 }
                 credential.provider == ProviderCredentialIds.ANIMESKIP -> {
                     animeSkipSettingsDataStore.setClientId(credential.value)
+                }
+                credential.provider == ProviderCredentialIds.TMDB -> {
+                    tmdbSettingsDataStore.setApiKey(credential.value)
                 }
             }
         }
@@ -262,8 +288,9 @@ class ProviderCredentialSyncService @Inject constructor(
                     combine(
                         debridSettingsDataStore.settings,
                         mdbListSettingsDataStore.settings,
-                        animeSkipSettingsDataStore.clientId
-                    ) { debrid, mdbList, animeSkipClientId ->
+                        animeSkipSettingsDataStore.clientId,
+                        tmdbSettingsDataStore.apiKey
+                    ) { debrid, mdbList, animeSkipClientId, tmdbApiKey ->
                         ProviderCredentialSnapshot(
                             profileId = profileId,
                             values = buildList {
@@ -290,6 +317,7 @@ class ProviderCredentialSyncService @Inject constructor(
                                         value = animeSkipClientId
                                     )
                                 )
+                                add(ProviderCredentialValue(ProviderCredentialIds.TMDB, API_KEY_FIELD, tmdbApiKey))
                             }
                         )
                     }

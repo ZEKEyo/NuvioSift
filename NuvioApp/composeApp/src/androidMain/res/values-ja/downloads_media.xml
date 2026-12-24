@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_download_waiting">この動画はすでにダウンロード待ちです。</string>
+    <string name="nt_download_queued">ダウンロードに追加しました</string>
+    <string name="dl_waiting_wifi">Wi-Fi 待ち</string>
+    <string name="dl_videos">NuTube 動画</string>
+    <string name="dl_videos_desc">フォルダを選ばない限り映画とドラマと同じ</string>
+    <string name="dl_same_as_movies">映画と同じ</string>
+    <string name="dl_pick_folder">フォルダを選択…</string>
+    <string name="dl_with_downloads">ほかのダウンロードと一緒</string>
+    <string name="dl_inside_app">アプリ内</string>
+    <string name="dl_video_quality">NuTube 動画の画質</string>
+    <string name="dl_video_quality_desc">「毎回確認」ならダウンロード前に選べます</string>
+    <string name="dl_ask">毎回確認</string>
+    <string name="dl_wifi">Wi-Fi のみ</string>
+    <string name="dl_wifi_desc">Wi-Fi を待ってから続行</string>
+    <string name="dl_keep">アプリを閉じても続ける</string>
+    <string name="dl_keep_desc">NuTube 動画と曲は進行状況を通知。映画は常に続行</string>
+    <string name="dl_music">ミュージック</string>
+    <string name="dl_music_desc">ほかの音楽アプリにも表示されます</string>
+    <string name="dl_song_quality">曲の音質</string>
+    <string name="dl_song_quality_desc">高いほど容量を使います</string>
+    <string name="dl_drive">Google Drive</string>
+    <string name="dl_drive_desc">ダウンロードした曲をバックアップ</string>
+    <string name="dl_move_to">移動先…</string>
+    <string name="dl_remove_q">%1$s を削除しますか？</string>
+    <string name="dl_remove_body">動画ファイルはこのスマホから削除されます。</string>
+</resources>

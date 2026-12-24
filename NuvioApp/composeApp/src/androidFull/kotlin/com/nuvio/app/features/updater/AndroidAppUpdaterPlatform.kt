@@ -13,6 +13,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.updates_checksum_mismatch
 import nuvio.composeapp.generated.resources.updates_download_failed_http
 import nuvio.composeapp.generated.resources.updates_downloaded_file_missing
 import nuvio.composeapp.generated.resources.updates_empty_download_body
@@ -21,12 +22,15 @@ import okhttp3.Request
 import org.jetbrains.compose.resources.getString
 import java.io.File
 import java.io.FileOutputStream
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 object AndroidAppUpdaterPlatform {
     private const val preferencesName = "nuvio_updater"
     private const val ignoredTagKey = "ignored_release_tag"
     private const val updateChannelKey = "update_channel"
+    // Never copied by setup sync. A restored channel cannot enroll a new phone.
+    private const val betaConfirmedKey = "beta_test_builds_confirmed"
 
     private val httpClient = OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)
@@ -40,6 +44,13 @@ object AndroidAppUpdaterPlatform {
 
     fun initialize(context: Context) {
         appContext = context.applicationContext
+    }
+
+    // A re-signed Stable APK still has its original AppVersionConfig constants.
+    @Suppress("DEPRECATION")
+    internal fun installedCode(): Int {
+        val context = appContext ?: return 0
+        return context.packageManager.getPackageInfo(context.packageName, 0).versionCode
     }
 
     fun getSupportedAbis(): List<String> = Build.SUPPORTED_ABIS?.toList().orEmpty()
@@ -58,10 +69,19 @@ object AndroidAppUpdaterPlatform {
         }.apply()
     }
 
-    fun getUpdateChannel(): String? = preferences().getString(updateChannelKey, null)
+    fun getUpdateChannel(): String? {
+        val prefs = preferences()
+        val stored = prefs.getString(updateChannelKey, null)
+        return stored?.takeIf {
+            it == UpdateChannel.resolve(it, prefs.getBoolean(betaConfirmedKey, false)).storedValue
+        }
+    }
 
     fun setUpdateChannel(channel: String) {
-        preferences().edit().putString(updateChannelKey, channel).apply()
+        preferences().edit()
+            .putString(updateChannelKey, channel)
+            .putBoolean(betaConfirmedKey, channel == UpdateChannel.BETA.storedValue)
+            .apply()
     }
 
     fun deleteDownloadedUpdate(path: String) {
@@ -71,6 +91,7 @@ object AndroidAppUpdaterPlatform {
     suspend fun downloadUpdateAsset(
         assetUrl: String,
         assetName: String,
+        expectedSha256: String?,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
@@ -86,6 +107,8 @@ object AndroidAppUpdaterPlatform {
                 .url(assetUrl)
                 .build()
 
+            val digest = MessageDigest.getInstance("SHA-256")
+            try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     error(runBlocking { getString(Res.string.updates_download_failed_http, response.code) })
@@ -103,12 +126,22 @@ object AndroidAppUpdaterPlatform {
                             currentCoroutineContext().ensureActive()
                             if (read <= 0) break
                             output.write(buffer, 0, read)
+                            digest.update(buffer, 0, read)
                             downloadedBytes += read
                             onProgress(downloadedBytes, totalBytes)
                         }
                         output.flush()
                     }
                 }
+            }
+            val actual = digest.digest().joinToString("") { "%02x".format(it) }
+            if (!UpdateChecksum.matches(expectedSha256, actual)) {
+                error(runBlocking { getString(Res.string.updates_checksum_mismatch) })
+            }
+            } catch (t: Throwable) {
+                // Never leave a half-written or unchecked file behind to be installed.
+                destination.delete()
+                throw t
             }
 
             destination.absolutePath

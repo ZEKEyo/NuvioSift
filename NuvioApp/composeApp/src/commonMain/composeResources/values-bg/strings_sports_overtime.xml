@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_watch_live_channel">Гледайте канал на живо</string>
+    <string name="livetv_sports_final_tune_hint">Мачът е отбелязан като приключил. Изберете канал, за да видите какво се излъчва сега.</string>
+    <string name="livetv_sports_choose_another_channel">Избор на друг канал</string>
+    <string name="livetv_sports_no_live_channels">Не са намерени канали на живо за тази игра.</string>
+</resources>

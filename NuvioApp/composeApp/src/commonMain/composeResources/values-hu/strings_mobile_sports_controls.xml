@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Eredmények mutatása</string>
+    <string name="livetv_channel_order_settings">Csatornák rendezése</string>
+    <string name="livetv_backup_order_groups">Előnyben részesített csoportok</string>
+    <string name="livetv_backup_order_groups_hint">Csoportsorrend használata, ha a csatornák forrása és minősége azonos.</string>
+    <string name="livetv_backup_order_add_group">Előnyben részesített csoport hozzáadása</string>
+    <string name="livetv_backup_order_remove_group">%1$s eltávolítása</string>
+    <string name="livetv_backup_order_groups_search">Csoportok keresése</string>
+    <string name="livetv_backup_order_groups_empty">Nincs egyező csoport ebben a listában</string>
+    <string name="livetv_sports_add_pane">Ablaktábla hozzáadása</string>
+    <string name="livetv_sports_remove_selected_pane">A kiválasztott ablaktábla eltávolítása</string>
+    <string name="livetv_sports_close_controls">A Sport vezérlőinek bezárása</string>
+    <string name="livetv_sports_tap_game_hint">Koppints egy mérkőzésre a lejátszáshoz · tartsd lenyomva a többi streamjéhez</string>
+    <string name="livetv_sports_no_streams_title">Még nincsenek elérhető streamek</string>
+    <string name="livetv_sports_no_streams_detail">Válassz másik mérkőzést, vagy nézd meg a közvetítéseit a Sport oldalon.</string>
+    <string name="livetv_sports_no_live_games_title">Nincsenek elérhető élő mérkőzések</string>
+    <string name="livetv_sports_no_live_games_detail">A Sport soraid itt jelennek meg, amikor a mérkőzések élőben mennek vagy hamarosan kezdődnek.</string>
+    <string name="livetv_sports_no_stream_toast">Ehhez a mérkőzéshez most nincs stream. Tartsd lenyomva a közvetítései megtekintéséhez.</string>
+    <string name="livetv_sports_no_broadcast_toast">Ehhez a mérkőzéshez most nincs elérhető közvetítés.</string>
+    <string name="livetv_sports_check_broadcasts">Közvetítések ellenőrzése</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 közvetítés</item>
+        <item quantity="other">+%1$d közvetítés</item>
+    </plurals>
+</resources>

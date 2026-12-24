@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">إظهار النتائج</string>
+    <string name="livetv_channel_order_settings">ترتيب القنوات</string>
+    <string name="livetv_backup_order_groups">المجموعات المفضلة</string>
+    <string name="livetv_backup_order_groups_hint">استخدم ترتيب المجموعات عندما يكون للقنوات نفس المصدر والجودة.</string>
+    <string name="livetv_backup_order_add_group">إضافة مجموعة مفضلة</string>
+    <string name="livetv_backup_order_remove_group">إزالة %1$s</string>
+    <string name="livetv_backup_order_groups_search">البحث في المجموعات</string>
+    <string name="livetv_backup_order_groups_empty">لا توجد مجموعات مطابقة في هذه القائمة</string>
+    <string name="livetv_sports_add_pane">إضافة نافذة</string>
+    <string name="livetv_sports_remove_selected_pane">إزالة النافذة المحددة</string>
+    <string name="livetv_sports_close_controls">إغلاق عناصر تحكم الرياضة</string>
+    <string name="livetv_sports_tap_game_hint">انقر على مباراة لتشغيلها · واضغط مطولًا لعرض مصادر بثها الأخرى</string>
+    <string name="livetv_sports_no_streams_title">لا توجد مصادر بث متاحة بعد</string>
+    <string name="livetv_sports_no_streams_detail">اختر مباراة أخرى أو تحقق من بثوثها في صفحة الرياضة.</string>
+    <string name="livetv_sports_no_live_games_title">لا توجد مباريات مباشرة متاحة</string>
+    <string name="livetv_sports_no_live_games_detail">تظهر صفوف الرياضة هنا عندما تكون المباريات مباشرة أو على وشك البدء.</string>
+    <string name="livetv_sports_no_stream_toast">لا يوجد بث لهذه المباراة الآن. اضغط مطولًا عليها لعرض بثوثها.</string>
+    <string name="livetv_sports_no_broadcast_toast">لا يوجد بث متاح لهذه المباراة الآن.</string>
+    <string name="livetv_sports_check_broadcasts">التحقق من البثوث</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="zero">+%1$d مصدر بث</item>
+        <item quantity="one">+مصدر بث واحد</item>
+        <item quantity="two">+مصدران للبث</item>
+        <item quantity="few">+%1$d مصادر بث</item>
+        <item quantity="many">+%1$d مصدر بث</item>
+        <item quantity="other">+%1$d مصادر بث</item>
+    </plurals>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Menu e funzioni</string>
+    <string name="phone_menu_description">Quali pagine sono nella barra o in Altro</string>
+    <string name="phone_menu_more">Altro</string>
+    <string name="phone_menu_bar">Barra</string>
+    <string name="phone_menu_off">Disattivato</string>
+    <string name="phone_menu_pages">Pagine</string>
+    <string name="phone_menu_section_app">App</string>
+    <string name="phone_menu_edit">Modifica menu</string>
+    <string name="phone_menu_reset">Ripristina</string>
+    <string name="phone_menu_hint">Scegli dove va ogni pagina. Nella barra entrano fino a %1$d pagine; le altre sono in Altro. Trascina per cambiare l'ordine.</string>
+    <string name="phone_menu_moved">%1$s spostato in Altro per fare spazio</string>
+    <string name="phone_menu_drag">Trascina per riordinare</string>
+    <string name="settings_root_nutube_description">Video, iscrizioni e download</string>
+    <string name="settings_root_music_description">La tua libreria musicale e la riproduzione</string>
+    <string name="settings_media_open">Apri %1$s</string>
+    <string name="settings_media_open_desc">Account, fonti e altro sono all'interno della pagina</string>
+</resources>

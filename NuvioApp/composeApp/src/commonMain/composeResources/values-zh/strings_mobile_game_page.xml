@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">全场比赛</string>
+    <string name="mgp_catchup_from">%1$s 回看</string>
+    <string name="mgp_your_recording">你的录像</string>
+    <string name="mgp_recorded_on">录制于%1$s</string>
+    <string name="mgp_get_nuvio_sports">获取 Nuvio Live Sports</string>
+    <string name="mgp_no_replays">你的播放列表中没有可重温的内容。Nuvio Live Sports 插件有许多比赛的回放。</string>
+    <string name="mgp_tag_recorded">已录制</string>
+    <string name="mgp_leagues_hold_to_move">长按联赛即可移动。</string>
+</resources>

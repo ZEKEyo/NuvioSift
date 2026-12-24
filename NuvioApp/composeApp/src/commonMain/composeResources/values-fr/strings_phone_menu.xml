@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_title">Menu et fonctionnalités</string>
+    <string name="phone_menu_description">Pages dans la barre ou sous Plus</string>
+    <string name="phone_menu_more">Plus</string>
+    <string name="phone_menu_bar">Barre</string>
+    <string name="phone_menu_off">Désactivé</string>
+    <string name="phone_menu_pages">Pages</string>
+    <string name="phone_menu_section_app">Application</string>
+    <string name="phone_menu_edit">Modifier le menu</string>
+    <string name="phone_menu_reset">Réinitialiser</string>
+    <string name="phone_menu_hint">Choisissez où va chaque page. Jusqu'à %1$d pages tiennent dans la barre ; les autres sont sous Plus. Faites glisser pour changer l'ordre.</string>
+    <string name="phone_menu_moved">%1$s a été déplacé sous Plus pour faire de la place</string>
+    <string name="phone_menu_drag">Faire glisser pour réorganiser</string>
+    <string name="settings_root_nutube_description">Vidéos, abonnements et téléchargements</string>
+    <string name="settings_root_music_description">Votre bibliothèque musicale et la lecture</string>
+    <string name="settings_media_open">Ouvrir %1$s</string>
+    <string name="settings_media_open_desc">Compte, sources et plus se trouvent dans la page</string>
+</resources>

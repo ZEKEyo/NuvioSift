@@ -144,7 +144,7 @@ private fun PartyHome(
             PartyRoom(onBack = onBack, onWatch = onWatch)
             return@AnimatedContent
         }
-        NuvioScreen(modifier = Modifier.fillMaxSize()) {
+        NuvioScreen(titleAddsStatusBar = true, modifier = Modifier.fillMaxSize()) {
             stickyHeader {
                 NuvioScreenHeader(
                     title = stringResource(Res.string.party_title),

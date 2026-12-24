@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">قوائم الفعاليات</string>
+    <string name="livetv_sports_listing_schedule">الفعاليات المجدولة</string>
+    <string name="livetv_sports_listing_guide">قوائم دليل التلفزيون</string>
+    <string name="livetv_sports_listing_both">كلاهما</string>
+    <string name="livetv_sports_listing_help">لا يزال دليل التلفزيون يساعد في العثور على القنوات للفعاليات المجدولة.</string>
+</resources>

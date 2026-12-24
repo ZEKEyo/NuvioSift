@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Ολόκληρος αγώνας</string>
+    <string name="mgp_catchup_from">Catch-up από %1$s</string>
+    <string name="mgp_your_recording">Η εγγραφή σου</string>
+    <string name="mgp_recorded_on">Εγγράφηκε %1$s</string>
+    <string name="mgp_get_nuvio_sports">Απόκτησε το Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Τίποτα για να δεις ξανά στις λίστες σου. Το πρόσθετο Nuvio Live Sports έχει επαναλήψεις πολλών αγώνων.</string>
+    <string name="mgp_tag_recorded">Εγγεγραμμένο</string>
+    <string name="mgp_leagues_hold_to_move">Πάτησε παρατεταμένα ένα πρωτάθλημα για να το μετακινήσεις.</string>
+</resources>

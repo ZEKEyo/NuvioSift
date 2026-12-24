@@ -1,16 +1,20 @@
 package com.nuvio.app.features.sift
 
+import com.nuvio.app.features.player.applyMpvRequestHeaders
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.storage.DesktopStorage
+import com.nuvio.app.features.player.DesktopSiftSeekPreviewChannel
 import com.nuvio.app.features.player.desktop.DesktopHostOs
 import com.nuvio.app.features.player.desktop.NativePlayerBridge
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.Pointer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -31,19 +35,7 @@ import javax.imageio.ImageIO
 import kotlin.math.max
 import kotlin.math.min
 
-/**
- * High-accuracy Desktop PC Neural Nudity Detector powered by **NudeNet v3 YOLOv8m (`640m.onnx`, 103 MB)**
- * (with automatic fallback to `320n.onnx`) running natively on ONNX Runtime (`com.microsoft.onnxruntime:onnxruntime`).
- *
- * Unlike skin-color heuristics, NudeNet explicitly classifies all 18 anatomical classes (ignoring faces,
- * arms, hands, feet, shirtless men, and clothed beaches) with high recall even on wide-angle movie shots.
- *
- * Supports:
- * 1. **Automatic Live Look-Ahead Scanning** during Desktop playback (scans 4 s – 210 s ahead of
- *    the playhead on a dedicated warm libmpv instance so skips trigger BEFORE explicit frames appear).
- * 2. **Full-Title Background Pre-Scan** across the entire movie/episode, feeding all detected
- *    timestamps into [SiftSceneSkip] ready to sync to iPhone & Android TV.
- */
+/** Optional on-device NudeNet inference for sampled frames. This can miss short scenes. */
 internal object DesktopNudeNetScanner {
     private val log = Logger.withTag("SiftNudeNet")
 
@@ -111,9 +103,7 @@ internal object DesktopNudeNetScanner {
         "BUTTOCKS_COVERED",
     )
 
-    // High-precision explicit thresholds (eliminates clothed-skin/shadow/hand false positives!)
-    // paired with multi-frame confirmation (>=2 frames OR >=0.72f peak) and full-scene burst tracing.
-    // Lead-in classes ONLY pull confirmed explicit scene starts earlier — never trigger on their own!
+    // Only an explicit class can start a scene. Other detections can refine its boundaries.
     private val EXPLICIT_CLASS_THRESHOLDS: Map<Int, Pair<String, Float>> = mapOf(
         2 to ("BUTTOCKS_EXPOSED" to 0.50f),
         3 to ("FEMALE_BREAST_EXPOSED" to 0.42f),
@@ -130,10 +120,6 @@ internal object DesktopNudeNetScanner {
         17 to ("BUTTOCKS_COVERED" to 0.40f),
     )
 
-    private const val SINGLE_FRAME_HIGH_CONF = 0.72f
-    private const val CLEAN_TAIL_BREAK_SECS = 45L
-    private const val MAX_SCENE_TRACE_SECS = 360L
-    private const val BACKWARD_REFINE_SECS = 24L
 
     data class FrameDetection(
         val explicit: Boolean,
@@ -152,6 +138,8 @@ internal object DesktopNudeNetScanner {
         fun mpv_set_option_string(ctx: Pointer, name: String, data: String): Int
         fun mpv_command(ctx: Pointer, args: Array<String?>): Int
         fun mpv_wait_event(ctx: Pointer, timeout: Double): Pointer
+        fun mpv_get_property_string(ctx: Pointer, name: String): Pointer?
+        fun mpv_free(data: Pointer)
         fun mpv_terminate_destroy(ctx: Pointer)
     }
 
@@ -180,8 +168,8 @@ internal object DesktopNudeNetScanner {
     private var inputName: String = "images"
     private var activeInputSize: Int = 640
 
-    private var lookAheadJob: Job? = null
-    private var fullScanJob: Job? = null
+    @Volatile private var lookAheadJob: Job? = null
+    @Volatile private var fullScanJob: Job? = null
 
     fun model640File(): File = DesktopStorage.rootDir.resolve("sift/nudenet/640m.onnx").toFile()
     fun model320File(): File = DesktopStorage.rootDir.resolve("sift/nudenet/320n.onnx").toFile()
@@ -285,7 +273,7 @@ internal object DesktopNudeNetScanner {
                 setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
             }
             val chosen = modelFile()
-            val session = env.createSession(chosen.absolutePath, opts)
+            val session = opts.use { env.createSession(chosen.absolutePath, it) }
             inputName = session.inputNames.firstOrNull() ?: "images"
             activeInputSize = if (chosen.name.startsWith("640")) 640 else 320
             ortSession = session
@@ -299,14 +287,15 @@ internal object DesktopNudeNetScanner {
 
     /** Runs NudeNet YOLOv8 inference on a single decoded JPEG frame. */
     fun analyzeJpeg(jpegBytes: ByteArray): FrameDetection {
-        val img = runCatching { ImageIO.read(ByteArrayInputStream(jpegBytes)) }.getOrNull()
-            ?: return FrameDetection(false, 0f, null, SceneSkipCategory.NUDITY)
-        return analyzeImage(img)
+        val img = requireNotNull(ImageIO.read(ByteArrayInputStream(jpegBytes))) { "Unreadable video sample" }
+        return synchronized(ortLock) {
+            val session = checkNotNull(ensureSession())
+            val env = checkNotNull(ortEnv)
+            analyzeImage(img, session, env)
+        }
     }
 
-    fun analyzeImage(src: BufferedImage): FrameDetection {
-        val session = ensureSession() ?: return FrameDetection(false, 0f, null, SceneSkipCategory.NUDITY)
-        val env = ortEnv ?: return FrameDetection(false, 0f, null, SceneSkipCategory.NUDITY)
+    private fun analyzeImage(src: BufferedImage, session: OrtSession, env: OrtEnvironment): FrameDetection {
         val inputSize = activeInputSize
 
         // Letterbox resize to inputSize x inputSize RGB (640x640 for 640m.onnx, 320x320 for 320n.onnx)
@@ -341,9 +330,6 @@ internal object DesktopNudeNetScanner {
                 val raw = results[0].value
                 decodeYoloOutput(raw)
             }
-        } catch (err: Throwable) {
-            log.w(err) { "NudeNet inference failed" }
-            FrameDetection(false, 0f, null, SceneSkipCategory.NUDITY)
         } finally {
             tensor.close()
         }
@@ -353,10 +339,9 @@ internal object DesktopNudeNetScanner {
     private fun decodeYoloOutput(raw: Any?): FrameDetection {
         // NudeNet YOLOv8n output is typically float[1][22][2100] (channels-first: 4 box + 18 classes),
         // or transposed float[1][2100][22] on some exports — handle both safely.
-        val batch = raw as? Array<Array<FloatArray>> ?: return FrameDetection(false, 0f, null, SceneSkipCategory.NUDITY)
-        if (batch.isEmpty()) return FrameDetection(false, 0f, null, SceneSkipCategory.NUDITY)
-        val matrix = batch[0]
-        if (matrix.isEmpty() || matrix[0].isEmpty()) return FrameDetection(false, 0f, null, SceneSkipCategory.NUDITY)
+        val batch = raw as? Array<Array<FloatArray>> ?: error("Unexpected detector output")
+        val matrix = batch.first()
+        check(matrix.isNotEmpty() && matrix[0].isNotEmpty())
 
         var bestConf = 0f
         var bestLabel: String? = null
@@ -436,7 +421,26 @@ internal object DesktopNudeNetScanner {
         )
     }
 
-    /** Starts continuous PC AI look-ahead scanning (15s..115s ahead of playback) for the active stream. */
+    private fun CoroutineScope.samplesFor(reader: DedicatedScanGrabber, key: String?) =
+        DesktopSceneSamples(
+            read = { ms ->
+                if (!isActive) null else runCatching {
+                    reader.grab(ms)?.let { if (isActive) analyzeJpeg(it) else null }
+                }.onFailure { log.w(it) { "Couldn't analyze a video sample" } }.getOrNull()
+            },
+            report = { start, end, hit ->
+                if (isActive) SiftSceneSkip.addVisualDetection(
+                    startMs = start,
+                    endMs = end,
+                    confidence = hit.confidence,
+                    category = hit.category,
+                    note = "PC AI (${(hit.confidence * 100).toInt()}%)",
+                    expectedContentKey = key,
+                )
+            },
+        )
+
+    /** Keep the nearest minute ahead of playback covered before scanning more distant frames. */
     fun startLookAhead(
         sourceUrl: String,
         sourceHeaders: Map<String, String>,
@@ -444,270 +448,103 @@ internal object DesktopNudeNetScanner {
         durationMsProvider: () -> Long,
     ) {
         stopLookAhead()
-        if (!(sourceUrl.startsWith("http://", ignoreCase = true) ||
-                sourceUrl.startsWith("https://", ignoreCase = true) ||
-                sourceUrl.startsWith("file://", ignoreCase = true))
+        if (!sourceUrl.startsWith("http://", true) && !sourceUrl.startsWith("https://", true) &&
+            !sourceUrl.startsWith("file://", true) && !File(sourceUrl).isAbsolute
         ) return
 
         lookAheadJob = scope.launch {
-            // Brief 1.5 s delay so playback starts smoothly, then scan fast keyframe probes far ahead!
             delay(1_500L)
-            if (ensureSession() == null) return@launch
-            val scannedBuckets = HashSet<Long>()
+            val key = SiftSceneSkip.currentContentKey()
+            if (ensureSession() == null || !isActive) return@launch
             val reader = DedicatedScanGrabber(sourceUrl, sourceHeaders)
-
-            /**
-             * Once an explicit frame is seen at [seedSec], immediately trace the COMPLETE scene:
-             * 1. Probe backwards in 2 s steps (up to 24 s) to catch the exact start (including lead-in)
-             *    BEFORE full exposure appears.
-             * 2. Probe forwards in 3 s steps bridging all 1–45 s camera cuts / dead zones until 45 s
-             *    of consecutive clean frames appear.
-             * 3. Require confirmation (>=2 explicit hits OR peak >=0.72) so isolated single-frame
-             *    glitches never false-skip, then publish the ENTIRE start..end interval ALL AT ONCE!
-             */
-            fun traceCompleteSceneFrom(seedSec: Long, seedDet: FrameDetection, maxSec: Long) {
-                var sceneStartSec = seedSec
-                var sceneEndSec = seedSec + 3L
-                var hitCount = 1
-                var peakConf = seedDet.confidence
-                var peakCat = seedDet.category
-                var peakLabel = seedDet.topLabel.orEmpty()
-
-                // 1. Backwards boundary refinement (2 s steps up to 24 s back)
-                var cleanBackStreak = 0
-                var backSec = seedSec - 2L
-                val minBack = max(0L, seedSec - BACKWARD_REFINE_SECS)
-                while (backSec >= minBack && cleanBackStreak < 4 && isActive) {
-                    scannedBuckets.add(backSec)
-                    val jpg = reader.grab(backSec * 1_000L)
-                    if (jpg != null) {
-                        val d = analyzeJpeg(jpg)
-                        if (d.explicit) {
-                            sceneStartSec = backSec
-                            hitCount++
-                            if (d.confidence > peakConf) {
-                                peakConf = d.confidence
-                                peakCat = d.category
-                                peakLabel = d.topLabel.orEmpty()
-                            }
-                            cleanBackStreak = 0
-                        } else if (d.leadIn) {
-                            sceneStartSec = backSec
-                            cleanBackStreak = 0
-                        } else {
-                            cleanBackStreak++
-                        }
-                    } else {
-                        cleanBackStreak++
-                    }
-                    backSec -= 2L
-                }
-
-                // 2. Forwards complete-scene trace (3 s steps, bridges all 1–45 s dead zones!)
-                var lastExplicitSec = seedSec
-                var fwdSec = seedSec + 3L
-                val maxFwd = min(maxSec, seedSec + MAX_SCENE_TRACE_SECS)
-                while (fwdSec <= maxFwd && (fwdSec - lastExplicitSec) <= CLEAN_TAIL_BREAK_SECS && isActive) {
-                    scannedBuckets.add(fwdSec)
-                    val jpg = reader.grab(fwdSec * 1_000L)
-                    if (jpg != null) {
-                        val d = analyzeJpeg(jpg)
-                        if (d.explicit) {
-                            lastExplicitSec = fwdSec
-                            sceneEndSec = max(sceneEndSec, fwdSec + 3L)
-                            hitCount++
-                            if (d.confidence > peakConf) {
-                                peakConf = d.confidence
-                                peakCat = d.category
-                                peakLabel = d.topLabel.orEmpty()
-                            }
-                        } else if (d.leadIn && (fwdSec - lastExplicitSec) <= 12L) {
-                            sceneEndSec = max(sceneEndSec, fwdSec + 2L)
-                        }
-                    }
-                    fwdSec += 3L
-                }
-
-                // 3. Confirmation gate: eliminate single-frame false positives!
-                if (hitCount >= 2 || peakConf >= SINGLE_FRAME_HIGH_CONF) {
-                    SiftSceneSkip.addVisualDetection(
-                        startMs = sceneStartSec * 1_000L,
-                        endMs = max(sceneEndSec * 1_000L, sceneStartSec * 1_000L + 6_000L),
-                        confidence = peakConf,
-                        category = peakCat,
-                        note = "PC AI ($peakLabel ${(peakConf * 100).toInt()}%, $hitCount hits)",
-                    )
-                }
-            }
-
-            fun inspectSecond(sec: Long, maxSec: Long) {
-                val jpg = reader.grab(sec * 1_000L) ?: return
-                val det = analyzeJpeg(jpg)
-                if (det.explicit) {
-                    traceCompleteSceneFrom(sec, det, maxSec)
-                }
-            }
-
+            val samples = samplesFor(reader, key)
             try {
-                SiftSceneSkip.updateVisualScanStatus("PC AI visual look-ahead active (640m)", active = true)
-                while (isActive) {
-                    if (fullScanJob?.isActive == true) {
+                if (fullScanJob?.isActive != true) {
+                    SiftSceneSkip.updateVisualScanStatus("PC AI look-ahead active", active = true)
+                }
+                while (isActive && key == SiftSceneSkip.currentContentKey()) {
+                    val duration = durationMsProvider()
+                    if (duration <= 0L || fullScanJob?.isActive == true) {
                         delay(1_000L)
                         continue
                     }
-                    val posMs = positionMsProvider()
-                    val durMs = durationMsProvider()
-                    if (durMs <= 0L) {
-                        delay(800L)
+                    val pos = positionMsProvider().coerceAtLeast(0L)
+                    // Recheck the playhead after each sample so a seek changes priority immediately.
+                    val near = (pos / 2_000L * 2_000L..min(duration - 1, pos + 60_000L) step 2_000L)
+                    val far = ((pos + 60_000L) / 4_000L * 4_000L..min(duration - 1, pos + 180_000L) step 4_000L)
+                    val next = near.firstOrNull(samples::needsSample) ?: far.firstOrNull(samples::needsSample)
+                    if (next == null) {
+                        delay(750L)
                         continue
                     }
-                    val maxSec = (durMs - 2_000L) / 1_000L
-
-                    // Priority 0: If a community/subtitle segment exists in the next 3 min, trace around it
-                    // first so short community flags automatically expand to the full scene BEFORE arrival!
-                    val upcomingKnown = SiftSceneSkip.activeSegmentsSnapshot()
-                        .firstOrNull { seg ->
-                            seg.source != SceneSkipSource.VISUAL.id &&
-                                seg.startMs > posMs &&
-                                seg.startMs <= posMs + 180_000L
-                        }
-                    if (upcomingKnown != null) {
-                        val probeSec = ((upcomingKnown.startMs / 1_000L) + 2L).coerceIn(0L, maxSec)
-                        if (scannedBuckets.add(probeSec)) {
-                            inspectSecond(probeSec, maxSec)
-                        }
+                    samples.inspect(next, duration)
+                    if (samples.consecutiveFailures >= 4) {
+                        SiftSceneSkip.updateVisualScanStatus("Look-ahead paused. Couldn't read video samples.", active = false)
+                        delay(30_000L)
+                        reader.close()
+                    } else if (samples.consecutiveFailures == 0 && fullScanJob?.isActive != true) {
+                        SiftSceneSkip.updateVisualScanStatus("PC AI look-ahead active", active = true)
                     }
-
-                    // Priority 1: immediate 6 s .. 90 s ahead in 3 s steps so complete scenes are traced BEFORE arrival!
-                    val nearFrom = ((posMs + 6_000L) / 3_000L) * 3L
-                    val nearTo = min(maxSec, (posMs + 90_000L) / 1_000L)
-                    var scannedAny = false
-                    var sec = nearFrom
-                    while (sec <= nearTo && isActive) {
-                        if (kotlin.math.abs(positionMsProvider() - posMs) > 12_000L) break
-                        if (scannedBuckets.add(sec)) {
-                            scannedAny = true
-                            inspectSecond(sec, maxSec)
-                        }
-                        sec += 3L
-                    }
-                    // Priority 2: extended 93 s .. 240 s ahead in 4 s steps.
-                    val farFrom = ((posMs + 93_000L) / 4_000L) * 4L
-                    val farTo = min(maxSec, (posMs + 240_000L) / 1_000L)
-                    var fSec = farFrom
-                    while (fSec <= farTo && isActive) {
-                        if (kotlin.math.abs(positionMsProvider() - posMs) > 12_000L) break
-                        if (scannedBuckets.add(fSec)) {
-                            scannedAny = true
-                            inspectSecond(fSec, maxSec)
-                        }
-                        fSec += 4L
-                    }
-                    delay(if (scannedAny) 350L else 1_200L)
                 }
             } finally {
                 reader.close()
-                if (fullScanJob?.isActive != true) {
-                    SiftSceneSkip.updateVisualScanStatus("", active = false)
-                }
             }
         }
     }
 
-    /** Full-title PC pre-scan (1 frame every 3 s across entire movie/episode) for high-accuracy skips + TV/Phone sync. */
-    fun startFullTitleScan(
+    /** Manual, cancellable pre-scan. A failed probe must never count as a clean frame. */
+    fun toggleFullTitleScan(
         sourceUrl: String,
         sourceHeaders: Map<String, String>,
         durationMs: Long,
-        onComplete: (foundCount: Int) -> Unit = {},
-    ) {
-        fullScanJob?.cancel()
-        if (durationMs <= 10_000L) return
-        fullScanJob = scope.launch {
+    ): String {
+        if (fullScanJob?.isActive == true) {
+            fullScanJob?.cancel()
+            SiftSceneSkip.updateVisualScanStatus("Scan stopped. Confirmed scenes kept.", active = false)
+            return "Scene scan stopped"
+        }
+        if (durationMs <= 0L) return "Wait for the video duration before scanning"
+        val key = SiftSceneSkip.currentContentKey()
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            SiftSceneSkip.updateVisualScanStatus("Preparing scene scan…", active = true)
             if (ensureSession() == null) {
-                onComplete(0)
+                if (isActive) SiftSceneSkip.updateVisualScanStatus("Scan unavailable. Couldn't load the model.", active = false)
                 return@launch
             }
             val reader = DedicatedScanGrabber(sourceUrl, sourceHeaders)
-            var foundCount = 0
-            var hitStartMs = -1L
-            var hitEndMs = -1L
-            var hitCount = 0
-            var hitPeakConf = 0f
-            var hitCat = SceneSkipCategory.NUDITY
-            var hitLabel = ""
-
-            fun flushCluster() {
-                if (hitStartMs >= 0L && (hitCount >= 2 || hitPeakConf >= SINGLE_FRAME_HIGH_CONF)) {
-                    SiftSceneSkip.addVisualDetection(
-                        startMs = hitStartMs,
-                        endMs = max(hitEndMs, hitStartMs + 6_000L),
-                        confidence = hitPeakConf,
-                        category = hitCat,
-                        note = "PC AI Full Scan ($hitLabel ${(hitPeakConf * 100).toInt()}%, $hitCount hits)",
-                    )
-                    foundCount++
-                }
-                hitStartMs = -1L
-                hitEndMs = -1L
-                hitCount = 0
-                hitPeakConf = 0f
-            }
-
+            val samples = samplesFor(reader, key)
             try {
-                val totalSec = (durationMs / 1_000L).coerceAtLeast(10L)
-                var sec = 5L
-                while (sec < totalSec - 5L && isActive) {
-                    val pct = ((sec * 100L) / totalSec).toInt().coerceIn(0, 99)
-                    SiftSceneSkip.updateVisualScanStatus(
-                        "PC AI Full Scan: $pct% ($foundCount scene${if (foundCount == 1) "" else "s"} found)",
-                        active = true,
-                    )
-                    val jpg = reader.grab(sec * 1_000L)
-                    if (jpg != null) {
-                        val det = analyzeJpeg(jpg)
-                        if (det.explicit) {
-                            val tMs = sec * 1_000L
-                            if (hitStartMs < 0L) {
-                                hitStartMs = tMs
-                                hitEndMs = tMs + 3_000L
-                                hitCount = 1
-                                hitPeakConf = det.confidence
-                                hitCat = det.category
-                                hitLabel = det.topLabel.orEmpty()
-                            } else if (tMs - hitEndMs <= 90_000L) {
-                                hitEndMs = tMs + 3_000L
-                                hitCount++
-                                if (det.confidence > hitPeakConf) {
-                                    hitPeakConf = det.confidence
-                                    hitCat = det.category
-                                    hitLabel = det.topLabel.orEmpty()
-                                }
-                            } else {
-                                flushCluster()
-                                hitStartMs = tMs
-                                hitEndMs = tMs + 3_000L
-                                hitCount = 1
-                                hitPeakConf = det.confidence
-                                hitCat = det.category
-                                hitLabel = det.topLabel.orEmpty()
-                            }
-                        } else if (hitStartMs >= 0L && sec * 1_000L - hitEndMs > 90_000L) {
-                            flushCluster()
-                        }
-                    }
-                    sec += 3L
+                for (ms in 0L until durationMs step 2_000L) {
+                    if (!isActive || key != SiftSceneSkip.currentContentKey()) return@launch
+                    val percent = (ms * 100L / durationMs).coerceIn(0, 99)
+                    SiftSceneSkip.updateVisualScanStatus("Scanning title $percent% · ${samples.checked} samples checked", active = true)
+                    samples.inspect(ms, durationMs)
+                    if (samples.consecutiveFailures >= 4) break
                 }
-                flushCluster()
-                SiftSceneSkip.updateVisualScanStatus(
-                    "PC AI Scan complete: $foundCount scene${if (foundCount == 1) "" else "s"} found",
-                    active = false,
-                )
-                onComplete(foundCount)
+                if (!isActive || key != SiftSceneSkip.currentContentKey()) return@launch
+                val status = when {
+                    samples.consecutiveFailures >= 4 -> "Scan incomplete. Couldn't read the video."
+                    samples.unreadable > 0 -> "Partial scan · ${samples.unreadable} samples unreadable"
+                    else -> "Scan finished · ${samples.checked} samples checked"
+                }
+                SiftSceneSkip.updateVisualScanStatus(status, active = false)
+                SiftDiagnostics.record("SceneSkip", "$status (${samples.checked} read, ${samples.unreadable} missed)")
             } finally {
                 reader.close()
             }
         }
+        fullScanJob = job
+        DesktopSiftSeekPreviewChannel.fullScanRunning.value = true
+        job.invokeOnCompletion { error ->
+            if (fullScanJob === job) {
+                DesktopSiftSeekPreviewChannel.fullScanRunning.value = false
+                if (error != null && error !is CancellationException) {
+                    SiftSceneSkip.updateVisualScanStatus("Scan incomplete. Couldn't analyze the video.", active = false)
+                }
+            }
+        }
+        job.start()
+        return "Scene scan started"
     }
 
     fun stopAll() {
@@ -715,6 +552,7 @@ internal object DesktopNudeNetScanner {
         stopLookAhead()
         fullScanJob?.cancel()
         fullScanJob = null
+        DesktopSiftSeekPreviewChannel.fullScanRunning.value = false
         SiftSceneSkip.updateVisualScanStatus("", active = false)
         // The ONNX session holds a few hundred MB; free it when playback ends instead of keeping
         // it for the rest of the app's life. It reloads in about a second the next time it's needed.
@@ -734,9 +572,10 @@ internal object DesktopNudeNetScanner {
     fun stopLookAhead() {
         lookAheadJob?.cancel()
         lookAheadJob = null
+        if (fullScanJob?.isActive != true) SiftSceneSkip.updateVisualScanStatus("", active = false)
     }
 
-    private class DedicatedScanGrabber(
+    internal class DedicatedScanGrabber(
         private val url: String,
         private val headers: Map<String, String>,
     ) {
@@ -765,14 +604,13 @@ internal object DesktopNudeNetScanner {
                 add("sid" to "no")
                 add("hwdec" to "no")
                 add("vd-lavc-fast" to "yes")
-                add("vd-lavc-skipframe" to "nonkey")
                 add("vd-lavc-skiploopfilter" to "all")
                 add("vd-lavc-threads" to "4")
                 add("sws-fast" to "yes")
-                add("hr-seek" to "no")
+                add("hr-seek" to "yes")
                 add("cache" to "yes")
                 add("demuxer-max-bytes" to "8MiB")
-                add("demuxer-max-back-bytes" to "0")
+                add("demuxer-max-back-bytes" to "16MiB")
                 add("demuxer-readahead-secs" to "0")
                 add("network-timeout" to "8")
                 add("vo" to "image")
@@ -780,16 +618,12 @@ internal object DesktopNudeNetScanner {
                 add("vo-image-jpeg-quality" to "75")
                 add("vo-image-outdir" to dir.absolutePath)
                 add("vf" to "scale=$activeInputSize:-2:flags=fast_bilinear")
-                headers.entries.forEach { (k, v) ->
-                    when {
-                        k.equals("User-Agent", ignoreCase = true) -> add("user-agent" to v)
-                        k.equals("Referer", ignoreCase = true) -> add("referrer" to v)
-                        else -> add("http-header-fields-append" to "$k: $v")
-                    }
-                }
             }
             opts.forEach { (k, v) -> lib.mpv_set_option_string(ctx, k, v) }
-            if (lib.mpv_initialize(ctx) < 0 || lib.mpv_command(ctx, arrayOf("loadfile", url, null)) < 0) {
+            if (lib.mpv_initialize(ctx) < 0 ||
+                !applyMpvRequestHeaders(headers) { lib.mpv_command(ctx, it.copyOf(it.size + 1)) } ||
+                lib.mpv_command(ctx, arrayOf("loadfile", url, null)) < 0
+            ) {
                 runCatching { lib.mpv_terminate_destroy(ctx) }
                 dir.deleteRecursively()
                 return false
@@ -798,7 +632,9 @@ internal object DesktopNudeNetScanner {
             var ok = false
             while (System.currentTimeMillis() < deadline) {
                 val id = lib.mpv_wait_event(ctx, 0.05).getInt(0)
-                if (id == 8) { ok = true; break }
+                // Wait for the initial paused frame, not just FILE_LOADED. Otherwise its
+                // restart event and JPEG can be mistaken for the first requested sample.
+                if (id == 21) { ok = true; break }
                 if (id == 1 || id == 7) break
             }
             if (!ok) {
@@ -811,32 +647,46 @@ internal object DesktopNudeNetScanner {
             return true
         }
 
+        var lastTimestampMs: Long? = null
+            private set
+
         fun grab(positionMs: Long): ByteArray? {
+            lastTimestampMs = null
             if (!ensureOpen()) return null
             val lib = scanMpv ?: return null
             val h = handle ?: return null
             val dir = outDir ?: return null
-            dir.listFiles()?.forEach { runCatching { it.delete() } }
-            val sec = String.format(Locale.US, "%.3f", positionMs.coerceAtLeast(0L) / 1000.0)
-            if (lib.mpv_command(h, arrayOf("seek", sec, "absolute+keyframes", null)) < 0) {
+            // Never reuse an older sample, even if Windows is still holding that file open.
+            if (dir.listFiles()?.any { it.isFile && !it.delete() } != false) {
                 close()
                 return null
             }
-            var restarted = false
-            val deadline = System.currentTimeMillis() + 3_500L
-            while (System.currentTimeMillis() < deadline) {
-                val id = lib.mpv_wait_event(h, 0.04).getInt(0)
-                if (id == 1) { close(); return null }
-                if (id == 21 && !restarted) {
-                    restarted = true
-                    readCompleteJpeg(dir)?.let { return it }
-                    lib.mpv_command(h, arrayOf("frame-step", null))
-                }
-                if (restarted) {
-                    readCompleteJpeg(dir)?.let { return it }
+            val sec = String.format(Locale.US, "%.3f", positionMs.coerceAtLeast(0L) / 1000.0)
+            if (lib.mpv_command(h, arrayOf("seek", sec, "absolute+exact", null)) < 0) {
+                close()
+                return null
+            }
+            var seeking = false
+            val deadline = System.nanoTime() + 5_000_000_000L
+            while (System.nanoTime() < deadline) {
+                when (lib.mpv_wait_event(h, 0.04).getInt(0)) {
+                    1, 7 -> break
+                    20 -> seeking = true
+                    21 -> if (seeking) {
+                        val ptr = lib.mpv_get_property_string(h, "time-pos") ?: return null
+                        val seconds = try { ptr.getString(0).toDoubleOrNull() } finally { lib.mpv_free(ptr) }
+                        if (seconds == null || !seconds.isFinite()) return null
+                        val actual = (seconds * 1_000).toLong()
+                        if (kotlin.math.abs(actual - positionMs) > 250L) return null
+                        val jpeg = readCompleteJpeg(dir) ?: return null
+                        lastTimestampMs = actual
+                        return jpeg
+                    }
                 }
             }
-            return if (restarted) readCompleteJpeg(dir) else null
+            // A timed-out seek may still deliver a restart event. Discard that context.
+            close()
+            return null
         }
 
         private fun readCompleteJpeg(dir: File): ByteArray? {

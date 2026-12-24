@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">Nuvio Sift</string>
     <string name="tv_channel_continue_watching">Continue Watching</string>
     <string name="type_movie">Movie</string>
     <string name="type_movies">Movies</string>
@@ -216,7 +216,9 @@
     <string name="episodes_season_actions">Season actions</string>
 
     <string name="detail_added_to_library">Added to library</string>
+    <string name="cd_in_library">In library</string>
     <string name="detail_removed_from_library">Removed from library</string>
+    <string name="library_added_to_status">Added to %1$s</string>
     <string name="detail_episode_marked_watched">Episode marked as watched</string>
     <string name="detail_episode_marked_unwatched">Episode marked as unwatched</string>
     <string name="detail_episode_marked_rewatched">Episode marked as rewatched</string>
@@ -326,6 +328,10 @@
     <string name="detail_lists_fallback">Lists</string>
     <string name="detail_lists_subtitle">Select which lists should include this title.</string>
     <string name="action_save">Save</string>
+    <string name="iptv_rec_rename_title">Rename recording</string>
+    <string name="iptv_rec_rename">Rename</string>
+    <string name="iptv_rec_rename_hint">Recording name</string>
+    <string name="iptv_rec_rename_saving">Saving…</string>
     <string name="action_saving">Saving…</string>
 
     <string name="appearance_language">App Language</string>
@@ -440,6 +446,9 @@
     <string name="about_check_updates_subtitle">Download latest release</string>
     <string name="update_channel_stable">Stable</string>
     <string name="update_channel_beta">Beta</string>
+    <string name="update_channel_confirm_title">Switch to Beta?</string>
+    <string name="update_channel_confirm_message">You may receive several test builds a day. They can be unstable, crash or break features. Switching back offers the last Stable version when compatible. Otherwise, you’ll get the next Stable release.</string>
+    <string name="update_channel_confirm_action">Switch to Beta</string>
     <string name="update_channel_dialog_subtitle">Choose the type of updates you want to receive</string>
     <string name="update_channel_stable_description">Intended for everyday use.</string>
     <string name="update_channel_beta_description">Early updates that may contain bugs, break features, or behave unexpectedly.</string>
@@ -458,6 +467,9 @@
     <string name="licenses_attributions_section_ui">UI LIBRARIES</string>
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Used for background blur effects. Created by Chris Banes. Licensed under the Apache License, Version 2.0.</string>
+    <string name="licenses_attributions_sift_title">Nuvio Sift</string>
+    <string name="licenses_attributions_iptv_title">Nuvio + IPTV</string>
+    <string name="licenses_attributions_iptv_body">Live TV, sports, recordings and on demand come from this fork of Nuvio by homelessbrian. Licensed under the GNU General Public License v3.0.</string>
     <string name="licenses_attributions_nuvio_title">Nuvio TV</string>
     <string name="licenses_attributions_nuvio_body">Source code and license terms are available in the project repository. Licensed under the GNU General Public License v3.0.</string>
     <string name="licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -488,7 +500,12 @@
     <string name="settings_layout">Layout</string>
     <string name="settings_content_discovery">Content &amp; Discovery</string>
     <string name="settings_content_discovery_subtitle">Add-ons, plugins, catalogs, and discovery sources</string>
+    <string name="settings_home_screen_rows">Home Screen Rows</string>
+    <string name="settings_home_screen_rows_subtitle">Choose the order of rows on your home screen</string>
     <string name="settings_content_discovery_addons_subtitle">Manage add-ons, catalog order, and collections</string>
+    <string name="settings_content_discovery_addons_list_subtitle">Install, remove, and order your add-ons</string>
+    <string name="settings_content_discovery_section_sources">Sources</string>
+    <string name="settings_content_discovery_section_home">Home</string>
     <string name="settings_content_discovery_plugins_subtitle">Manage repositories and stream providers</string>
     <string name="settings_plugins">Plugins</string>
     <string name="settings_plugins_subtitle">Repositories and providers</string>
@@ -868,6 +885,7 @@
     <string name="audio_trailer_section">Trailer</string>
     <string name="audio_autoplay_trailers">Auto-play Trailers</string>
     <string name="audio_autoplay_trailers_sub">Automatically play trailers on detail and post-play screens</string>
+    <string name="audio_autoplay_trailers_sub_direct_only">Automatically play trailers on detail and post-play screens. Requires a meta addon that returns direct trailer streams, YouTube trailers are not supported in this version.</string>
     <string name="audio_trailer_delay">Trailer Delay</string>
     <string name="audio_section">Audio</string>
     <string name="audio_lang_default">Default (media file)</string>
@@ -1114,6 +1132,8 @@
     <string name="layout_section_custom_poster_desc">Use artwork from an external poster service.</string>
     <string name="layout_collapse_sidebar">Collapse Sidebar</string>
     <string name="layout_collapse_sidebar_sub">Hide sidebar by default; show when focused.</string>
+    <string name="layout_hide_calendar">Hide Calendar</string>
+    <string name="layout_hide_calendar_sub">Remove Calendar from the sidebar.</string>
     <string name="layout_hide_floating_pill">Hide Floating Pill</string>
     <string name="layout_hide_floating_pill_sub">Hide the floating navigation indicator on the home screen.</string>
     <string name="layout_modern_sidebar">Modern Sidebar</string>
@@ -1183,6 +1203,8 @@
     <string name="layout_next_up_furthest_episode_sub">Show next episode based on the furthest watched episode. Disable for rewatches to use the most recently watched episode instead.</string>
     <string name="layout_show_unaired_next_up">Show Unaired Next Up Episodes</string>
     <string name="layout_show_unaired_next_up_sub">Include upcoming episodes in Continue Watching before they air.</string>
+    <string name="layout_show_premieres_in_cw">Show Premieres in Continue Watching</string>
+    <string name="layout_show_premieres_in_cw_sub">Show the first episode of new series from your library in Continue Watching.</string>
     <string name="layout_cw_card_style_card">Card</string>
     <string name="layout_cw_card_style_wide">Wide</string>
     <string name="layout_cw_card_style_poster">Poster</string>
@@ -1229,7 +1251,9 @@
     <string name="layout_autoplay_trailer">Autoplay Trailer</string>
     <string name="layout_autoplay_trailer_expanded">Autoplay Trailer in Expanded Card</string>
     <string name="layout_autoplay_trailer_sub">Play trailer preview for focused content when available.</string>
+    <string name="layout_autoplay_trailer_sub_direct_only">Play trailer preview for focused content when available. Requires a meta addon that returns direct trailer streams, YouTube trailers are not supported in this version.</string>
     <string name="layout_autoplay_trailer_expanded_sub">Play trailer inside expanded backdrop when available.</string>
+    <string name="layout_autoplay_trailer_expanded_sub_direct_only">Play trailer inside expanded backdrop when available. Requires a meta addon that returns direct trailer streams, YouTube trailers are not supported in this version.</string>
     <string name="layout_trailer_muted">Play Trailer Muted</string>
     <string name="layout_trailer_muted_sub_preview">Mute trailer audio during autoplay preview.</string>
     <string name="layout_trailer_muted_sub_expanded">Mute trailer audio in expanded cards.</string>
@@ -1309,6 +1333,8 @@
     <!-- Custom Poster Web Page -->
     <string name="layout_always_show_landscape_clearlogo">Always Backdrop with Logo for Landscape Posters</string>
     <string name="layout_always_show_landscape_clearlogo_sub">Ignore landscape poster from addon and use backdrop with clearlogo overlay instead.</string>
+    <string name="layout_show_library_badge">Show \"In Library\" Badge</string>
+    <string name="layout_show_library_badge_sub">Mark posters of titles in your library with a bookmark badge.</string>
     <string name="layout_hero_description_auto_scroll">Auto-scroll Descriptions</string>
     <string name="layout_hero_description_auto_scroll_sub">Slowly scroll long descriptions on the Home screen instead of cutting them off.</string>
     <string name="web_custom_poster_title">Custom Poster Source</string>
@@ -2020,6 +2046,8 @@
     <string name="player_error_title">Playback Error</string>
     <string name="player_go_back">Go Back</string>
     <string name="player_switch_to_mpv">Switch to MPV Player</string>
+    <string name="player_play_without_audio">Play anyway without audio</string>
+    <string name="player_audio_unavailable_hint">The audio track of this stream cannot be decrypted because its DRM key is missing. You can still watch the video without audio.</string>
     <string name="player_report_issue">Report Issue</string>
     <string name="player_report_issue_sending">Sending playback report...</string>
     <string name="player_report_issue_sending_button">Sending...</string>
@@ -2047,6 +2075,7 @@
     <string name="stream_info_filename">Filename</string>
     <string name="stream_info_size">Size</string>
     <string name="stream_info_codec">Codec</string>
+    <string name="stream_info_dolby_vision">Dolby Vision</string>
     <string name="stream_info_resolution">Resolution</string>
     <string name="stream_info_frame_rate">Frame Rate</string>
     <string name="stream_info_bitrate">Bitrate</string>
@@ -2209,6 +2238,14 @@
     <string name="search_voice_unavailable">Voice search is unavailable on this device.</string>
     <string name="search_no_results_title">No Results</string>
     <string name="search_no_results_subtitle">Try searching with different keywords</string>
+    <string name="search_placeholder_live">Search channels &amp; shows</string>
+    <string name="search_placeholder_on_demand">Search On Demand</string>
+    <string name="search_placeholder_live_on_demand">Search channels, shows &amp; On Demand</string>
+    <string name="search_start_subtitle_live">Type a channel name, number or show</string>
+    <string name="search_start_subtitle_on_demand">Type a movie or series name</string>
+    <string name="search_no_results_live">No channels or shows found</string>
+    <string name="search_no_results_on_demand">Nothing found in On Demand</string>
+    <string name="search_no_results_live_on_demand">No channels, shows or On Demand found</string>
     <string name="search_error_no_catalogs">No searchable catalogs found in installed addons</string>
 
     <string name="library_syncing">Syncing Trakt library\u2026</string>
@@ -2622,6 +2659,7 @@
     <string name="cd_expand_sidebar">Expand sidebar</string>
 
     <string name="update_checking">Checking for updates…</string>
+    <string name="update_return_stable">Return to Stable %1$s</string>
     <string name="update_waiting_for_stable">You’ll receive the next stable release when it becomes available</string>
     <string name="update_download_complete">Download complete. Ready to install.</string>
     <string name="update_ready_closes">Download complete. The app closes while the update installs, which can take a minute. Open it again afterwards.</string>
@@ -3277,7 +3315,6 @@
 
     <!-- Contributor role badges -->
     <string name="contributor_role_translator">Translator</string>
-    <string name="contributor_role_maintainer">Maintainer</string>
 
     <!-- Network / safe API errors -->
     <string name="network_error_empty_response_body">Empty response body</string>
@@ -3444,6 +3481,8 @@
     <string name="playback_net_nuvio_performance_mode_not_supported">This feature is not supported by your device.</string>
     <string name="playback_buffer_custom">Custom Playback Buffers</string>
     <string name="playback_buffer_custom_sub">Override Media3\'s default buffering with the values below. When off, the player uses Media3\'s stock buffer durations and target size.</string>
+    <string name="playback_buffer_adaptive">Adaptive Buffer Limit (Experimental)</string>
+    <string name="playback_buffer_adaptive_sub">Reduce how much ExoPlayer downloads ahead during movies and episodes when memory is low. Applies the next time you open playback.</string>
     <string name="playback_buffer_header">Buffer</string>
     <string name="playback_buffer_warning">These settings affect buffering behavior. Incorrect values may cause playback issues.</string>
     <string name="playback_buffer_min">Min Buffer Duration</string>
@@ -3618,11 +3657,33 @@
     <string name="autosync_label_synced">Auto synced</string>
     <string name="autosync_status_title">Auto Sync Status</string>
     <string name="autosync_status_synced">Synced</string>
+    <string name="autosync_status_partial">Partially synced</string>
     <string name="autosync_status_not_needed">Not needed</string>
     <string name="autosync_status_in_progress">In progress</string>
     <string name="autosync_status_no_fit">May not match</string>
     <string name="autosync_status_no_reference">No embedded subtitles</string>
     <string name="autosync_status_failed">Failed</string>
+    <string name="autosync_status_disabled">Turned off</string>
+    <string name="subtitle_sync_panel_title">Subtitle sync</string>
+    <string name="subtitle_sync_force_audio">Sync to audio</string>
+    <string name="subtitle_sync_force_audio_desc">Ignore the embedded subtitles and match this subtitle to the dialogue</string>
+    <string name="subtitle_sync_use_embedded">Sync to embedded subtitles</string>
+    <string name="subtitle_sync_use_embedded_desc">Go back to the timing matched with the subtitles in the video</string>
+    <string name="subtitle_sync_disable">Turn off auto sync</string>
+    <string name="subtitle_sync_disable_desc">Show this subtitle with its original timing</string>
+    <string name="subtitle_sync_enable">Turn on auto sync</string>
+    <string name="subtitle_sync_enable_desc">Sync this subtitle again</string>
+    <string name="subtitle_sync_stat_source">Synced to</string>
+    <string name="subtitle_sync_source_embedded">Embedded subtitles</string>
+    <string name="subtitle_sync_source_audio">Audio</string>
+    <string name="subtitle_sync_stat_offset">Current shift</string>
+    <string name="subtitle_sync_stat_offset_kept">Measured shift (not applied)</string>
+    <string name="subtitle_sync_stat_speed">Speed correction</string>
+    <string name="subtitle_sync_stat_segments">Parts with different shifts</string>
+    <string name="subtitle_sync_stat_coverage">Matched lines</string>
+    <string name="subtitle_sync_stat_user_delay">Your delay</string>
+    <string name="player_subtitles_turned_on">Subtitles on</string>
+    <string name="player_subtitles_turned_off">Subtitles off</string>
     <string name="stream_resume_from_time">Resume from %1$s</string>
     <string name="stream_resume_from_percent">Resume from %1$d%%</string>
     <string name="player_disc_titles">Disc titles</string>
@@ -3634,4 +3695,36 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clips</item>
     </plurals>
+    <string name="livetv_guide_filters">Channel filters</string>
+    <string name="livetv_guide_filtered">Filtered</string>
+    <string name="livetv_guide_filter_language">Language</string>
+    <string name="livetv_guide_filter_listings">Provider listings</string>
+    <string name="livetv_guide_filter_all">All</string>
+    <string name="livetv_guide_filter_unknown">Unknown language</string>
+    <string name="livetv_guide_filter_include_unknown">Include unknown languages</string>
+    <string name="livetv_guide_filter_on">On</string>
+    <string name="livetv_guide_filter_off">Off</string>
+    <string name="livetv_guide_filter_has_listings">Has listings</string>
+    <string name="livetv_guide_filter_no_listings">No listings</string>
+    <string name="livetv_guide_filter_placeholder">Channel name or placeholder only</string>
+    <string name="livetv_guide_filter_clear">Clear filters</string>
+    <string name="livetv_guide_filter_language_help">Uses playlist language labels. The English guide shows an English event title when available and hides dedicated events with clearly non-English titles. Other unlabeled feeds follow Include unknown languages.</string>
+    <string name="livetv_guide_dedicated_event">Live event</string>
+    <string name="livetv_guide_filter_listings_help">Checks your provider guide for the next 24 hours.</string>
+    <string name="livetv_guide_filter_checking">Checking provider listings…</string>
+    <string name="livetv_guide_filter_unavailable">Provider listings are unavailable</string>
+    <string name="livetv_guide_filter_empty">No channels match these filters</string>
+    <string name="livetv_guide_filter_empty_help">Change or clear Channel filters in the guide\'s ⚙ menu to show more channels.</string>
+    <string name="livetv_guide_filter_unknown_help">Turn on Include unknown languages in Channel filters to show feeds without a language label.</string>
+    <string name="livetv_guide_channel_name_schedule">From channel name</string>
+    <string name="livetv_guide_channel_name_estimated">From channel name · estimated end</string>
+    <string name="iptv_recording_optimization">Recording optimization</string>
+    <string name="iptv_recording_optimization_off">Off</string>
+    <string name="iptv_recording_optimization_note">Compress new finished recordings on this device or USB to HEVC. This choice stays on this device. Some picture detail may be lost. Runs while the app is open and playback is stopped. The screen stays awake during conversion. Requires a supported hardware encoder and temporary free space. The original is kept if conversion is unsupported or does not save space. Shared-folder recordings stay in their original format.</string>
+    <string name="iptv_recording_optimization_cancel">Cancel HEVC conversion</string>
+    <string name="iptv_recording_optimization_heading">Recording optimization</string>
+    <string name="main_settings_search_title">Search Settings</string>
+    <string name="main_settings_search_hint">Enter a setting name or keyword</string>
+    <string name="main_settings_search_submit">Search</string>
+    <string name="main_settings_search_empty">No settings found.</string>
 </resources>

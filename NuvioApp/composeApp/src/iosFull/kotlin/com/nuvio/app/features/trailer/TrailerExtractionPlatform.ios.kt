@@ -95,10 +95,24 @@ internal object TrailerExtractionPlatform {
 
         val videoUrl = resolveReachableUrl(bestVideo?.url ?: combinedUrl ?: return@withContext null)
         val audioUrl = bestAudio?.url?.let { resolveReachableUrl(it) }
+        val sourceUserAgent = when {
+            bestVideo != null -> bestVideo.userAgent
+            bestCombinedIsManifest -> bestManifest?.userAgent.orEmpty()
+            else -> bestProgressive?.userAgent.orEmpty()
+        }
+        val playbackHeaders = sourceUserAgent.takeIf(String::isNotBlank)?.let { userAgent ->
+            mapOf(
+                "User-Agent" to userAgent,
+                "Referer" to "https://www.youtube.com/",
+            )
+        }.orEmpty()
 
         TrailerPlaybackSource(
             videoUrl = videoUrl,
             audioUrl = audioUrl,
+            headers = playbackHeaders,
+            audioFileExtension = bestAudio?.ext,
+            audioClient = bestAudio?.client,
         )
     }
 

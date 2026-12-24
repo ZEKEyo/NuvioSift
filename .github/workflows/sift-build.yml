@@ -38,6 +38,15 @@ jobs:
         with:
           cache-read-only: false
 
+      # The TV recorder (native/dvr) is built with these exact versions; the runner may not have them.
+      # They match ndkVersion in app/build.gradle.kts and the CMake path in native/dvr/android.gradle.kts.
+      - name: Android native tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;29.0.14206865" > sdk.log || { tail -20 sdk.log; exit 1; }
+          rm -f sdk.log
+          "$ANDROID_HOME/cmake/3.22.1/bin/cmake" --version
+          test -d "$ANDROID_HOME/ndk/29.0.14206865"
+
       - name: Local properties
         env:
           LOCAL_PROPERTIES_BASE64: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}

@@ -5,6 +5,7 @@ const { homePage } = require('./home.js');
 const { getCachedDubtitle, saveCachedDubtitle, getCommunityScenes, addCommunityScene } = require('./cache.js');
 const { accountOf } = require('./account.js');
 const { getSetup, putSetup, getPreviousSetup, deleteSetup, MAX_DATA_BYTES } = require('./setup.js');
+const { getRecent, putRecent, deleteRecent, MAX_RECENT_BYTES } = require('./recent.js');
 const {
   ALLOWED_SUB_HOSTS,
   resolveMediaIds,
@@ -185,12 +186,20 @@ async function accountApi(req, res, path) {
   const reply = await (async () => {
     const userId = await accountOf(req);
     if (path === 'setup/previous' && req.method === 'GET') return getPreviousSetup(userId);
+    if (path === 'setup/recent') {
+      if (req.method === 'GET') return getRecent(userId, req.headers['if-none-match']);
+      if (req.method === 'PUT') return putRecent(userId, await readJsonBody(req, MAX_RECENT_BYTES));
+      return { status: 405, body: { error: 'not possible' } };
+    }
     if (path !== 'setup') return { status: 404, body: { error: 'not found' } };
     if (req.method === 'GET') {
       return getSetup(userId, { knownTag: req.headers['if-none-match'], knownRevision: req.headers['x-setup-revision'] });
     }
     if (req.method === 'PUT') return putSetup(userId, await readJsonBody(req, MAX_DATA_BYTES));
-    if (req.method === 'DELETE') return deleteSetup(userId);
+    if (req.method === 'DELETE') {
+      await deleteRecent(userId);
+      return deleteSetup(userId);
+    }
     return { status: 405, body: { error: 'not possible' } };
   })().catch((e) => {
     if (!e.status || e.status >= 500) console.error('account sync:', e.message);

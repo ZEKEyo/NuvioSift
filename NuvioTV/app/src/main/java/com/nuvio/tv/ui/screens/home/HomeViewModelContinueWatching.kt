@@ -181,7 +181,8 @@ internal data class CwVideoSummary(
     val episode: Int?,
     val overview: String?,
     val available: Boolean? = null,
-    val rating: Double? = null
+    val rating: Double? = null,
+    val runtime: Int? = null
 )
 
 private fun Meta.toCwSummary(): CwMetaSummary = CwMetaSummary(
@@ -206,7 +207,8 @@ private fun Meta.toCwSummary(): CwMetaSummary = CwMetaSummary(
             episode = v.episode,
             overview = v.overview,
             available = v.available,
-            rating = v.rating
+            rating = v.rating,
+            runtime = v.runtime
         )
     }
 )
@@ -222,7 +224,8 @@ private data class NextUpTmdbData(
     val overview: String?,
     val showDescription: String?,
     val rating: Double?,
-    val contentLanguage: String? = null
+    val contentLanguage: String? = null,
+    val runtimeMinutes: Int? = null
 )
 
 internal data class NextUpResolution(
@@ -504,7 +507,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                             isNewSeasonRelease = cached.isNewSeasonRelease,
                             seedSeason = cached.seedSeason,
                             seedEpisode = cached.seedEpisode,
-                            contentLanguage = cached.contentLanguage
+                            contentLanguage = cached.contentLanguage,
+                            runtimeMinutes = cached.runtimeMinutes
                         )
                     }
                 }
@@ -647,7 +651,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                             isNewSeasonRelease = cached.isNewSeasonRelease,
                             seedSeason = cached.seedSeason,
                             seedEpisode = cached.seedEpisode,
-                            contentLanguage = cached.contentLanguage
+                            contentLanguage = cached.contentLanguage,
+                            runtimeMinutes = cached.runtimeMinutes
                         )
                     )
                 }
@@ -756,7 +761,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                                             poster = cached.poster ?: nextUp.info.poster,
                                             logo = cached.logo ?: nextUp.info.logo,
                                             name = cached.name.takeIf { it.isNotBlank() } ?: nextUp.info.name,
-                                            contentLanguage = nextUp.info.contentLanguage ?: cached.contentLanguage
+                                            contentLanguage = nextUp.info.contentLanguage ?: cached.contentLanguage,
+                                            runtimeMinutes = nextUp.info.runtimeMinutes ?: cached.runtimeMinutes
                                         ))
                                     } else nextUp
                                 }
@@ -1159,7 +1165,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                                 isNewSeasonRelease = cached.isNewSeasonRelease,
                                 seedSeason = cached.seedSeason,
                                 seedEpisode = cached.seedEpisode,
-                                contentLanguage = cached.contentLanguage
+                                contentLanguage = cached.contentLanguage,
+                                runtimeMinutes = cached.runtimeMinutes
                             )
                         )
                     }
@@ -1221,7 +1228,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                                     imdbRating = nextUp.info.imdbRating ?: cached.imdbRating,
                                     genres = nextUp.info.genres.ifEmpty { cached.genres },
                                     releaseInfo = nextUp.info.releaseInfo ?: cached.releaseInfo,
-                                    contentLanguage = nextUp.info.contentLanguage ?: cached.contentLanguage
+                                    contentLanguage = nextUp.info.contentLanguage ?: cached.contentLanguage,
+                                    runtimeMinutes = nextUp.info.runtimeMinutes ?: cached.runtimeMinutes
                                 ))
                             } else nextUp
                         },
@@ -1310,7 +1318,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                                 releaseInfo = info.releaseInfo, sortTimestamp = info.sortTimestamp,
                                 releaseTimestamp = info.releaseTimestamp, isReleaseAlert = info.isReleaseAlert,
                                 isNewSeasonRelease = info.isNewSeasonRelease, seedSeason = info.seedSeason,
-                                seedEpisode = info.seedEpisode, contentLanguage = info.contentLanguage,
+                                seedEpisode = info.seedEpisode, contentLanguage = info.contentLanguage, runtimeMinutes = info.runtimeMinutes,
                                 ratingVisible = ratingVisibility.showEpisodeRating(isWatched = false)
                             )
                         }
@@ -2154,7 +2162,8 @@ private suspend fun HomeViewModel.buildNextUpItem(
         isNewSeasonRelease = releaseState.isNewSeasonRelease,
         seedSeason = progress.season,
         seedEpisode = progress.episode,
-        contentLanguage = normalizeLanguageCode(seedMeta?.language) ?: countryToLanguageCode(seedMeta?.country)
+        contentLanguage = normalizeLanguageCode(seedMeta?.language) ?: countryToLanguageCode(seedMeta?.country),
+        runtimeMinutes = nextUpVideo?.runtime
     )
     logNextUpDecision(
         "built contentId=${progress.contentId} name=${progress.name} next=${nextUp.season}x${nextUp.episode} " +
@@ -2366,7 +2375,10 @@ private suspend fun HomeViewModel.enrichNextUpItem(
             ?: normalizeLanguageCode(meta.language)
             ?: countryToLanguageCode(meta.country)
             ?: item.info.contentLanguage,
-        imdbRating = episodeRating
+        imdbRating = episodeRating,
+        runtimeMinutes = (if (settings.useEpisodes) tmdbData?.runtimeMinutes else null)
+            ?: video?.runtime
+            ?: item.info.runtimeMinutes
     )
     if (shouldTraceNextUpSeries(progressSeed)) {
         logNextUpDecision(
@@ -2894,6 +2906,7 @@ private fun HomeViewModel.persistLocalContinueWatchingMetadata(
                 seedSeason = info.seedSeason,
                 seedEpisode = info.seedEpisode,
                 contentLanguage = info.contentLanguage,
+                runtimeMinutes = info.runtimeMinutes,
                 ratingVisible = ratingVisibility.showEpisodeRating(isWatched = false)
             )
         }
@@ -3052,6 +3065,7 @@ private suspend fun HomeViewModel.applyContinueWatchingEnrichmentOverlay(
                         airDateLabel = effectiveOverlay.airDateLabel ?: item.info.airDateLabel,
                         releaseTimestamp = effectiveOverlay.releaseTimestamp ?: item.info.releaseTimestamp,
                         contentLanguage = effectiveOverlay.contentLanguage ?: item.info.contentLanguage,
+                        runtimeMinutes = effectiveOverlay.runtimeMinutes ?: item.info.runtimeMinutes,
                         mdbListRatings = effectiveOverlay.mdbListRatings ?: item.info.mdbListRatings
                     ))
                 }
@@ -3306,7 +3320,8 @@ private suspend fun HomeViewModel.resolveContinueWatchingTmdbData(
         overview = episodeMeta?.overview?.trim()?.takeIf { it.isNotEmpty() },
         showDescription = showMeta?.description?.trim()?.takeIf { it.isNotEmpty() },
         rating = showMeta?.rating,
-        contentLanguage = showMeta?.language
+        contentLanguage = showMeta?.language,
+        runtimeMinutes = episodeMeta?.runtimeMinutes
     )
 
     return if (

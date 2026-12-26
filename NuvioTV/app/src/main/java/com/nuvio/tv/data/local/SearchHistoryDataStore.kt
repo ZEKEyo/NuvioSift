@@ -5,7 +5,11 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.sift.core.SiftRecent
+import com.nuvio.tv.core.sift.SiftRecentActivity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -29,28 +33,31 @@ class SearchHistoryDataStore @Inject constructor(
     private val recentSearchesKey = stringPreferencesKey("recent_searches")
 
     val recentSearches: Flow<List<String>> = profileManager.activeProfileId.flatMapLatest { profileId ->
-        factory.get(profileId, FEATURE).data.map { prefs ->
-            parseRecentSearches(prefs[recentSearchesKey])
-        }
+        // The account's searches, then this TV's older ones that no other device removed.
+        combine(factory.get(profileId, FEATURE).data, SiftRecentActivity.ledger) { prefs, recent ->
+            normalizeRecentSearches(
+                recent.newest(SiftRecent.SEARCH, profileId) + parseRecentSearches(prefs[recentSearchesKey])
+                    .filterNot { recent.removed(SiftRecent.SEARCH, profileId, it.lowercase()) }
+            )
+        }.distinctUntilChanged()
     }
+
+    /** This TV's own searches, oldest first. */
+    suspend fun ownSearches(): List<String> = parseRecentSearches(store().data.first()[recentSearchesKey]).reversed()
 
     suspend fun saveRecentSearch(query: String, maxItems: Int = DEFAULT_MAX_RECENT_SEARCHES) {
         val normalized = query.trim()
         if (normalized.isEmpty()) return
 
         val current = recentSearches.first()
-        val updated = buildList {
-            add(normalized)
-            addAll(
-                current.filterNot { existing ->
-                    existing.equals(normalized, ignoreCase = true) ||
-                        // Live search saves each query the user pauses on, and on a remote every
-                        // prefix of a word is one of those. Collapse them into the query actually
-                        // landed on instead of listing "f", "fr", "fri" alongside "frieren".
-                        normalized.startsWith(existing, ignoreCase = true)
-                }
-            )
-        }.take(maxItems.coerceAtLeast(1))
+        // Live search saves each query the user pauses on, and on a remote every
+        // prefix of a word is one of those. Collapse them into the query actually
+        // landed on instead of listing "f", "fr", "fri" alongside "frieren".
+        val (replaced, kept) = current.partition { normalized.startsWith(it, ignoreCase = true) }
+        val updated = (listOf(normalized) + kept).take(maxItems.coerceAtLeast(1))
+        replaced.filterNot { it.equals(normalized, ignoreCase = true) }
+            .forEach { SiftRecentActivity.remember(SiftRecent.SEARCH, it.lowercase(), null) }
+        SiftRecentActivity.remember(SiftRecent.SEARCH, normalized.lowercase(), normalized)
 
         store().edit { prefs ->
             prefs[recentSearchesKey] = gson.toJson(updated)
@@ -58,6 +65,7 @@ class SearchHistoryDataStore @Inject constructor(
     }
 
     suspend fun clearRecentSearches() {
+        SiftRecentActivity.forgetAll(SiftRecent.SEARCH)
         store().edit { prefs ->
             prefs.remove(recentSearchesKey)
         }
@@ -66,6 +74,7 @@ class SearchHistoryDataStore @Inject constructor(
     suspend fun removeRecentSearch(query: String) {
         val normalized = query.trim()
         if (normalized.isEmpty()) return
+        SiftRecentActivity.remember(SiftRecent.SEARCH, normalized.lowercase(), null)
 
         store().edit { prefs ->
             val updated = parseRecentSearches(prefs[recentSearchesKey])

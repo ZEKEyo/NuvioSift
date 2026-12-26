@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.ui
 
 import android.util.Log
+import com.nuvio.tv.livetv.data.ChannelPlayChecks
 import com.nuvio.tv.livetv.data.LiveTvPreferences
 import com.nuvio.tv.livetv.data.LiveTvRepository
 import com.nuvio.tv.livetv.model.GuideChannelFilters
@@ -48,10 +49,13 @@ internal data class GuideFilterCoverage(
 internal class GuideFilterSession(
     repository: LiveTvRepository,
     private val prefs: LiveTvPreferences,
+    internal val checks: ChannelPlayChecks,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
     private val edits = Channel<(GuideChannelFilters) -> GuideChannelFilters>(Channel.UNLIMITED)
-    val selection = prefs.guideChannelFilters.stateIn(scope, SharingStarted.Eagerly, GuideChannelFilters())
+    val selection = combine(prefs.guideChannelFilters, checks.health.map { it.hide }.distinctUntilChanged()) { saved, hide ->
+        saved.copy(hideDead = hide)
+    }.stateIn(scope, SharingStarted.Eagerly, GuideChannelFilters())
 
     init {
         // Apply rapid remote presses in order, with the saved filter as the source of truth.
@@ -68,6 +72,11 @@ internal class GuideFilterSession(
 
     fun update(transform: (GuideChannelFilters) -> GuideChannelFilters) {
         edits.trySend(transform)
+    }
+
+    fun clear() {
+        update { GuideChannelFilters() }
+        checks.setHidden(false)
     }
 
     val languages = repository.guideChannels.map { channels ->

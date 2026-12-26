@@ -303,6 +303,62 @@ const server = http.createServer(serve ? forTheAppsTest : handler).listen(0, '12
     assert.strictEqual((await call('POST', '/v1/setup', { as: anna, body: {} })).status, 405);
     assert.strictEqual((await call('GET', '/v1/other', { as: anna })).status, 404);
 
+    // ---- recent activity: the newest item wins, whichever device saved last
+    async function recentRound() {
+      const anna = token(ANNA), ben = token(BEN);
+      const put = (items, baseTag, as = anna) => call('PUT', '/v1/setup/recent', { as, body: { items, baseTag } });
+      const get = (tag, as = anna) => call('GET', '/v1/setup/recent', { as, headers: tag ? { 'if-none-match': tag } : {} });
+      const now = realNow();
+      assert.strictEqual((await call('GET', '/v1/setup/recent')).status, 401);
+      assert.strictEqual((await get()).status, 404);
+
+      const phone = await put({ 'search:1:dune': { at: now - 5000, v: 'Dune' }, 'source:1:tt1': { at: now - 5000, v: 'old' }, 'nonsense': { at: 1, v: 'x' } });
+      assert.strictEqual(phone.status, 200, phone.raw);
+      assert.deepStrictEqual(Object.keys(phone.body.items).sort(), ['search:1:dune', 'source:1:tt1']);
+      assert.strictEqual((await get(phone.body.tag)).status, 304);
+
+      // A PC that never saw the phone's list adds to it; an older item doesn't undo a newer one.
+      const pc = await put({ 'search:1:alien': { at: now - 1000, v: 'Alien' }, 'source:1:tt1': { at: now - 9000, v: 'older' } });
+      assert.deepStrictEqual([pc.body.items['source:1:tt1'].v, Object.keys(pc.body.items).length], ['old', 3]);
+      resetCounts();
+      assert.strictEqual((await put(pc.body.items, pc.body.tag)).body.tag, pc.body.tag);
+      assert.strictEqual(counts.put, 0, 'saving the same again writes nothing');
+
+      // Removed on one device: another one that still has it doesn't bring it back.
+      await put({ 'search:1:dune': { at: now, v: null } });
+      assert.strictEqual((await put(phone.body.items)).body.items['search:1:dune'].v, null);
+
+      // A clock that is a day ahead, the limits, and other accounts.
+      const ahead = await put({ 'source:1:tt2': { at: now + 86_400_000, v: 'x' } });
+      assert(ahead.body.items['source:1:tt2'].at <= realNow());
+      const many = await put(Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`search:2:q${i}`, { at: now - i, v: `q${i}` }])), undefined, ben);
+      assert.deepStrictEqual(Object.keys(many.body.items).length, 12);
+      assert(many.body.items['search:2:q0'] && !many.body.items['search:2:q12'] && !many.body.items['search:1:alien']);
+
+      assert.strictEqual((await put('nope')).status, 400);
+      let last;
+      for (let i = 0; i < 20; i++) last = await put({ [`source:1:show${i}`]: { at: now + i, v: 'x' } });
+      assert.strictEqual(last.status, 429);
+      assert.strictEqual((await call('DELETE', '/v1/setup', { as: anna })).status, 200);
+      assert.strictEqual((await get()).status, 404, 'deleting the setup deletes this too');
+    }
+    await recentRound();
+    {
+      // The CDN is behind: a device that saw the newest copy can still save, one that didn't has to wait.
+      const as = token('33333333-3333-4333-8333-333333333333');
+      const put = (items, baseTag) => call('PUT', '/v1/setup/recent', { as, body: { items, baseTag } });
+      const one = await put({ 'search:1:a': { at: 1, v: 'a' } });
+      await call('GET', '/v1/setup/recent', { as });
+      cdnLag = true;
+      const two = await put({ ...one.body.items, 'search:1:b': { at: 2, v: 'b' } }, one.body.tag);
+      const three = await put({ ...two.body.items, 'search:1:c': { at: 3, v: 'c' } }, two.body.tag);
+      assert.deepStrictEqual([three.status, Object.keys(three.body.items).length], [200, 3]);
+      assert.strictEqual((await put({ 'search:1:d': { at: 4, v: 'd' } }, one.body.tag)).status, 409);
+      cdnLag = false;
+      cdn.clear();
+      assert.strictEqual(Object.keys((await put({ 'search:1:d': { at: 4, v: 'd' } })).body.items).length, 4);
+    }
+
     // ---- the shared captions and scenes use few writes
     const srt = (lines) => Array.from({ length: lines }, (_, i) => {
       const at = (s) => new Date(s * 1000).toISOString().slice(11, 19);
@@ -336,6 +392,7 @@ const server = http.createServer(serve ? forTheAppsTest : handler).listen(0, '12
     process.env.KV_REST_API_TOKEN = 'token';
     files.delete(_docName(_nameOf(ANNA)));
     await wholeRound('redis');
+    await recentRound();
     resetCounts();
     assert.strictEqual((await call('GET', '/scenes?id=tt7')).body.segments.length, 1);
     await call('POST', '/scenes', { body: { ...scene, voterId: 'b' } });

@@ -26,7 +26,7 @@ enum class SyncPart(val label: String, val description: String, val defaultOn: B
     CALENDAR("Calendar", "Followed and hidden shows.", true),
     BEHAVIOR("Behavior and options", "Playback and seek preview settings, guide refresh, recording, sorting, search and Calendar. Compatible options are shared with your phone.", true),
     LOOK("Look and layout", "Themes, menu, card styles and other visual options, kept the same on your TVs. Turn off to keep each TV its own.", true),
-    SIFT("Nuvio Sift", "Swear muting, captions, scene skipping and stream choices.", true)
+    SIFT("Nuvio Sift", "Swear muting, captions, scene skipping, stream choices, last used sources and recent searches.", true)
 }
 
 /** Account switches take precedence over old device-local preferences.

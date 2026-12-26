@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nuvio.app.features.details.formatRuntimeFromMinutes
 import com.nuvio.app.features.shuffle.ShuffleBadge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -139,6 +140,12 @@ private fun localizedContinueWatchingMetaLine(item: ContinueWatchingItem): Strin
         else ->
             stringResource(Res.string.media_movie)
     }
+
+@Composable
+private fun rememberContinueWatchingLength(item: ContinueWatchingItem): String? {
+    val minutes = item.lengthMinutes ?: return null
+    return remember(minutes) { formatRuntimeFromMinutes(minutes) }.takeIf { it.isNotEmpty() }
+}
 
 private fun ContinueWatchingItem.isCloudLibraryItem(): Boolean =
     parentMetaType.equals(CloudLibraryContentType, ignoreCase = true)
@@ -716,6 +723,9 @@ private fun ContinueWatchingCard(
     }
     val episodeTitle = localizedEpisodeTitle(item.episodeTitle, item.episodeNumber) ?: airDateText
     val badgeText = continueWatchingCardBadgeText(item = item, airDateText = airDateText)
+    val lengthText = rememberContinueWatchingLength(item)
+    // "S5 E1 • 52m"; a film has only its length.
+    val metaLine = listOfNotNull(episodeCode, lengthText).joinToString(" • ")
     val backgroundColor = MaterialTheme.colorScheme.background
     val badgeBackground = continueWatchingBadgeBackground(item)
 
@@ -782,9 +792,9 @@ private fun ContinueWatchingCard(
                 .padding(cardMetrics.contentPadding),
             verticalArrangement = Arrangement.spacedBy(cardMetrics.textGap),
         ) {
-            if (episodeCode != null) {
+            if (metaLine.isNotEmpty()) {
                 Text(
-                    text = episodeCode,
+                    text = metaLine,
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontSize = cardMetrics.metaTextSize,
                         fontWeight = FontWeight.SemiBold,
@@ -950,7 +960,10 @@ private fun ContinueWatchingWideCard(
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             val isCompact = layout.wideCardWidth < 350.dp
-            val wideMetaLine = localizedContinueWatchingMetaLine(item)
+            val wideMetaLine = listOfNotNull(
+                localizedContinueWatchingMetaLine(item),
+                rememberContinueWatchingLength(item),
+            ).joinToString(" • ")
             val episodeTitle = localizedEpisodeTitle(item.episodeTitle, item.episodeNumber)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
@@ -1165,20 +1178,37 @@ private fun ContinueWatchingPosterCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (item.seasonNumber != null && item.episodeNumber != null) {
-                Text(
-                    text = stringResource(
-                        Res.string.streams_episode_badge,
-                        item.seasonNumber,
-                        item.episodeNumber,
-                    ),
-                    modifier = Modifier.padding(start = 6.dp),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = layout.posterMetaSize,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            val lengthText = rememberContinueWatchingLength(item)
+            Column(
+                modifier = Modifier.padding(start = 6.dp),
+                horizontalAlignment = Alignment.End,
+            ) {
+                if (item.seasonNumber != null && item.episodeNumber != null) {
+                    Text(
+                        text = stringResource(
+                            Res.string.streams_episode_badge,
+                            item.seasonNumber,
+                            item.episodeNumber,
+                        ),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = layout.posterMetaSize,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+                if (lengthText != null) {
+                    Text(
+                        text = lengthText,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = layout.posterMetaSize,
+                            fontWeight = FontWeight.Medium,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }

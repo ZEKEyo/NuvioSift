@@ -32,6 +32,8 @@ import kotlinx.coroutines.delay
 @InstallIn(SingletonComponent::class)
 interface CloudSyncEntryPoint {
     fun cloudSync(): LiveTvCloudSync
+    fun profileManager(): com.nuvio.tv.core.profile.ProfileManager
+    fun searchHistory(): com.nuvio.tv.data.local.SearchHistoryDataStore
 }
 
 /**
@@ -42,10 +44,16 @@ interface CloudSyncEntryPoint {
 @Composable
 fun CloudSyncHost() {
     val context = LocalContext.current
-    val sync = remember {
-        runCatching { EntryPointAccessors.fromApplication(context.applicationContext, CloudSyncEntryPoint::class.java).cloudSync() }.getOrNull()
+    val services = remember {
+        runCatching { EntryPointAccessors.fromApplication(context.applicationContext, CloudSyncEntryPoint::class.java) }.getOrNull()
     } ?: return
-    LaunchedEffect(Unit) { runCatching { sync.start() } }
+    val sync = remember { runCatching { services.cloudSync() }.getOrNull() } ?: return
+    LaunchedEffect(Unit) {
+        runCatching { sync.start() }
+        runCatching {
+            com.nuvio.tv.core.sift.SiftRecentActivity.start(context, sync, services.profileManager(), services.searchHistory()::ownSearches)
+        }
+    }
 
     val state by sync.state.collectAsState()
     val prompt = state.prompt ?: return

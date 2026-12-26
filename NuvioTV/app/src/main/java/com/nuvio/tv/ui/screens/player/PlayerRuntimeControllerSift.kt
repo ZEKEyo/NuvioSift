@@ -113,7 +113,7 @@ private fun PlayerRuntimeController.siftTick() {
         com.nuvio.tv.ui.screens.player.dubtitle.DubtitleStatus.publishProgress(null)
     }
     com.nuvio.tv.core.sift.SiftLastUsed.enabled = style.siftLastUsed
-    val currentShowKey = contentId?.takeIf { it.isNotBlank() } ?: com.nuvio.tv.core.sift.LastUsedMatcher.showKey(videoId)
+    val currentShowKey = com.nuvio.sift.core.SiftRecent.showKey(contentId, videoId)
     com.nuvio.tv.core.sift.SiftLastUsed.currentShowKey = currentShowKey
     com.nuvio.tv.ui.screens.player.dubtitle.DubtitleStatus.autoSwitch = style.siftDubtitleAutoSwitch
     val knowledgeTag = "$currentShowKey|$isAnime|${contentName.orEmpty()}"
@@ -294,8 +294,7 @@ internal fun PlayerRuntimeController.selectAutoDubtitle(subtitle: com.nuvio.tv.d
 
 /** Updates SiftLastUsed whenever the user switches streams inside the player. */
 internal fun PlayerRuntimeController.rememberSiftLastUsedStream(stream: com.nuvio.tv.domain.model.Stream) {
-    val showKey = contentId?.takeIf { it.isNotBlank() }
-        ?: com.nuvio.tv.core.sift.LastUsedMatcher.showKey(videoId)
+    val showKey = com.nuvio.sift.core.SiftRecent.showKey(contentId, videoId)
     val text = listOfNotNull(
         stream.behaviorHints?.filename,
         stream.title,

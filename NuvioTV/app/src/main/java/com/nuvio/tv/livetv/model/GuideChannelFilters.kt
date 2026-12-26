@@ -8,9 +8,11 @@ import java.util.Locale
 internal data class GuideChannelFilters(
     val language: String = "",
     val includeUnknown: Boolean = true,
-    val listings: GuideListings = GuideListings.ALL
+    val listings: GuideListings = GuideListings.ALL,
+    /** Kept on this TV with the results it needs (see ChannelPlayChecks), not with the other filters. */
+    val hideDead: Boolean = false,
 ) {
-    val active: Boolean get() = language.isNotEmpty() || listings != GuideListings.ALL
+    val active: Boolean get() = language.isNotEmpty() || listings != GuideListings.ALL || hideDead
 
     fun matchesLanguage(name: String, group: String, declaredLanguage: String? = null): Boolean {
         if (language.isEmpty()) return true

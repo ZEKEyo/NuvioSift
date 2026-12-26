@@ -311,6 +311,7 @@ fun StreamsScreen(
     val siftShowKey = remember(videoId, parentMetaId) {
         LastUsedMatcher.showKey(videoId.ifBlank { parentMetaId })
     }
+    LaunchedEffect(siftShowKey) { com.nuvio.app.features.sift.SiftRecentActivity.lookSoon() }
     var siftSortMode by remember(videoId) { mutableStateOf(SiftStreamSort.DEFAULT) }
     var siftSelectedBadges by remember(videoId) { mutableStateOf(emptySet<String>()) }
     val siftBadgeOptions = remember(uiState, siftSelectedBadges) {

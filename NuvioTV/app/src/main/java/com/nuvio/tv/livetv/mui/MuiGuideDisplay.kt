@@ -346,7 +346,14 @@ internal fun MuiGuideDisplayPanel(
                 Two({ m -> SwitchTile(stringResource(R.string.livetv_guide_filter_include_unknown), stringResource(R.string.mui_disp_unknown_note), filters.includeUnknown, m) {
                         session.update { it.copy(includeUnknown = !it.includeUnknown) }
                     } },
-                    { m -> ValueTile(stringResource(R.string.livetv_guide_filter_clear), if (filters.active) on else "", m) { session.update { GuideChannelFilters() } } })
+                    { m -> ValueTile(stringResource(R.string.livetv_guide_filter_clear), if (filters.active) on else "", m) { session.clear() } })
+                val checking by session.checks.progress.collectAsState()
+                Two({ m -> SwitchTile(stringResource(R.string.livetv_guide_checks_hide), null, filters.hideDead, m) { session.checks.setHidden(!filters.hideDead) } },
+                    { m -> ValueTile(stringResource(if (checking.running) R.string.livetv_guide_checks_stop else R.string.livetv_guide_checks_start), "", m) {
+                        if (checking.running) session.checks.stop() else vm.checkShownChannels()
+                    } })
+                Two({ m -> ValueTile(stringResource(R.string.livetv_guide_checks_forget), "", m) { session.checks.forget() } })
+                MuiText(com.nuvio.tv.livetv.ui.channelCheckText(checking), size = 12, color = Mui.Dim, maxLines = 3)
                 Spacer(Modifier.height(6.dp))
                 ValueTile(stringResource(R.string.iptv_settings_guide_display_all_live_tv_settings), "", Modifier.fillMaxWidth()) { onClose(); onSettings() }
             }

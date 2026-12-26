@@ -2860,6 +2860,16 @@
     <string name="livetv_guide_filter_has_listings">Has listings</string>
     <string name="livetv_guide_filter_no_listings">No listings</string>
     <string name="livetv_guide_filter_placeholder">Channel name or placeholder only</string>
+    <string name="livetv_guide_filter_with_guide">Has guide info</string>
+    <string name="livetv_guide_checks_title">Channels that don't play</string>
+    <string name="livetv_guide_checks_hide">Hide channels that don't play</string>
+    <string name="livetv_guide_checks_start">Find channels that don't play</string>
+    <string name="livetv_guide_checks_help">Tries the channels in the list you have open, one at a time (up to %1$d per check). It stops when you play something. Results count for 3 days on this device.</string>
+    <string name="livetv_guide_checks_progress">Checking %1$d of %2$d · %3$d don't play</string>
+    <string name="livetv_guide_checks_done">Checked %1$d · %2$d don't play</string>
+    <string name="livetv_guide_checks_no_answer">Nothing answered. Your provider may be down or busy, so no channels were hidden.</string>
+    <string name="livetv_guide_checks_stop">Stop</string>
+    <string name="livetv_guide_checks_forget">Forget results</string>
     <string name="livetv_guide_filter_loading_languages">Checking language labels…</string>
     <string name="livetv_guide_filter_loading_guide">Checking guide coverage…</string>
     <string name="livetv_guide_filter_guide_unavailable">Guide coverage is unavailable.</string>

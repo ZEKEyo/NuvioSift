@@ -2353,6 +2353,7 @@ private fun formatPlayerControlsCueTimestamp(timeMs: Long): String {
 private fun PlayerScreenRuntime.buildPlayerControlEpisodeItems(): List<PlayerControlEpisodeItem> {
     if (playerMetaVideos.isEmpty()) return emptyList()
     val items = mutableListOf<PlayerControlEpisodeItem>()
+    val runtimeLabels = HashMap<Int, String>()
     // byVideoId is a computed property that regroups every progress entry, so read it once.
     val progressByVideoId = watchProgressUiState.byVideoId
     // Addons can send a season's episodes out of order, so list them in viewing order. Each item
@@ -2382,6 +2383,13 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeItems(): List<PlayerCon
                 released = video.released
                     ?.takeIf { it.isNotBlank() }
                     ?.let(::formatReleaseDateForDisplay)
+                    .orEmpty(),
+                runtime = video.runtime?.takeIf { it > 0 }
+                    ?.let { minutes ->
+                        runtimeLabels.getOrPut(minutes) {
+                            com.nuvio.app.features.details.formatRuntimeFromMinutes(minutes)
+                        }
+                    }
                     .orEmpty(),
                 season = video.season?.coerceAtLeast(0) ?: 0,
                 episode = video.episode ?: 0,

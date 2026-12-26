@@ -1,6 +1,7 @@
 package com.nuvio.tv.livetv.sync
 
 import com.nuvio.sift.core.SeenSetup
+import com.nuvio.sift.core.SiftRecent
 import com.nuvio.sift.core.SiftSetupSync
 import com.nuvio.tv.settings.sharing.AccountSwitches
 import com.nuvio.tv.settings.sharing.SharingPolicy
@@ -960,6 +961,21 @@ class LiveTvCloudSync @Inject constructor(
         }
         requireAccount(uid)
         return reply
+    }
+
+    // ------------------------------------------------------------------ recent activity (SiftRecentActivity)
+
+    /** The account that recent activity may follow, or null while it should stay on this TV. */
+    internal fun recentAccount(): String? =
+        userId?.takeIf { isEnabled(it) && _state.value.prompt == null && parts.isOn(SyncPart.SIFT) }
+
+    /** Played links can hold a login, so they go by that switch too. */
+    internal fun recentLinksAllowed(): Boolean = parts.isOn(SyncPart.LOGINS)
+
+    internal suspend fun recentCall(uid: String, body: JSONObject?, tag: String): Pair<Int, JSONObject?> {
+        val reply = if (body != null) call(uid, "PUT", SiftRecent.PATH, body)
+        else call(uid, "GET", SiftRecent.PATH, extraHeaders = if (tag.isEmpty()) emptyMap() else mapOf(SiftSetupSync.TAG_HEADER to tag))
+        return reply.code to reply.json
     }
 
     private suspend fun callOnce(

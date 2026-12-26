@@ -186,6 +186,7 @@ class SearchViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            com.nuvio.tv.core.sift.SiftRecentActivity.lookSoon()
             searchHistoryDataStore.recentSearches.collectLatest { recent ->
                 _uiState.update { it.copy(recentSearches = recent.take(MAX_RECENT_SEARCHES)) }
             }

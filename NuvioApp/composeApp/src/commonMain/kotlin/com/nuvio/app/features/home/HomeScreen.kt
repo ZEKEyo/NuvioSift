@@ -2310,6 +2310,7 @@ private fun saveContinueWatchingSnapshots(
             seedEpisode = item.nextUpSeedEpisodeNumber,
             isReleaseAlert = item.isReleaseAlert,
             isNewSeasonRelease = item.isNewSeasonRelease,
+            runtimeMinutes = item.runtimeMinutes,
         )
     }
     val inProgressCache = buildHomeInProgressCacheSnapshot(
@@ -2424,6 +2425,7 @@ private fun CachedNextUpItem.toContinueWatchingItem(
         resumePositionMs = 0L,
         resumeProgressFraction = null,
         durationMs = 0L,
+        runtimeMinutes = runtimeMinutes,
         progressFraction = 0f,
         isReleaseAlert = alertState.isReleaseAlert,
         isNewSeasonRelease = alertState.isNewSeasonRelease,
@@ -2507,6 +2509,9 @@ private fun ContinueWatchingItem.withFallbackMetadata(
         episodeThumbnail = episodeThumbnail.orNonBlank(fallback?.episodeThumbnail),
         pauseDescription = pauseDescription.orNonBlank(fallback?.pauseDescription),
         released = released.orNonBlank(fallback?.released),
+        runtimeMinutes = runtimeMinutes ?: fallback
+            ?.takeIf { it.seasonNumber == seasonNumber && it.episodeNumber == episodeNumber }
+            ?.runtimeMinutes,
     )
 }
 

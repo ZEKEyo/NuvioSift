@@ -196,7 +196,8 @@ object CalendarHomeFeed {
                 releaseTimestamp = at,
                 isReleaseAlert = aired,
                 isNewSeasonRelease = aired && episode == 1,
-                fromCalendar = true
+                fromCalendar = true,
+                runtimeMinutes = e.runtimeMin
             )
         )
     }

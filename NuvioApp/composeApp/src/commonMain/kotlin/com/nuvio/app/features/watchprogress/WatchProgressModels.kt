@@ -259,6 +259,8 @@ data class ContinueWatchingItem(
     val resumePositionMs: Long,
     val resumeProgressFraction: Float? = null,
     val durationMs: Long,
+    /** The length the show's details give. [lengthMinutes] also knows the played file's own length. */
+    val runtimeMinutes: Int? = null,
     val progressFraction: Float,
     val isReleaseAlert: Boolean = false,
     val isNewSeasonRelease: Boolean = false,
@@ -267,7 +269,12 @@ data class ContinueWatchingItem(
     val rawBackgroundUrl: String? = null,
     val shufflePlayback: Boolean = false,
     val isWatched: Boolean = false,
-)
+) {
+    /** How long this episode or film is: what was played says it exactly, else what its details say. */
+    val lengthMinutes: Int?
+        get() = durationMs.takeIf { it >= 60_000L }?.let { ((it + 30_000L) / 60_000L).toInt() }
+            ?: runtimeMinutes?.takeIf { it > 0 }
+}
 
 internal fun continueWatchingItemKey(item: ContinueWatchingItem): String =
     item.parentMetaId.ifBlank { item.videoId }
@@ -391,6 +398,7 @@ internal fun WatchProgressEntry.toUpNextContinueWatchingItem(
         resumePositionMs = 0L,
         resumeProgressFraction = null,
         durationMs = 0L,
+        runtimeMinutes = nextEpisode.runtime,
         progressFraction = 0f,
         isReleaseAlert = alertState.isReleaseAlert,
         isNewSeasonRelease = alertState.isNewSeasonRelease,

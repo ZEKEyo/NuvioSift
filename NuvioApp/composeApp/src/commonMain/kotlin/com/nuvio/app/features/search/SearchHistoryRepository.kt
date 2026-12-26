@@ -1,5 +1,7 @@
 package com.nuvio.app.features.search
 
+import com.nuvio.app.features.sift.SiftRecentActivity
+import com.nuvio.sift.core.SiftRecent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,25 +50,47 @@ object SearchHistoryRepository {
         if (normalizedQuery.length < 2) return
 
         val updatedSearches = applySearchHistoryEntry(
-            current = recentSearches,
+            current = shown(),
             query = normalizedQuery,
             limit = MAX_RECENT_SEARCHES,
         )
-        if (updatedSearches == recentSearches) return
-
-        recentSearches = updatedSearches
+        if (updatedSearches != recentSearches) {
+            recentSearches = updatedSearches
+            persist()
+        }
+        SiftRecentActivity.remember(SiftRecent.SEARCH, normalizedQuery.lowercase(), normalizedQuery)
         publish()
-        persist()
     }
 
     fun removeSearch(query: String) {
         ensureLoaded()
-        val updatedSearches = recentSearches.filterNot { it == query }
-        if (updatedSearches == recentSearches) return
-
-        recentSearches = updatedSearches
+        val updatedSearches = recentSearches.filterNot { it.equals(query, ignoreCase = true) }
+        if (updatedSearches != recentSearches) {
+            recentSearches = updatedSearches
+            persist()
+        }
+        SiftRecentActivity.remember(SiftRecent.SEARCH, query.trim().lowercase(), null)
         publish()
-        persist()
+    }
+
+    /** Another device's searches arrived. */
+    internal fun changedElsewhere() {
+        if (hasLoaded) publish()
+    }
+
+    /** This device's own searches, oldest first. */
+    internal fun history(): List<String> {
+        ensureLoaded()
+        return recentSearches.reversed()
+    }
+
+    /** The account's searches, then this device's older ones that no other device removed. */
+    private fun shown(): List<String> {
+        val synced = SiftRecentActivity.newest(SiftRecent.SEARCH)
+        val known = synced.mapTo(HashSet()) { it.lowercase() }
+        return (synced + recentSearches.filter {
+            it.lowercase() !in known && !SiftRecentActivity.removed(SiftRecent.SEARCH, it.lowercase())
+        }).take(MAX_RECENT_SEARCHES)
     }
 
     private fun loadFromDisk() {
@@ -88,7 +112,7 @@ object SearchHistoryRepository {
     }
 
     private fun publish() {
-        _uiState.value = if (_enabled.value) recentSearches else emptyList()
+        _uiState.value = if (_enabled.value) shown() else emptyList()
     }
 
     private fun persist() {
@@ -104,7 +128,7 @@ internal fun applySearchHistoryEntry(
     buildList {
         add(query)
         current.forEach { existing ->
-            if (existing != query && size < limit) {
+            if (!existing.equals(query, ignoreCase = true) && size < limit) {
                 add(existing)
             }
         }

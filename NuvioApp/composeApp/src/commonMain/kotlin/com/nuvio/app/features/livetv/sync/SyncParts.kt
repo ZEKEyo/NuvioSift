@@ -27,7 +27,7 @@ internal enum class SyncPart(val label: String, val description: String, val def
     CALENDAR("Calendar", "Followed and hidden shows.", true),
     BEHAVIOR("Behavior and options", "How often lists and guides refresh, recording and catch-up options, sorting, search sources and Calendar choices. Not the look, so it is shared with your phone too.", true),
     LOOK("Look and layout", "Layout and visual options for your mobile devices.", true),
-    SIFT("Nuvio Sift", "Swear muting, captions, scene skipping and stream choices.", true),
+    SIFT("Nuvio Sift", "Swear muting, captions, scene skipping, stream choices, last used sources and recent searches.", true),
 }
 
 /** Account switches take precedence over old device-local preferences.

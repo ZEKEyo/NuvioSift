@@ -3,7 +3,9 @@ package com.nuvio.tv.data.local
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.nuvio.sift.core.SiftRecent
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.sift.SiftRecentActivity
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
@@ -111,19 +113,39 @@ class StreamLinkCacheDataStore @Inject constructor(
         store().edit { prefs ->
             prefs[cachePrefKey(contentKey)] = payload
         }
+        // Other devices can use it too, unless it only works here. Torrents stay on the device that chose them.
+        if (nzbUrl == null && SiftRecent.travels(url)) SiftRecentActivity.remember(SiftRecent.LINK, contentKey, toSynced(payload))
     }
+
+    /** The phone and PC app's form of a kept link: other names for the headers, and fields it can't do without. */
+    private fun toSynced(payload: String): String = JSONObject(payload).apply {
+        put("requestHeaders", remove("headers"))
+        put("addonName", optString("addonName"))
+        put("addonId", "")
+    }.toString()
+
+    private fun fromSynced(value: String): String? = runCatching {
+        JSONObject(value).apply { put("headers", remove("requestHeaders") ?: JSONObject()) }
+            .takeIf { SiftRecent.travels(it.optString("url")) }?.toString()
+    }.getOrNull()
+
+    private fun cachedAt(raw: String): Long = runCatching { JSONObject(raw).optLong("cachedAtMs") }.getOrDefault(0L)
 
     suspend fun remove(contentKey: String) {
         store().edit { prefs ->
             prefs.remove(cachePrefKey(contentKey))
         }
+        SiftRecentActivity.remember(SiftRecent.LINK, contentKey, null)
     }
 
     suspend fun getValid(contentKey: String, maxAgeMs: Long): CachedStreamLink? {
         if (maxAgeMs <= 0L) return null
 
         val key = cachePrefKey(contentKey)
-        val raw = store().data.first()[key] ?: return null
+        // The newest link: this TV's own, or the one another device of the account played.
+        val own = store().data.first()[key]
+        val synced = SiftRecentActivity.value(SiftRecent.LINK, contentKey)?.let(::fromSynced)
+        val raw = (if (own != null && synced != null) listOf(own, synced).maxBy(::cachedAt) else own ?: synced) ?: return null
 
         val parsed = runCatching {
             val json = JSONObject(raw)

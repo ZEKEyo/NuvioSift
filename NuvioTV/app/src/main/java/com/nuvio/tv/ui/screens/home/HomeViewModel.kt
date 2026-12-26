@@ -1054,7 +1054,8 @@ class HomeViewModel @Inject constructor(
                         isNewSeasonRelease = cached.isNewSeasonRelease,
                         seedSeason = cached.seedSeason,
                         seedEpisode = cached.seedEpisode,
-                        contentLanguage = cached.contentLanguage
+                        contentLanguage = cached.contentLanguage,
+                        runtimeMinutes = cached.runtimeMinutes
                     )
                 )
             }

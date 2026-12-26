@@ -5,6 +5,7 @@
 
 package com.nuvio.tv.ui.screens.player
 
+import com.nuvio.tv.core.util.formatRuntimeMinutes
 import com.nuvio.tv.ui.util.tryRequestFocus
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.ui.semantics.Role
@@ -800,6 +801,10 @@ private fun EpisodeItem(
     val formattedDate = remember(episode.released) {
         episode.released?.let { formatReleaseDate(it) }?.takeIf { it.isNotBlank() }
     }
+    val releaseLine = remember(episode.runtime, formattedDate) {
+        listOfNotNull(episode.runtime?.let { formatRuntimeMinutes(it) }, formattedDate)
+            .joinToString(" • ").ifEmpty { null }
+    }
     val episodeCode = remember(episode.season, episode.episode) {
         val s = episode.season
         val e = episode.episode
@@ -972,9 +977,9 @@ private fun EpisodeItem(
                     overflow = TextOverflow.Ellipsis
                 )
 
-                if (formattedDate != null) {
+                if (releaseLine != null) {
                     Text(
-                        text = formattedDate,
+                        text = releaseLine,
                         style = MaterialTheme.typography.bodySmall,
                         color = NuvioTheme.extendedColors.textTertiary
                     )

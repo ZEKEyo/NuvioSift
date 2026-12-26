@@ -41,7 +41,8 @@ data class CachedNextUpItem(
     val seedSeason: Int? = null,
     val seedEpisode: Int? = null,
     val contentLanguage: String? = null,
-    val ratingVisible: Boolean = true
+    val ratingVisible: Boolean = true,
+    val runtimeMinutes: Int? = null
 )
 
 data class CachedInProgressItem(

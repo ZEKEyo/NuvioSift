@@ -3,6 +3,8 @@ package com.nuvio.tv.ui.components
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import com.nuvio.tv.core.util.formatRuntimeMinutes
+import com.nuvio.tv.ui.screens.home.lengthMinutes
 import com.nuvio.tv.domain.model.isSeriesLikeType
 import com.nuvio.tv.ui.screens.home.LocalHomeContinueWatchingDownload
 import com.nuvio.tv.ui.screens.home.contentType
@@ -505,6 +507,11 @@ fun ContinueWatchingCard(
             null
         }
     }
+    val lengthText = remember(item) { item.lengthMinutes?.let { formatRuntimeMinutes(it) } }
+    // "S5 E1 • 52m"; a film has only its length.
+    val metaLine = remember(episodeStr, lengthText) {
+        listOfNotNull(episodeStr, lengthText).joinToString(" • ").ifEmpty { null }
+    }
     val strUpcoming = stringResource(R.string.cw_upcoming)
     val strNextUp = stringResource(R.string.cw_next_up)
     val strNextUpShort = stringResource(R.string.cw_next_up_short)
@@ -731,7 +738,7 @@ fun ContinueWatchingCard(
                 titleText = titleText,
                 titleStyle = titleStyle,
                 titleMarqueeActive = titleMarqueeActive,
-                episodeStr = episodeStr,
+                episodeStr = metaLine,
                 episodeTitle = episodeTitle,
                 badgeText = badgeText,
                 badgeBackground = badgeBackground,
@@ -851,7 +858,7 @@ fun ContinueWatchingCard(
                             .padding(NuvioTheme.spacing.md)
                     ) {
                         ContinueWatchingCardText(
-                            episodeStr = episodeStr,
+                            episodeStr = metaLine,
                             titleText = titleText,
                             titleStyle = titleStyle,
                             titleMarqueeActive = titleMarqueeActive,
@@ -930,18 +937,24 @@ fun ContinueWatchingCard(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    if (episodeStr != null) {
-                        Text(
-                            text = episodeStr,
-                            modifier = Modifier.padding(start = NuvioTheme.spacing.xs),
-                            style = if (posterTitleOverride != null) {
-                                MaterialTheme.typography.labelMedium
-                            } else {
-                                MaterialTheme.typography.labelSmall
-                            },
-                            color = NuvioTheme.extendedColors.textSecondary,
-                            maxLines = 1
-                        )
+                    val metaStyle = if (posterTitleOverride != null) {
+                        MaterialTheme.typography.labelMedium
+                    } else {
+                        MaterialTheme.typography.labelSmall
+                    }
+                    Column(
+                        modifier = Modifier.padding(start = NuvioTheme.spacing.xs),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        // The row has a fixed height, so both lines are set tight.
+                        listOfNotNull(episodeStr, lengthText).forEach { line ->
+                            Text(
+                                text = line,
+                                style = metaStyle.copy(lineHeight = metaStyle.fontSize * POSTER_TITLE_LINE_HEIGHT),
+                                color = NuvioTheme.extendedColors.textSecondary,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }

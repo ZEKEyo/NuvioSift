@@ -96,7 +96,7 @@
     <string name="livetv_ui_syncpart_look">Look and layout</string>
     <string name="livetv_ui_syncpart_look_desc">Layout and visual options for your mobile devices.</string>
     <string name="livetv_ui_syncpart_sift">Nuvio Sift</string>
-    <string name="livetv_ui_syncpart_sift_desc">Swear muting, captions, scene skipping and stream choices. Shared with your TV, phone and PC.</string>
+    <string name="livetv_ui_syncpart_sift_desc">Swear muting, captions, scene skipping, stream choices, last used sources and recent searches. Shared with your TV, phone and PC.</string>
     <plurals name="livetv_ui_groups">
         <item quantity="one">%1$d group</item>
         <item quantity="other">%1$d groups</item>

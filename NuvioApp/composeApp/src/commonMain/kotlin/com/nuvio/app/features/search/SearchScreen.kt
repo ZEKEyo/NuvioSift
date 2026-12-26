@@ -150,6 +150,7 @@ fun SearchScreen(
         AddonRepository.initialize()
         WatchedRepository.ensureLoaded()
         SearchHistoryRepository.ensureLoaded()
+        com.nuvio.app.features.sift.SiftRecentActivity.lookSoon()
     }
 
     val addonsUiState by AddonRepository.uiState.collectAsStateWithLifecycle()

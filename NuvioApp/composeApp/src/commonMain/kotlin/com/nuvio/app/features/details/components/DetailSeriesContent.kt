@@ -1266,6 +1266,7 @@ private fun EpisodeListCard(
             ?.let(::formatEpisodeRating)
     }
     val formattedDate = remember(video.released) { video.released?.let { formatReleaseDateForDisplay(it) } }
+    val runtimeLabel = remember(video.runtime) { video.runtime?.takeIf { it > 0 }?.let(::formatEpisodeRuntime) }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -1384,11 +1385,22 @@ private fun EpisodeListCard(
                     overflow = TextOverflow.Ellipsis,
                 )
 
-                if (formattedDate != null || ratingLabel != null) {
+                if (runtimeLabel != null || formattedDate != null || ratingLabel != null) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        runtimeLabel?.let { runtime ->
+                            Text(
+                                text = runtime,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontSize = sizing.metaTextSize,
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                maxLines = 1,
+                            )
+                        }
                         formattedDate?.let { date ->
                             Text(
                                 text = date,

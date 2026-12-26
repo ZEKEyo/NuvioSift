@@ -29,7 +29,9 @@ import com.nuvio.app.features.livetv.model.GuideCoverageFilter
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.guideChannelLanguages
 import com.nuvio.app.features.player.languageLabelResForCode
+import com.nuvio.app.features.livetv.data.ChannelPlayChecks
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.sift.core.SiftChannelHealth
 import com.nuvio.app.features.livetv.model.LiveTvSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +44,11 @@ import kotlinx.coroutines.withContext
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_clear
 import nuvio.composeapp.generated.resources.action_done
+import nuvio.composeapp.generated.resources.livetv_guide_checks_forget
+import nuvio.composeapp.generated.resources.livetv_guide_checks_help
+import nuvio.composeapp.generated.resources.livetv_guide_checks_hide
+import nuvio.composeapp.generated.resources.livetv_guide_checks_start
+import nuvio.composeapp.generated.resources.livetv_guide_checks_title
 import nuvio.composeapp.generated.resources.livetv_guide_filter_all_languages
 import nuvio.composeapp.generated.resources.livetv_guide_filter_all_listings
 import nuvio.composeapp.generated.resources.livetv_guide_filter_coverage
@@ -123,7 +130,9 @@ internal fun rememberGuideChannelLanguages(
 }
 
 @Composable
-internal fun GuideFiltersDialog(languagesByKey: Map<String, Set<String>>?, onDismiss: () -> Unit) {
+internal fun GuideFiltersDialog(languagesByKey: Map<String, Set<String>>?, onCheck: () -> Unit, onDismiss: () -> Unit) {
+    val health by ChannelPlayChecks.health.collectAsStateWithLifecycle()
+    var hideDead by remember(health.hide) { mutableStateOf(health.hide) }
     val availableLanguages = remember(languagesByKey) { languagesByKey?.values?.flatten()?.toSet() }
     val selection by LiveTvGuideFilters.selection.collectAsStateWithLifecycle()
     var draft by remember(selection) { mutableStateOf(selection) }
@@ -169,11 +178,37 @@ internal fun GuideFiltersDialog(languagesByKey: Map<String, Set<String>>?, onDis
                 }
                 DialogOption(text = stringResource(label), selected = draft.coverage == mode, onClick = { draft = draft.copy(coverage = mode) })
             }
+            Text(stringResource(Res.string.livetv_guide_checks_title), style = MaterialTheme.typography.titleSmall)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
+            ) {
+                Text(
+                    stringResource(Res.string.livetv_guide_checks_hide),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(checked = hideDead, onCheckedChange = { hideDead = it })
+            }
+            DialogOption(text = stringResource(Res.string.livetv_guide_checks_start), selected = false, onClick = {
+                LiveTvGuideFilters.apply(draft)
+                onCheck()
+                onDismiss()
+            })
+            if (health.seen.isNotEmpty()) {
+                DialogOption(text = stringResource(Res.string.livetv_guide_checks_forget), selected = false, onClick = ChannelPlayChecks::forget)
+            }
+            Text(
+                stringResource(Res.string.livetv_guide_checks_help, SiftChannelHealth.MAX_CHECK),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
         DialogButtons {
-            DialogButton(text = stringResource(Res.string.action_clear), onClick = { draft = GuideFilterSelection() })
+            DialogButton(text = stringResource(Res.string.action_clear), onClick = { draft = GuideFilterSelection(); hideDead = false })
             DialogButton(text = stringResource(Res.string.action_done), onClick = {
                 LiveTvGuideFilters.apply(draft)
+                ChannelPlayChecks.setHidden(hideDead)
                 onDismiss()
             })
         }

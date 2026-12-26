@@ -38,8 +38,10 @@ private enum class FilterPage { FILTERS, LANGUAGE, LISTINGS }
 @Composable
 internal fun GuideFiltersPanel(
     state: GuideFilterSession,
+    onCheck: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val checking by state.checks.progress.collectAsStateWithLifecycle()
     val filters by state.selection.collectAsStateWithLifecycle()
     val languages by state.languages.collectAsStateWithLifecycle()
     val coverage by state.coverage.collectAsStateWithLifecycle()
@@ -73,8 +75,16 @@ internal fun GuideFiltersPanel(
                     page = FilterPage.LISTINGS
                 }
                 guideListingFilterStatus(filters, coverage)?.let { LiveText(it, size = 12.sp) }
+                filterRow(label = stringResource(R.string.livetv_guide_checks_hide), value = stringResource(
+                    if (filters.hideDead) R.string.livetv_guide_filter_on else R.string.livetv_guide_filter_off
+                )) { state.checks.setHidden(!filters.hideDead) }
+                filterRow(label = stringResource(if (checking.running) R.string.livetv_guide_checks_stop else R.string.livetv_guide_checks_start)) {
+                    if (checking.running) state.checks.stop() else onCheck()
+                }
+                LiveText(channelCheckText(checking), size = 12.sp, maxLines = 3)
+                filterRow(label = stringResource(R.string.livetv_guide_checks_forget)) { state.checks.forget() }
                 if (filters.active) filterRow(label = stringResource(R.string.livetv_guide_filter_clear)) {
-                    state.update { GuideChannelFilters() }
+                    state.clear()
                     runCatching { selectedFocus.requestFocus() }
                 }
             }
@@ -117,6 +127,15 @@ private fun filterRow(modifier: Modifier = Modifier, label: String, value: Strin
     }
 }
 
+/** How far the check for channels that don't play is, what it found, or what it does. */
+@Composable
+internal fun channelCheckText(progress: com.nuvio.sift.core.SiftChannelCheckProgress): String = when {
+    progress.running -> stringResource(R.string.livetv_guide_checks_progress, progress.done + 1, progress.total, progress.dead)
+    progress.noAnswer -> stringResource(R.string.livetv_guide_checks_no_answer)
+    progress.done > 0 -> stringResource(R.string.livetv_guide_checks_done, progress.done, progress.dead)
+    else -> stringResource(R.string.livetv_guide_checks_help)
+}
+
 @Composable
 internal fun guideListingFilterStatus(filters: GuideChannelFilters, coverage: GuideFilterCoverage): String? = when {
     filters.listings == GuideListings.ALL -> null
@@ -153,7 +172,7 @@ internal fun guideListingsLabel(value: GuideListings): String = stringResource(w
 internal fun GuideFilteredTag(filters: GuideChannelFilters, coverage: GuideFilterCoverage, scale: Float, modifier: Modifier = Modifier) {
     if (!filters.active) return
     val text = guideListingFilterStatus(filters, coverage)
-        ?: if (filters.listings == GuideListings.ALL) guideLanguageLabel(filters.language)
+        ?: if (filters.listings == GuideListings.ALL && !filters.hideDead) guideLanguageLabel(filters.language)
         else stringResource(R.string.livetv_guide_filtered)
     val color = com.nuvio.tv.ui.theme.NuvioTheme.colors.FocusRing
     androidx.compose.foundation.layout.Row(

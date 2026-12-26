@@ -1,5 +1,7 @@
 package com.nuvio.app.features.streams
 
+import com.nuvio.app.features.sift.SiftRecentActivity
+import com.nuvio.sift.core.SiftRecent
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -121,13 +123,36 @@ object StreamLinkCacheRepository {
         )
         val payload = json.encodeToString(CachedStreamLink.serializer(), entry)
         StreamLinkCacheStorage.saveEntry(hashedKey(contentKey), payload)
+        // Other devices can use it too, unless it only works here. Torrents stay on the device that chose them.
+        if (nzbUrl.isNullOrBlank() && !isPortal && SiftRecent.travels(url)) {
+            syncedName(contentKey)?.let { SiftRecentActivity.remember(SiftRecent.LINK, it, payload) }
+        }
     }
 
     fun remove(contentKey: String) {
         StreamLinkCacheStorage.removeEntry(hashedKey(contentKey))
+        syncedName(contentKey)?.let { SiftRecentActivity.remember(SiftRecent.LINK, it, null) }
     }
 
+    /** The newest link for this title: this device's own, or the one another device of the account played. */
     fun getValid(contentKey: String, maxAgeMs: Long): CachedStreamLink? {
+        val own = getOwn(contentKey, maxAgeMs)
+        val synced = syncedName(contentKey)?.let { SiftRecentActivity.value(SiftRecent.LINK, it) }
+            ?.let { runCatching { json.decodeFromString(CachedStreamLink.serializer(), it) }.getOrNull() }
+            ?.takeIf { SiftRecent.travels(it.url) && it.cachedAtMs > 0L && epochMs() - it.cachedAtMs <= maxAgeMs }
+            ?: return own
+        return if (own != null && own.cachedAtMs >= synced.cachedAtMs) own else synced
+    }
+
+    /** [contentKey] by the name every device knows the title under (see [contentKey]). */
+    private fun syncedName(contentKey: String): String? {
+        val parts = contentKey.split('|')
+        val season = parts.getOrNull(2)?.takeIf { parts.size == 5 && it.startsWith("s") }?.drop(1)?.toIntOrNull()
+        return if (season != null) SiftRecent.linkName(parts[0], parts[4], parts[1], season, parts[3].drop(1).toIntOrNull())
+        else SiftRecent.linkName(parts[0], contentKey.substringAfter('|'), null, null, null)
+    }
+
+    private fun getOwn(contentKey: String, maxAgeMs: Long): CachedStreamLink? {
         if (maxAgeMs <= 0L) return null
         val raw = StreamLinkCacheStorage.loadEntry(hashedKey(contentKey)) ?: return null
         val entry = runCatching {

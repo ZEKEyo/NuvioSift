@@ -1,9 +1,11 @@
 package com.nuvio.app.features.sift
 
+import com.nuvio.sift.core.SiftRecent
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -38,25 +40,29 @@ object SiftLastUsed {
     fun rememberSource(showKey: String?, addon: String, text: String, bingeGroup: String? = null) {
         SiftPreferencesRepository.ensureLoaded()
         if (!SiftPreferencesRepository.lastUsed.value || showKey.isNullOrBlank()) return
-        put(SOURCE_PREFIX + showKey, Entry(addon, text, bingeGroup = bingeGroup?.takeIf { it.isNotBlank() }))
+        val entry = Entry(addon, text, bingeGroup = bingeGroup?.takeIf { it.isNotBlank() })
+        put(SOURCE_PREFIX + showKey, entry)
+        SiftRecentActivity.remember(SiftRecent.SOURCE, showKey, json.encodeToString(entry))
     }
 
     fun source(showKey: String?): Entry? {
         SiftPreferencesRepository.ensureLoaded()
         if (!SiftPreferencesRepository.lastUsed.value || showKey.isNullOrBlank()) return null
-        return get(SOURCE_PREFIX + showKey)
+        return find(SiftRecent.SOURCE, SOURCE_PREFIX, showKey)
     }
 
     fun rememberSubtitle(showKey: String?, addon: String, text: String, language: String?) {
         SiftPreferencesRepository.ensureLoaded()
         if (!SiftPreferencesRepository.lastUsed.value || showKey.isNullOrBlank()) return
-        put(SUBTITLE_PREFIX + showKey, Entry(addon, text, language))
+        val entry = Entry(addon, text, language)
+        put(SUBTITLE_PREFIX + showKey, entry)
+        SiftRecentActivity.remember(SiftRecent.SUBTITLE, showKey, json.encodeToString(entry))
     }
 
     fun subtitle(showKey: String?): Entry? {
         SiftPreferencesRepository.ensureLoaded()
         if (!SiftPreferencesRepository.lastUsed.value || showKey.isNullOrBlank()) return null
-        return get(SUBTITLE_PREFIX + showKey)
+        return find(SiftRecent.SUBTITLE, SUBTITLE_PREFIX, showKey)
     }
 
     /** Returns `(entryCount, approxBytes)` for the Sift Storage & Cache screen. */
@@ -74,8 +80,30 @@ object SiftLastUsed {
         return count to bytes
     }
 
+    /** The account's list has it when another device used something later; else what this device kept itself. */
+    private fun find(kind: String, prefix: String, showKey: String): Entry? {
+        SiftRecentActivity.value(kind, showKey)?.let { synced ->
+            runCatching { json.decodeFromString<Entry>(synced) }.getOrNull()?.let { return it }
+        }
+        return if (SiftRecentActivity.removed(kind, showKey)) null else get(prefix + showKey)
+    }
+
+    /** Another device's choice arrived: badges and order follow it. */
+    internal fun changedElsewhere() = _revision.update { it + 1 }
+
+    /** What this device kept (kind, show, entry), oldest first. */
+    internal fun history(): List<Triple<String, String, String>> = loadIndex().mapNotNull { key ->
+        val raw = SiftPreferencesRepository.readString(key)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        when {
+            key.startsWith(SOURCE_PREFIX) -> Triple(SiftRecent.SOURCE, key.removePrefix(SOURCE_PREFIX), raw)
+            key.startsWith(SUBTITLE_PREFIX) -> Triple(SiftRecent.SUBTITLE, key.removePrefix(SUBTITLE_PREFIX), raw)
+            else -> null
+        }
+    }
+
     /** Clears all saved last-used source & subtitle memories. */
     fun clearAll() {
+        SiftRecentActivity.forgetAll(SiftRecent.SOURCE, SiftRecent.SUBTITLE)
         val index = loadIndex()
         for (key in index) {
             SiftPreferencesRepository.writeString(key, "")

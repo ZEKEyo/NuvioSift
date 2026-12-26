@@ -16,6 +16,8 @@ What's here now:
 - `SiftSubtitleScenes` identifies caption stage directions and filters out injury and action cues.
 - `SiftSceneHub` keeps the last successful lookup, schedules retries and ignores stale results.
 - `SiftSetupSync` and `SiftSyncedSettings` define account sync timing, response handling, setting names and value checks.
+- `SiftRecent` holds searches, last used sources and subtitles, and last played links, and decides when they are sent to and read from the account.
+- `SiftChannelHealth` and `SiftChannelCheck` find Live TV channels that don't play, without blaming channels when the provider is down.
 - `SiftCaptionUploads` tracks which title owns each transcript and when to upload changes.
 
 Move more shared Sift logic here over time (profanity lists, dubtitle scoring, smart-search parsing)

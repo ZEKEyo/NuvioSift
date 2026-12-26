@@ -1,6 +1,6 @@
 # Nuvio Sift handoff (read this first)
 
-Context for any developer or AI agent picking up Sift. Last updated 2026-12-24.
+Context for any developer or AI agent picking up Sift. Last updated 2026-12-26.
 
 Sift is an unofficial fork of Nuvio that adds family-friendly viewing. **This repo, `ZEKEyo/NuvioSift` (branch `dev`), holds every Sift app and every release.** It was the `NuvioTV-Sift` repo, renamed and turned into a monorepo on 2026-12-18; old links redirect here.
 
@@ -59,9 +59,10 @@ git merge -X subtree=NuvioTV upstream-tv/dev
 ```
 Same for `NuvioApp` from `NuvioMedia/NuvioDesktop` (`Dev`): `git merge -X subtree=NuvioApp upstream-desktop/Dev`, with `GIT_LFS_SKIP_SMUDGE=1`. (`NuvioMedia/NuvioMobile` is no longer merged; NuvioDesktop carries the same iOS app.)
 
-## Current state (2026-12-24)
-- **Build 33 is live on all three apps.** The owner reports normal iPhone playback and on-time PC muting. The 4K HEVC log shows VideoToolbox, nominal temperature and no multi-second main-thread stalls in the three-minute sample.
-- **Build 34 is releasing from `dev` (2026-12-24):** Live TV, Sports, recordings, multiview, Setup Sync, upstream updates and better scene skipping. All three apps passed on `ci-test/build34` (run `51616581936`) first. Check the `Sift release` run on `dev`; the iPhone may wait hours for a Mac. No real playlist, device or real-account sync has been tried yet.
+## Current state (2026-12-26)
+- **Build 33:** the owner reports normal iPhone playback and on-time PC muting. The 4K HEVC log shows VideoToolbox, nominal temperature and no multi-second main-thread stalls in the three-minute sample.
+- **Build 34 is live on all three apps (2026-12-24, run `51720105562`, commit `909b9b763`):** Live TV, Sports, recordings, multiview, Setup Sync, upstream updates and better scene skipping. All three apps passed on `ci-test/build34` (run `51616581936`) first. Owner's results (2026-12-26): apps are smooth with no crashes; dubtitles and swear muting work on iPhone and PC; Setup Sync brought an Xtream account from the iPhone to the PC ("use saved").
+- **Next build is local and not pushed:** see "Build 35 (local)" below. It needs a website deploy as well as a push.
 - `ZEKEyo/NuvioMobile-Sift` is **archived**; its old SideStore source gets nothing newer than `ios-sift-29`.
 - Notes for builds 28 to 31 are in `HANDOFF-history.md`.
 
@@ -74,7 +75,18 @@ Same for `NuvioApp` from `NuvioMedia/NuvioDesktop` (`Dev`): `git merge -X subtre
 - **NuvioApp's shared code now builds for iPhone too.** Windows code in `commonMain` had used Java-only calls (`System.currentTimeMillis`, `synchronized`, `@Volatile`, `@Synchronized`, `Dispatchers.IO`). Use the common versions instead: `WatchProgressClock.nowEpochMs()`, atomicfu `SynchronizedObject`/`synchronized`, `kotlin.concurrent.Volatile`, `Dispatchers.Default`. A local `compileKotlinDesktop` does not catch these; only the iPhone CI build does, so test NuvioApp changes on a `ci-test/` branch.
 - **Visual nudity detection off by default** on Windows too (new pref key `sift_scene_skip_visual_v2`, so everyone starts off). The NudeNet ONNX session is now freed when playback ends.
 
-## Next build in progress (local)
+## Build 35 (local, not pushed, 2026-12-26)
+From the owner's build 34 list. Not tried on a device yet.
+- **Recent activity follows the account (all apps).** Recent searches, last used source and subtitle badges and the last played link were saved on each device only. They now sync through a new website route, `/v1/setup/recent` (`sift-addon/lib/recent.js`; encrypted with `SIFT_SETUP_KEY`, 15 saves a day per account). **The website must be deployed for this to work;** until then the apps get a 404 and try again an hour later. Rules and timing: `SiftRecent` in `sift-core/`. App: `features/sift/SiftRecentActivity.kt`; TV: `core/sift/SiftRecentActivity.kt`. Needs Setup Sync and its "Nuvio Sift" part on; links also need "Playlists and logins". Torrents, Usenet, Stalker portal and local-network links stay on the device. Saves are gathered for 5 minutes (2 when leaving the app). Clearing search history or last used clears it for the account.
+- **Runtimes on episode cards (all apps):** Continue Watching, the in-player episode list, detail page cards and the Calendar home feed. Shown only when an addon or TMDB gives one, or the episode was played.
+- **iPhone subtitles missing with the profanity filter on:** `subtitleText` in `PlayerEngine.ios.kt` was made anew for each source, while the text handler was set only once, so after a source change in the same player the filter's own subtitle layer stayed empty. That fits the owner's report (it went away after reopening the player) but was not reproduced on a phone.
+- **Live TV: "Has guide info"** is now a one-tap button on iPhone and PC (the filter already existed inside Channel filters, on TV too). It means listings in the next 24 hours.
+- **Live TV: "Find channels that don't play" and "Hide channels that don't play"** in Channel filters (all apps). On demand, for the open list, one channel at a time, 300 per check, results kept 3 days on the device. It stops when something plays. A channel only counts as dead after another one played, so a provider outage hides nothing. It cannot spot a channel that plays a "channel offline" picture. iPhone and PC read the first bytes over HTTP; the TV uses the Sports probe.
+- **Live thumbnails: not built.** Each one needs its own provider connection and video decoder. If wanted later, only for the selected channel.
+- **Settings sync check:** every Sift setting the TV has is in the shared list; the names the TV lacks (`mute_swears`, `ai_live_captions`, `smart_search` and others) have no TV setting and are passed on untouched.
+- **Checked (2026-12-26):** website tests pass; TV suite 6,644 tests, only the 3 known `ProfileDataStoreFactoryStartupIoTest` failures (a first run also had two one-off failures, a dropped local connection and a `Dispatchers.Main` clash between tests, that did not come back); desktop suite 3,726 tests, only the 5 known Windows failures after fixing one text test; the iPhone Kotlin check left only the expected errors. Swift, linking and real devices are untested.
+
+## Notes from build 34
 - Official updates integrated from `upstream-tv/dev` at `d96970ca74` and `upstream-desktop/Dev` at `1d282e566d`. These include keeping the selected subtitle after player rebuilds, keeping TV QR sign-in buttons visible and limiting Windows installer cleanup. The earlier upstream check found no newer Nuvio Enhanced changes to port.
 - IPTV sources are `iptv-tv/dev` at `8a4084a5bc` and `iptv-ios/main` at `be0e6afd22`. The iPhone fork supplies common Kotlin. Windows has its own database, file, playback and recording implementations. The IPTV work covers playlists, guide, live playback, Sports, multiview, recordings, on-demand content and backups. VPN, music and YouTube pages are outside this merge. The TV updater reads Sift build numbers, and the Windows workflow tests upgrades and uninstall on a runner.
 - Windows multiview uses one libmpv renderer per visible channel. Use ordinary web streams and a provider with enough simultaneous connections. Portal logins and DRM channels require the main player. Closing, hiding or losing access to a pane releases its player.
@@ -121,12 +133,13 @@ From the owner's build-31 test: startup animation still says only "nuvio"; iPhon
 - The repo still shows "forked from NuvioMedia/NuvioTV"; only GitHub Support can detach it.
 
 ## Next priorities, in order
-1. Confirm that build 34 published on all three apps (`sift-34`, `desktop-sift-34`, `ios-sift-34`) and fix anything the owner reports from it.
+1. When the owner says "push": deploy the website, check the iPhone build on a `ci-test/` branch, then release build 35. Then test recent-activity sync between two devices and the channel check on a real playlist.
 2. On devices, use a test account and export a backup first. Import a playlist, open the guide and a Sports event, switch channels, try supported multiview sources and make a short recording. Check sync from phone to TV and PC, a second-account sign-in, restore and delete. Confirm playhead, mute and subtitle behavior after changing sources.
 3. Still worth testing from builds 30–33 are resume and force-close audio on iPhone, Settings Back, personal TMDB key and smart search, dead-link fallback, TV scrolling, PC cold start and CPU/RAM, scene timing and PC-to-TV scene sharing. Startup branding, keyboard behavior, iPhone player responsiveness and PC mute timing were already confirmed.
 4. Move matching profanity lists, caption scoring and smart-search parsing into `sift-core/` over time. The Rust player comparison remains on hold.
 
 ## Paused (don't start unless the owner asks)
+- **Scene skipping (paused by the owner 2026-12-26).** The owner isn't happy with how reliable it is and wants a total revamp when nothing else is left to do. Keep what exists working; add nothing.
 - **Apple TV.** The owner has no Apple TV to test on.
 - **Dual subtitles, and playback work for budget boxes.**
 - **macOS and Linux desktop builds** (the Sift desktop build ships Windows only; the macOS runtime libraries are not in this repo).

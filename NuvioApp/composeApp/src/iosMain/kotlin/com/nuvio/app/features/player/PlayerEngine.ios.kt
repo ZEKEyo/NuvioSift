@@ -136,7 +136,10 @@ actual fun PlatformPlayerSurface(
     // runs on this one background lane, in order, never on the main thread. It used to share the
     // main thread with the player controls, so on a long, swear-heavy film every button lagged.
     val siftLane = remember { Dispatchers.Default.limitedParallelism(1) }
-    var subtitleText by remember(sourceUrl) { mutableStateOf("") }
+    // One state for the whole life of the player: mpv's text handler is set once and writes here.
+    // Keyed on the source, a switch to another source left the handler writing to the old state, so
+    // with the swear filter on (mpv's own subtitles hidden) no subtitles were drawn at all.
+    var subtitleText by remember { mutableStateOf("") }
     var subtitleStyle by remember { mutableStateOf(SubtitleStyleState.DEFAULT) }
     val siftSubtitleJobHolder = remember(sourceUrl) { arrayOfNulls<Job>(1) }
     val siftHeadStartJobHolder = remember(sourceUrl) { arrayOfNulls<Job>(1) }
@@ -742,6 +745,7 @@ actual fun PlatformPlayerSurface(
 
     // Load file and set initial state
     LaunchedEffect(bridge, sourceUrl, sourceAudioUrl, sourceHeaders, clearKeys, externalSubtitles) {
+        subtitleText = ""
         siftEngine.reset()
         com.nuvio.app.features.sift.dubtitle.AutoDubtitle.active = false
         com.nuvio.app.features.sift.dubtitle.SiftDubtitleCacheUploader.onFinished()

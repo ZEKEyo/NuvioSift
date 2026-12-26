@@ -505,6 +505,7 @@ data class PlayerControlEpisodeItem(
     val overview: String = "",
     val thumbnail: String = "",
     val released: String = "",
+    val runtime: String = "",
     val season: Int = 0,
     val episode: Int = 0,
     val isCurrent: Boolean = false,

@@ -549,6 +549,7 @@ class StreamScreenViewModel @Inject constructor(
             // Anime ids number episodes per entry, so a season in a file name can't be trusted against them.
             siftWantedSeason = if (isAnimeTitle()) null else season
             com.nuvio.tv.core.sift.SiftLastUsed.enabled = playerSettings.subtitleStyle.siftLastUsed
+            com.nuvio.tv.core.sift.SiftRecentActivity.lookSoon()
             siftLastUsedSource = com.nuvio.tv.core.sift.SiftLastUsed.source(context, siftShowKey())
             siftWantedEpisode = episode ?: videoId.substringAfterLast(':', "").toIntOrNull()?.takeIf { videoId.count { it == ':' } >= 1 && contentType != "movie" }
             listSortBestFirst = playerSettings.streamListSort == com.nuvio.tv.data.local.StreamListSort.BEST_QUALITY_FIRST
@@ -1261,7 +1262,7 @@ class StreamScreenViewModel @Inject constructor(
 
     /** Nuvio Sift: the show (or film) this is, for remembering its last used source. */
     private fun siftShowKey(): String? =
-        contentId?.takeIf { it.isNotBlank() } ?: com.nuvio.tv.core.sift.LastUsedMatcher.showKey(videoId)
+        com.nuvio.sift.core.SiftRecent.showKey(contentId, videoId)
 
     private fun rememberLastUsedSource(stream: com.nuvio.tv.domain.model.Stream) {
         com.nuvio.tv.core.sift.SiftLastUsed.rememberSource(context, siftShowKey(), stream.addonName, siftStreamText(stream))

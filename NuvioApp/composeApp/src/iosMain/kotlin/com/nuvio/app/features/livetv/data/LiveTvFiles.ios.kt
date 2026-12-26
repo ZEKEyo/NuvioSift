@@ -40,6 +40,7 @@ internal actual object LiveTvFiles {
         "live_tv_device_preferences_v1.json",
         "cloud_base.json",
         "drive_base.json",
+        "sift_recent.json",
     )
     private val maxAtomicSmallBytes = 16 * 1024 * 1024
 

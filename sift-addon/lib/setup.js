@@ -171,4 +171,4 @@ async function deleteSetup(userId) {
   return { status: 200, body: { deleted: true } };
 }
 
-module.exports = { getSetup, putSetup, getPreviousSetup, deleteSetup, MAX_DATA_BYTES, _nameOf: nameOf, _open: open, _docName: docName };
+module.exports = { load, store, nameOf, cleanTag, getSetup, putSetup, getPreviousSetup, deleteSetup, MAX_DATA_BYTES, _nameOf: nameOf, _open: open, _docName: docName };

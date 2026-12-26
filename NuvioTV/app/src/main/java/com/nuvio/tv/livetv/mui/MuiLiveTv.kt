@@ -1155,7 +1155,7 @@ private fun MuiBrowse(
                         if (guideFilters.active) {
                             val coverage by vm.guideFilterCoverage.collectAsStateWithLifecycle()
                             val status = com.nuvio.tv.livetv.ui.guideListingFilterStatus(guideFilters, coverage)
-                            val language = if (guideFilters.listings == com.nuvio.tv.livetv.model.GuideListings.ALL)
+                            val language = if (guideFilters.listings == com.nuvio.tv.livetv.model.GuideListings.ALL && !guideFilters.hideDead)
                                 " · " + com.nuvio.tv.livetv.ui.guideLanguageLabel(guideFilters.language) else ""
                             Spacer(Modifier.width(14.dp))
                             MuiText(

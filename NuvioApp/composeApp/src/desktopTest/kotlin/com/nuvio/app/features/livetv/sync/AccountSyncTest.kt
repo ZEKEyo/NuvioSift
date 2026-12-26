@@ -9,7 +9,11 @@ import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.PrefValue
 import com.nuvio.app.features.livetv.data.exportForSync
 import com.nuvio.app.features.sharing.SharingPolicy
+import com.nuvio.app.features.search.SearchHistoryRepository
+import com.nuvio.app.features.sift.SiftLastUsed
 import com.nuvio.app.features.sift.SiftPreferencesRepository
+import com.nuvio.app.features.sift.SiftRecentActivity
+import com.nuvio.app.features.streams.StreamLinkCacheRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -85,8 +89,22 @@ class AccountSyncTest {
         private fun tag(copy: Copy) = "\"version-${copy.revision}\""
         private fun reply(status: Int, body: JsonObject = JsonObject(emptyMap())) = RawHttpResponse(status, "", "", body.toString(), emptyMap())
 
+        private val recent = mutableMapOf<String, JsonObject>()
+        private fun recent(uid: String, method: String, headers: Map<String, String>, body: String): RawHttpResponse {
+            fun answer(items: JsonObject) = reply(200, buildJsonObject { put("tag", "\"${items.hashCode()}\""); put("items", items) })
+            if (method == "GET") {
+                val items = recent[uid] ?: return reply(404)
+                return if (headers["If-None-Match"] == "\"${items.hashCode()}\"") reply(304) else answer(items)
+            }
+            fun at(item: Any?) = (item as? JsonObject)?.get("at")?.jsonPrimitive?.content?.toLong() ?: 0
+            val sent = Json.parseToJsonElement(body).jsonObject.getValue("items").jsonObject
+            val old = recent[uid].orEmpty()
+            return answer(JsonObject(old + sent.filter { (key, item) -> at(item) >= at(old[key]) }).also { recent[uid] = it })
+        }
+
         override suspend fun answer(method: String, path: String, headers: Map<String, String>, body: String): RawHttpResponse {
             val uid = headers.getValue("Authorization").removePrefix("Bearer token-")
+            if (path.endsWith("/recent")) return recent(uid, method, headers, body)
             val now = saved[uid]
             if (method == "DELETE") return reply(200).also { saved.remove(uid) }
             if (method == "PUT") {
@@ -150,6 +168,7 @@ class AccountSyncTest {
         LiveTvPreferences.installPersistence({ null }, {})
         SharingPolicy.install(null) { true }
         clearSift()
+        SiftRecentActivity.reset()
         sync.service = service
     }
 
@@ -185,6 +204,44 @@ class AccountSyncTest {
 
     private suspend fun settled(until: (CloudSyncState) -> Boolean) = withTimeout(90_000) {
         while (sync.state.value.busy || !until(sync.state.value)) delay(20)
+    }
+
+    /** Another device's change to the same account's recent activity, straight through the service. */
+    private suspend fun elsewhere(vararg items: Triple<String, Long, String?>) {
+        val body = buildJsonObject {
+            put("items", JsonObject(items.associate { (key, at, v) -> key to buildJsonObject { put("at", at); put("v", v) } }))
+        }
+        assertEquals(200, sync.recentCall("a", body, "").first)
+    }
+
+    @Test
+    fun `recent searches, last used sources and links follow the account`() = runBlocking {
+        synced()
+        val now = System.currentTimeMillis()
+        elsewhere(
+            Triple("search:1:dune", now - 9_000, "Dune"),
+            Triple("source:1:tt1", now - 9_000, "{\"addon\":\"Torrentio\",\"text\":\"Show.S01E01.1080p\",\"language\":\"en\"}"),
+            Triple("link:1:series|tt1:1:1", now - 9_000,
+                "{\"url\":\"https://cdn.example/a.mkv\",\"streamName\":\"1080p\",\"addonName\":\"\",\"addonId\":\"\",\"cachedAtMs\":${now - 9_000}}"),
+        )
+        SearchHistoryRepository.recordSearch("Alien")
+        SiftRecentActivity.round() // Saves "Alien" and brings the rest along.
+
+        assertEquals(listOf("Alien", "Dune"), SearchHistoryRepository.uiState.value.take(2))
+        assertEquals("Torrentio", SiftLastUsed.source("tt1")?.addon)
+        val key = StreamLinkCacheRepository.contentKey("series", "tt1:1:1", "tt1", 1, 1)
+        assertEquals("https://cdn.example/a.mkv", StreamLinkCacheRepository.getValid(key, 60_000)?.url)
+        assertNull(StreamLinkCacheRepository.getValid(key, 1_000), "too old for this device's setting")
+
+        // Removed here: gone from the account as well.
+        SearchHistoryRepository.removeSearch("Dune")
+        assertFalse("Dune" in SearchHistoryRepository.uiState.value)
+        assertTrue(SiftRecentActivity.removed("search", "dune"))
+
+        // Somebody else signs in: nothing of the first account goes along.
+        service.account = "b"
+        SiftRecentActivity.update { it.ownedBy("b") }
+        assertTrue(SiftRecentActivity.newest("search").isEmpty())
     }
 
     /** This device has a setup and its account has the same one saved. */

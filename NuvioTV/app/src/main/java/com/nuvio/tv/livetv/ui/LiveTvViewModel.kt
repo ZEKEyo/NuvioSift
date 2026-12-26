@@ -72,8 +72,12 @@ object LiveTvAppOpens {
 
 /** In-memory session shared by the guide, the full-screen player and Live TV settings. */
 @Singleton
-class LiveTvSession @Inject constructor(repository: LiveTvRepository, prefs: LiveTvPreferences) {
-    internal val guideFilters by lazy { GuideFilterSession(repository, prefs) }
+class LiveTvSession @Inject constructor(
+    repository: LiveTvRepository,
+    prefs: LiveTvPreferences,
+    playChecks: com.nuvio.tv.livetv.data.ChannelPlayChecks,
+) {
+    internal val guideFilters by lazy { GuideFilterSession(repository, prefs, playChecks) }
     val currentGroupId = MutableStateFlow<String?>(null)
     internal var browseReturn: GuideBrowseReturn? = null
     internal var backupReturn: BackupGuideReturn? = null
@@ -390,21 +394,25 @@ class LiveTvViewModel @Inject constructor(
         combine(guideFilters, userState.map { it.epgOverrides.keys }.distinctUntilChanged()) { filters, overrides ->
             filters to overrides
         },
-        guideFilterCoverage.map { it.result }.distinctUntilChanged(), hiddenEventKeys
-    ) { shown, original, (filter, overrides), coverage, hiddenEvents ->
+        combine(guideFilterCoverage.map { it.result }.distinctUntilChanged(),
+            guideFilterSession.checks.health.map { it.takeIf { h -> h.hide } }.distinctUntilChanged()) { coverage, dead -> coverage to dead },
+        hiddenEventKeys
+    ) { shown, original, (filter, overrides), (coverage, dead), hiddenEvents ->
         if (!filter.active) FilteredGuideChannels(shown) else {
             val listings = coverage?.forChannels(original)
             val assignedSpots = if (listings != null && filter.listings != GuideListings.ALL) {
                 overrides.filter(ChannelPlacement::isPlacement).groupBy(ChannelPlacement::baseKeyOf)
             } else emptyMap()
             val placements = HashMap<String, Boolean>()
+            val now = System.currentTimeMillis()
             val allowed = original.asSequence().filter { channel ->
                 val languageMatches = (filter.language != "en" || channel.key !in hiddenEvents) &&
                     filter.matchesLanguage(channel.name, channel.group, channel.guideLanguage)
                 assignedSpots[channel.key]?.forEach { spot ->
                     placements[spot] = languageMatches && listings.allowsChannel(spot, filter.listings)
                 }
-                languageMatches && listings.allowsChannel(channel.key, filter.listings)
+                languageMatches && listings.allowsChannel(channel.key, filter.listings) &&
+                    dead?.let { guideFilterSession.checks.isDead(channel, it, now) } != true
             }.mapTo(HashSet()) { it.key }
             FilteredGuideChannels(shown.filter { it.key in allowed }, shown, placements)
         }
@@ -789,8 +797,15 @@ class LiveTvViewModel @Inject constructor(
     private var guideProbe: com.nuvio.tv.livetv.sports.SportsProbeHost? = null
     private var guideProbeOwner: Any? = null
 
+    /** "Find channels that don't play", for the group that is open. */
+    internal fun checkShownChannels() {
+        guideProbe?.stop()
+        guideFilterSession.checks.check(uiState.value.ungroupedChannels)
+    }
+
     internal suspend fun watchStationFeeds(key: String, feeds: List<LiveChannel>, onResults: (Map<String, com.nuvio.tv.livetv.sports.probe.SportsProbeResult>) -> Unit) {
-        if (feeds.size < 2) return
+        // One check at a time: both would use the provider's connection.
+        if (feeds.size < 2 || guideFilterSession.checks.running) return
         val probe = guideProbe ?: guideProbeProvider.get().bindGuide(viewModelScope) { id ->
             channelStore.displayedChannel(id)
         }.also { guideProbe = it }
@@ -843,6 +858,7 @@ class LiveTvViewModel @Inject constructor(
     private fun startPreview(channel: LiveChannel, watchedIn: String?, startFullscreen: Boolean, origin: BackupGuideReturn?) {
         session.backupReturn = origin
         guideProbe?.stop()
+        guideFilterSession.checks.stop()
         _catchup.value = null
         // Another channel from a provider that's recording: the recording holds a connection.
         recorder.recordings.value.firstOrNull {

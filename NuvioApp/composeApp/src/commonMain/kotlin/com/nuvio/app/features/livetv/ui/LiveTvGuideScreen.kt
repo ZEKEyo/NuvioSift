@@ -99,6 +99,8 @@ import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.GuideQuality
 import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.livetv.data.ChannelPlayChecks
+import com.nuvio.sift.core.SiftChannelCheckProgress
 import com.nuvio.app.features.livetv.model.GuideCoverage
 import com.nuvio.app.features.livetv.model.GuideCoverageFilter
 import com.nuvio.app.features.livetv.model.guideCoverage
@@ -129,6 +131,11 @@ import nuvio.composeapp.generated.resources.livetv_guide_filter_empty
 import nuvio.composeapp.generated.resources.livetv_guide_filter_guide_unavailable
 import nuvio.composeapp.generated.resources.livetv_guide_filter_loading_guide
 import nuvio.composeapp.generated.resources.livetv_guide_filter_loading_languages
+import nuvio.composeapp.generated.resources.livetv_guide_checks_done
+import nuvio.composeapp.generated.resources.livetv_guide_checks_no_answer
+import nuvio.composeapp.generated.resources.livetv_guide_checks_progress
+import nuvio.composeapp.generated.resources.livetv_guide_checks_stop
+import nuvio.composeapp.generated.resources.livetv_guide_filter_with_guide
 import nuvio.composeapp.generated.resources.livetv_guide_filters
 import nuvio.composeapp.generated.resources.livetv_guide_no_info
 import nuvio.composeapp.generated.resources.livetv_guide_now
@@ -293,11 +300,19 @@ fun LiveTvGuideScreen(
             }
         }
     }
-    val channels = remember(languageChannels, coverageByKey, coverageFilter) {
+    val coveredChannels = remember(languageChannels, coverageByKey, coverageFilter) {
         val desired = coverageFilter.coverage
         if (desired == null) languageChannels else coverageByKey?.let { coverage ->
             languageChannels.filter { coverage[it.key] == desired }
         }.orEmpty()
+    }
+    val playChecks by ChannelPlayChecks.health.collectAsStateWithLifecycle()
+    val checkProgress by ChannelPlayChecks.progress.collectAsStateWithLifecycle()
+    val channels = remember(coveredChannels, playChecks) {
+        if (!playChecks.hide || playChecks.seen.isEmpty()) coveredChannels
+        else LiveTvClock.nowMs().let { at -> coveredChannels.filterNot { ChannelPlayChecks.isDead(it, playChecks, at) } }
+            // The same list as before stays the same object: the rows on screen don't load again.
+            .let { if (it.size == coveredChannels.size) coveredChannels else it }
     }
 
     var nearby by remember(channels, generation, gridStart, gridEnd) {
@@ -459,7 +474,7 @@ fun LiveTvGuideScreen(
                     icon = Icons.Filled.Tune,
                     description = stringResource(Res.string.livetv_guide_filters),
                     onClick = { showFilters = true },
-                    active = languageActive || coverageActive,
+                    active = languageActive || coverageActive || playChecks.hide,
                 )
                 Spacer(Modifier.width(NuvioTokens.Space.s8))
                 GuideRoundButton(icon = Icons.Filled.Schedule, description = stringResource(Res.string.livetv_guide_now), onClick = ::jumpToNow)
@@ -483,10 +498,15 @@ fun LiveTvGuideScreen(
                 SearchPill(stringResource(Res.string.livetv_guide_search_shows), selected = searchShows) { searchShows = true }
             }
             // Channel filters on: a small tag first (tap to change them), so filtered-out channels don't look missing.
-            if (!searching && (languageActive || coverageActive)) {
-                val tagText = if (!coverageActive && language != null) languageLabelResForCode(language)?.let { stringResource(it) } ?: language
+            if (!searching && (languageActive || coverageActive || playChecks.hide)) {
+                val tagText = if (!coverageActive && !playChecks.hide && language != null) languageLabelResForCode(language)?.let { stringResource(it) } ?: language
                     else stringResource(Res.string.livetv_guide_filtered)
                 GuideFilteredTag(tagText) { showFilters = true }
+            }
+            // One tap for the filter most people look for: only channels with a guide.
+            val withGuide = coverageFilter == GuideCoverageFilter.HAS_LISTINGS
+            SearchPill(stringResource(Res.string.livetv_guide_filter_with_guide), selected = withGuide) {
+                LiveTvGuideFilters.apply(filterSelection.copy(coverage = if (withGuide) GuideCoverageFilter.ALL else GuideCoverageFilter.HAS_LISTINGS))
             }
             if (!searching) sections.forEach { s ->
                 GroupPill(s.group, showCount = settings.showGroupCounts, selected = !searchingNow && selected?.group?.id == s.group.id && selectedGroupId != ChannelGroup.ALL) {
@@ -498,6 +518,7 @@ fun LiveTvGuideScreen(
                 selected = !searchingNow && selectedGroupId == ChannelGroup.ALL,
             ) { selectGroup(ChannelGroup.ALL); searching = false; query = "" }
         }
+        if (checkProgress.running || checkProgress.done > 0) ChannelCheckStatus(checkProgress)
         if (searching && searchShows) {
             GuideShowResults(
                 query = query,
@@ -536,7 +557,7 @@ fun LiveTvGuideScreen(
             verticalArrangement = Arrangement.spacedBy(RowGap),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(top = NuvioTokens.Space.s2, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
         ) {
-            if (channels.isEmpty() && (languageActive || coverageActive)) {
+            if (channels.isEmpty() && (languageActive || coverageActive || playChecks.hide)) {
                 item {
                     val message = when {
                         languageActive && languagesByKey == null -> Res.string.livetv_guide_filter_loading_languages
@@ -580,7 +601,7 @@ fun LiveTvGuideScreen(
     }
 
     if (showFilters) {
-        GuideFiltersDialog(languagesByKey, onDismiss = { showFilters = false })
+        GuideFiltersDialog(languagesByKey, onCheck = { ChannelPlayChecks.check(coveredChannels) }, onDismiss = { showFilters = false })
     }
 
     detail?.let { (channel, program) ->
@@ -934,6 +955,28 @@ private fun GuideFilteredTag(text: String, onClick: () -> Unit) {
     ) {
         Icon(Icons.Outlined.FilterAlt, contentDescription = null, tint = tokens.colors.accent, modifier = Modifier.size(14.dp))
         Text(text, style = MaterialTheme.typography.labelLarge, color = tokens.colors.accent, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+/** The check for channels that don't play: how far it is, and what it found. */
+@Composable
+private fun ChannelCheckStatus(progress: SiftChannelCheckProgress) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s4),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
+    ) {
+        Text(
+            text = when {
+                progress.running -> stringResource(Res.string.livetv_guide_checks_progress, progress.done + 1, progress.total, progress.dead)
+                progress.noAnswer -> stringResource(Res.string.livetv_guide_checks_no_answer)
+                else -> stringResource(Res.string.livetv_guide_checks_done, progress.done, progress.dead)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.nuvio.colors.textSecondary,
+            modifier = Modifier.weight(1f),
+        )
+        if (progress.running) SearchPill(stringResource(Res.string.livetv_guide_checks_stop), selected = false, onClick = ChannelPlayChecks::stop)
     }
 }
 

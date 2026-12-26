@@ -2659,6 +2659,7 @@ private fun LiveTvGuideScreenBody(
         if (guideGearOpen && guideFiltersOpen) {
             GuideFiltersPanel(
                 state = viewModel.guideFilterSession,
+                onCheck = viewModel::checkShownChannels,
                 onDismiss = { guideFiltersOpen = false }
             )
         } else if (guideGearOpen) {

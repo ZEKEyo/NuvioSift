@@ -3707,6 +3707,14 @@
     <string name="livetv_guide_filter_has_listings">Has listings</string>
     <string name="livetv_guide_filter_no_listings">No listings</string>
     <string name="livetv_guide_filter_placeholder">Channel name or placeholder only</string>
+    <string name="livetv_guide_checks_hide">Hide channels that don\'t play</string>
+    <string name="livetv_guide_checks_start">Find channels that don\'t play</string>
+    <string name="livetv_guide_checks_help">Stops what is playing and tries the channels in the list you have open, one at a time. Results count for 3 days on this TV.</string>
+    <string name="livetv_guide_checks_progress">Checking %1$d of %2$d · %3$d don\'t play</string>
+    <string name="livetv_guide_checks_done">Checked %1$d · %2$d don\'t play</string>
+    <string name="livetv_guide_checks_no_answer">Nothing answered. Your provider may be down or busy, so no channels were hidden.</string>
+    <string name="livetv_guide_checks_forget">Forget channel check results</string>
+    <string name="livetv_guide_checks_stop">Stop checking</string>
     <string name="livetv_guide_filter_clear">Clear filters</string>
     <string name="livetv_guide_filter_language_help">Uses playlist language labels. The English guide shows an English event title when available and hides dedicated events with clearly non-English titles. Other unlabeled feeds follow Include unknown languages.</string>
     <string name="livetv_guide_dedicated_event">Live event</string>

@@ -151,8 +151,18 @@ data class NextUpInfo(
     val contentLanguage: String? = null,
     val mdbListRatings: com.nuvio.tv.domain.model.MDBListRatings? = null,
     /** Live TV fork: a card from the Calendar (a show whose bell is rung, or an upcoming episode). */
-    val fromCalendar: Boolean = false
+    val fromCalendar: Boolean = false,
+    /** How long the episode is, in minutes, when its details say. */
+    val runtimeMinutes: Int? = null
 )
+
+/** How long this episode or film is, in minutes: what was played says it exactly, else what its details say. */
+val ContinueWatchingItem.lengthMinutes: Int?
+    get() = when (this) {
+        is ContinueWatchingItem.InProgress ->
+            progress.duration.takeIf { it >= 60_000L }?.let { ((it + 30_000L) / 60_000L).toInt() }
+        is ContinueWatchingItem.NextUp -> info.runtimeMinutes?.takeIf { it > 0 }
+    }
 
 @Immutable
 sealed class HomeRow {

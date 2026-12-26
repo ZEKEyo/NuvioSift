@@ -154,7 +154,7 @@ class GuideChannelFiltersTest {
             every { guideChannelFilters } returns MutableStateFlow(GuideChannelFilters(listings = GuideListings.AVAILABLE))
             every { settings } returns MutableStateFlow(LiveTvSettings(guideFilterListings = GuideListings.AVAILABLE.name))
         }
-        val session = GuideFilterSession(repository, prefs, backgroundScope)
+        val session = GuideFilterSession(repository, prefs, noChannelChecks(), backgroundScope)
         backgroundScope.launch { session.coverage.collect {} }
         runCurrent()
         assertEquals(0, reads)
@@ -199,7 +199,7 @@ class GuideChannelFiltersTest {
             every { guideGeneration } returns MutableStateFlow(0)
             every { status } returns MutableStateFlow(LiveTvStatus())
         }
-        val session = GuideFilterSession(repository, prefs, backgroundScope)
+        val session = GuideFilterSession(repository, prefs, noChannelChecks(), backgroundScope)
         session.update { it.copy(language = "en") }
         session.update { it.copy(language = "es") }
         session.update { it.copy(listings = GuideListings.AVAILABLE) }

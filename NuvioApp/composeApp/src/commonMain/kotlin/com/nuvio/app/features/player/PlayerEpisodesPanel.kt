@@ -45,6 +45,7 @@ import com.nuvio.app.core.ui.NuvioAnimatedWatchedBadge
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.details.MetaVideo
+import com.nuvio.app.features.details.formatRuntimeFromMinutes
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.StreamsUiState
 import com.nuvio.app.features.watchprogress.WatchProgressEntry
@@ -410,9 +411,15 @@ private fun EpisodeRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            episode.released?.takeIf { it.isNotBlank() }?.let { released ->
+            val releaseLine = remember(episode.runtime, episode.released) {
+                listOfNotNull(
+                    episode.runtime?.takeIf { it > 0 }?.let(::formatRuntimeFromMinutes),
+                    episode.released?.takeIf { it.isNotBlank() }?.let(::formatReleaseDateForDisplay),
+                ).joinToString(" • ")
+            }
+            if (releaseLine.isNotEmpty()) {
                 Text(
-                    text = formatReleaseDateForDisplay(released),
+                    text = releaseLine,
                     color = tokens.colors.textMuted,
                     style = MaterialTheme.typography.bodySmall,
                 )

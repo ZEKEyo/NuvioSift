@@ -2136,10 +2136,11 @@ const appendEpisodeRow = (container, item) => {
   name.className = "episode-name";
   name.textContent = item.title || item.code || "Episode";
   copy.appendChild(name);
-  if (item.released) {
+  const releaseLine = [item.runtime, item.released].filter(Boolean).join(" • ");
+  if (releaseLine) {
     const released = document.createElement("span");
     released.className = "episode-release";
-    released.textContent = item.released;
+    released.textContent = releaseLine;
     copy.appendChild(released);
   }
   if (item.overview) {

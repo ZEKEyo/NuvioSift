@@ -55,6 +55,7 @@ internal object CalendarHomeFeed {
                     isNextUp = true,
                     resumePositionMs = 0L,
                     durationMs = 0L,
+                    runtimeMinutes = e.runtimeMin,
                     progressFraction = 0f,
                     isReleaseAlert = aired,
                 )

@@ -21,7 +21,33 @@ defaults:
     working-directory: NuvioApp
 
 jobs:
+  # Macs are scarce. If this very commit already built with this number (normally on a ci-test/* branch),
+  # that file is released and no Mac is needed.
+  find:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    outputs:
+      run: ${{ steps.f.outputs.run }}
+    steps:
+      - id: f
+        name: Look for a finished build of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: nuvio-sift-ipa-${{ inputs.build }}
+        run: |
+          run="$(gh api "repos/${GH_REPO}/actions/artifacts?name=${NAME}&per_page=100" \
+            | jq -r --arg sha "$GITHUB_SHA" '[.artifacts[] | select(.expired == false
+                and .workflow_run.head_sha == $sha
+                and .workflow_run.head_repository_id == .workflow_run.repository_id)] | first | .workflow_run.id // empty')" || run=""
+          if [ -n "$run" ]; then echo "Using ${NAME} from run ${run}."; else echo "No ${NAME} for this commit; building it."; fi
+          echo "run=${run}" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: find
+    if: needs.find.outputs.run == ''
     # GitHub's Xcode 27 image: the app uses iOS 27 APIs that Xcode 26 doesn't have.
     # If it sits in "queued" for a long time, cancel and use "Re-run failed jobs" on the same
     # Sift release run instead of starting a new one, so the build number stays the same.
@@ -136,19 +162,41 @@ jobs:
       # Before publishing, and on ci-test/* branches too: Macs are scarce, so never lose a finished build.
       - uses: actions/upload-artifact@v4
         with:
-          name: nuvio-sift-ipa
+          name: nuvio-sift-ipa-${{ inputs.build }}
+          overwrite: true
           path: NuvioApp/build/ios-ipa/*.ipa
           compression-level: 0
           if-no-files-found: error
 
+  publish:
+    needs: [find, build]
+    if: >-
+      !cancelled() && inputs.publish &&
+      (needs.find.outputs.run != '' || needs.build.result == 'success')
+    runs-on: ubuntu-latest
+    env:
+      GH_REPO: ${{ github.repository }}
+      SIFT_BUILD: ${{ inputs.build }}
+    steps:
+      - uses: actions/checkout@v6
+
       - name: Publish release and SideStore source
-        if: inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
+          IPA_RUN: ${{ needs.find.outputs.run || github.run_id }}
         run: |
-          ipa="$(find build/ios-ipa -maxdepth 1 -name '*.ipa' -print -quit)"
+          gh run download "$IPA_RUN" -n "nuvio-sift-ipa-${SIFT_BUILD}" -D build/ios-ipa
+          ipa="$(find build/ios-ipa -name '*.ipa' -print -quit)"
+          # The app must be this commit's: its SIFT_COMMIT is inside the program file, two bytes a letter.
+          python3 - "$ipa" "$GITHUB_SHA" <<'PY'
+          import sys, zipfile
+          app, sha = zipfile.ZipFile(sys.argv[1]), sys.argv[2]
+          marks = (sha.encode("utf-16-le"), sha.encode())
+          if not any(m in app.read(f) for f in app.infolist() if f.filename.count("/") == 2 and f.file_size > 1_000_000 for m in marks):
+              sys.exit("::error::This .ipa was not built from " + sha)
+          PY
           cp "$ipa" nuvio-sift.ipa
-          size=$(stat -f%z nuvio-sift.ipa)
+          size=$(stat -c%s nuvio-sift.ipa)
           tag="ios-sift-${SIFT_BUILD}"
           version="$(sed -n 's/^MARKETING_VERSION=//p' iosApp/Configuration/Version.xcconfig)"
           bundle="$(sed -n 's/^PRODUCT_BUNDLE_IDENTIFIER=//p' iosApp/Configuration/Config.xcconfig | sed 's/$(TEAM_ID)//')"

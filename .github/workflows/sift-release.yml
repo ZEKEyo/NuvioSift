@@ -6,7 +6,8 @@ name: Sift release
 # N is the highest number any Sift release has + 1, so no app is ever ahead of or behind the others.
 #
 # Pushing a ci-test/<name> branch runs the same three builds without publishing anything:
-# use it to check a risky change (e.g. on the iPhone) before it goes to dev.
+# use it to check a risky change (e.g. on the iPhone) before it goes to dev. Then push the SAME commit
+# to dev: the iPhone file from the test is released as it is, without waiting for a Mac again.
 #
 # If one app fails or the iPhone job never gets a runner, use "Re-run failed jobs" on THIS run
 # (POST /actions/runs/{id}/rerun-failed-jobs). The number is tied to the commit, so a re-run keeps N.
@@ -28,6 +29,7 @@ on:
 
 permissions:
   contents: write
+  actions: read # to reuse the iPhone file a ci-test/* branch built
 
 concurrency:
   group: sift-release-${{ github.ref }}

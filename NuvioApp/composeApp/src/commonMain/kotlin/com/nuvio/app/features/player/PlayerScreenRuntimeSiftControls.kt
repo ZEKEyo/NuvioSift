@@ -311,6 +311,9 @@ internal fun PlayerScreenRuntime.rememberSiftControlsState(
 
     val isAnime = DubtitleStatus.isAnimeContent
     return PlayerControlSiftState(
+        removeProfanity = siftSettings.removeProfanity,
+        muteProfanity = siftSettings.muteSwears,
+        listenToAudio = siftSettings.listenToAudio,
         aiCaption = captionText,
         aiCaptionActive = aiActive && captionText.isNotEmpty(),
         dubtitleMeterLabel = if (isAnime && !meterExpired && !aiActive) dubMeter?.text.orEmpty() else "",
@@ -353,6 +356,18 @@ internal fun PlayerScreenRuntime.handleSiftControlsEvent(type: String, value: Do
     when {
         type == "selectSiftAiSubtitle" -> {
             selectSiftAiCaptionsByUser()
+            return true
+        }
+        type == "siftRemoveProfanity" -> {
+            SiftPreferencesRepository.setRemoveProfanity(value > 0.0)
+            return true
+        }
+        type == "siftMuteProfanity" -> {
+            SiftPreferencesRepository.setMuteSwears(value > 0.0)
+            return true
+        }
+        type == "siftListenToAudio" -> {
+            SiftPreferencesRepository.setListenToAudio(value > 0.0)
             return true
         }
         type == "siftSeekPreview" -> {

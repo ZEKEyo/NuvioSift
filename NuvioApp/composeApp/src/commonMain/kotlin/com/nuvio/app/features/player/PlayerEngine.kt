@@ -416,6 +416,9 @@ data class PlayerControlSiftSegmentItem(
 
 @Serializable
 data class PlayerControlSiftState(
+    val removeProfanity: Boolean = false,
+    val muteProfanity: Boolean = false,
+    val listenToAudio: Boolean = false,
     val aiCaption: String = "",
     val aiCaptionActive: Boolean = false,
     val dubtitleMeterLabel: String = "",

@@ -15,6 +15,9 @@ internal fun createDesktopAudioSyncFallback(
     sourceUrl: String,
     sourceHeaders: Map<String, String>,
     getSubtitleHeaders: (String) -> Map<String, String>,
+    // Not the player directly: these go through Sift, which censors the text and mutes by it.
+    showSubtitle: (String) -> Unit,
+    setDelayMs: (Int) -> Unit,
 ): AutoSyncMpvAudioFallback? {
     ensureAudioSyncInitialized()
     if (!AudioSyncSettings.fallbackEnabled.value) return null
@@ -29,11 +32,11 @@ internal fun createDesktopAudioSyncFallback(
             controller.getAudioTracks().firstOrNull { it.isSelected }?.language?.takeIf { it.isNotBlank() }
 
         override fun replaceSubtitle(replacedUrl: String, path: String) {
-            controller.setSubtitleUri(path)
+            showSubtitle(path)
         }
 
         override fun setSubtitleDelayMs(delayMs: Int) {
-            controller.setSubtitleDelayMs(delayMs)
+            setDelayMs(delayMs)
         }
 
         override suspend fun writeSubtitleFile(fileName: String, stalePrefix: String, content: String): String? =

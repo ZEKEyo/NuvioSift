@@ -65,6 +65,13 @@ const siftSourceControlsEl = document.getElementById("siftSourceControls");
 const siftSourceSortRowEl = document.getElementById("siftSourceSortRow");
 const siftSourceBadgeRowEl = document.getElementById("siftSourceBadgeRow");
 
+// The same three switches the iPhone player has. Each one needs the one before it.
+const siftProfanityToggles = [
+  { el: document.getElementById("siftRemoveProfanity"), key: "removeProfanity", needs: [] },
+  { el: document.getElementById("siftMuteProfanity"), key: "muteProfanity", needs: ["removeProfanity"] },
+  { el: document.getElementById("siftListenToAudio"), key: "listenToAudio", needs: ["removeProfanity", "muteProfanity"] },
+];
+
 const SIFT_SORT_MODES = [
   ["DEFAULT", "Smart"],
   ["DUAL_AUDIO", "Dual Audio"],
@@ -320,6 +327,14 @@ const renderSiftOverlays = () => {
     }
   }
 
+  siftProfanityToggles.forEach(({ el, key, needs }) => {
+    if (!el) return;
+    const on = s[key] === true;
+    el.hidden = !needs.every(name => s[name] === true);
+    el.setAttribute("aria-pressed", on ? "true" : "false");
+    el.lastElementChild.textContent = on ? (state.onLabel || "On") : (state.offLabel || "Off");
+  });
+
   // 2b. In-Player Sources Sort + Multi-Badge Filter bar
   if (siftSourceControlsEl && siftSourceSortRowEl && siftSourceBadgeRowEl) {
     const totalSources = Number(s.sourceTotalCount) || 0;
@@ -523,6 +538,12 @@ const renderSiftOverlays = () => {
 };
 
 // Wire interactive buttons
+siftProfanityToggles.forEach(({ el, key }) => {
+  if (el) el.addEventListener("click", e => {
+    e.stopPropagation();
+    send(el.id, currentSift()[key] === true ? 0 : 1);
+  });
+});
 if (siftShieldSkipBtn) siftShieldSkipBtn.addEventListener("click", e => { e.stopPropagation(); send("siftSceneSkip", 0); });
 if (siftShieldShowBtn) siftShieldShowBtn.addEventListener("click", e => { e.stopPropagation(); send("siftSceneShow", 0); });
 if (siftPromptSkipBtn) siftPromptSkipBtn.addEventListener("click", e => { e.stopPropagation(); send("siftSceneSkip", 0); });

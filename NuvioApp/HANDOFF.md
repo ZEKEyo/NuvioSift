@@ -5,7 +5,7 @@ Read the root `HANDOFF.md` first. This file covers only the PC port. Last update
 ## What it is
 `NuvioApp/` (named `NuvioDesktop/` until 2026-12-18) is `NuvioMedia/NuvioDesktop` (branch `Dev`, upstream commit `5e5ed53`, 2026-12-17) with the Sift code from the old iPhone folder ported in. It builds **both** the Windows app and the iPhone app (the old `NuvioMobile/` folder was merged into it and removed; its notes are in `HANDOFF-iPhone-history.md`).
 
-Only the **Windows** build is released (`desktop-sift-N`, pre-release, `NuvioSift-Windows-x64.msi`). macOS and Linux packaging is upstream code that Sift does not build or test.
+Only the **Windows** build is released (`desktop-sift-N`, pre-release, `Nuvio-Sift-Windows-x64.msi`). macOS and Linux packaging is upstream code that Sift does not build or test.
 
 ## Desktop-only Sift pieces
 - `desktopMain/.../features/sift/DesktopNudeNetScanner.kt`: optional on-device visual nudity detection with NudeNet ONNX models (onnxruntime 1.21). Models download on first use to `%APPDATA%\Nuvio Sift\sift\nudenet\` and are checked against pinned SHA-256 hashes.

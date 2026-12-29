@@ -150,8 +150,7 @@ actual object AppUpdaterPlatform {
                     if (!UpdateChecksum.matches(expectedSha256, actualSha256)) {
                         error(runBlocking { getString(Res.string.updates_download_failed) })
                     }
-                    clearOldUpdates(directory, assetSelector.fileExtensions, tempFile)
-                    Files.move(tempFile, destination).toAbsolutePath().toString()
+                    saveUpdate(tempFile, destination, assetSelector.fileExtensions).toAbsolutePath().toString()
                 } finally {
                     Files.deleteIfExists(tempFile)
                 }

@@ -31,6 +31,37 @@ class UpdateFilesTest {
     }
 
     @Test
+    fun `a new update replaces the last one with the same name`() = inTempDirectory { root ->
+        val cache = updateDirectory(root)
+        for (name in listOf("NuvioSift-Windows-x64.msi", "Nuvio-Sift-Windows-x64.msi")) {
+            val destination = cache.resolve(name)
+            destination.writeText("old")
+            val pending = Files.createTempFile(cache, "Nuvio-update-", ".part")
+            pending.writeText("new")
+
+            assertEquals(destination, saveUpdate(pending, destination, listOf(".msi")))
+
+            assertEquals("new", destination.readText())
+            assertFalse(pending.exists())
+        }
+        // The installer from before the rename is cleaned up too.
+        assertFalse(cache.resolve("NuvioSift-Windows-x64.msi").exists())
+    }
+
+    @Test
+    fun `an update still replaces the last one when cleanup skips it`() = inTempDirectory { root ->
+        val cache = updateDirectory(root)
+        val destination = cache.resolve("Other.msi")
+        destination.writeText("old")
+        val pending = Files.createTempFile(cache, "Nuvio-update-", ".part")
+        pending.writeText("new")
+
+        saveUpdate(pending, destination, listOf(".msi"))
+
+        assertEquals("new", destination.readText())
+    }
+
+    @Test
     fun `a redirected update directory is rejected`() = inTempDirectory { root ->
         val outside = Files.createDirectory(root.resolve("other"))
         Files.createSymbolicLink(root.resolve("updates"), outside)

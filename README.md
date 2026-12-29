@@ -24,7 +24,7 @@ Every Sift app is built and released from this one repository.
 |---|---|---|---|
 | **Android TV / Google TV** | Available | [`nuvio-sift.apk`](https://github.com/ZEKEyo/NuvioSift/releases/latest) ([install guide](#install-on-android-tv)) | [Obtainium](#install-on-android-tv) or the in-app updater |
 | **iPhone / iPad** | Available | [`nuvio-sift.ipa`](https://github.com/ZEKEyo/NuvioSift/releases/tag/ios-latest), sideload with LiveContainer, SideStore, AltStore or Sideloadly | SideStore / AltStore source: `https://github.com/ZEKEyo/NuvioSift/releases/download/ios-latest/sidestore.json` |
-| **Windows PC** | Early preview | `NuvioSift-Windows-x64.msi` from the newest [`desktop-sift-N` release](https://github.com/ZEKEyo/NuvioSift/releases) | The in-app updater |
+| **Windows PC** | Early preview | `Nuvio-Sift-Windows-x64.msi` from the newest [`desktop-sift-N` release](https://github.com/ZEKEyo/NuvioSift/releases) | The in-app updater |
 | **Any Nuvio app or Stremio** | Available | [Sift subtitles addon](#the-sift-subtitles-addon): censored subtitles, no muting | Automatic |
 | **Apple TV** | Planned (looking for a tester with an Apple TV) | | |
 
@@ -94,7 +94,7 @@ It uses its own app id (`com.nuvio.app.sift`), so it installs next to regular Nu
 
 ## Install on Windows (early preview)
 
-Download `NuvioSift-Windows-x64.msi` from the newest `desktop-sift-N` release on the [Releases page](https://github.com/ZEKEyo/NuvioSift/releases) and run it. It installs as **Nuvio Sift**, next to regular Nuvio Desktop, and updates itself from this repository.
+Download `Nuvio-Sift-Windows-x64.msi` from the newest `desktop-sift-N` release on the [Releases page](https://github.com/ZEKEyo/NuvioSift/releases) and run it. It installs as **Nuvio Sift**, next to regular Nuvio Desktop, and updates itself from this repository.
 
 ## The Sift subtitles addon
 

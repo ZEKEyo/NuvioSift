@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -194,6 +195,8 @@ private fun NativePlayerSurface(
     val siftIsAnime = remember(sourceUrl) { mutableStateOf(DubtitleStatus.isAnimeContent) }
     val latestIsAnime = rememberUpdatedState(siftIsAnime.value)
     val siftSubtitleJobHolder = remember(sourceUrl) { arrayOfNulls<Job>(1) }
+    // Loads the external subtitle that is on again; null when none is.
+    val siftSubtitleReload = remember(sourceUrl) { arrayOfNulls<() -> Unit>(1) }
     val lastSnapshotHolder = remember(sourceUrl) { arrayOf(PlayerPlaybackSnapshot()) }
 
     val dubtitleCoordinator = remember(sourceUrl, autoSyncScope) {
@@ -379,6 +382,7 @@ private fun NativePlayerSurface(
             override fun setSubtitleUri(url: String) {
                 siftSubtitleJobHolder[0]?.cancel()
                 siftSubtitleJobHolder[0] = null
+                siftSubtitleReload[0] = { setSubtitleUri(url) }
                 dubtitleCoordinator.activeSubtitleUrl = url
                 controller.setSubtitleUri(url)
                 val settingsNow = latestSiftSettings.value
@@ -428,7 +432,17 @@ private fun NativePlayerSurface(
                 siftSubtitleJobHolder[0] = null
                 siftEngine.setCues(null)
                 dubtitleCoordinator.activeSubtitleUrl = null
+                siftSubtitleReload[0] = null
                 controller.selectSubtitleTrack(index)
+            }
+
+            override fun clearExternalSubtitle() {
+                siftSubtitleJobHolder[0]?.cancel()
+                siftSubtitleJobHolder[0] = null
+                siftEngine.setCues(null)
+                dubtitleCoordinator.activeSubtitleUrl = null
+                siftSubtitleReload[0] = null
+                controller.clearExternalSubtitle()
             }
 
             override fun clearExternalSubtitleAndSelect(trackIndex: Int) {
@@ -436,6 +450,7 @@ private fun NativePlayerSurface(
                 siftSubtitleJobHolder[0] = null
                 siftEngine.setCues(null)
                 dubtitleCoordinator.activeSubtitleUrl = null
+                siftSubtitleReload[0] = null
                 controller.clearExternalSubtitleAndSelect(trackIndex)
             }
 
@@ -445,6 +460,45 @@ private fun NativePlayerSurface(
             }
         }
     }
+
+    // Shows a retimed copy of the subtitle. The copy on disk is censored or not to match the filter,
+    // so its original text is kept here for when the filter changes.
+    val showRetimedSubtitle: (String) -> Unit = remember(siftWrappedController) {
+        { path ->
+            siftSubtitleJobHolder[0]?.cancel()
+            siftSubtitleJobHolder[0] = null
+            val body = runCatching { File(path).takeIf { it.isFile }?.readText() }.getOrNull().orEmpty()
+            val show = {
+                runCatching {
+                    val settingsNow = latestSiftSettings.value
+                    val animeNow = latestIsAnime.value
+                    val wantCensor = settingsNow.effectiveRemoveProfanity(animeNow)
+                    if (body.isNotEmpty()) {
+                        val cues = CleanCue.parse(body)
+                        if (cues.isNotEmpty()) {
+                            AutoDubtitle.setReferenceCues(cues)
+                            SiftSceneSkip.setSubtitleCues(
+                                cues,
+                                settingsNow.effectiveSceneSkip(animeNow) && settingsNow.sceneSkipSubtitleClues,
+                            )
+                            if (wantCensor) {
+                                siftEngine.setCues(cues)
+                                siftAudioListener?.onSeek(lastSnapshotHolder[0].positionMs.coerceAtLeast(0L) * 1_000L)
+                            }
+                        }
+                        File(path).writeText(
+                            if (wantCensor) SiftSubtitleCensor.censorFile(body, SiftPreferencesRepository.matcher()) else body,
+                        )
+                    }
+                }
+                controller.setSubtitleUri(path)
+            }
+            siftSubtitleReload[0] = show
+            show()
+        }
+    }
+    val latestShowRetimedSubtitle = rememberUpdatedState(showRetimedSubtitle)
+    val latestSiftController = rememberUpdatedState(siftWrappedController)
 
     val autoSyncCoordinator = remember(sourceUrl, playbackHeaders, autoSyncScope) {
         val subtitleHeaders: (String) -> Map<String, String> = { subtitleUrl ->
@@ -467,6 +521,8 @@ private fun NativePlayerSurface(
                     sourceUrl = sourceUrl,
                     sourceHeaders = playbackHeaders,
                     getSubtitleHeaders = subtitleHeaders,
+                    showSubtitle = { path -> latestShowRetimedSubtitle.value(path) },
+                    setDelayMs = { delayMs -> latestSiftController.value.setSubtitleDelayMs(delayMs) },
                 )
             },
         )
@@ -478,33 +534,13 @@ private fun NativePlayerSurface(
         // Subtitle timing is measured from a second read of the video, so not on a one-connection source.
         if (singleConnection) return@remember siftWrappedController
         // setSubtitleUri replaces the external subtitles, so the retimed copy takes the original's place.
-        autoSyncCoordinator.wrap(siftWrappedController) { _, path ->
-            runCatching {
-                val syncedBody = File(path).takeIf { it.isFile }?.readText()
-                val sNow = latestSiftSettings.value
-                val animeNow = latestIsAnime.value
-                val wantCensor = sNow.effectiveRemoveProfanity(animeNow)
-                if (!syncedBody.isNullOrEmpty()) {
-                    val cues = CleanCue.parse(syncedBody)
-                    if (cues.isNotEmpty()) {
-                        AutoDubtitle.setReferenceCues(cues)
-                        SiftSceneSkip.setSubtitleCues(
-                            cues,
-                            sNow.effectiveSceneSkip(latestIsAnime.value) && sNow.sceneSkipSubtitleClues,
-                        )
-                        if (wantCensor) {
-                            siftEngine.setCues(cues)
-                            siftAudioListener?.onSeek(lastSnapshotHolder[0].positionMs.coerceAtLeast(0L) * 1_000L)
-                        }
-                    }
-                    if (wantCensor) {
-                        val censored = SiftSubtitleCensor.censorFile(syncedBody, SiftPreferencesRepository.matcher())
-                        File(path).writeText(censored)
-                    }
-                }
-            }
-            controller.setSubtitleUri(path)
-        }
+        autoSyncCoordinator.wrap(siftWrappedController) { _, path -> latestShowRetimedSubtitle.value(path) }
+    }
+    // A subtitle is censored as it loads, so turning the filter on or off mid-video loads it again.
+    LaunchedEffect(sourceUrl) {
+        snapshotFlow { latestSiftSettings.value.effectiveRemoveProfanity(latestIsAnime.value) }
+            .drop(1)
+            .collect { siftSubtitleReload[0]?.invoke() }
     }
     val latestControlsState = rememberUpdatedState(playerControlsState)
     val latestOnPlayerControlsAction = rememberUpdatedState(onPlayerControlsAction)

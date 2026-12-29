@@ -69,6 +69,43 @@
   50% { opacity: 1; transform: scale(1.12); }
 }
 
+.sift-profanity-row {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 8px;
+  max-width: 514px;
+}
+
+.sift-profanity-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--theme-border-default);
+  background: var(--theme-surface-card);
+  color: var(--theme-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sift-profanity-toggle[hidden] {
+  display: none;
+}
+
+.sift-profanity-toggle:hover {
+  background: rgba(255, 255, 255, .13);
+}
+
+.sift-profanity-toggle[aria-pressed="true"],
+.sift-profanity-toggle[aria-pressed="true"]:hover {
+  background: var(--theme-accent);
+  color: var(--theme-on-accent);
+}
+
 .sift-badge-chip {
   display: inline-flex;
   align-items: center;

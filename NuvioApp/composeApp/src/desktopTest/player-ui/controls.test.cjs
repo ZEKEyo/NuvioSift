@@ -52,6 +52,26 @@ test("the wheel adjusts volume off the timeline and seeks over it or with shift"
   assert.deepEqual(await commands(page), []);
 });
 
+test("the profanity switches are in the subtitles panel, even with subtitles off", async t => {
+  const page = await player(t);
+  const show = sift => page.evaluate(value => window.playerControls({ controlsVisible: true, sift: value }), sift);
+  const events = () => page.evaluate(() => window.events.splice(0).filter(e => e.type.startsWith("sift")).map(e => [e.type, e.value]));
+  await show({ removeProfanity: true, muteProfanity: true, listenToAudio: false });
+  await page.click('[data-command="subtitles"]');
+  await page.click("#siftRemoveProfanity");
+  await page.click("#siftMuteProfanity");
+  await page.click("#siftListenToAudio");
+  assert.deepEqual(await events(), [["siftRemoveProfanity", 0], ["siftMuteProfanity", 0], ["siftListenToAudio", 1]]);
+  if (process.env.PLAYER_SHOT) await page.screenshot({ path: process.env.PLAYER_SHOT });
+
+  await show({ removeProfanity: false, muteProfanity: true, listenToAudio: true });
+  assert.equal(await page.locator("#siftRemoveProfanity").getAttribute("aria-pressed"), "false");
+  assert.equal(await page.locator("#siftMuteProfanity").isVisible(), false);
+  assert.equal(await page.locator("#siftListenToAudio").isVisible(), false);
+  await page.click("#siftRemoveProfanity");
+  assert.deepEqual(await events(), [["siftRemoveProfanity", 1]]);
+});
+
 test("motion reveals idle controls immediately and restarts the timer over video", async t => {
   const page = await player(t);
   await page.clock.runFor(3600);

@@ -2,7 +2,7 @@
 
 This folder is the Windows app of **Nuvio Sift**. It is based on [NuvioMedia/NuvioDesktop](https://github.com/NuvioMedia/NuvioDesktop) (Kotlin Multiplatform and Compose Desktop, playback through libmpv).
 
-- **Download:** the newest `desktop-sift-*` release has `NuvioSift-Windows-x64.msi`. See the [main README](../README.md).
+- **Download:** the newest `desktop-sift-*` release has `Nuvio-Sift-Windows-x64.msi`. See the [main README](../README.md).
 - **Developer notes:** [HANDOFF.md](HANDOFF.md) and the root [HANDOFF.md](../HANDOFF.md).
 
 ## Run it from source (Windows)

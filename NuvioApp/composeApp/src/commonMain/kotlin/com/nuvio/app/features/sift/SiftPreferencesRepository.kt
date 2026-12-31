@@ -345,6 +345,80 @@ object SiftPreferencesRepository {
         ensureLoaded()
     }
 
+    /** Every setting with its default, by key. */
+    private fun defaults(): Map<String, Any> = with(SiftSettingsSnapshot()) {
+        mapOf(
+            REMOVE_PROFANITY_KEY to removeProfanity,
+            MUTE_SWEARS_KEY to muteSwears,
+            LISTEN_TO_AUDIO_KEY to listenToAudio,
+            LISTEN_TO_EVERYTHING_KEY to listenToEverything,
+            EXPECT_SWEARS_KEY to expectSwears,
+            NOISY_WHOLE_LINE_KEY to noisySceneWholeLine,
+            HEAD_START_KEY to headStart,
+            DISABLE_PROFANITY_FOR_ANIME_KEY to disableProfanityForAnime,
+            DUBTITLES_KEY to dubtitles,
+            DUBTITLES_ANIME_ONLY_KEY to dubtitlesAnimeOnly,
+            DUBTITLE_AUTO_SWITCH_KEY to dubtitleAutoSwitch,
+            AI_LIVE_CAPTIONS_KEY to aiLiveCaptionsEnabled,
+            SHARE_AI_DUBTITLES_KEY to shareAiDubtitles,
+            AI_PROOFREADER_KEY to aiProofreader,
+            PREFER_DUB_SOURCES_KEY to preferDubSources,
+            SINK_FOREIGN_AUDIO_SOURCES_KEY to sinkForeignAudioSources,
+            FLOAT_SIFT_SUBTITLES_KEY to floatSiftSubtitlesToTop,
+            ANIME_ARC_SEASONS_KEY to animeArcSeasons,
+            SMART_SEARCH_ENABLED_KEY to smartSearchEnabled,
+            LAST_USED_KEY to lastUsed,
+            SUBTITLES_PER_ADDON_KEY to subtitlesPerAddon,
+            SHOW_PRESUMED_INCORRECT_SUBS_KEY to showPresumedIncorrectSubtitles,
+            PARALLEL_CONNECTIONS_ENABLED_KEY to parallelConnectionsEnabled,
+            PARALLEL_CONNECTION_COUNT_KEY to parallelConnectionCount,
+            PARALLEL_CHUNK_SIZE_KB_KEY to parallelChunkSizeKb,
+            MPV_CACHE_ENABLED_KEY to mpvCacheEnabled,
+            MPV_DEMUXER_MAX_BYTES_MB_KEY to mpvDemuxerMaxBytesMb,
+            MPV_DEMUXER_MAX_BACK_BYTES_MB_KEY to mpvDemuxerMaxBackBytesMb,
+            MPV_READAHEAD_SECS_KEY to mpvReadaheadSecs,
+            SCENE_SKIP_ENABLED_KEY to sceneSkipEnabled,
+            SCENE_SKIP_DISABLE_ON_ANIME_KEY to sceneSkipDisableOnAnime,
+            SCENE_SKIP_ACTION_KEY to sceneSkipAction,
+            SCENE_SKIP_SUBTITLE_CLUES_KEY to sceneSkipSubtitleClues,
+            SCENE_SKIP_COMMUNITY_KEY to sceneSkipCommunity,
+            SCENE_SKIP_AI_SUMMARY_KEY to sceneSkipAiSummary,
+            SCENE_SKIP_VISUAL_EXPERIMENTAL_KEY to sceneSkipVisualExperimental,
+            SHOW_FINISH_TIME_KEY to showFinishTime,
+            DEAD_LINK_SKIP_KEY to deadLinkSkip,
+            SEEK_THUMBNAILS_KEY to seekThumbnails,
+        )
+    }
+
+    /** Lists that are part of a setup, not of what someone watched: saved searches and paired TVs. */
+    private val copiedTexts = listOf(
+        "sift_saved_discoveries_v1",
+        "sift_tv_companion_devices_v1",
+        "sift_tv_companion_active_v1",
+        "sift_lan_tv_ip_v1",
+    )
+
+    /** Gives [target] every Sift setting of [source], unset ones included. What Sift remembers per show stays. */
+    internal fun copyProfile(source: Int, target: Int) {
+        for ((key, default) in defaults()) {
+            val from = ProfileScopedKey.of(key, source)
+            val to = ProfileScopedKey.of(key, target)
+            if (default is Boolean) {
+                save?.invoke(to, load?.invoke(from) ?: default)
+            } else {
+                saveString?.invoke(to, loadString?.invoke(from) ?: default.toString())
+            }
+        }
+        for (key in copiedTexts) {
+            val value = ProfileScopedKey.withProfile(source) { readString(key) }.orEmpty()
+            ProfileScopedKey.withProfile(target) { writeString(key, value) }
+        }
+        if (loadedProfileId == target) {
+            loadedProfileId = null
+            ensureLoaded()
+        }
+    }
+
     private fun storedValue(setting: SiftSyncedSettings.Setting, scopedKey: String): Any? = when (setting.kind) {
         SiftSyncedSettings.Kind.SWITCH -> load?.invoke(scopedKey)
         SiftSyncedSettings.Kind.NUMBER -> loadString?.invoke(scopedKey)?.toIntOrNull()

@@ -176,6 +176,7 @@ class LiveTvPreferences @Inject internal constructor(
         val guideFilterLanguage = stringPreferencesKey("guide_filter_language")
         val guideFilterIncludeUnknown = booleanPreferencesKey("guide_filter_include_unknown")
         val guideFilterListings = stringPreferencesKey("guide_filter_listings")
+        val guideFilterCountry = stringPreferencesKey("guide_filter_country")
         val sequentialNumbers = booleanPreferencesKey("sequential_numbers")
         val overlayMode = booleanPreferencesKey("overlay_mode")
         val overlayKeepOpen = booleanPreferencesKey("overlay_keep_open")
@@ -880,6 +881,7 @@ class LiveTvPreferences @Inject internal constructor(
             guideFilterLanguage = p[Keys.guideFilterLanguage] ?: d.guideFilterLanguage,
             guideFilterIncludeUnknown = p[Keys.guideFilterIncludeUnknown] ?: d.guideFilterIncludeUnknown,
             guideFilterListings = p[Keys.guideFilterListings] ?: d.guideFilterListings,
+            guideFilterCountry = p[Keys.guideFilterCountry] ?: d.guideFilterCountry,
             sequentialNumbers = p[Keys.sequentialNumbers] ?: d.sequentialNumbers,
             overlayMode = p[Keys.overlayMode] ?: d.overlayMode,
             overlayKeepOpen = p[Keys.overlayKeepOpen] ?: d.overlayKeepOpen,
@@ -1259,6 +1261,7 @@ class LiveTvPreferences @Inject internal constructor(
             if (after.language != before.language) values[Keys.guideFilterLanguage] = after.language
             if (after.includeUnknown != before.includeUnknown) values[Keys.guideFilterIncludeUnknown] = after.includeUnknown
             if (after.listings != before.listings) values[Keys.guideFilterListings] = after.listings.name
+            if (after.country != before.country) values[Keys.guideFilterCountry] = after.country
         }
     }
 
@@ -1266,6 +1269,7 @@ class LiveTvPreferences @Inject internal constructor(
         language = values[Keys.guideFilterLanguage].orEmpty(),
         includeUnknown = values[Keys.guideFilterIncludeUnknown] ?: true,
         listings = GuideListings.entries.firstOrNull { it.name == values[Keys.guideFilterListings] } ?: GuideListings.ALL,
+        country = values[Keys.guideFilterCountry].orEmpty(),
     )
 
     internal suspend fun toggleModernGuideFavoriteBadge() {
@@ -1366,6 +1370,7 @@ class LiveTvPreferences @Inject internal constructor(
         p[Keys.guideFilterLanguage] = s.guideFilterLanguage
         p[Keys.guideFilterIncludeUnknown] = s.guideFilterIncludeUnknown
         p[Keys.guideFilterListings] = s.guideFilterListings
+        p[Keys.guideFilterCountry] = s.guideFilterCountry
         p[Keys.sequentialNumbers] = s.sequentialNumbers
         p[Keys.overlayMode] = s.overlayMode
         p[Keys.overlayKeepOpen] = s.overlayKeepOpen
@@ -1599,6 +1604,30 @@ class LiveTvPreferences @Inject internal constructor(
         val id = com.nuvio.tv.livetv.model.ChannelGroup.CUSTOM_PREFIX + java.util.UUID.randomUUID().toString().take(8)
         updateCustomGroups { it + CustomGroup(id, name.trim().ifBlank { context.withAppLocale().getString(R.string.iptv_guide_my_group) }) }
         return id
+    }
+
+    /** Adds or replaces the group [groupId] that copies a TV service's guide, in one save. Starred and in its own order. */
+    internal suspend fun saveServiceGroup(groupId: String, name: String, channels: List<com.nuvio.sift.core.SiftTvServices.Match>) {
+        store.edit { p ->
+            val spots = channels.map { ChannelPlacement.keyFor(it.key, groupId) }
+            val groups = decodeCustomGroups(p[my(Keys.customGroups)])
+            val group = CustomGroup(groupId, name, spots)
+            p[my(Keys.customGroups)] = encodeCustomGroups(
+                if (groups.any { it.id == groupId }) groups.map { if (it.id == groupId) group else it } else groups + group
+            )
+            val names = decodeStringMap(p[Keys.channelNames]).toMutableMap()
+            val numbers = decodeStringMap(p[Keys.channelNumbers]).toMutableMap()
+            channels.forEachIndexed { i, match ->
+                names[spots[i]] = match.spot.name
+                val number = match.spot.number
+                if (number == null) numbers.remove(spots[i]) else numbers[spots[i]] = number.toString()
+            }
+            p[Keys.channelNames] = encodeStringMap(names)
+            p[Keys.channelNumbers] = encodeStringMap(numbers)
+            p[my(Keys.ownOrderLists)] = (p[my(Keys.ownOrderLists)] ?: emptySet()) + groupId
+            p[my(Keys.favoriteGroups)] = (p[my(Keys.favoriteGroups)] ?: emptySet()) + groupId
+            p[my(Keys.hiddenGroups)] = (p[my(Keys.hiddenGroups)] ?: emptySet()) - groupId
+        }
     }
 
     suspend fun deleteCustomGroup(groupId: String) = updateCustomGroups { list -> list.filterNot { it.id == groupId } }

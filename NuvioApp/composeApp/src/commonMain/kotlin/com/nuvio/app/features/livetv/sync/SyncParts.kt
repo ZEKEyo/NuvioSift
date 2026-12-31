@@ -54,7 +54,7 @@ internal object SyncParts {
         "record_pre_minutes", "record_post_minutes", "recording_space_rule", "record_series_keep", "reminder_lead_minutes",
         "catchup_prefer_hls", "catchup_cache", "catchup_shift_minutes", "timeshift_enabled", "timeshift_minutes",
         "auto_reconnect", "auto_backup_channel", "hide_stray_entries", "captions_by_default",
-        "channel_sort", "group_sort", "group_duplicate_channels", "guide_filter_language", "guide_filter_include_unknown", "guide_filter_listings", "vod_default_sort", "vod_sorts", "vod_merge_duplicates", "vod_hide_non_english",
+        "channel_sort", "group_sort", "group_duplicate_channels", "guide_filter_language", "guide_filter_include_unknown", "guide_filter_listings", "guide_filter_country", "vod_default_sort", "vod_sorts", "vod_merge_duplicates", "vod_hide_non_english",
         "calendar_hide_spoilers", "calendar_hide_watched", "calendar_skip_news_talk", "calendar_sports", "calendar_new_episode_cards",
         "guide_search_catalog", "guide_search_live", "guide_search_ondemand",
         "vod_search_catalog", "vod_search_live", "vod_search_ondemand", "search_order", "logo_sources_off",

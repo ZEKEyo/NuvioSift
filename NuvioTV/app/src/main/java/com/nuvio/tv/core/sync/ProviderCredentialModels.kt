@@ -59,3 +59,13 @@ internal fun shouldSeedProviderCredentials(
     val remoteProviders = rows.mapTo(mutableSetOf()) { row -> row.provider.lowercase() }
     return snapshot.values.any { credential -> credential.provider.lowercase() !in remoteProviders }
 }
+
+/** The keys of [source] on top of those of [target]; a blank source key never clears one the target has. */
+internal fun mergeCredentialRows(
+    source: List<SupabaseProviderCredential>,
+    target: List<SupabaseProviderCredential>
+): List<SupabaseProviderCredential> {
+    val filled = source.filter { row -> row.credentialJson.values.any { (it as? JsonPrimitive)?.contentOrNull?.isNotBlank() == true } }
+    val taken = filled.mapTo(mutableSetOf()) { it.provider.lowercase() }
+    return filled + target.filter { it.provider.lowercase() !in taken }
+}

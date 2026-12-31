@@ -426,6 +426,49 @@ object AddonRepository {
         pushJobsByProfile[profileId] = pushJob
     }
 
+    /** Gives [targetProfileId] the same addons as [sourceProfileId], replacing its own. Throws when the account can't be reached. */
+    suspend fun copyProfile(sourceProfileId: Int, targetProfileId: Int) {
+        pushJobsByProfile[sourceProfileId]?.join()
+        pushJobsByProfile[targetProfileId]?.cancel()
+        val enabledByUrl = AddonStorage.loadAddonEnabledStates(sourceProfileId)
+            .mapKeys { (url, _) -> ensureManifestSuffix(url) }
+        val local = dedupeManifestUrls(AddonStorage.loadInstalledAddonUrls(sourceProfileId))
+            .map { url -> AddonRow(url = url, enabled = enabledByUrl[url] ?: true) }
+        val signedIn = shouldPushAddonsToServer(AuthRepository.state.value)
+        val remote = if (signedIn) {
+            SupabaseProvider.client.postgrest
+                .from("addons")
+                .select {
+                    filter { eq("profile_id", sourceProfileId) }
+                    order("sort_order", Order.ASCENDING)
+                }
+                .decodeList<AddonRow>()
+                .map { it.copy(url = ensureManifestSuffix(it.url)) }
+                .distinctBy { it.url }
+        } else {
+            emptyList()
+        }
+        val addons = remote.ifEmpty { local }
+        if (signedIn) {
+            val items = addons.mapIndexed { index, addon ->
+                AddonPushItem(addon.url, addon.name.orEmpty(), addon.enabled, index)
+            }
+            SupabaseProvider.client.postgrest.rpc("sync_push_addons", buildJsonObject {
+                put("p_profile_id", targetProfileId)
+                put("p_addons", json.encodeToJsonElement(items))
+                putSyncOriginClientId()
+            })
+        }
+        AddonStorage.saveInstalledAddonUrls(targetProfileId, addons.map { it.url })
+        AddonStorage.saveAddonEnabledStates(targetProfileId, addons.associate { it.url to it.enabled })
+        if (resolveEffectiveProfileId(ProfileRepository.activeProfileId) == targetProfileId) {
+            activeRefreshJobs.cancelAll()
+            initialized = false
+            _uiState.value = AddonsUiState()
+            initialize(targetProfileId)
+        }
+    }
+
     private fun markRefreshing(manifestUrl: String, job: Job) {
         _uiState.update { current ->
             if (!activeRefreshJobs.isCurrent(manifestUrl, job)) return@update current

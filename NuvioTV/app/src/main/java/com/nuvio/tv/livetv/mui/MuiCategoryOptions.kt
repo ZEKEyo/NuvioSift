@@ -37,9 +37,11 @@ import com.nuvio.tv.livetv.model.ChannelSort
 import com.nuvio.tv.livetv.model.GroupSorting
 import com.nuvio.tv.livetv.record.LiveTvNotice
 import com.nuvio.tv.livetv.ui.LiveTvViewModel
+import androidx.compose.material.icons.filled.Tv
+import com.nuvio.sift.core.SiftTvServices
 import kotlinx.coroutines.launch
 
-private enum class GroupSheet { MENU, RENAME, SORT, COPY, NEW, DELETE, VISIBILITY, FAVORITES, PIN }
+private enum class GroupSheet { MENU, RENAME, SORT, COPY, NEW, DELETE, VISIBILITY, FAVORITES, PIN, SERVICE }
 
 /**
  * Category options (long press OK on a category): the things a channel's options offer that fit a whole
@@ -169,6 +171,7 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
                 onClose = onClose, onBack = back,
             )
         }
+        GroupSheet.SERVICE -> MuiServiceGuide(vm, onBack = back, onClose = onClose)
         GroupSheet.MENU -> {
             val fav = vm.isGroupFavorite(group.id)
             val order = remember(ui.groups, settings.groupPlaylistHeadings, group.id) {
@@ -213,6 +216,7 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
                     if (group.id != ChannelGroup.SEARCH && group.id != ChannelGroup.RECENT) {
                         add(MuiItem(stringResource(R.string.mui7_copy_to_group), hint = stringResource(R.string.mui7_copy_to_group_hint), icon = Icons.Filled.ContentCopy) { sheet = GroupSheet.COPY })
                     }
+                    add(MuiItem(stringResource(R.string.livetv_service_guide), hint = stringResource(R.string.livetv_service_guide_hint), icon = Icons.Filled.Tv) { sheet = GroupSheet.SERVICE })
                     add(MuiItem(stringResource(R.string.mui7_new_group), icon = Icons.Filled.LibraryAdd) { sheet = GroupSheet.NEW })
                     add(MuiItem(stringResource(R.string.mui7_manage_visibility), hint = stringResource(R.string.mui7_manage_visibility_hint), icon = Icons.Filled.Visibility) { sheet = GroupSheet.VISIBILITY })
                     // Same setting as classic Settings: one row per station, the copies folded into it.
@@ -232,6 +236,68 @@ internal fun MuiCategoryOptions(vm: LiveTvViewModel, group: ChannelGroup, onClos
         }
     }
 }
+
+/** Pick a TV service, then a plan: adds a category with that plan's channels, names, numbers and order. */
+@Composable
+internal fun MuiServiceGuide(vm: LiveTvViewModel, onBack: () -> Unit, onClose: () -> Unit) {
+    var service by remember { mutableStateOf<SiftTvServices.Service?>(null) }
+    var working by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<Pair<String, SiftTvServices.Result>?>(null) }
+    val user by vm.userState.collectAsState()
+    val picked = service
+    val built = result
+    fun build(plan: SiftTvServices.Plan, from: SiftTvServices.Service) {
+        if (working) return
+        working = true
+        service = from
+        vm.buildServiceGuide(from, plan) { result = SiftTvServices.title(from, plan) to it; working = false }
+    }
+    when {
+        built != null && picked != null -> {
+            val (title, found) = built
+            val empty = found.matched.isEmpty()
+            MuiMenu(
+                title = title, onClose = onClose, wide = true, focusKey = "result",
+                subtitle = if (empty) null else stringResource(R.string.livetv_service_guide_found, found.matched.size, found.total),
+                items = buildList {
+                    if (!empty) add(MuiItem(stringResource(R.string.livetv_service_guide_open), icon = Icons.Filled.Tv) { vm.selectGroup(vm.serviceGroupId(picked)); onClose() })
+                    else add(MuiItem(stringResource(R.string.action_close), icon = Icons.Filled.Check) { onClose() })
+                },
+                header = if (!empty && found.missing.isEmpty()) null else ({
+                    MuiText(if (empty) stringResource(R.string.livetv_service_guide_none)
+                        else stringResource(R.string.livetv_service_guide_missing, found.missing.joinToString(", ") { it.name }),
+                        size = 14, color = Mui.Dim, maxLines = 14, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp))
+                }),
+            )
+        }
+        picked == null || working -> MuiMenu(
+            title = stringResource(R.string.livetv_service_guide), onClose = onBack, wide = true,
+            header = { ServiceGuideNote(if (working) R.string.livetv_service_guide_scanning else R.string.livetv_service_guide_help) },
+            items = SiftTvServices.services.map { s ->
+                val added = user.customGroups.any { it.id == vm.serviceGroupId(s) }
+                MuiItem(s.name, hint = if (added) stringResource(R.string.livetv_service_guide_added) else null, selected = added, icon = Icons.Filled.Tv) {
+                    if (s.plans.size == 1 && !added) build(s.plans.single(), s) else if (!working) service = s
+                }
+            },
+        )
+        else -> {
+            val current = user.customGroups.firstOrNull { it.id == vm.serviceGroupId(picked) }
+            MuiMenu(
+                title = picked.name, header = { ServiceGuideNote(R.string.livetv_service_guide_pick_plan) }, onClose = { service = null }, wide = true, focusKey = picked.id,
+                items = buildList {
+                    picked.plans.forEach { plan ->
+                        add(MuiItem(plan.name, selected = SiftTvServices.title(picked, plan) == current?.name, icon = Icons.Filled.Tv) { build(plan, picked) })
+                    }
+                    if (current != null) add(MuiItem(stringResource(R.string.livetv_service_guide_remove), danger = true, icon = Icons.Filled.Delete) { vm.deleteGroup(current.id); onClose() })
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ServiceGuideNote(text: Int) =
+    MuiText(stringResource(text), size = 14, color = Mui.Dim, maxLines = 5, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp))
 
 @Composable
 private fun labelOfSort(mode: String): String = when (mode) {

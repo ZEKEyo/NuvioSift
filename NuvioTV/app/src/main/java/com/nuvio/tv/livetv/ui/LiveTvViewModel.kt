@@ -25,6 +25,7 @@ import com.nuvio.tv.livetv.model.OpenGroup
 import com.nuvio.tv.livetv.player.LivePlaybackState
 import com.nuvio.tv.livetv.player.LiveTvPlaybackController
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.nuvio.sift.core.SiftTvServices
 import kotlinx.coroutines.Dispatchers
 import androidx.collection.MutableScatterSet
 import com.nuvio.tv.livetv.data.BackgroundWork
@@ -405,9 +406,11 @@ class LiveTvViewModel @Inject constructor(
             } else emptyMap()
             val placements = HashMap<String, Boolean>()
             val now = System.currentTimeMillis()
+            val countries = if (filter.country.isEmpty()) emptyMap() else guideFilterSession.countriesOf(original)
             val allowed = original.asSequence().filter { channel ->
                 val languageMatches = (filter.language != "en" || channel.key !in hiddenEvents) &&
-                    filter.matchesLanguage(channel.name, channel.group, channel.guideLanguage)
+                    filter.matchesLanguage(channel.name, channel.group, channel.guideLanguage) &&
+                    com.nuvio.sift.core.SiftCountries.matches(filter.country, countries[channel.key])
                 assignedSpots[channel.key]?.forEach { spot ->
                     placements[spot] = languageMatches && listings.allowsChannel(spot, filter.listings)
                 }
@@ -798,6 +801,34 @@ class LiveTvViewModel @Inject constructor(
     private var guideProbeOwner: Any? = null
 
     /** "Find channels that don't play", for the group that is open. */
+    /**
+     * Adds (or updates) a category that copies a TV service's guide out of your own channels. One per
+     * service, with the same id as on the phone; picking another plan replaces it.
+     */
+    internal fun buildServiceGuide(service: SiftTvServices.Service, plan: SiftTvServices.Plan, onDone: (SiftTvServices.Result) -> Unit) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.Default) {
+                val user = userState.value
+                val s = settings.value
+                val shown = displayChannels.value.mapTo(HashSet()) { it.key }
+                val health = guideFilterSession.checks.health.value
+                val now = System.currentTimeMillis()
+                val favorites = user.favorites.toHashSet()
+                // The playlist's own names: tidied ones may have lost their country or quality.
+                val feeds = repository.guideChannels.first().filter {
+                    it.key in shown && it.key !in user.hiddenChannels && !user.hidesPlaylistOf(it) &&
+                        !com.nuvio.tv.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, s, user.lockedGroups) &&
+                        !guideFilterSession.checks.isDead(it, health, now)
+                }.map { SiftTvServices.Feed(it.key, it.name, it.group, it.tvgId, it.key in favorites) }
+                SiftTvServices.match(service, plan, feeds)
+            }
+            if (result.matched.isNotEmpty()) prefs.saveServiceGroup(serviceGroupId(service), SiftTvServices.title(service, plan), result.matched)
+            onDone(result)
+        }
+    }
+
+    internal fun serviceGroupId(service: SiftTvServices.Service): String = ChannelGroup.CUSTOM_PREFIX + "tvservice-" + service.id
+
     internal fun checkShownChannels() {
         guideProbe?.stop()
         guideFilterSession.checks.check(uiState.value.ungroupedChannels)
@@ -2795,9 +2826,9 @@ internal fun prepareGuideLists(
     fun groupTitle(resId: Int, fallback: String): String = localized?.getString(resId) ?: fallback
     val groups = mutableListOf<ChannelGroup>()
     groups += ChannelGroup(ChannelGroup.SEARCH, groupTitle(R.string.nav_search, "Search"), 0, special = true)
+    if (s.showAllChannelsGroup) groups += ChannelGroup(ChannelGroup.ALL, groupTitle(R.string.iptv_settings_all_channels, "All channels"), countRows(visible), special = true)
     if (s.showFavoritesGroup) groups += ChannelGroup(ChannelGroup.FAVORITES, groupTitle(R.string.home_rows_pick_favorites, "Favorites"), countRows(favorites), special = true)
     if (s.showRecentGroup) groups += ChannelGroup(ChannelGroup.RECENT, groupTitle(R.string.home_rows_pick_recent, "Recently watched"), countRows(recent), special = true)
-    if (s.showAllChannelsGroup) groups += ChannelGroup(ChannelGroup.ALL, groupTitle(R.string.iptv_settings_all_channels, "All channels"), countRows(visible), special = true)
 
     // Your own groups first, then the playlist's groups, then the saved order on top.
     val regular = mutableListOf<ChannelGroup>()

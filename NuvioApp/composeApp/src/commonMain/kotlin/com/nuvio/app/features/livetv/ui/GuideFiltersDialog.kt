@@ -51,6 +51,7 @@ import nuvio.composeapp.generated.resources.livetv_guide_checks_start
 import nuvio.composeapp.generated.resources.livetv_guide_checks_title
 import nuvio.composeapp.generated.resources.livetv_guide_filter_all_languages
 import nuvio.composeapp.generated.resources.livetv_guide_filter_all_listings
+import nuvio.composeapp.generated.resources.livetv_guide_filter_country
 import nuvio.composeapp.generated.resources.livetv_guide_filter_coverage
 import nuvio.composeapp.generated.resources.livetv_guide_filter_has_listings
 import nuvio.composeapp.generated.resources.livetv_guide_filter_include_unknown
@@ -65,6 +66,8 @@ internal data class GuideFilterSelection(
     val language: String? = null,
     val includeUnknown: Boolean = true,
     val coverage: GuideCoverageFilter = GuideCoverageFilter.ALL,
+    /** See [LiveTvCountryFilter]; "" is every country. */
+    val country: String = "",
 )
 
 /** The guide's Channel filters, opened from the round filter button in its header. */
@@ -81,6 +84,7 @@ internal object LiveTvGuideFilters {
             it.copy(
                 guideFilterLanguage = selection.language.orEmpty(),
                 guideFilterIncludeUnknown = selection.includeUnknown,
+                guideFilterCountry = selection.country,
                 guideFilterListings = when (selection.coverage) {
                     GuideCoverageFilter.ALL -> "ALL"
                     GuideCoverageFilter.HAS_LISTINGS -> "AVAILABLE"
@@ -95,6 +99,7 @@ internal object LiveTvGuideFilters {
         // The TV's "Unknown language only" has no phone version: shown as all languages here.
         language = guideFilterLanguage.takeIf { it.isNotEmpty() && it != "unknown" },
         includeUnknown = guideFilterIncludeUnknown,
+        country = guideFilterCountry,
         coverage = when (guideFilterListings) {
             "AVAILABLE" -> GuideCoverageFilter.HAS_LISTINGS
             "MISSING" -> GuideCoverageFilter.NO_LISTINGS
@@ -130,7 +135,7 @@ internal fun rememberGuideChannelLanguages(
 }
 
 @Composable
-internal fun GuideFiltersDialog(languagesByKey: Map<String, Set<String>>?, onCheck: () -> Unit, onDismiss: () -> Unit) {
+internal fun GuideFiltersDialog(languagesByKey: Map<String, Set<String>>?, onCheck: () -> Unit, onCountry: () -> Unit, onDismiss: () -> Unit) {
     val health by ChannelPlayChecks.health.collectAsStateWithLifecycle()
     var hideDead by remember(health.hide) { mutableStateOf(health.hide) }
     val availableLanguages = remember(languagesByKey) { languagesByKey?.values?.flatten()?.toSet() }
@@ -142,6 +147,12 @@ internal fun GuideFiltersDialog(languagesByKey: Map<String, Set<String>>?, onChe
             modifier = Modifier.fillMaxWidth().heightIn(max = 390.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4),
         ) {
+            Text(stringResource(Res.string.livetv_guide_filter_country), style = MaterialTheme.typography.titleSmall)
+            DialogOption(text = countryLabel(draft.country), selected = draft.country.isNotEmpty(), onClick = {
+                LiveTvGuideFilters.apply(draft)
+                onDismiss()
+                onCountry()
+            })
             Text(stringResource(Res.string.livetv_guide_filter_language), style = MaterialTheme.typography.titleSmall)
             DialogOption(
                 text = stringResource(Res.string.livetv_guide_filter_all_languages),

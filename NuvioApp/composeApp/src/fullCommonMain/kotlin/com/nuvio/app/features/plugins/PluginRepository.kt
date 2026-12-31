@@ -5,6 +5,8 @@ import com.nuvio.app.features.livetv.data.MobileSetupSettings
 import com.nuvio.app.features.livetv.data.PrefValue
 
 import co.touchlab.kermit.Logger
+import com.nuvio.app.core.auth.AuthRepository
+import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.network.SupabaseProvider
 import com.nuvio.app.features.addons.encodeUnsafeHttpUrlCharacters
 import com.nuvio.app.features.addons.httpGetText
@@ -34,6 +36,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.put
@@ -52,6 +56,7 @@ private data class PluginRow(
     val name: String? = null,
     val enabled: Boolean = true,
     @SerialName("sort_order") val sortOrder: Int = 0,
+    @SerialName("repo_type") val repoType: String? = null,
 )
 
 @Serializable
@@ -190,6 +195,64 @@ actual object PluginRepository {
             initialized = true
         }.onFailure { error ->
             log.e(error) { "pullFromServer failed" }
+        }
+    }
+
+    actual suspend fun copyProfile(sourceProfileId: Int, targetProfileId: Int) {
+        val stored = loadStoredState(sourceProfileId)
+        val account = AuthRepository.state.value
+        if (account is AuthState.Authenticated && !account.isAnonymous) {
+            val rows = SupabaseProvider.client.postgrest
+                .from("plugins")
+                .select {
+                    filter { eq("profile_id", sourceProfileId) }
+                    order("sort_order", Order.ASCENDING)
+                }
+                .decodeList<PluginRow>()
+                .ifEmpty { stored?.repositories.orEmpty().map { PluginRow(it.manifestUrl, it.name) } }
+            SupabaseProvider.client.postgrest.rpc("sync_push_plugins", buildJsonObject {
+                put("p_profile_id", targetProfileId)
+                put("p_plugins", buildJsonArray {
+                    rows.forEachIndexed { index, row ->
+                        add(buildJsonObject {
+                            put("url", row.url)
+                            put("name", row.name.orEmpty())
+                            put("enabled", row.enabled)
+                            put("sort_order", index)
+                            // Android TV has more than one kind of plugin source.
+                            row.repoType?.let { put("repo_type", it) }
+                        })
+                    }
+                })
+            })
+        }
+        if (stored != null) {
+            stored.scrapers.forEach { scraper ->
+                PluginStorage.loadScraperCode(sourceProfileId, scraper.id)?.let { code ->
+                    PluginStorage.saveScraperCode(targetProfileId, scraper.id, code, overwrite = true)
+                }
+            }
+            synchronized(persistenceLock) {
+                PluginStorage.saveState(targetProfileId, json.encodeToString(stored))
+                // Anything still being written for the target is older than this.
+                persistedRevisionByProfile[targetProfileId] = persistenceRevision.incrementAndGet()
+            }
+        }
+        LiveTvPreferences.edit { data ->
+            listOf(MobileSetupSettings.PLUGINS_ENABLED, MobileSetupSettings.PLUGINS_GROUPED).forEach { name ->
+                val from = optionKey(name, sourceProfileId)
+                val to = optionKey(name, targetProfileId)
+                if (from != null && to != null) {
+                    val value = data[from]
+                    if (value == null) data.remove(to) else data[to] = value
+                }
+            }
+        }
+        if (currentProfileId == targetProfileId) {
+            cancelActiveRefreshes()
+            initialized = false
+            preloadedState = null
+            initialize()
         }
     }
 

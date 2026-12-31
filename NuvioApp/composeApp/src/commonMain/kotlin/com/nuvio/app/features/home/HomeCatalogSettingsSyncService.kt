@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.network.SupabaseProvider
+import com.nuvio.app.core.storage.ProfileScopedKey
 import com.nuvio.app.core.sync.HOME_CATALOG_SHARED_SYNC_PLATFORM
 import com.nuvio.app.core.sync.putSyncOriginClientId
 import com.nuvio.app.features.profiles.ProfileRepository
@@ -128,6 +129,35 @@ object HomeCatalogSettingsSyncService {
         }.onFailure { e ->
             isSyncingFromRemote = false
             log.e(e) { "pullFromServer — FAILED" }
+        }
+    }
+
+    /** Gives [targetProfileId] the same Home rows as [sourceProfileId], replacing its own. Throws when the account can't be reached. */
+    suspend fun copyProfile(sourceProfileId: Int, targetProfileId: Int) {
+        if (currentPullToken() != null) {
+            val remote = fetchRemoteBlob(sourceProfileId)?.settingsJson
+            val settings = if (ProfileRepository.activeProfileId == sourceProfileId) {
+                mergeHomeCatalogSettingsJson(
+                    remoteJson = remote,
+                    localJson = json.encodeToJsonElement(
+                        SyncHomeCatalogPayload.serializer(),
+                        HomeCatalogSettingsRepository.exportToSyncPayload(),
+                    ).jsonObject,
+                )
+            } else {
+                // Without rows of its own in the account, the target keeps the ones stored below.
+                remote ?: buildJsonObject { }
+            }
+            SupabaseProvider.client.postgrest.rpc("sync_push_home_catalog_settings", buildJsonObject {
+                put("p_profile_id", targetProfileId)
+                put("p_platform", HOME_CATALOG_SHARED_SYNC_PLATFORM)
+                put("p_settings_json", settings)
+                putSyncOriginClientId()
+            })
+        }
+        val stored = ProfileScopedKey.withProfile(sourceProfileId) { HomeCatalogSettingsStorage.loadPayload() }
+        if (stored != null) {
+            ProfileScopedKey.withProfile(targetProfileId) { HomeCatalogSettingsStorage.savePayload(stored) }
         }
     }
 

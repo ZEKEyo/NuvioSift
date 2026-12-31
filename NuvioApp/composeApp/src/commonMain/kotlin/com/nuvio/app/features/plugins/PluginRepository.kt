@@ -15,6 +15,9 @@ expect object PluginRepository {
 
     suspend fun pullFromServer(profileId: Int)
 
+    /** Gives [targetProfileId] the same plugins as [sourceProfileId], replacing its own. Throws when the account can't be reached. */
+    suspend fun copyProfile(sourceProfileId: Int, targetProfileId: Int)
+
     suspend fun addRepository(rawUrl: String): AddPluginRepositoryResult
 
     fun removeRepository(manifestUrl: String)

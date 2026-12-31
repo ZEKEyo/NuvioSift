@@ -480,6 +480,8 @@ data class LiveTvSettings(
     val guideFilterLanguage: String = "",
     val guideFilterIncludeUnknown: Boolean = true,
     val guideFilterListings: String = "ALL",
+    /** Country filter: a [com.nuvio.sift.core.SiftCountries] code, "unknown", or "" for every country. */
+    val guideFilterCountry: String = "",
     /** Fill the focused cell with the accent color instead of outlining it. */
     val solidHighlight: Boolean = false,
     /** Show matching channels and programs in Nuvio's search. */

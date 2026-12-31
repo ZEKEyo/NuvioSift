@@ -130,6 +130,7 @@ import nuvio.composeapp.generated.resources.livetv_add_playlist
 import nuvio.composeapp.generated.resources.livetv_empty_body
 import nuvio.composeapp.generated.resources.livetv_empty_title
 import nuvio.composeapp.generated.resources.livetv_guide
+import nuvio.composeapp.generated.resources.livetv_guide_filter_country
 import nuvio.composeapp.generated.resources.livetv_header_guide
 import nuvio.composeapp.generated.resources.livetv_header_search
 import nuvio.composeapp.generated.resources.livetv_header_settings
@@ -142,6 +143,7 @@ import nuvio.composeapp.generated.resources.livetv_recent_remove
 import nuvio.composeapp.generated.resources.livetv_calendar
 import nuvio.composeapp.generated.resources.livetv_recordings
 import nuvio.composeapp.generated.resources.livetv_search_hint
+import nuvio.composeapp.generated.resources.livetv_service_guide
 import nuvio.composeapp.generated.resources.livetv_settings
 import nuvio.composeapp.generated.resources.livetv_sports
 import nuvio.composeapp.generated.resources.livetv_manage_menu
@@ -213,7 +215,7 @@ fun LiveTvScreen(
     val sportsOn = sportsSettings.showInSidebar
     val state by remember {
         LiveTvRepository.ensureLoaded()
-        LiveTvViewState.list
+        LiveTvCountryFilter.list
     }.collectAsStateWithLifecycle()
     val status by LiveTvRepository.status.collectAsStateWithLifecycle()
     val rawChannels by LiveTvRepository.channels.collectAsStateWithLifecycle()
@@ -236,6 +238,8 @@ fun LiveTvScreen(
     var sheetGroup by remember { mutableStateOf<ChannelGroup?>(null) }
     var unlockGroup by remember { mutableStateOf<ChannelGroup?>(null) }
     var overflow by remember { mutableStateOf(false) }
+    var showCountries by rememberSaveable { mutableStateOf(false) }
+    var showServices by rememberSaveable { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
 
     LaunchedEffect(scrollToTopRequests) {
@@ -260,7 +264,7 @@ fun LiveTvScreen(
     }
     val playlistChoices = playlistGroupCounts.map { (p, n) -> PlaylistChoice(p.id, p.name, pluralStringResource(Res.plurals.livetv_ui_groups, n, n)) }
     val playlistId = PlaylistFilter.effective(savedPlaylist, playlistChoices.map { it.id })
-    val hiddenPlaylists = rememberHiddenPlaylists(playlists, remember(playlistGroupCounts) { playlistGroupCounts.mapTo(HashSet()) { it.first.id } })
+    val hiddenPlaylists = rememberHiddenPlaylists(playlists, remember(playlistGroupCounts) { LiveTvViewState.list.value.sections.mapNotNullTo(HashSet()) { it.group.sourceId } })
     val playlistNames = remember(playlists) { playlists.associate { it.id to it.name } }
     val sections = remember(state.sections, playlistId) {
         if (playlistId == null) state.sections
@@ -346,6 +350,8 @@ fun LiveTvScreen(
                                 Menu(expanded = overflow, onDismissRequest = { overflow = false }) {
                                     if (showVideos && !menuInUse) MenuItem(text = stringResource(Res.string.mobile_videos_enabled), onClick = { overflow = false; MediaPages.open(MediaPages.VIDEOS) })
                                     if (showMusic && !menuInUse) MenuItem(text = stringResource(Res.string.mobile_music_enabled), onClick = { overflow = false; MediaPages.open(MediaPages.MUSIC) })
+                                    if (state.hasSources) MenuItem(text = stringResource(Res.string.livetv_guide_filter_country), onClick = { overflow = false; showCountries = true })
+                                    if (state.hasSources) MenuItem(text = stringResource(Res.string.livetv_service_guide), onClick = { overflow = false; showServices = true })
                                     if (state.hasSources) MenuItem(text = stringResource(Res.string.livetv_manage_menu), onClick = { overflow = false; onOpenManage() })
                                     if (state.hasSources) MenuItem(text = stringResource(Res.string.livetv_update_now), onClick = { overflow = false; LiveTvRepository.refreshAll(force = true) })
                                 }
@@ -364,6 +370,10 @@ fun LiveTvScreen(
                         hidden = hiddenPlaylists,
                         onOpenHidden = { h -> if (h.profileHidden) onOpenSettings() else onOpenManage() },
                     )
+                    // Only one country showing: say so, one tap from changing it.
+                    if (settings.guideFilterCountry.isNotEmpty()) Box(Modifier.padding(bottom = NuvioTokens.Space.s8)) {
+                        GuideFilteredTag(countryLabel(settings.guideFilterCountry)) { showCountries = true }
+                    }
                     AnimatedVisibility(visible = searching) {
                         NuvioInputField(
                             value = query,
@@ -494,8 +504,13 @@ fun LiveTvScreen(
         }
     }
 
+    if (showServices) TvServiceGuideDialog(
+        onOpenGroup = { expanded.value = expanded.value + it; LiveTvListMemory.expanded = expanded.value },
+        onDismiss = { showServices = false },
+    )
+    if (showCountries) LiveTvCountryDialog(onDismiss = { showCountries = false })
     sheetGroup?.let { g ->
-        GroupActionsSheet(g, channels = state.sections.firstOrNull { it.group.id == g.id }?.channels.orEmpty(), onDismiss = { sheetGroup = null })
+        GroupActionsSheet(g, channels = LiveTvViewState.list.value.sections.firstOrNull { it.group.id == g.id }?.channels.orEmpty(), onDismiss = { sheetGroup = null })
     }
 
     pickFavoritesFor?.let { sec ->

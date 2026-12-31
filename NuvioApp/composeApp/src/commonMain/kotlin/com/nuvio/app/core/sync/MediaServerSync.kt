@@ -80,6 +80,29 @@ object MediaServerSync {
         }
     }
 
+    /**
+     * Gives [targetProfileId] the same media servers as [sourceProfileId], except the ones that
+     * bring in watch history: they'd put one person's history in the other's profile.
+     */
+    suspend fun copyProfile(sourceProfileId: Int, targetProfileId: Int) = syncMutex.withLock {
+        val account = AuthRepository.state.value
+        val signedIn = account is AuthState.Authenticated && !account.isAnonymous
+        val remote = if (signedIn && ProfileRepository.activeProfileId != sourceProfileId) pull(sourceProfileId) else null
+        val servers = ServerRepository.copyProfile(sourceProfileId, targetProfileId, remote)
+        if (signedIn) {
+            refusedTypes.upload(ServerSyncSnapshot(targetProfileId, 0L, servers, false, null)) { allowed ->
+                SupabaseProvider.client.postgrest.rpc(
+                    function = "sync_push_media_servers",
+                    parameters = buildJsonObject {
+                        put("p_profile_id", targetProfileId)
+                        put("p_servers", allowed.servers.toSyncPayload())
+                        putSyncOriginClientId()
+                    },
+                )
+            }
+        }
+    }
+
     private suspend fun sync(profileId: Int, pushOnly: Boolean): Boolean {
         if (!canSync(profileId)) return false
         val local = ServerRepository.syncSnapshot(profileId) ?: return false

@@ -214,6 +214,7 @@ internal object SharingStrings {
         "live/epg_past_hours" to Res.string.sharing_f_live_epg_past_hours,
         "live/epg_refresh_hours" to Res.string.sharing_f_live_epg_refresh_hours,
         "live/guide_backdrop" to Res.string.sharing_f_live_guide_backdrop,
+        "live/guide_filter_country" to Res.string.sharing_f_live_guide_filter_country,
         "live/guide_filter_include_unknown" to Res.string.sharing_f_live_guide_filter_include_unknown,
         "live/guide_filter_language" to Res.string.sharing_f_live_guide_filter_language,
         "live/guide_filter_listings" to Res.string.sharing_f_live_guide_filter_listings,

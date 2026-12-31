@@ -582,6 +582,7 @@ private fun LiveTvGuideScreenBody(
     var showsReopen by remember { mutableStateOf<String?>(null) }
     var textPrompt by remember { mutableStateOf<TextPrompt?>(null) }
     var groupMenu by remember { mutableStateOf<ChannelGroup?>(null) }
+    var serviceGuideOpen by remember { mutableStateOf(false) }
     // A playlist's heading held: its menu (rename; add-on lists also guide matching, update now).
     var playlistMenu by remember { mutableStateOf<String?>(null) }
     var epgPickerFor by remember { mutableStateOf<LiveChannel?>(null) }
@@ -2893,6 +2894,7 @@ private fun LiveTvGuideScreenBody(
             val moveDownText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_settings_move_down)
             val newGroupMenuText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_new_group_menu)
             val newGroupText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_new_group)
+            val serviceGuideText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_service_guide)
             val hideGroupText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_hide_group)
             val deleteGroupText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_delete_group)
             val sortAzText = androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.iptv_guide_sort_a_z)
@@ -2997,11 +2999,15 @@ private fun LiveTvGuideScreenBody(
                             onConfirm = { name -> viewModel.createGroupWith(name, null) }
                         )
                     })
+                    add(serviceGuideText to { groupMenu = null; serviceGuideOpen = true })
                     add(hideGroupText to { viewModel.hideGroup(g.id); groupMenu = null })
                     if (isCustom) add(deleteGroupText to { viewModel.deleteGroup(g.id); groupMenu = null })
                 },
                 onDismiss = { groupMenu = null }
             )
+        }
+        if (serviceGuideOpen) com.nuvio.tv.livetv.mui.MuiTheme {
+            com.nuvio.tv.livetv.mui.MuiServiceGuide(viewModel, onBack = { serviceGuideOpen = false }, onClose = { serviceGuideOpen = false })
         }
         // Left Information some other way (watching, a reminder…): the results aren't reopened later.
         LaunchedEffect(infoTarget) { if (infoTarget == null) showsReopen = null }

@@ -240,6 +240,7 @@
     <string name="sharing_f_live_epg_past_hours">Guide hours kept</string>
     <string name="sharing_f_live_epg_refresh_hours">Guide update every (hours)</string>
     <string name="sharing_f_live_guide_backdrop">Guide background picture</string>
+    <string name="sharing_f_live_guide_filter_country">Channel filters: country</string>
     <string name="sharing_f_live_guide_filter_include_unknown">Channel filters: include unknown language</string>
     <string name="sharing_f_live_guide_filter_language">Channel filters: language</string>
     <string name="sharing_f_live_guide_filter_listings">Channel filters: only channels with listings</string>

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.autosync
 
+import com.nuvio.app.core.storage.ProfileScopedKey
 import com.nuvio.app.features.profiles.ProfileRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -69,6 +70,19 @@ internal object AutoSyncPreferencesRepository {
     internal fun reloadAfterRestore() {
         loadedProfileId = null
         ensureLoaded()
+    }
+
+    internal fun copyProfile(source: Int, target: Int) {
+        val onStart = ProfileScopedKey.withProfile(source) { loadPersistedValue?.invoke() } ?: true
+        val aggressive = ProfileScopedKey.withProfile(source) { loadAggressiveModePersistedValue?.invoke() } ?: true
+        val tolerance = ProfileScopedKey.withProfile(source) { loadSyncTolerancePersistedValue?.invoke() }
+            ?: DEFAULT_SYNC_TOLERANCE_MS
+        ProfileScopedKey.withProfile(target) {
+            savePersistedValue?.invoke(onStart)
+            saveAggressiveModePersistedValue?.invoke(aggressive)
+            saveSyncTolerancePersistedValue?.invoke(tolerance)
+        }
+        if (loadedProfileId == target) reloadAfterRestore()
     }
 
     fun setPreferredSubtitleAutoSyncOnStart(enabled: Boolean) {

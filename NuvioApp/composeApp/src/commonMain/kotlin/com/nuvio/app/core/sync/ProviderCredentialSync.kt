@@ -120,6 +120,30 @@ object ProviderCredentialSync {
         }
     }
 
+    /** Gives [targetProfileId] every key [sourceProfileId] has. Keys only the target has stay. */
+    internal suspend fun copyProfile(sourceProfileId: Int, targetProfileId: Int) = syncMutex.withLock {
+        val source = if (ProfileRepository.activeProfileId == sourceProfileId) {
+            ensureRepositoriesLoaded()
+            currentSnapshot(sourceProfileId).values.map { SupabaseProviderCredential(it.provider, it.credentialJson()) }
+        } else {
+            pullRows(sourceProfileId)
+        }
+        val merged = mergeCredentialRows(source, pullRows(targetProfileId))
+        if (merged.isEmpty()) return@withLock
+        SupabaseProvider.client.postgrest.rpc("sync_push_provider_credentials", buildJsonObject {
+            put("p_profile_id", targetProfileId)
+            put("p_credentials", buildJsonArray {
+                merged.forEach { row ->
+                    add(buildJsonObject {
+                        put("provider", row.provider)
+                        put("credential_json", row.credentialJson)
+                    })
+                }
+            })
+            putSyncOriginClientId()
+        })
+    }
+
     private suspend fun pushSnapshot(snapshot: ProviderCredentialSnapshot) {
         SupabaseProvider.client.postgrest.rpc(
             function = "sync_push_provider_credentials",

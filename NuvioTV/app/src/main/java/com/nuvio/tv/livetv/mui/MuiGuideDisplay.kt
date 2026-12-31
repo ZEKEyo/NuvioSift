@@ -337,6 +337,11 @@ internal fun MuiGuideDisplayPanel(
                     .filter { it.isNotEmpty() && it != GuideChannelLanguages.UNKNOWN }
                     .sortedBy { java.util.Locale.forLanguageTag(it).displayLanguage }
                 Heading(stringResource(R.string.livetv_guide_filters), stringResource(R.string.mui_disp_both_tabs))
+                val countries by session.countries.collectAsState()
+                Two({ m -> FilterDropdown(stringResource(R.string.livetv_guide_filter_country), filters.country,
+                        com.nuvio.tv.livetv.ui.guideCountryChoices(countries, filters.country), { com.nuvio.tv.livetv.ui.guideCountryLabel(it) }, m) { choice ->
+                        session.update { it.copy(country = choice) }
+                    } })
                 Two({ m -> FilterDropdown(stringResource(R.string.livetv_guide_filter_language), filters.language, choices, { guideLanguageLabel(it) }, m) { choice ->
                         session.update { it.copy(language = choice) }
                     } },

@@ -31,9 +31,10 @@ import com.nuvio.tv.R
 import com.nuvio.tv.livetv.model.GuideChannelFilters
 import com.nuvio.tv.livetv.model.GuideChannelLanguages
 import com.nuvio.tv.livetv.model.GuideListings
+import com.nuvio.sift.core.SiftCountries
 import java.util.Locale
 
-private enum class FilterPage { FILTERS, LANGUAGE, LISTINGS }
+private enum class FilterPage { FILTERS, COUNTRY, LANGUAGE, LISTINGS }
 
 @Composable
 internal fun GuideFiltersPanel(
@@ -47,6 +48,7 @@ internal fun GuideFiltersPanel(
     val coverage by state.coverage.collectAsStateWithLifecycle()
     var page by remember { mutableStateOf(FilterPage.FILTERS) }
     val selectedFocus = remember(page) { FocusRequester() }
+    val countries by state.countries.collectAsStateWithLifecycle()
     val languageName = guideLanguageLabel(filters.language)
     val listingsName = guideListingsLabel(filters.listings)
 
@@ -57,13 +59,17 @@ internal fun GuideFiltersPanel(
         }
         val title = when (page) {
             FilterPage.FILTERS -> R.string.livetv_guide_filters
+            FilterPage.COUNTRY -> R.string.livetv_guide_filter_country
             FilterPage.LANGUAGE -> R.string.livetv_guide_filter_language
             FilterPage.LISTINGS -> R.string.livetv_guide_filter_listings
         }
         LiveText(stringResource(title), size = 20.sp, weight = FontWeight.Bold)
         when (page) {
             FilterPage.FILTERS -> {
-                filterRow(Modifier.focusRequester(selectedFocus), stringResource(R.string.livetv_guide_filter_language), languageName) {
+                filterRow(Modifier.focusRequester(selectedFocus), stringResource(R.string.livetv_guide_filter_country), guideCountryLabel(filters.country)) {
+                    page = FilterPage.COUNTRY
+                }
+                filterRow(label = stringResource(R.string.livetv_guide_filter_language), value = languageName) {
                     page = FilterPage.LANGUAGE
                 }
                 if (filters.language.isNotEmpty() && filters.language != GuideChannelLanguages.UNKNOWN) {
@@ -86,6 +92,22 @@ internal fun GuideFiltersPanel(
                 if (filters.active) filterRow(label = stringResource(R.string.livetv_guide_filter_clear)) {
                     state.clear()
                     runCatching { selectedFocus.requestFocus() }
+                }
+            }
+            FilterPage.COUNTRY -> {
+                LiveText(stringResource(R.string.livetv_guide_filter_country_help), size = 12.sp)
+                Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    guideCountryChoices(countries, filters.country).forEach { code ->
+                        key(code) {
+                            val selected = code == filters.country
+                            val count = countries.firstOrNull { it.first == code }?.second
+                            filterRow(if (selected) Modifier.focusRequester(selectedFocus) else Modifier,
+                                guideCountryLabel(code) + (count?.let { " · $it" } ?: ""), if (selected) "✓" else "") {
+                                state.update { it.copy(country = code) }
+                                page = FilterPage.FILTERS
+                            }
+                        }
+                    }
                 }
             }
             FilterPage.LANGUAGE -> {
@@ -155,6 +177,26 @@ internal fun guideLanguageLabel(code: String): String = when (code) {
     else -> Locale.forLanguageTag(code).displayLanguage.replaceFirstChar { it.titlecase(Locale.getDefault()) }
 }
 
+/** Every country, then the playlist's own; a saved one the playlist no longer has stays listed. */
+internal fun guideCountryChoices(countries: List<Pair<String, Int>>, selected: String): List<String> =
+    (listOf("", selected) + countries.map { it.first }).distinct()
+
+@Composable
+internal fun guideCountryLabel(code: String): String = when (code) {
+    "" -> stringResource(R.string.livetv_guide_filter_all_countries)
+    SiftCountries.UNKNOWN -> stringResource(R.string.livetv_guide_filter_unknown_country)
+    else -> SiftCountries.name(code)
+}
+
+/** The country or language when that's the only filter on, else null. */
+@Composable
+internal fun guideOnlyFilterName(filters: GuideChannelFilters): String? = when {
+    filters.listings != GuideListings.ALL || filters.hideDead -> null
+    filters.language.isEmpty() && filters.country.isNotEmpty() -> guideCountryLabel(filters.country)
+    filters.country.isEmpty() && filters.language.isNotEmpty() -> guideLanguageLabel(filters.language)
+    else -> null
+}
+
 @Composable
 internal fun guideListingsLabel(value: GuideListings): String = stringResource(when (value) {
     GuideListings.ALL -> R.string.livetv_guide_filter_all
@@ -172,8 +214,7 @@ internal fun guideListingsLabel(value: GuideListings): String = stringResource(w
 internal fun GuideFilteredTag(filters: GuideChannelFilters, coverage: GuideFilterCoverage, scale: Float, modifier: Modifier = Modifier) {
     if (!filters.active) return
     val text = guideListingFilterStatus(filters, coverage)
-        ?: if (filters.listings == GuideListings.ALL && !filters.hideDead) guideLanguageLabel(filters.language)
-        else stringResource(R.string.livetv_guide_filtered)
+        ?: guideOnlyFilterName(filters) ?: stringResource(R.string.livetv_guide_filtered)
     val color = com.nuvio.tv.ui.theme.NuvioTheme.colors.FocusRing
     androidx.compose.foundation.layout.Row(
         modifier = modifier

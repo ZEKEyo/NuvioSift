@@ -3,6 +3,8 @@ package com.nuvio.tv.ui.screens.profile
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.core.profile.ProfileDuplicatePart
+import com.nuvio.tv.core.profile.ProfileDuplicator
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.sync.ProfileSettingsSyncService
 import com.nuvio.tv.core.sync.ProfileSyncService
@@ -40,7 +42,9 @@ enum class ProfileUpdateResult { SAVED, LOCAL_ONLY, FAILED }
 sealed interface CreateProfileResult {
     data class Created(
         val profile: UserProfile,
-        val settingsCopyResult: Result<Unit>?
+        val settingsCopyResult: Result<Unit>?,
+        /** What a full copy could not copy; null when it wasn't one. */
+        val duplicateFailures: Set<ProfileDuplicatePart>? = null
     ) : CreateProfileResult
 
     data object Failed : CreateProfileResult
@@ -56,7 +60,8 @@ class ProfileSelectionViewModel @Inject constructor(
     memberAccessRepository: MemberAccessRepository,
     private val profileLockStateDataStore: ProfileLockStateDataStore,
     private val themeDataStore: com.nuvio.tv.data.local.ThemeDataStore,
-    private val liveTvPreferences: com.nuvio.tv.livetv.data.LiveTvPreferences
+    private val liveTvPreferences: com.nuvio.tv.livetv.data.LiveTvPreferences,
+    private val profileDuplicator: ProfileDuplicator
 ) : ViewModel() {
     val activeProfileId: StateFlow<Int> = profileManager.activeProfileId
     val profiles: StateFlow<List<UserProfile>> = profileManager.profiles
@@ -198,6 +203,7 @@ class ProfileSelectionViewModel @Inject constructor(
         copyFromProfileId: Int? = null,
         copyProviderCredentials: Boolean = false,
         keepMatched: Boolean = false,
+        duplicate: Boolean = false,
         onComplete: (CreateProfileResult) -> Unit = {}
     ) {
         if (_isCreating.value) return
@@ -209,7 +215,11 @@ class ProfileSelectionViewModel @Inject constructor(
                     avatarColorHex = avatarColorHex,
                     avatarId = avatarId
                 )
-                if (profile != null) {
+                if (profile != null && duplicate && copyFromProfileId != null) {
+                    val failures = profileDuplicator.duplicate(copyFromProfileId, profile.id)
+                    refreshProfilePinStates()
+                    CreateProfileResult.Created(profile, null, failures)
+                } else if (profile != null) {
                     copyFromProfileId?.let { sourceProfileId ->
                         copyLiveTvChoices(sourceProfileId, profile.id, keepMatched)
                     }
@@ -259,6 +269,20 @@ class ProfileSelectionViewModel @Inject constructor(
                 _isCopyingSettings.value = false
             }
             onComplete(result)
+        }
+    }
+
+    /** "Duplicate Everything" onto an existing profile; reports what could not be copied. */
+    fun duplicateProfile(sourceProfileId: Int, targetProfileId: Int, onComplete: (Set<ProfileDuplicatePart>) -> Unit) {
+        if (_isCopyingSettings.value) return
+        viewModelScope.launch {
+            _isCopyingSettings.value = true
+            val failures = try {
+                profileDuplicator.duplicate(sourceProfileId, targetProfileId)
+            } finally {
+                _isCopyingSettings.value = false
+            }
+            onComplete(failures)
         }
     }
 

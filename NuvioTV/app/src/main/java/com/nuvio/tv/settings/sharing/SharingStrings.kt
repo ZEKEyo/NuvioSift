@@ -245,6 +245,7 @@ internal object SharingStrings {
         "live/modern_guide_favorite_badge" to R.string.mui_guide_favorite_badge,
         "live/modern_guide_catchup_badge" to R.string.mui_guide_catchup_badge,
         "live/guide_backdrop" to R.string.sharing_f_live_guide_backdrop,
+        "live/guide_filter_country" to R.string.sharing_f_live_guide_filter_country,
         "live/guide_filter_include_unknown" to R.string.sharing_f_live_guide_filter_include_unknown,
         "live/guide_filter_language" to R.string.sharing_f_live_guide_filter_language,
         "live/guide_filter_listings" to R.string.sharing_f_live_guide_filter_listings,

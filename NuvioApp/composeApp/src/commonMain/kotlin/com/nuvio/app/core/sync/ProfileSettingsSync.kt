@@ -204,13 +204,15 @@ object ProfileSettingsSync {
      * and the result is applied here; signed out, the copy happens on this phone. API keys are
      * only copied when [copyProviderCredentials] is on, and only ones the target doesn't have
      * yet. What stays unchanged is the same as what a settings sync leaves alone (see
-     * [exportSettingsBlob] and [ProfileSettingsCredentialPolicy]).
+     * [exportSettingsBlob] and [ProfileSettingsCredentialPolicy]). With [everyApp] the account
+     * also copies the settings of the other apps (TV, phone, PC) the source profile has.
      */
     suspend fun copyProfileSetup(
         sourceProfileId: Int,
         targetProfileId: Int,
         copyProviderCredentials: Boolean = false,
         matchOnly: Boolean = false,
+        everyApp: Boolean = false,
     ): Result<Unit> {
         ensureRepositoriesLoaded()
         return syncMutex.withLock {
@@ -253,9 +255,9 @@ object ProfileSettingsSync {
                         val params = buildJsonObject {
                             put("p_source_profile_id", sourceProfileId)
                             put("p_target_profile_id", targetProfileId)
-                            put("p_copy_tv", false)
-                            put("p_copy_mobile", !isDesktop)
-                            put("p_copy_desktop", isDesktop)
+                            put("p_copy_tv", everyApp)
+                            put("p_copy_mobile", everyApp || !isDesktop)
+                            put("p_copy_desktop", everyApp || isDesktop)
                             put("p_copy_provider_credentials", copyProviderCredentials)
                             put("p_replace_provider_credentials", false)
                             putSyncOriginClientId()
@@ -477,12 +479,12 @@ object ProfileSettingsSync {
     }
 
     /** Copies API keys the target doesn't have yet (signed-out copy; signed in, the server does this). */
-    private fun copyProviderCredentialsLocally(sourceProfileId: Int, targetProfileId: Int) {
+    private fun copyProviderCredentialsLocally(sourceProfileId: Int, targetProfileId: Int, replace: Boolean = false) {
         fun copyMissing(read: () -> String?, write: (String) -> Unit) {
             val sourceValue = ProfileScopedKey.withProfile(sourceProfileId) { read() }?.trim().orEmpty()
             if (sourceValue.isEmpty()) return
             val targetValue = ProfileScopedKey.withProfile(targetProfileId) { read() }?.trim().orEmpty()
-            if (targetValue.isEmpty()) {
+            if (replace || targetValue.isEmpty()) {
                 ProfileScopedKey.withProfile(targetProfileId) { write(sourceValue) }
             }
         }
@@ -509,6 +511,10 @@ object ProfileSettingsSync {
             write = { PlayerSettingsStorage.saveIntroDbApiKey(it) },
         )
     }
+
+    /** For a full profile copy: the target's stored keys become the source's, where the source has one. */
+    internal fun replaceProviderCredentialsLocally(sourceProfileId: Int, targetProfileId: Int) =
+        copyProviderCredentialsLocally(sourceProfileId, targetProfileId, replace = true)
 
     /**
      * Matched profiles ("Keep Matched"): when this profile's settings change, the profiles it

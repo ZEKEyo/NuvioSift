@@ -1,6 +1,6 @@
 # Nuvio Sift handoff (read this first)
 
-Context for any developer or AI agent picking up Sift. Last updated 2026-12-26.
+Context for any developer or AI agent picking up Sift. Last updated 2026-12-31.
 
 Sift is an unofficial fork of Nuvio that adds family-friendly viewing. **This repo, `ZEKEyo/NuvioSift` (branch `dev`), holds every Sift app and every release.** It was the `NuvioTV-Sift` repo, renamed and turned into a monorepo on 2026-12-18; old links redirect here.
 
@@ -76,6 +76,16 @@ Same for `NuvioApp` from `NuvioMedia/NuvioDesktop` (`Dev`): `git merge -X subtre
 - **NuvioApp's shared code now builds for iPhone too.** Windows code in `commonMain` had used Java-only calls (`System.currentTimeMillis`, `synchronized`, `@Volatile`, `@Synchronized`, `Dispatchers.IO`). Use the common versions instead: `WatchProgressClock.nowEpochMs()`, atomicfu `SynchronizedObject`/`synchronized`, `kotlin.concurrent.Volatile`, `Dispatchers.Default`. A local `compileKotlinDesktop` does not catch these; only the iPhone CI build does, so test NuvioApp changes on a `ci-test/` branch.
 - **Visual nudity detection off by default** on Windows too (new pref key `sift_scene_skip_visual_v2`, so everyone starts off). The NudeNet ONNX session is now freed when playback ends.
 
+## Next build (coded, not pushed; nothing tried on a device)
+From the owner's 2026-12-29 list, in all three apps:
+- **"All Channels" is first** in the guide's list and pills.
+- **Guide titles stay readable when scrolled sideways** (iPhone, Windows): the title slides along the visible edge of its block (`GuideTitlePin.kt`, moved in the layout phase only). The block itself stays where it was. TV already did this.
+- **Country filter** for Live TV (`guide_filter_country`, synced). Detection is `SiftCountries` in `sift-core/`; channels with no country in their name, group or guide id are under "Unknown". Home rows, multiview and the player ignore it.
+- **TV service guide:** builds one starred group from the playlist in a US service's lineup (DIRECTV, DISH, YouTube TV, Hulu, Sling, Fubo, Philo). Table and matching: `SiftTvServices` in `sift-core/`. Group id `custom:tvservice-<service>`; another plan of the same service replaces it. Regional sports networks are left out. Lineups came from cabletv.com and cordcuttersnews.com (Sept 2026); the Sling Orange/Blue split is from general knowledge. A favorited local station wins over other matches.
+- **Duplicate Everything** (new or existing profile): app `features/profiles/ProfileDuplicate.kt`, TV `core/profile/ProfileDuplicator.kt`. Copies settings, keys, addons, plugins, collections, home layout, media servers, Usenet and Live TV choices, on the device and in the account. "Copy Settings" never copied addons, plugins, collections, home layout or Sift's own settings. **Never add anything that holds or feeds watch history** (tracking sign-ins, library, media servers with "import watch history" on); the TV store list is deliberately written out one by one. The account copies the synced settings of all three apps; settings an app keeps only on the device are copied only on the device you do it from.
+
+- **Checked (2026-12-31):** affected test groups pass (app 1,100, TV 3,356, 0 failed; not the full suites). The iPhone Kotlin check left only the expected errors. The profile copy's account calls have not run against a real account, and channel matching has not been tried on a real playlist.
+
 ## Build 35 (released 2026-12-26)
 From the owner's build 34 list. Not tried on a device yet.
 - **Recent activity follows the account (all apps).** Recent searches, last used source and subtitle badges and the last played link were saved on each device only. They now sync through a new website route, `/v1/setup/recent` (`sift-addon/lib/recent.js`; encrypted with `SIFT_SETUP_KEY`, 15 saves a day per account). Rules and timing: `SiftRecent` in `sift-core/`. App: `features/sift/SiftRecentActivity.kt`; TV: `core/sift/SiftRecentActivity.kt`. Needs Setup Sync and its "Nuvio Sift" part on; links also need "Playlists and logins". Torrents, Usenet, Stalker portal and local-network links stay on the device. Saves are gathered for 5 minutes (2 when leaving the app). Clearing search history or last used clears it for the account.
@@ -134,10 +144,11 @@ From the owner's build-31 test: startup animation still says only "nuvio"; iPhon
 - The repo still shows "forked from NuvioMedia/NuvioTV"; only GitHub Support can detach it.
 
 ## Next priorities, in order
-0. **Build 36, pushed 2026-12-29 (changes are Windows only; check the `Sift release` run finished):**
+0. **Build 36, released on all three apps 2026-12-29 (changes are Windows only; waiting for the owner's test):**
    - In-app update failed once an older installer was in the updates folder. The updater now replaces it, and the installer is renamed so build 35 can update too.
    - Remove Profanity, Mute Profanity and Listen to the audio are now in the player's Subtitles panel, as on iPhone. Switching the filter loads the current subtitle again, because Windows censors the file as it loads.
    - Subtitles retimed from the audio were shown uncensored; they now go through the filter. Not yet tried in the running app.
+   - Known gap (from reading the code, not tried in the app): on Windows, Remove Profanity does not clean Built-in subtitles (tracks inside the video). `selectSubtitleTrack` in `PlayerEngine.desktop.kt` passes them straight to the player; only addon subtitle files are censored. A fix was offered to the owner, who hasn't answered yet.
 1. Wait for the owner's build 35 results and fix anything they report. Most useful to test: recent-activity sync between two devices and the channel check on a real playlist.
 2. On devices, use a test account and export a backup first. Import a playlist, open the guide and a Sports event, switch channels, try supported multiview sources and make a short recording. Check sync from phone to TV and PC, a second-account sign-in, restore and delete. Confirm playhead, mute and subtitle behavior after changing sources.
 3. Still worth testing from builds 30–33 are resume and force-close audio on iPhone, Settings Back, personal TMDB key and smart search, dead-link fallback, TV scrolling, PC cold start and CPU/RAM, scene timing and PC-to-TV scene sharing. Startup branding, keyboard behavior, iPhone player responsiveness and PC mute timing were already confirmed.

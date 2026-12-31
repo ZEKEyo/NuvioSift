@@ -168,6 +168,7 @@ internal object SharingCatalog {
         SharingField("live","modern_guide_favorite_badge","Favorite star",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","modern_guide_catchup_badge","Catch-up icon",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","guide_backdrop","Guide background picture",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"str",false),
+        SharingField("live","guide_filter_country","Channel filters: country",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","guide_filter_include_unknown","Channel filters: include unknown language",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"b",false),
         SharingField("live","guide_filter_language","Channel filters: language",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"str",false),
         SharingField("live","guide_filter_listings","Channel filters: only channels with listings",SharingCategory.GUIDE,"Guide & catch-up",true,false,null,emptyList(),true,null,"str",false),

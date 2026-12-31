@@ -8,6 +8,7 @@ import com.nuvio.tv.livetv.model.GuideChannelFilters
 import com.nuvio.tv.livetv.model.GuideChannelLanguages
 import com.nuvio.tv.livetv.model.GuideListings
 import com.nuvio.tv.livetv.model.LiveChannel
+import com.nuvio.sift.core.SiftCountries
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -84,6 +85,22 @@ internal class GuideFilterSession(
             GuideChannelLanguages.forFeed(channel.name, channel.group, channel.guideLanguage).asSequence()
         }.toSet() + GuideChannelLanguages.codes
     }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), GuideChannelLanguages.codes)
+
+    private class KnownCountries(val channels: List<LiveChannel>, val byKey: Map<String, String>)
+
+    @Volatile
+    private var knownCountries: KnownCountries? = null
+
+    /** Each channel's country, read once per playlist load. */
+    fun countriesOf(channels: List<LiveChannel>): Map<String, String> {
+        knownCountries?.takeIf { it.channels === channels }?.let { return it.byKey }
+        return SiftCountries.detectAll(channels, { it.key }, { it.name }, { it.group }, { it.tvgId })
+            .also { knownCountries = KnownCountries(channels, it) }
+    }
+
+    /** The countries in the playlist with their channel counts, for the Country choice. */
+    val countries = repository.guideChannels.map { SiftCountries.choices(countriesOf(it), it.size) }
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private class CoverageRequest(
         val enabled: Boolean, val channels: List<LiveChannel>, val loaded: Boolean, val offset: Int

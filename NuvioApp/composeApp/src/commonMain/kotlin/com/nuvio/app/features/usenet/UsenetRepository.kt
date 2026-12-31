@@ -101,6 +101,12 @@ object UsenetRepository {
             .onFailure { log.w { "Could not save Usenet engine settings: ${it::class.simpleName}" } }
     }
 
+    /** Usenet accounts aren't synced, so a copy only reaches this device. */
+    internal fun copyProfile(sourceProfileId: Int, targetProfileId: Int) {
+        UsenetPlatform.saveSources(targetProfileId, UsenetPlatform.loadSources(sourceProfileId))
+        if (_uiState.value.profileId == targetProfileId) load()
+    }
+
     private fun load() {
         hasLoaded = true
         val profileId = ProfileRepository.activeProfileId

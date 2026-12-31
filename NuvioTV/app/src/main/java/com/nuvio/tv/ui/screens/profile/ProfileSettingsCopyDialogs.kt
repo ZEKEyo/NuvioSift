@@ -29,6 +29,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.R
+import com.nuvio.tv.core.profile.ProfileDuplicatePart
 import com.nuvio.tv.domain.model.UserProfile
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -39,8 +40,9 @@ internal fun ProfileSettingsSourceDialog(
     selectedSourceProfileId: Int?,
     copyProviderCredentials: Boolean,
     keepMatched: Boolean = false,
+    duplicate: Boolean = false,
     onDismiss: () -> Unit,
-    onConfirm: (sourceProfileId: Int?, copyProviderCredentials: Boolean, keepMatched: Boolean) -> Unit
+    onConfirm: (sourceProfileId: Int?, copyProviderCredentials: Boolean, keepMatched: Boolean, duplicate: Boolean) -> Unit
 ) {
     var pendingSourceProfileId by remember(selectedSourceProfileId) {
         mutableStateOf(selectedSourceProfileId)
@@ -49,6 +51,7 @@ internal fun ProfileSettingsSourceDialog(
         mutableStateOf(copyProviderCredentials)
     }
     var pendingKeepMatched by remember(keepMatched) { mutableStateOf(keepMatched) }
+    var pendingDuplicate by remember(duplicate) { mutableStateOf(duplicate) }
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
@@ -75,6 +78,7 @@ internal fun ProfileSettingsSourceDialog(
                     pendingSourceProfileId = null
                     pendingCopyProviderCredentials = false
                     pendingKeepMatched = false
+                    pendingDuplicate = false
                 }
             )
             profiles.forEach { profile ->
@@ -90,6 +94,9 @@ internal fun ProfileSettingsSourceDialog(
                 )
             }
             if (pendingSourceProfileId != null) {
+                DuplicateToggle(pendingDuplicate) { pendingDuplicate = !pendingDuplicate }
+            }
+            if (pendingSourceProfileId != null && !pendingDuplicate) {
                 SourceProfileButton(
                     text = if (pendingCopyProviderCredentials) {
                         stringResource(R.string.profile_copy_settings_credentials_on)
@@ -119,7 +126,9 @@ internal fun ProfileSettingsSourceDialog(
                 }
             }
             Text(
-                text = stringResource(R.string.profile_copy_settings_exclusions),
+                text = stringResource(
+                    if (pendingDuplicate) R.string.profile_duplicate_details else R.string.profile_copy_settings_exclusions
+                ),
                 color = NuvioTheme.colors.TextTertiary,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -144,7 +153,8 @@ internal fun ProfileSettingsSourceDialog(
                     onConfirm(
                         pendingSourceProfileId,
                         pendingCopyProviderCredentials,
-                        pendingKeepMatched && pendingSourceProfileId != null
+                        pendingKeepMatched && pendingSourceProfileId != null,
+                        pendingDuplicate && pendingSourceProfileId != null
                     )
                 }
             )
@@ -160,6 +170,7 @@ internal fun CopyProfileSettingsDialog(
     errorMessage: String?,
     onDismiss: () -> Unit,
     onCopy: (sourceProfileId: Int, copyProviderCredentials: Boolean, copyLiveTv: Boolean, keepMatched: Boolean) -> Unit,
+    onDuplicate: (sourceProfileId: Int) -> Unit,
     /** Opens Settings › Profiles & Sync to copy only some settings to this profile. */
     onChooseSettings: (() -> Unit)? = null
 ) {
@@ -175,6 +186,7 @@ internal fun CopyProfileSettingsDialog(
     var copyProviderCredentials by remember(targetProfile.id) { mutableStateOf(false) }
     var copyLiveTv by remember(targetProfile.id) { mutableStateOf(true) }
     var keepMatched by remember(targetProfile.id) { mutableStateOf(false) }
+    var duplicate by remember(targetProfile.id) { mutableStateOf(false) }
     val focusRequester = remember(targetProfile.id) { FocusRequester() }
 
     LaunchedEffect(targetProfile.id) {
@@ -206,6 +218,20 @@ internal fun CopyProfileSettingsDialog(
                     },
                     onClick = { selectedSourceId = profile.id }
                 )
+            }
+            DuplicateToggle(duplicate, enabled = !isCopying) { duplicate = !duplicate }
+            if (duplicate) {
+                Text(
+                    text = stringResource(R.string.profile_duplicate_replaces, targetProfile.name),
+                    color = NuvioTheme.colors.TextSecondary,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    text = stringResource(R.string.profile_duplicate_details),
+                    color = NuvioTheme.colors.TextTertiary,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                return@ScrollingDialogBody
             }
             SourceProfileButton(
                 text = if (copyProviderCredentials) {
@@ -293,12 +319,18 @@ internal fun CopyProfileSettingsDialog(
             SourceProfileButton(
                 text = if (isCopying) {
                     stringResource(R.string.profile_copy_settings_copying)
+                } else if (duplicate) {
+                    stringResource(R.string.profile_duplicate_action)
                 } else {
                     stringResource(R.string.profile_copy_settings_action)
                 },
                 onClick = {
                     selectedSourceId?.let { sourceProfileId ->
-                        onCopy(sourceProfileId, copyProviderCredentials, copyLiveTv || keepMatched, keepMatched)
+                        if (duplicate) {
+                            onDuplicate(sourceProfileId)
+                        } else {
+                            onCopy(sourceProfileId, copyProviderCredentials, copyLiveTv || keepMatched, keepMatched)
+                        }
                     }
                 },
                 enabled = selectedSourceId != null && !isCopying,
@@ -307,6 +339,39 @@ internal fun CopyProfileSettingsDialog(
             )
         }
     }
+}
+
+@Composable
+private fun DuplicateToggle(on: Boolean, enabled: Boolean = true, onClick: () -> Unit) = SourceProfileButton(
+    text = stringResource(if (on) R.string.profile_duplicate_on else R.string.profile_duplicate_off),
+    selected = on,
+    enabled = enabled,
+    onClick = onClick
+)
+
+/** Says how a full copy went, naming what is missing from it. */
+internal fun duplicateMessage(
+    context: android.content.Context,
+    failed: Set<ProfileDuplicatePart>,
+    sourceName: String,
+    targetName: String
+): String {
+    if (failed.isEmpty()) return context.getString(R.string.profile_duplicate_success, targetName, sourceName)
+    val parts = failed.sorted().joinToString(", ") { part ->
+        context.getString(
+            when (part) {
+                ProfileDuplicatePart.SETTINGS -> R.string.profile_duplicate_part_settings
+                ProfileDuplicatePart.KEYS -> R.string.profile_duplicate_part_keys
+                ProfileDuplicatePart.ADDONS -> R.string.profile_duplicate_part_addons
+                ProfileDuplicatePart.PLUGINS -> R.string.profile_duplicate_part_plugins
+                ProfileDuplicatePart.COLLECTIONS -> R.string.profile_duplicate_part_collections
+                ProfileDuplicatePart.HOME -> R.string.profile_duplicate_part_home
+                ProfileDuplicatePart.SERVERS -> R.string.profile_duplicate_part_servers
+                ProfileDuplicatePart.USENET -> R.string.profile_duplicate_part_usenet
+            }
+        )
+    }
+    return context.getString(R.string.profile_duplicate_partial, parts)
 }
 
 /**

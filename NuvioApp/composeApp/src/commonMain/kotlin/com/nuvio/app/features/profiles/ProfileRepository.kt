@@ -361,6 +361,29 @@ object ProfileRepository {
         pushProfiles(allPayloads)
     }
 
+    /** Whether a profile uses the main profile's addons and plugins. False when it couldn't be saved. */
+    internal suspend fun setUsesPrimary(profileIndex: Int, addons: Boolean, plugins: Boolean): Boolean {
+        val profiles = _state.value.profiles
+        val current = profiles.firstOrNull { it.profileIndex == profileIndex } ?: return false
+        if (current.usesPrimaryAddons == addons && current.usesPrimaryPlugins == plugins) return true
+        return pushProfiles(
+            profiles.map { profile ->
+                val isTarget = profile.profileIndex == profileIndex
+                ProfilePushPayload(
+                    profileIndex = profile.profileIndex,
+                    name = profile.name,
+                    avatarColorHex = profile.avatarColorHex,
+                    usesPrimaryAddons = if (isTarget) addons else profile.usesPrimaryAddons,
+                    usesPrimaryPlugins = if (isTarget) plugins else profile.usesPrimaryPlugins,
+                    avatarId = profile.avatarId,
+                    avatarUrl = profile.avatarUrl,
+                    profileBackgroundId = profile.profileBackgroundId,
+                    profileBackgroundUrl = profile.profileBackgroundUrl,
+                )
+            },
+        )
+    }
+
     suspend fun deleteProfile(profileIndex: Int) {
         if (AuthRepository.state.value.isAnonymous) {
             val remaining = _state.value.profiles.filter { it.profileIndex != profileIndex }

@@ -563,20 +563,26 @@ fun ProfileSelectionScreen(
                 avatarCatalog = avatarCatalog,
                 isCreating = isCreating,
                 onDismiss = { if (!isCreating) showCreateProfile = false },
-                onCreateProfile = { name, colorHex, avatarId, copyFromProfileId, copyProviderCredentials, keepMatched ->
+                onCreateProfile = { name, colorHex, avatarId, copyFromProfileId, copyProviderCredentials, keepMatched, duplicate ->
                     viewModel.createProfile(
                         name = name,
                         avatarColorHex = colorHex,
                         avatarId = avatarId,
                         copyFromProfileId = copyFromProfileId,
                         copyProviderCredentials = copyProviderCredentials,
-                        keepMatched = keepMatched
+                        keepMatched = keepMatched,
+                        duplicate = duplicate
                     ) { result ->
                         when (result) {
                             is CreateProfileResult.Created -> {
                                 showCreateProfile = false
                                 val sourceName = profiles.firstOrNull { it.id == copyFromProfileId }?.name
-                                if (result.settingsCopyResult?.isSuccess == true && sourceName != null) {
+                                val duplicateFailures = result.duplicateFailures
+                                if (duplicateFailures != null) {
+                                    profileActionMessage = duplicateMessage(
+                                        context, duplicateFailures, sourceName.orEmpty(), result.profile.name
+                                    )
+                                } else if (result.settingsCopyResult?.isSuccess == true && sourceName != null) {
                                     profileActionMessage = context.getString(
                                         R.string.profile_copy_settings_created_success,
                                         sourceName
@@ -819,6 +825,19 @@ fun ProfileSelectionScreen(
                         onBackPress()
                     }
                 } else null,
+                onDuplicate = { sourceProfileId ->
+                    settingsCopyError = null
+                    val sourceName = profiles.firstOrNull { it.id == sourceProfileId }?.name.orEmpty()
+                    viewModel.duplicateProfile(sourceProfileId, targetProfile.id) { failed ->
+                        val message = duplicateMessage(context, failed, sourceName, targetProfile.name)
+                        if (failed.isEmpty()) {
+                            settingsCopyTarget = null
+                            profileActionMessage = message
+                        } else {
+                            settingsCopyError = message
+                        }
+                    }
+                },
                 onCopy = { sourceProfileId, copyProviderCredentials, copyLiveTv, keepMatched ->
                     settingsCopyError = null
                     val sourceName = profiles.firstOrNull { it.id == sourceProfileId }?.name.orEmpty()
@@ -1493,7 +1512,8 @@ internal fun CreateProfileOverlay(
         avatarId: String?,
         copyFromProfileId: Int?,
         copyProviderCredentials: Boolean,
-        keepMatched: Boolean
+        keepMatched: Boolean,
+        duplicate: Boolean
     ) -> Unit
 ) {
     BackHandler(onBack = onDismiss)
@@ -1505,6 +1525,7 @@ internal fun CreateProfileOverlay(
     var selectedCopySourceId by remember { mutableStateOf<Int?>(null) }
     var copyProviderCredentials by remember { mutableStateOf(false) }
     var keepMatched by remember { mutableStateOf(false) }
+    var duplicate by remember { mutableStateOf(false) }
     var showSettingsSourceDialog by remember { mutableStateOf(false) }
     val selectedAvatar = remember(avatarCatalog, selectedAvatarId) {
         avatarCatalog.find { it.id == selectedAvatarId }
@@ -1583,7 +1604,8 @@ internal fun CreateProfileOverlay(
                                 selectedAvatarId,
                                 selectedCopySourceId,
                                 copyProviderCredentials,
-                                keepMatched && selectedCopySourceId != null
+                                keepMatched && selectedCopySourceId != null,
+                                duplicate && selectedCopySourceId != null
                             )
                         }
                     )
@@ -1749,8 +1771,10 @@ internal fun CreateProfileOverlay(
             selectedSourceProfileId = selectedCopySourceId,
             copyProviderCredentials = copyProviderCredentials,
             keepMatched = keepMatched,
+            duplicate = duplicate,
             onDismiss = { showSettingsSourceDialog = false },
-            onConfirm = { sourceProfileId, shouldCopyProviderCredentials, shouldKeepMatched ->
+            onConfirm = { sourceProfileId, shouldCopyProviderCredentials, shouldKeepMatched, shouldDuplicate ->
+                duplicate = shouldDuplicate
                 selectedCopySourceId = sourceProfileId
                 copyProviderCredentials = shouldCopyProviderCredentials
                 keepMatched = shouldKeepMatched

@@ -361,6 +361,36 @@ class ServerRepository(
         persist(mutableState.value.connections, synchronized(lock) { tokens })
     }
 
+    /**
+     * Stores [sourceProfileId]'s servers as [targetProfileId]'s and returns the ones the account
+     * takes. [remote] is the source's list in the account, for a source that isn't in use.
+     */
+    internal fun copyProfile(sourceProfileId: Int, targetProfileId: Int, remote: List<SyncedServer>?): List<SyncedServer> {
+        val stored = readStored(sourceProfileId)
+        val servers = serversForDuplicate(
+            stored = stored.connections.mapNotNull { connection ->
+                stored.tokens[connection.credentialRef]?.let(connection::toSynced)
+            },
+            remote = remote,
+            syncedKeys = stored.syncedKeys.orEmpty().toSet()
+        )
+        val copies = servers.map { it.toConnection(it.id, newId("k")) to it.token }
+        val copy = StoredServers(
+            connections = copies.map { it.first },
+            tokens = copies.associate { (connection, token) -> connection.credentialRef to token },
+            // The copy wins over what the account still lists for the target.
+            pendingPush = true,
+            syncedKeys = emptyList()
+        )
+        persistence.write(targetProfileId, json.encodeToString(StoredServers.serializer(), copy))
+        if (loadedProfileId == targetProfileId) {
+            load(targetProfileId)
+            mutableLocalChanges.tryEmit(targetProfileId)
+        }
+        val syncing = copies.filter { (connection, token) -> syncsSignIn(connection) && token.length <= MAX_ACCOUNT_TOKEN_LENGTH }
+        return syncing.map { (connection, token) -> connection.toSynced(token) }
+    }
+
     override fun removeProfile(profileId: Int) {
         runCatching { persistence.write(profileId, null) }
             .onFailure { Log.w(TAG, "Unable to remove server connections", it) }

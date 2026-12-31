@@ -94,6 +94,11 @@ fun ProfileEditScreen(
     var createSourceProfileId by rememberSaveable { mutableStateOf<Int?>(null) }
     var createCopyCredentials by rememberSaveable { mutableStateOf(false) }
     var createKeepMatched by rememberSaveable { mutableStateOf(false) }
+    // "Duplicate Everything": addons, keys, home and the rest too, for a new or an existing profile.
+    var createDuplicate by rememberSaveable { mutableStateOf(false) }
+    var createDuplicated by remember { mutableStateOf<Set<ProfileDuplicatePart>?>(null) }
+    var duplicateFrom by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    var duplicateResult by remember { mutableStateOf<Set<ProfileDuplicatePart>?>(null) }
     var showCreateFeedback by remember { mutableStateOf(false) }
     var createFeedbackSourceName by remember { mutableStateOf("") }
     var createFeedbackFailed by remember { mutableStateOf(false) }
@@ -184,6 +189,7 @@ fun ProfileEditScreen(
                                 createSourceProfileId = null
                                 createCopyCredentials = false
                                 createKeepMatched = false
+                                createDuplicate = false
                             },
                         )
                         profileState.profiles.forEach { sourceProfile ->
@@ -194,6 +200,14 @@ fun ProfileEditScreen(
                             )
                         }
                         if (createSourceProfileId != null) {
+                            ProfileOptionRow(
+                                title = stringResource(Res.string.profile_duplicate_action),
+                                description = stringResource(Res.string.profile_duplicate_details),
+                                checked = createDuplicate,
+                                onCheckedChange = { createDuplicate = it },
+                            )
+                        }
+                        if (createSourceProfileId != null && !createDuplicate) {
                             ProfileOptionRow(
                                 title = stringResource(Res.string.profile_copy_settings_credentials),
                                 description = stringResource(Res.string.profile_copy_settings_credentials_description),
@@ -207,11 +221,13 @@ fun ProfileEditScreen(
                                 onCheckedChange = { createKeepMatched = it },
                             )
                         }
-                        Text(
-                            text = stringResource(Res.string.profile_copy_settings_details),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        if (!createDuplicate) {
+                            Text(
+                                text = stringResource(Res.string.profile_copy_settings_details),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -478,6 +494,24 @@ fun ProfileEditScreen(
                                         }
                                     },
                                 )
+                                Text(
+                                    text = stringResource(Res.string.profile_duplicate_details),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                NuvioPrimaryButton(
+                                    text = if (isCopying) {
+                                        stringResource(Res.string.profile_copy_settings_copying)
+                                    } else {
+                                        stringResource(Res.string.profile_duplicate_action)
+                                    },
+                                    enabled = selectedSourceId != null && !isCopying,
+                                    onClick = {
+                                        duplicateFrom = selectedSourceId?.let { id ->
+                                            id to sourceProfiles.firstOrNull { it.profileIndex == id }?.name.orEmpty()
+                                        }
+                                    },
+                                )
                             }
                         }
                     }
@@ -543,19 +577,22 @@ fun ProfileEditScreen(
                                     val sourceName = profileState.profiles
                                         .firstOrNull { it.profileIndex == sourceId }?.name.orEmpty()
                                     isSaving = true
-                                    val copied = try {
-                                        copyProfileSettings(
-                                            sourceProfileId = sourceId,
-                                            targetProfileId = newProfileIndex,
-                                            copyProviderCredentials = createCopyCredentials,
-                                            copyLiveTv = true,
-                                            keepMatched = createKeepMatched,
-                                        )
+                                    try {
+                                        if (createDuplicate) {
+                                            createDuplicated = duplicateProfile(sourceId, newProfileIndex)
+                                        } else {
+                                            createFeedbackFailed = copyProfileSettings(
+                                                sourceProfileId = sourceId,
+                                                targetProfileId = newProfileIndex,
+                                                copyProviderCredentials = createCopyCredentials,
+                                                copyLiveTv = true,
+                                                keepMatched = createKeepMatched,
+                                            ).isFailure
+                                        }
                                     } finally {
                                         isSaving = false
                                     }
                                     createFeedbackSourceName = sourceName
-                                    createFeedbackFailed = copied.isFailure
                                     showCreateFeedback = true
                                 } else {
                                     onSaved()
@@ -616,7 +653,7 @@ fun ProfileEditScreen(
 
     NuvioStatusModal(
         title = stringResource(Res.string.profile_copy_settings_label),
-        message = if (createFeedbackFailed) {
+        message = createDuplicated?.let { failed -> duplicateMessage(failed, createFeedbackSourceName, name) } ?: if (createFeedbackFailed) {
             stringResource(Res.string.profile_copy_settings_created_error)
         } else {
             stringResource(Res.string.profile_copy_settings_created_success, createFeedbackSourceName)
@@ -635,6 +672,49 @@ fun ProfileEditScreen(
         }.orEmpty(),
         isVisible = copySuccessNames != null,
         onConfirm = { copySuccessNames = null },
+    )
+
+    NuvioStatusModal(
+        title = stringResource(Res.string.profile_duplicate_action),
+        message = stringResource(
+            Res.string.profile_duplicate_confirm,
+            currentProfile?.name.orEmpty(),
+            duplicateFrom?.second.orEmpty(),
+        ),
+        isVisible = duplicateFrom != null && duplicateResult == null && !isCopying,
+        destructive = true,
+        confirmText = stringResource(Res.string.profile_duplicate_action),
+        dismissText = stringResource(Res.string.action_cancel),
+        onConfirm = {
+            val sourceId = duplicateFrom?.first
+            val targetId = currentProfile?.profileIndex
+            if (sourceId != null && targetId != null) {
+                isCopying = true
+                scope.launch {
+                    try {
+                        duplicateResult = duplicateProfile(sourceId, targetId)
+                        // Saving this screen afterwards must not undo it.
+                        usesPrimaryAddons = ProfileRepository.state.value.profiles
+                            .firstOrNull { it.profileIndex == targetId }?.usesPrimaryAddons ?: usesPrimaryAddons
+                    } finally {
+                        isCopying = false
+                    }
+                }
+            }
+        },
+        onDismiss = { duplicateFrom = null },
+    )
+
+    NuvioStatusModal(
+        title = stringResource(Res.string.profile_duplicate_action),
+        message = duplicateResult?.let { failed ->
+            duplicateMessage(failed, duplicateFrom?.second.orEmpty(), currentProfile?.name.orEmpty())
+        }.orEmpty(),
+        isVisible = duplicateResult != null,
+        onConfirm = {
+            duplicateResult = null
+            duplicateFrom = null
+        },
     )
 
     NuvioStatusModal(
@@ -669,6 +749,26 @@ fun ProfileEditScreen(
             },
         )
     }
+}
+
+@Composable
+private fun duplicateMessage(failed: Set<ProfileDuplicatePart>, sourceName: String, targetName: String): String {
+    if (failed.isEmpty()) return stringResource(Res.string.profile_duplicate_success, targetName, sourceName)
+    val parts = failed.sorted().map { part ->
+        stringResource(
+            when (part) {
+                ProfileDuplicatePart.SETTINGS -> Res.string.profile_duplicate_part_settings
+                ProfileDuplicatePart.KEYS -> Res.string.profile_duplicate_part_keys
+                ProfileDuplicatePart.ADDONS -> Res.string.profile_duplicate_part_addons
+                ProfileDuplicatePart.PLUGINS -> Res.string.profile_duplicate_part_plugins
+                ProfileDuplicatePart.COLLECTIONS -> Res.string.profile_duplicate_part_collections
+                ProfileDuplicatePart.HOME -> Res.string.profile_duplicate_part_home
+                ProfileDuplicatePart.SERVERS -> Res.string.profile_duplicate_part_servers
+                ProfileDuplicatePart.USENET -> Res.string.profile_duplicate_part_usenet
+            },
+        )
+    }
+    return stringResource(Res.string.profile_duplicate_partial, parts.joinToString(", "))
 }
 
 @Composable

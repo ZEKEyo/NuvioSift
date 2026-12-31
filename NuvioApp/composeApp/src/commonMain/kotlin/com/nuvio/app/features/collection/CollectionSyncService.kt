@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.network.SupabaseProvider
+import com.nuvio.app.core.storage.ProfileScopedKey
 import com.nuvio.app.core.sync.putSyncOriginClientId
 import com.nuvio.app.features.profiles.ProfileRepository
 import io.github.jan.supabase.postgrest.postgrest
@@ -90,6 +91,39 @@ object CollectionSyncService {
         }.onFailure { e ->
             isSyncingFromRemote = false
             log.e(e) { "pullFromServer — FAILED" }
+        }
+    }
+
+    /** Gives [targetProfileId] the same collections as [sourceProfileId], replacing its own. Throws when the account can't be reached. */
+    suspend fun copyProfile(sourceProfileId: Int, targetProfileId: Int) {
+        val sourceInUse = ProfileRepository.activeProfileId == sourceProfileId
+        val stored = if (sourceInUse) {
+            CollectionRepository.exportToJson()
+        } else {
+            ProfileScopedKey.withProfile(sourceProfileId) { CollectionStorage.loadPayload() }
+        }?.takeIf { it.isNotBlank() }?.let(json::parseToJsonElement)
+        val account = AuthRepository.state.value
+        val signedIn = account is AuthState.Authenticated && !account.isAnonymous
+        val remote = if (signedIn && !sourceInUse) {
+            SupabaseProvider.client.postgrest
+                .rpc("sync_pull_collections", buildJsonObject { put("p_profile_id", sourceProfileId) })
+                .decodeList<SupabaseCollectionBlob>()
+                .firstOrNull()?.collectionsJson?.takeIf { it != JsonNull }
+        } else {
+            null
+        }
+        val collections = remote ?: stored ?: JsonArray(emptyList())
+        if (signedIn) {
+            SupabaseProvider.client.postgrest.rpc("sync_push_collections", buildJsonObject {
+                put("p_profile_id", targetProfileId)
+                put("p_collections_json", collections)
+                putSyncOriginClientId()
+            })
+        }
+        ProfileScopedKey.withProfile(targetProfileId) { CollectionStorage.savePayload(collections.toString()) }
+        if (ProfileRepository.activeProfileId == targetProfileId) {
+            CollectionRepository.onProfileChanged()
+            CollectionRepository.initialize()
         }
     }
 

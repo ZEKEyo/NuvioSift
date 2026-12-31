@@ -151,3 +151,23 @@ internal fun SyncedServer.toConnection(id: String, credentialRef: String) = Serv
     useCatalogMetadata = useCatalogMetadata,
     importWatchState = importWatchState ?: false
 )
+
+/**
+ * The servers a duplicate of a profile gets. [remote], the account's list, wins over the [stored]
+ * one; a stored server the account never took ([syncedKeys] lacks it) is added. A server that
+ * brings in watch history is left out, since both people would then share it.
+ */
+internal fun serversForDuplicate(
+    stored: List<SyncedServer>,
+    remote: List<SyncedServer>?,
+    syncedKeys: Set<String>
+): List<SyncedServer> {
+    val all = if (remote == null) {
+        stored
+    } else {
+        val remoteKeys = remote.mapTo(mutableSetOf()) { it.key }
+        remote + stored.filter { it.key !in remoteKeys && it.key !in syncedKeys }
+    }
+    val importing = stored.filter { it.importWatchState == true }.mapTo(mutableSetOf()) { it.key }
+    return all.filter { it.importWatchState != true && it.key !in importing }
+}

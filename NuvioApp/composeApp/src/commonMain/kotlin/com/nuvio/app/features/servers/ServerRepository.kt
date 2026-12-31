@@ -295,6 +295,38 @@ object ServerRepository {
         }
     }
 
+    /**
+     * Stores [sourceProfileId]'s servers, with sign-ins of their own, as [targetProfileId]'s and
+     * returns them. [remote] is the source's list in the account, for a source that isn't in use.
+     */
+    internal fun copyProfile(sourceProfileId: Int, targetProfileId: Int, remote: List<SyncedServer>?): List<SyncedServer> {
+        val stored = readConnections(sourceProfileId).mapNotNull { connection ->
+            readCredential(connection.credentialRef)?.let(connection::toSynced)
+        }
+        val servers = serversForDuplicate(stored, remote, readSyncState(sourceProfileId).syncedKeys.orEmpty().toSet())
+        val previous = readConnections(targetProfileId)
+        val connections = servers.map { server ->
+            val ref = newId("k")
+            ServerStorage.write(credentialKey(ref), server.token)
+            server.toConnection(server.id, ref)
+        }
+        ServerStorage.write(
+            connectionsKey(targetProfileId),
+            json.encodeToString(ListSerializer(ServerConnection.serializer()), connections),
+        )
+        // The copy wins over what the account still lists for the target.
+        ServerStorage.write(
+            syncKey(targetProfileId),
+            json.encodeToString(ServerSyncState.serializer(), ServerSyncState(pendingPush = true, syncedKeys = emptyList())),
+        )
+        previous.forEach { deleteCredential(it.credentialRef) }
+        if (loadedProfileId == targetProfileId) {
+            load(targetProfileId)
+            _localChanges.tryEmit(targetProfileId)
+        }
+        return servers.filter { it.token.length <= MAX_ACCOUNT_TOKEN_LENGTH }
+    }
+
     fun syncSnapshot(profileId: Int): ServerSyncSnapshot? {
         ensureLoaded()
         if (loadedProfileId != profileId) return null

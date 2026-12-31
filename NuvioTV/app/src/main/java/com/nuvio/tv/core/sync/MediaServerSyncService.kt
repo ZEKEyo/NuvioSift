@@ -130,6 +130,27 @@ class MediaServerSyncService @Inject constructor(
         return merged != local.servers
     }
 
+    /**
+     * Gives [targetProfileId] the same media servers as [sourceProfileId], except the ones that
+     * bring in watch history: they'd put one person's history in the other's profile.
+     */
+    suspend fun copyProfile(sourceProfileId: Int, targetProfileId: Int) = syncMutex.withLock {
+        val signedIn = authManager.authState.value is AuthState.FullAccount
+        val sourceInUse = profileManager.activeProfileId.value == sourceProfileId
+        val remote = if (signedIn && !sourceInUse) pull(sourceProfileId) else null
+        val servers = repository.copyProfile(sourceProfileId, targetProfileId, remote)
+        if (signedIn) {
+            refusedTypes.upload(ServerSyncSnapshot(targetProfileId, 0L, servers, false, null)) { allowed ->
+                val params = buildJsonObject {
+                    put("p_profile_id", targetProfileId)
+                    put("p_servers", allowed.servers.toSyncPayload())
+                    putSyncOriginClientId(syncClientIdentity)
+                }
+                withJwtRefreshRetry { postgrest.rpc("sync_push_media_servers", params) }
+            }
+        }
+    }
+
     private suspend fun pull(profileId: Int): List<SyncedServer>? {
         val params = buildJsonObject { put("p_profile_id", profileId) }
         val response = withJwtRefreshRetry {

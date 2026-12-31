@@ -614,6 +614,8 @@ data class LiveTvSettings(
     val guideFilterLanguage: String = "",
     val guideFilterIncludeUnknown: Boolean = true,
     val guideFilterListings: String = "ALL",
+    /** Country filter: a [com.nuvio.sift.core.SiftCountries] code, "unknown", or "" for every country. */
+    val guideFilterCountry: String = "",
     /** Number channels 1, 2, 3… in the order they appear in each group (TiviMate's override). */
     val sequentialNumbers: Boolean = false,
     /** Left while watching opens overlay mode; off: Left returns to the guide's group list. */

@@ -127,6 +127,7 @@ import nuvio.composeapp.generated.resources.livetv_guide
 import nuvio.composeapp.generated.resources.livetv_guide_all
 import nuvio.composeapp.generated.resources.livetv_guide_event_estimated_end
 import nuvio.composeapp.generated.resources.livetv_guide_event_schedule
+import nuvio.composeapp.generated.resources.livetv_guide_filter_country
 import nuvio.composeapp.generated.resources.livetv_guide_filter_empty
 import nuvio.composeapp.generated.resources.livetv_guide_filter_guide_unavailable
 import nuvio.composeapp.generated.resources.livetv_guide_filter_loading_guide
@@ -151,6 +152,7 @@ import nuvio.composeapp.generated.resources.livetv_fix_match_guide_scope
 import nuvio.composeapp.generated.resources.livetv_find_in_nuvio_finding
 import nuvio.composeapp.generated.resources.livetv_find_in_nuvio_pick
 import nuvio.composeapp.generated.resources.livetv_reminder_set
+import nuvio.composeapp.generated.resources.livetv_service_guide
 import nuvio.composeapp.generated.resources.livetv_ui_groups
 import nuvio.composeapp.generated.resources.livetv_watch_from_start
 import org.jetbrains.compose.resources.pluralStringResource
@@ -179,7 +181,7 @@ fun LiveTvGuideScreen(
     val tokens = MaterialTheme.nuvio
     val state by remember {
         LiveTvRepository.ensureLoaded()
-        LiveTvViewState.list
+        LiveTvCountryFilter.list
     }.collectAsStateWithLifecycle()
     val generation by LiveTvRepository.guideGeneration.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
@@ -199,7 +201,7 @@ fun LiveTvGuideScreen(
     val playlistChoices = playlistGroupCounts.map { (p, n) -> PlaylistChoice(p.id, p.name, pluralStringResource(Res.plurals.livetv_ui_groups, n, n)) }
     val playlistId = PlaylistFilter.effective(savedPlaylist, playlistChoices.map { it.id })
     // Playlists with nothing in the guide because they're hidden: shown dimmed in the menu (not ones whose groups are only locked).
-    val hiddenPlaylists = rememberHiddenPlaylists(playlists, remember(state.sections) { state.sections.mapNotNullTo(HashSet()) { it.group.sourceId } })
+    val hiddenPlaylists = rememberHiddenPlaylists(playlists, remember(state.sections) { LiveTvViewState.list.value.sections.mapNotNullTo(HashSet()) { it.group.sourceId } })
     val sections = if (playlistId == null) allSections else allSections.filter { it.group.sourceId == null || it.group.sourceId == playlistId }
     // Saved, so backing out of a channel returns to the same group and spot in the guide.
     val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
@@ -230,10 +232,13 @@ fun LiveTvGuideScreen(
     }
 
     var showFilters by rememberSaveable { mutableStateOf(false) }
+    var showCountries by rememberSaveable { mutableStateOf(false) }
+    var showServices by rememberSaveable { mutableStateOf(false) }
     val filterSelection by LiveTvGuideFilters.selection.collectAsStateWithLifecycle()
     val (language, includeUnknown, coverageFilter) = filterSelection
     val languageActive = language != null || !includeUnknown
     val coverageActive = coverageFilter != GuideCoverageFilter.ALL
+    val countryActive = filterSelection.country.isNotEmpty()
     val rawChannels by LiveTvRepository.channels.collectAsStateWithLifecycle()
     val languagesByKey = rememberGuideChannelLanguages(rawChannels, state, enabled = showFilters || languageActive)
     val languageChannels = remember(eligibleChannels, languagesByKey, language, includeUnknown) {
@@ -474,7 +479,7 @@ fun LiveTvGuideScreen(
                     icon = Icons.Filled.Tune,
                     description = stringResource(Res.string.livetv_guide_filters),
                     onClick = { showFilters = true },
-                    active = languageActive || coverageActive || playChecks.hide,
+                    active = languageActive || coverageActive || countryActive || playChecks.hide,
                 )
                 Spacer(Modifier.width(NuvioTokens.Space.s8))
                 GuideRoundButton(icon = Icons.Filled.Schedule, description = stringResource(Res.string.livetv_guide_now), onClick = ::jumpToNow)
@@ -508,15 +513,18 @@ fun LiveTvGuideScreen(
             SearchPill(stringResource(Res.string.livetv_guide_filter_with_guide), selected = withGuide) {
                 LiveTvGuideFilters.apply(filterSelection.copy(coverage = if (withGuide) GuideCoverageFilter.ALL else GuideCoverageFilter.HAS_LISTINGS))
             }
+            // Then the categories, every channel first.
+            SearchPill(if (countryActive) countryLabel(filterSelection.country) else stringResource(Res.string.livetv_guide_filter_country), selected = countryActive) { showCountries = true }
+            if (!searching && allowAll) GroupPill(
+                ChannelGroup(ChannelGroup.ALL, stringResource(Res.string.livetv_guide_all), 0, special = true),
+                selected = !searchingNow && selectedGroupId == ChannelGroup.ALL,
+            ) { selectGroup(ChannelGroup.ALL); searching = false; query = "" }
             if (!searching) sections.forEach { s ->
                 GroupPill(s.group, showCount = settings.showGroupCounts, selected = !searchingNow && selected?.group?.id == s.group.id && selectedGroupId != ChannelGroup.ALL) {
                     selectGroup(s.group.id); searching = false; query = ""
                 }
             }
-            if (!searching && allowAll) GroupPill(
-                ChannelGroup(ChannelGroup.ALL, stringResource(Res.string.livetv_guide_all), 0, special = true),
-                selected = !searchingNow && selectedGroupId == ChannelGroup.ALL,
-            ) { selectGroup(ChannelGroup.ALL); searching = false; query = "" }
+            if (!searching) SearchPill("+ " + stringResource(Res.string.livetv_service_guide), selected = false) { showServices = true }
         }
         if (checkProgress.running || checkProgress.done > 0) ChannelCheckStatus(checkProgress)
         if (searching && searchShows) {
@@ -557,7 +565,7 @@ fun LiveTvGuideScreen(
             verticalArrangement = Arrangement.spacedBy(RowGap),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(top = NuvioTokens.Space.s2, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
         ) {
-            if (channels.isEmpty() && (languageActive || coverageActive || playChecks.hide)) {
+            if (channels.isEmpty() && (languageActive || coverageActive || countryActive || playChecks.hide)) {
                 item {
                     val message = when {
                         languageActive && languagesByKey == null -> Res.string.livetv_guide_filter_loading_languages
@@ -601,8 +609,10 @@ fun LiveTvGuideScreen(
     }
 
     if (showFilters) {
-        GuideFiltersDialog(languagesByKey, onCheck = { ChannelPlayChecks.check(coveredChannels) }, onDismiss = { showFilters = false })
+        GuideFiltersDialog(languagesByKey, onCheck = { ChannelPlayChecks.check(coveredChannels) }, onCountry = { showCountries = true }, onDismiss = { showFilters = false })
     }
+    if (showServices) TvServiceGuideDialog(onOpenGroup = ::selectGroup, onDismiss = { showServices = false })
+    if (showCountries) LiveTvCountryDialog(onDismiss = { showCountries = false })
 
     detail?.let { (channel, program) ->
         ProgramDetailsDialog(
@@ -715,7 +725,7 @@ private fun GuideRow(
                         modifier = Modifier.fillMaxSize().padding(end = NuvioTokens.Space.s4).clip(RoundedCornerShape(NuvioTokens.Radius.lg)).background(tokens.colors.surface.copy(alpha = 0.6f)),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        Text(stringResource(Res.string.livetv_guide_no_info), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, modifier = Modifier.padding(start = NuvioTokens.Space.s12))
+                        Text(stringResource(Res.string.livetv_guide_no_info), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, modifier = Modifier.pinnedToGuideEdge(hScroll, 0.dp, totalWidth).padding(start = NuvioTokens.Space.s12))
                     }
                 }
                 // Already aired on a catch-up channel with nothing listed: an hour at a time, each
@@ -743,7 +753,7 @@ private fun GuideRow(
                                     .clickable { onProgram(EpgProgram(startMs = gap.startMs, stopMs = gap.stopMs, title = channel.name)) },
                                 contentAlignment = Alignment.CenterStart,
                             ) {
-                                Row(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
+                                Row(modifier = Modifier.pinnedToGuideEdge(hScroll, x, w).padding(horizontal = NuvioTokens.Space.s10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
                                     Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
                                     Text(formatClock(gap.startMs), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
                                 }
@@ -774,7 +784,8 @@ private fun GuideRow(
                                 .border(1.dp, if (live) tokens.colors.accent.copy(alpha = 0.4f) else tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
                                 .clickable { onProgram(p) },
                         ) {
-                            Column(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10, vertical = NuvioTokens.Space.s6)) {
+                            // A show that started earlier keeps its title on screen.
+                            Column(modifier = Modifier.pinnedToGuideEdge(hScroll, x, w).padding(horizontal = NuvioTokens.Space.s10, vertical = NuvioTokens.Space.s6)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
                                     if (replayable) {
                                         Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
@@ -941,7 +952,7 @@ private fun GroupPill(group: ChannelGroup, selected: Boolean, showCount: Boolean
 }
 
 @Composable
-private fun GuideFilteredTag(text: String, onClick: () -> Unit) {
+internal fun GuideFilteredTag(text: String, onClick: () -> Unit) {
     val tokens = MaterialTheme.nuvio
     val shape = RoundedCornerShape(NuvioTokens.Radius.full)
     Row(

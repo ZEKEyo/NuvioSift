@@ -1155,11 +1155,10 @@ private fun MuiBrowse(
                         if (guideFilters.active) {
                             val coverage by vm.guideFilterCoverage.collectAsStateWithLifecycle()
                             val status = com.nuvio.tv.livetv.ui.guideListingFilterStatus(guideFilters, coverage)
-                            val language = if (guideFilters.listings == com.nuvio.tv.livetv.model.GuideListings.ALL && !guideFilters.hideDead)
-                                " · " + com.nuvio.tv.livetv.ui.guideLanguageLabel(guideFilters.language) else ""
+                            val only = com.nuvio.tv.livetv.ui.guideOnlyFilterName(guideFilters)?.let { " · $it" }.orEmpty()
                             Spacer(Modifier.width(14.dp))
                             MuiText(
-                                status ?: (stringResource(R.string.livetv_guide_filtered) + language),
+                                status ?: (stringResource(R.string.livetv_guide_filtered) + only),
                                 size = 14, weight = FontWeight.SemiBold, color = Mui.accent
                             )
                         }

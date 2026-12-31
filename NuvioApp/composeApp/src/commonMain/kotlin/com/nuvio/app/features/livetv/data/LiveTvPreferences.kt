@@ -153,6 +153,7 @@ internal object LiveTvKeys {
     const val guideFilterLanguage = "guide_filter_language"
     const val guideFilterIncludeUnknown = "guide_filter_include_unknown"
     const val guideFilterListings = "guide_filter_listings"
+    const val guideFilterCountry = "guide_filter_country"
     const val solidHighlight = "solid_highlight"
     const val showInSearch = "show_in_search"
     const val guideSearchLive = "guide_search_live"
@@ -1417,6 +1418,7 @@ internal open class LiveTvPreferencesStore {
             guideFilterLanguage = p.str(LiveTvKeys.guideFilterLanguage) ?: d.guideFilterLanguage,
             guideFilterIncludeUnknown = p.bool(LiveTvKeys.guideFilterIncludeUnknown) ?: d.guideFilterIncludeUnknown,
             guideFilterListings = p.str(LiveTvKeys.guideFilterListings) ?: d.guideFilterListings,
+            guideFilterCountry = p.str(LiveTvKeys.guideFilterCountry) ?: d.guideFilterCountry,
             solidHighlight = p.bool(LiveTvKeys.solidHighlight) ?: d.solidHighlight,
             showInSearch = p.bool(LiveTvKeys.showInSearch) ?: d.showInSearch,
             guideSearchLive = p.bool(LiveTvKeys.guideSearchLive) ?: d.guideSearchLive,
@@ -1832,6 +1834,7 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.guideFilterLanguage] = s.guideFilterLanguage
         p[LiveTvKeys.guideFilterIncludeUnknown] = s.guideFilterIncludeUnknown
         p[LiveTvKeys.guideFilterListings] = s.guideFilterListings
+        p[LiveTvKeys.guideFilterCountry] = s.guideFilterCountry
         p[LiveTvKeys.solidHighlight] = s.solidHighlight
         p[LiveTvKeys.showInSearch] = s.showInSearch
         p[LiveTvKeys.guideSearchLive] = s.guideSearchLive
@@ -2033,6 +2036,28 @@ internal open class LiveTvPreferencesStore {
             com.nuvio.app.features.livetv.record.LiveTvRecorder.text("My group") { getString(Res.string.livetv_guide_my_group) }
         }) }
         return id
+    }
+
+    /** Adds or replaces the group [groupId] that copies a TV service's guide, in one save. Starred and in its own order. */
+    internal fun saveServiceGroup(groupId: String, name: String, channels: List<com.nuvio.sift.core.SiftTvServices.Match>) = edit { p ->
+        val spots = channels.map { ChannelPlacement.keyFor(it.key, groupId) }
+        val groups = LiveTvCodec.decodeCustomGroups(p.str(my(LiveTvKeys.customGroups)))
+        val group = CustomGroup(groupId, name, spots)
+        p[my(LiveTvKeys.customGroups)] = LiveTvCodec.encodeCustomGroups(
+            if (groups.any { it.id == groupId }) groups.map { if (it.id == groupId) group else it } else groups + group
+        )
+        val names = LiveTvCodec.decodeStringMap(p.str(LiveTvKeys.channelNames)).toMutableMap()
+        val numbers = LiveTvCodec.decodeStringMap(p.str(LiveTvKeys.channelNumbers)).toMutableMap()
+        channels.forEachIndexed { i, match ->
+            names[spots[i]] = match.spot.name
+            val number = match.spot.number
+            if (number == null) numbers.remove(spots[i]) else numbers[spots[i]] = number.toString()
+        }
+        p[LiveTvKeys.channelNames] = LiveTvCodec.encodeStringMap(names)
+        p[LiveTvKeys.channelNumbers] = LiveTvCodec.encodeStringMap(numbers)
+        p[my(LiveTvKeys.ownOrderLists)] = (p.strSet(my(LiveTvKeys.ownOrderLists)) ?: emptySet()) + groupId
+        p[my(LiveTvKeys.favoriteGroups)] = (p.strSet(my(LiveTvKeys.favoriteGroups)) ?: emptySet()) + groupId
+        p[my(LiveTvKeys.hiddenGroups)] = (p.strSet(my(LiveTvKeys.hiddenGroups)) ?: emptySet()) - groupId
     }
 
     fun deleteCustomGroup(groupId: String) = updateCustomGroups { list -> list.filterNot { it.id == groupId } }

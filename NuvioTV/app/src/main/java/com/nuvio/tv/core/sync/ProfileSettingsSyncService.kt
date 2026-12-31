@@ -289,7 +289,9 @@ class ProfileSettingsSyncService @Inject constructor(
         sourceProfileId: Int,
         targetProfileId: Int,
         copyProviderCredentials: Boolean = false,
-        matchOnly:Boolean = false
+        matchOnly:Boolean = false,
+        /** Also copies the settings the source profile has in the phone and PC apps (signed in only). */
+        everyApp: Boolean = false
     ): Result<Unit> =
         withContext(Dispatchers.IO) {
             syncMutex.withLock {
@@ -333,8 +335,8 @@ class ProfileSettingsSyncService @Inject constructor(
                             put("p_source_profile_id", sourceProfileId)
                             put("p_target_profile_id", targetProfileId)
                             put("p_copy_tv", true)
-                            put("p_copy_mobile", false)
-                            put("p_copy_desktop", false)
+                            put("p_copy_mobile", everyApp)
+                            put("p_copy_desktop", everyApp)
                             put("p_copy_provider_credentials", copyProviderCredentials)
                             put("p_replace_provider_credentials", false)
                             putSyncOriginClientId(syncClientIdentity)

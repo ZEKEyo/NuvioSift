@@ -11,8 +11,10 @@ internal data class GuideChannelFilters(
     val listings: GuideListings = GuideListings.ALL,
     /** Kept on this TV with the results it needs (see ChannelPlayChecks), not with the other filters. */
     val hideDead: Boolean = false,
+    /** A [com.nuvio.sift.core.SiftCountries] code, its UNKNOWN, or "" for every country. */
+    val country: String = "",
 ) {
-    val active: Boolean get() = language.isNotEmpty() || listings != GuideListings.ALL || hideDead
+    val active: Boolean get() = language.isNotEmpty() || listings != GuideListings.ALL || hideDead || country.isNotEmpty()
 
     fun matchesLanguage(name: String, group: String, declaredLanguage: String? = null): Boolean {
         if (language.isEmpty()) return true
